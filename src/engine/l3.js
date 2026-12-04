@@ -323,7 +323,7 @@ export function computeOspf(net, prevRibs) {
       if (b === s) continue;
       const r = sp.get(b);
       if (!r) continue;
-      for (const [k, v] of summaryInto0.get(b)) {
+      for (const [k, v] of summaryInto0.get(b.key)) {
         if (intra.get(s.key).has(k)) continue;
         addCand(t, k, { net: v.net, len: v.len, cost: r.dist + v.cost, hops: r.hops });
       }
