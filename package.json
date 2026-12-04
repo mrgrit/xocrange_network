@@ -1,0 +1,17 @@
+{
+  "name": "xoc-netsim",
+  "version": "0.1.0",
+  "description": "Lightweight browser network simulator with an IOS-style CLI (clean-room implementation)",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./grader": "./src/grader/index.js",
+    "./agent": "./src/agent/index.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "node tools/serve.js"
+  },
+  "license": "UNLICENSED"
+}
