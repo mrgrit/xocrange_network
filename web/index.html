@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xOC NetSim</title>
+<link rel="stylesheet" href="netsim.css">
+<style>html,body{height:100%;margin:0}#app{height:100%}</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  // Full editor with top bar; the current lab is autosaved to localStorage.
+  import { createEditor } from './ui/app.js';
+  const KEY = 'xoc-netsim:autosave';
+  let lab = null;
+  try { lab = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { lab = null; }
+  window.netsim = createEditor(document.getElementById('app'), {
+    lab,
+    toolbar: true,
+    assistant: true,
+    onChange: (net) => { try { localStorage.setItem(KEY, JSON.stringify(net.toJSON())); } catch { /* quota / private mode */ } },
+  });
+</script>
+</body>
+</html>

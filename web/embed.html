@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xOC NetSim (embed)</title>
+<link rel="stylesheet" href="netsim.css" data-netsim-css>
+<style>html,body{height:100%;margin:0}#app{height:100%}</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+  // Minimal chrome for iframes. Query: ?lab=<url>&readonly=1&assistant=1&origin=<parent origin>
+  import { bootIframe } from './ui/embed-api.js';
+  bootIframe();
+</script>
+</body>
+</html>
