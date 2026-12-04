@@ -3,8 +3,8 @@ import { Network } from './network.js';
 import { CliSession, cliFactory, applyConfig, runningConfig, G } from './ios/cli.js';
 import { HostSession } from './host/hostcli.js';
 import { ping, traceroute, tcpConnect } from './engine/forward.js';
-import { parseIPv4, fmtIPv4 } from './util/ip.js';
-import { DEVICE_TYPES } from './model.js';
+import { parseIPv4, fmtIPv4, prefixToMask, maskToPrefix } from './util/ip.js';
+import { DEVICE_TYPES, shortIf } from './model.js';
 
 export function createNetwork(json, opts) {
   const net = new Network(opts);
@@ -43,5 +43,5 @@ export function pingIp(net, from, ip, count = 4) {
 }
 
 export {
-  Network, CliSession, HostSession, applyConfig, runningConfig, ping, traceroute, tcpConnect, parseIPv4, fmtIPv4, DEVICE_TYPES, G as grammar,
+  Network, CliSession, HostSession, applyConfig, runningConfig, ping, traceroute, tcpConnect, parseIPv4, fmtIPv4, prefixToMask, maskToPrefix, shortIf, DEVICE_TYPES, G as grammar,
 };

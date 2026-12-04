@@ -64,7 +64,14 @@ export class Network {
     d.id = newId;
     d.name = newId;
     this.devices.set(newId, d);
-    for (const l of this.links) { if (l.a.dev === id) l.a.dev = newId; if (l.b.dev === id) l.b.dev = newId; }
+    for (const l of this.links) {
+      if (l.a.dev === id) l.a.dev = newId;
+      if (l.b.dev === id) l.b.dev = newId;
+      l.id = `${l.a.dev}:${l.a.if}--${l.b.dev}:${l.b.if}`;
+    }
+    // keep the IOS hostname in step when it still matched the old label
+    if (!d.isHost && d.cfg.hostname === id) d.cfg.hostname = newId;
+    this.changed();
     this.emit('topology', {});
     return true;
   }

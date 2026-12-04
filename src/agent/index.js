@@ -125,7 +125,8 @@ export function createAgent(net, settings = {}) {
     reset() { history = []; },
     stop() { controller?.abort(); },
     // Send one user request; onEvent receives text / tool / tool_result / done / error.
-    async send(text, onEvent = () => {}) {
+    async send(text, onEvent = () => {}, opts = {}) {
+      opts.signal?.addEventListener?.('abort', () => controller?.abort());
       history.push({ role: 'user', content: text });
       try {
         for (let step = 0; step < cfg.maxSteps; step++) {
