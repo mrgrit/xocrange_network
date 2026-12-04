@@ -322,7 +322,7 @@ export function registerConfig(G) {
     if (!s.dev.cfg.keychains[a.n]) s.dev.cfg.keychains[a.n] = { keys: {} };
     s.setMode('keychain', { keychain: a.n });
   });
-  G.add(C, ['logging <x:LINE>', 'ntp <x:LINE>', 'snmp-server <x:LINE>', 'clock timezone <x:LINE>', 'errdisable <x:LINE>', 'mac address-table <x:LINE>', 'license <x:LINE>', 'aaa <x:LINE>', 'login <x:LINE>', 'archive', 'boot <x:LINE>', 'security <x:LINE>', 'no-op'], (s, a, neg, raw) => {
+  G.add(C, ['logging <x:LINE>', 'ntp <x:LINE>', 'snmp-server <x:LINE>', 'clock timezone <x:LINE>', 'errdisable <x:LINE>', 'mac address-table <x:LINE>', 'license <x:LINE>', 'aaa <x:LINE>', 'login <x:LINE>', 'archive', 'boot <x:LINE>', 'security <x:LINE>'], (s, a, neg, raw) => {
     const line = raw.trim();
     const c = s.dev.cfg;
     const base = line.replace(/^no\s+/, '');
@@ -532,7 +532,7 @@ export function registerConfig(G) {
   G.add(I, 'tunnel destination <ip:A.B.C.D>', (s, a, neg) => { for (const i of ifs(s)) { if (i.kind !== 'tunnel') return { invalidAt: 0 }; i.tunnel = { ...(i.tunnel || {}), destination: neg ? null : a.ip }; } });
   G.add(I, 'tunnel mode gre ip', () => {});
   G.add(I, 'cdp enable', (s, a, neg) => { for (const i of ifs(s)) i.cdp = !neg; });
-  G.add(I, ['negotiation auto', 'no-op-if'], () => {});
+  G.add(I, 'negotiation auto', () => {});
 
   // ---------------- line ----------------
   const lines = (s) => {

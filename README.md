@@ -1,0 +1,86 @@
+# xOC NetSim
+
+브라우저에서 바로 도는 가벼운 네트워크 시뮬레이터. IOS 스타일 CLI로 라우터·스위치를 구성하고 PC 명령 프롬프트로 시험한다. 외부 의존성과 빌드 단계가 없고(순수 ES 모듈), xOC Range Core 같은 다른 웹 시스템에 iframe이나 JS API로 넣을 수 있다.
+
+## 만든 방식
+
+Cisco Packet Tracer의 바이너리·파일·화면을 분석하거나 복제하지 않았다(사용권 계약이 역설계를 금지한다). 공개 표준(IEEE 802.1D/Q/AX, RFC의 OSPF·RIP·BGP·DHCP·NAT 동작)과 널리 문서화된 IOS 명령 문법만 보고 처음부터 작성했다. 화면·아이콘도 독자 디자인이다.
+
+## 실행
+
+```
+node tools/serve.js          # http://localhost:8780/web/
+npm test                     # 단위·시나리오 테스트
+node tools/build-labs.mjs    # labs/*.json 재생성
+```
+
+## 구성
+
+| 경로 | 내용 | xOC Range Core 탑재 |
+|---|---|---|
+| `src/` (agent·grader 제외) | 시뮬레이터 코어: 모델, L2/L3 엔진, 패킷 전달, IOS CLI, PC 프롬프트 | 넣음 |
+| `web/` | 편집기 화면, 터미널, 임베드 API | 넣음 |
+| `src/grader/` | 채점기(점검 항목 → 점수) | 넣지 않음(채점은 Assessor 모듈 몫) |
+| `src/agent/` | AI 어시스턴트(LLM 호출) | 넣지 않음(AI 모듈 몫) |
+| `tools/agent-proxy.js` | API 키를 서버에 두는 LLM 프록시 | 선택 |
+
+코어는 `grader`·`agent`를 import하지 않는다. 화면은 `agent` 모듈이 없으면 어시스턴트 패널을 숨긴다.
+
+## 지원 범위
+
+- 장비: 라우터(Gi0/0-2, Se0/1/0-1), L2 스위치·L3 스위치(Fa0/1-24, Gi0/1-2), PC, 서버(HTTP·DNS·DHCP)
+- L2: VLAN, access/trunk, DTP, native VLAN, allowed VLAN, VTP(server/client/transparent, 암호, 리비전), PVST+/Rapid-PVST(루트·포트 역할·비용·우선순위), PortFast, BPDU Guard, EtherChannel(LACP·PAgP·on), 포트 보안(maximum·sticky·violation), CDP, MAC 테이블
+- L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅 경로, OSPF(다중 영역, stub/totally stubby, area range, 인증, DR/BDR, passive, 재분배, default-information), EIGRP(메트릭, 인증, passive, 재분배), RIPv1/v2, eBGP/iBGP 기초, HSRP(우선순위·preempt·track), GRE 터널, PPP(CHAP·PAP)
+- 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
+- CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
+- PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
+
+아직 없는 것: IPv6 패킷 전달(주소·경로 설정과 `show`만 됨), OSPFv3 경로 계산, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+
+## 임베드
+
+iframe:
+
+```html
+<iframe src="/netsim/web/embed.html?lab=/labs/skills-2026.json"></iframe>
+<script>
+  frame.contentWindow.postMessage({ type: 'netsim:run', device: 'R1', commands: ['show ip route'] }, '*');
+  addEventListener('message', (e) => { if (e.data.type === 'netsim:result') console.log(e.data.output); });
+</script>
+```
+
+메시지: 보내기 `netsim:load {lab}`, `netsim:export`, `netsim:run {device, commands}` / 받기 `netsim:ready`, `netsim:change`, `netsim:exported {lab}`, `netsim:result {output}`.
+
+JS API(코어만, 화면 없이):
+
+```js
+import { createNetwork, runCommands, openTerminal } from './src/index.js';
+const net = createNetwork(labJson);
+runCommands(net, 'R1', ['conf t', 'int g0/0', 'ip address 10.0.0.1 255.255.255.0', 'no shut', 'end']);
+const term = openTerminal(net, 'PC1');   // start / prompt / input / help / complete
+```
+
+## 랩 파일
+
+`labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
+
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`.
+
+```js
+import { grade } from './src/grader/index.js';
+grade(net, lab.checks);   // { score, total, percent, results: [{id, title, ok, points, detail}] }
+```
+
+## AI 어시스턴트
+
+자연어 요청을 받아 도구(토폴로지 조회, CLI 실행, 장비 추가·연결, PC IP 설정, 서버 서비스, ping, 전체 통신 점검)를 호출해 구성·시험·수정을 한다. 바뀐 내용은 화면에 그대로 보인다.
+
+- `kind: 'openai'`: OpenAI 호환 엔드포인트 전부(Ollama, vLLM, LM Studio, OpenRouter, OpenAI). 로컬 오픈 모델이면 비용이 들지 않는다.
+- `kind: 'anthropic'`: Claude Messages API(기본 모델 `claude-opus-5-5`, 서버 측 거절 폴백 사용).
+- 수업·공용 환경에서는 브라우저에 키를 두지 말고 `tools/agent-proxy.js`를 띄워 프록시 URL만 입력한다.
+
+```
+ANTHROPIC_API_KEY=... OPENAI_BASE_URL=http://localhost:11434/v1 node tools/agent-proxy.js
+```
+
+도구 호출 루프는 모델 호출을 흉내 낸 테스트(`test/agent.test.js`)로 검증했다. 실제 모델 연결 시험은 사용 환경에서 해야 한다.

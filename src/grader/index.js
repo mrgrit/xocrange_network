@@ -39,7 +39,8 @@ const CHECKS = {
     const d = net.devices.get(c.device);
     const p = parsePrefix(c.prefix);
     const r = d?.rt.rib.find((x) => x.net === p.net && x.len === p.len);
-    const ok = !!r && (!c.code || r.code.replace('*', '').replace(' ', '').startsWith(c.code.replace(' ', '')));
+    const norm = (x) => String(x).replace(/[*\s]/g, '');
+    const ok = !!r && (!c.code || norm(r.code).startsWith(norm(c.code)));
     return { ok, detail: r ? `${r.code} ${c.prefix} [${r.ad}/${r.metric}]` : 'no route' };
   },
   // OSPF neighbours fully adjacent: {device, count}
