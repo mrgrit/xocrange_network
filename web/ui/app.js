@@ -5,13 +5,13 @@ import { h, debounce, TYPE_LABEL } from './dom.js';
 import { iconSvg } from './icons.js';
 import { createCanvas } from './canvas.js';
 import { createWindows } from './windows.js';
-import { createAssistant } from './assistant.js';
 
 const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server'];
 
 /**
  * @param {HTMLElement} root container (should have a height)
- * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, toolbar?:boolean, onChange?:(net)=>void}} opts
+ * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, toolbar?:boolean, tools?:Node[], onChange?:(net)=>void}} opts
+ *   tools: extra controls of the host page, placed in the top bar after "저장" (toolbar mode only)
  */
 export function createEditor(root, opts = {}) {
   const readonly = !!opts.readonly;
@@ -30,6 +30,15 @@ export function createEditor(root, opts = {}) {
       h('button', { type: 'button', class: 'ns-x', title: '접기', onclick: () => toggleAi(false) }, '›')),
     h('div', { class: 'ns-ai-body' }));
   const aiTab = h('button', { type: 'button', class: 'ns-ai-tab', hidden: true, onclick: () => toggleAi(true) }, 'AI 어시스턴트');
+  // The lab's task text (meta.notes): read by the learner, written by whoever makes the lab.
+  const notesText = h('div', { class: 'ns-notes-text' });
+  const notesEdit = h('textarea', { class: 'ns-notes-edit', hidden: true, 'aria-label': '과제 내용', maxlength: 20000, placeholder: '과제 내용을 적습니다. 이 랩을 여는 사람에게 보입니다.' });
+  const notesEditBtn = h('button', { type: 'button', hidden: readonly, onclick: () => editNotes(notesEdit.hidden) }, '편집');
+  const notesPanel = h('aside', { class: 'ns-notes closed', 'aria-label': '과제' },
+    h('div', { class: 'ns-notes-head' }, h('strong', {}, '과제'), h('span', { class: 'ns-spacer' }), notesEditBtn,
+      h('button', { type: 'button', class: 'ns-x', title: '접기', 'aria-label': '과제 접기', onclick: () => toggleNotes(false) }, '›')),
+    notesText, notesEdit);
+  const notesTab = h('button', { type: 'button', class: 'ns-notes-tab', onclick: () => toggleNotes(true) }, '과제');
   const main = h('div', { class: 'ns-main' });
   const el = h('div', { class: `nsim${readonly ? ' ro' : ''}`, tabindex: '-1' }, main);
   root.replaceChildren(el);
@@ -98,16 +107,31 @@ export function createEditor(root, opts = {}) {
       btn('새 랩', () => { if (confirm('현재 랩을 지우고 새로 시작할까요?')) load({ meta: { name: '새 랩' } }); }),
       btn('열기', () => file.click(), 'JSON 파일 열기'),
       btn('저장', () => download(), 'JSON 파일로 저장'),
-      nameInput, file,
+      nameInput, file, ...(opts.tools || []),
       h('span', { class: 'ns-spacer' }),
-      aiTab));
+      notesTab, aiTab));
   } else {
-    stage.append(aiTab);
+    stage.append(notesTab, aiTab);
+    notesTab.classList.add('float');
     aiTab.classList.add('float');
   }
 
   if (!readonly) main.append(palette);
-  main.append(stage, aiPanel);
+  main.append(stage, notesPanel, aiPanel);
+
+  function toggleNotes(open) {
+    notesPanel.classList.toggle('closed', !open);
+    notesTab.hidden = open || (readonly && !net.meta.notes);
+    if (!open) editNotes(false);
+  }
+  function editNotes(on) {
+    if (readonly) return;
+    if (!on && !notesEdit.hidden && notesEdit.value !== (net.meta.notes || '')) { net.meta.notes = notesEdit.value; notify(); }
+    notesEdit.hidden = !on; notesText.hidden = on;
+    notesEditBtn.textContent = on ? '완료' : '편집';
+    if (on) { notesEdit.value = net.meta.notes || ''; notesEdit.focus(); } else showNotes();
+  }
+  function showNotes() { notesText.textContent = net.meta.notes || (readonly ? '' : '과제 내용이 없습니다. "편집"으로 적을 수 있습니다.'); notesText.classList.toggle('empty', !net.meta.notes); }
 
   function toggleAi(open, remember = true) {
     aiPanel.classList.toggle('closed', !open);
@@ -115,7 +139,8 @@ export function createEditor(root, opts = {}) {
     if (remember) try { localStorage.setItem('xoc-netsim:ai-open', open ? '1' : '0'); } catch { /* ignore */ }
   }
   if (opts.assistant !== false) {
-    createAssistant(ed, aiPanel).then((a) => {
+    // Loaded only when wanted, so a host that leaves the assistant out need not ship assistant.js at all.
+    import('./assistant.js').then((m) => m.createAssistant(ed, aiPanel)).then((a) => {
       if (!a) return;
       let open = true;
       try { open = localStorage.getItem('xoc-netsim:ai-open') !== '0'; } catch { /* ignore */ }
@@ -150,6 +175,8 @@ export function createEditor(root, opts = {}) {
     canvas.cancel();
     net.load(data || {});
     if (nameInput) nameInput.value = net.meta.name;
+    editNotes(false);
+    toggleNotes(!!net.meta.notes && window.innerWidth >= 900);   // a lab with a task opens with the task in view
     canvas.render();
     requestAnimationFrame(() => canvas.fit());
     notify();
