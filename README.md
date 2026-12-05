@@ -69,6 +69,8 @@ runCommands(net, 'R1', ['conf t', 'int g0/0', 'ip address 10.0.0.1 255.255.255.0
 const term = openTerminal(net, 'PC1');   // start / prompt / input / help / complete
 ```
 
+호스트 화면이 어시스턴트를 쓰지 않으면(`assistant: false`) `web/ui/assistant.js`와 `src/agent/`를 싣지 않아도 된다(필요할 때만 불러온다). `createEditor(root, { toolbar: true, tools: [node, …] })`로 상단 막대에 호스트 화면의 단추를 넣을 수 있다. 랩의 `meta.notes`(과제 지문)는 화면의 "과제" 패널에 보이고, 편집기에서는 그 자리에서 고칠 수 있다.
+
 ## 랩 파일
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.

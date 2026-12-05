@@ -133,6 +133,17 @@
 .nsim .ns-term-in:focus-visible { outline: none; }
 
 /* ---- AI panel ---- */
+/* ---- task text ---- */
+.ns-notes { width: 320px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); min-height: 0; }
+.ns-notes.closed { display: none; }
+.ns-notes-head { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); }
+.ns-notes-text { flex: 1; overflow-y: auto; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+.ns-notes-text.empty { color: var(--mute); }
+.nsim .ns-notes-edit { flex: 1; margin: 8px; resize: none; line-height: 1.6; }
+.ns-notes-tab.float { position: absolute; right: 10px; top: 10px; }
+.ns-notes-tab.float + .ns-ai-tab.float { top: 44px; }
+@media (max-width: 700px) { .ns-notes { position: absolute; inset: 0; width: auto; z-index: 5900; } }
+
 .ns-ai { width: 330px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); min-height: 0; }
 .ns-ai.closed { display: none; }
 .ns-ai-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); }
