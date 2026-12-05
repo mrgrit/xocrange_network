@@ -116,6 +116,7 @@ sh('ip route [(connected|static|ospf|eigrp|rip|bgp|<addr:A.B.C.D>)]', (s, a) => 
 sh('ip protocols', (s) => S.showIpProtocols(s.dev));
 sh('ip ospf neighbor [detail]', (s) => S.showOspfNeighbor(s.dev));
 sh('ip ospf interface [brief]', (s, a) => S.showOspfInterface(s.dev, a.has('brief')));
+sh('ip ospf interface <if:INTF>', (s, a) => S.showOspfInterface(s.dev, false, a.if));
 sh('ip ospf database [(router|network|summary|external|nssa-external)]', (s, a) => SR.showOspfDb(s.dev, ['router', 'network', 'summary', 'external', 'nssa-external'].find((x) => a.has(x))));
 sh('ip ospf virtual-links', (s) => SR.showOspfVirtualLinks(s.dev));
 sh('ip ospf', (s) => S.showOspf(s.dev));

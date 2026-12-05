@@ -293,13 +293,14 @@ export function showOspfNeighbor(d) {
   return L.join('\n');
 }
 
-export function showOspfInterface(d, brief) {
+export function showOspfInterface(d, brief, only) {
   const L = [];
   if (brief) L.push('Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C');
   for (const [pid, p] of Object.entries(d.cfg.ospf)) {
     const s = p.rt?.inst;
     if (!s) continue;
     for (const o of s.ois) {
+      if (only && o.i.name !== only) continue;
       const state = !o.up ? 'DOWN' : o.netType === 'loopback' ? 'LOOP' : o.netType === 'point-to-point' ? 'P2P' : o.dr?.rid === s.rid ? 'DR' : o.bdr?.rid === s.rid ? 'BDR' : 'DROTH';
       const full = o.nbrs.length;
       if (brief) L.push(`${pad(shortIf(o.i.name), 13)}${pad(pid, 6)}${pad(o.area, 16)}${pad(`${ip(o.a.addr)}/${o.a.prefix}`, 19)}${pad(o.cost, 6)}${pad(state, 6)}${full}/${full}`);
@@ -475,7 +476,7 @@ export function showNat(d) {
 export function showNatStats(d) {
   const ins = [...d.cfg.interfaces.values()].filter((i) => i.nat === 'inside').map((i) => i.name);
   const outs = [...d.cfg.interfaces.values()].filter((i) => i.nat === 'outside').map((i) => i.name);
-  return [`Total translations: ${d.rt.nat.length} (${d.rt.nat.filter((t) => t.static).length} static, ${d.rt.nat.filter((t) => !t.static).length} dynamic, ${d.rt.nat.filter((t) => t.igp != null && !t.static).length} extended)`, 'Outside Interfaces: ' + outs.join(', '), 'Inside Interfaces: ' + ins.join(', '), `Hits: ${d.rt.natHits || 0}  Misses: ${d.rt.natMisses || 0}`].join('\n');
+  return [`Total translations: ${d.rt.nat.filter((t) => !t.static).length + d.cfg.nat.rules.filter((r) => r.kind === 'static').length} (${d.cfg.nat.rules.filter((r) => r.kind === 'static').length} static, ${d.rt.nat.filter((t) => !t.static).length} dynamic, ${d.rt.nat.filter((t) => t.igp != null && !t.static).length} extended)`, 'Outside Interfaces: ' + outs.join(', '), 'Inside Interfaces: ' + ins.join(', '), `Hits: ${d.rt.natHits || 0}  Misses: ${d.rt.natMisses || 0}`].join('\n');
 }
 
 export function showAcl(d, name) {

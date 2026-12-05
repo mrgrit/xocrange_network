@@ -121,6 +121,15 @@ function resolveL2(net, d, iface, nh) {
     }
   }
   if (!target) {
+    // a NAT router answers ARP for its inside-global addresses on the outside segment
+    for (const e of dom) {
+      if (e.dev.isHost || e.iface.nat !== 'outside' || !natGlobalOwned(e.dev, nh)) continue;
+      target = e;
+      tmac = e.iface.mac;
+      break;
+    }
+  }
+  if (!target) {
     d.rt.arp.delete(key);
     return null;
   }
@@ -135,6 +144,14 @@ function resolveL2(net, d, iface, nh) {
   d.rt.arp.set(key, { ip: nh, mac: tmac, ifname: iface.name, dev: target.dev.id, peerIf: target.iface.name });
   if (myAddr) target.dev.rt.arp.set(`${target.iface.name}|${myAddr.addr}`, { ip: myAddr.addr, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name });
   return { dev: target.dev, iface: target.iface, path: target.path, miss };
+}
+
+function natGlobalOwned(d, ip) {
+  const n = d.cfg.nat;
+  if (!n) return false;
+  for (const r of n.rules || []) if (r.kind === 'static' && r.global === ip) return true;
+  for (const p of Object.values(n.pools || {})) if (ip >= p.start && ip <= p.end) return true;
+  return false;
 }
 
 function resolveTunnel(net, d, tun, nh) {
@@ -383,7 +400,8 @@ function routerPoolFor(d, ip) {
 function allocRouter(d, pool, mac) {
   const p = pool.p;
   const ex = d.rt.dhcpBindings.find((b) => b.mac === mac && b.pool === pool.name);
-  if (ex) return ex;
+  // a renewed lease keeps its address but carries the pool's current options
+  if (ex) return Object.assign(ex, { prefix: p.prefix, gw: p.defaultRouter?.[0] ?? null, dns: p.dns?.[0] ?? null, domain: p.domain });
   const used = new Set(d.rt.dhcpBindings.map((b) => b.ip));
   for (const i of l3Ifaces(d)) for (const a of allAddrs(d, i)) used.add(a.addr);
   const excluded = (ip) => d.cfg.dhcp.excluded.some(([a, b]) => ip >= a && ip <= (b ?? a));
@@ -407,7 +425,7 @@ function allocServer(srv, giaddrOrIp, mac) {
     if (!inSubnet(giaddrOrIp, pool.start, prefix)) continue;
     if (!srv.rt.dhcpBindings) srv.rt.dhcpBindings = [];
     const ex = srv.rt.dhcpBindings.find((b) => b.mac === mac);
-    if (ex) return ex;
+    if (ex) return Object.assign(ex, { prefix, gw: pool.gateway ?? null, dns: pool.dns ?? null });
     const used = new Set(srv.rt.dhcpBindings.map((b) => b.ip));
     used.add(srv.host.ip);
     for (let k = 0; k < (pool.max ?? 256); k++) {

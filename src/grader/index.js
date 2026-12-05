@@ -40,7 +40,8 @@ const CHECKS = {
     const p = parsePrefix(c.prefix);
     const r = d?.rt.rib.find((x) => x.net === p.net && x.len === p.len);
     const norm = (x) => String(x).replace(/[*\s]/g, '');
-    const ok = !!r && (!c.code || norm(r.code).startsWith(norm(c.code)));
+    const has = !!r && (!c.code || norm(r.code).startsWith(norm(c.code)));
+    const ok = c.expect === false ? !has : has;
     return { ok, detail: r ? `${r.code} ${c.prefix} [${r.ad}/${r.metric}]` : 'no route' };
   },
   // OSPF neighbours fully adjacent: {device, count}
@@ -95,7 +96,11 @@ const CHECKS = {
   remote(net, c) {
     const d = net.devices.get(c.from);
     const r = tcpConnect(net, d, parseIPv4(c.to), c.proto === 'ssh' ? 22 : 23);
-    return { ok: r.ok === (c.expect !== false), detail: r.ok ? 'open' : r.reason };
+    // telnet to a vty with "login" but no password opens and is closed at once: not a usable login
+    let usable = r.ok;
+    const line = r.svc?.line;
+    if (r.ok && c.proto !== 'ssh' && line && line.login === 'line' && !line.password) usable = false;
+    return { ok: usable === (c.expect !== false), detail: usable ? 'open' : r.ok ? 'no vty password' : r.reason };
   },
   // interface state: {device, port, status:'up'}
   iface(net, c) {
