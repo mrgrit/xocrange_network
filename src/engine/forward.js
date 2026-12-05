@@ -5,6 +5,7 @@ import { addrOf, allAddrs, ownsIp, lookup, routingEnabled, l3Ifaces, vrfOf, ribF
 import { pbrDecision } from './policy.js';
 import { floodFrom, endpointUp, isSwitching } from './l2.js';
 import { aclMatch, getAcl, natOut, natIn } from './acl.js';
+import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoopBind } from './l2sec.js'; // [l2sec]
 
 export function hostIface(d) {
   return d.cfg.interfaces.get(d.ports[0]);
@@ -126,8 +127,10 @@ function resolveL2(net, d, iface, nh) {
   const cached = d.rt.arp.get(key);
   const miss = !cached || cached.mac !== tmac;
   // ARP request is a broadcast, the reply a unicast back: learn both MACs
+  if (!arpInspect(net, target.path, myAddr?.addr, iface.mac)) return { drop: true }; // [l2sec] DAI / IP Source Guard
   if (!learnPath(net, target.path, iface.mac)) return { drop: true };
   const back = floodFrom(net, target.dev, target.iface).find((e) => e.dev === d && e.iface === iface);
+  if (back && !arpInspect(net, back.path, nh, tmac)) return { drop: true }; // [l2sec] same for the ARP reply
   if (back && !learnPath(net, back.path, tmac)) return { drop: true };
   d.rt.arp.set(key, { ip: nh, mac: tmac, ifname: iface.name, dev: target.dev.id, peerIf: target.iface.name });
   if (myAddr) target.dev.rt.arp.set(`${target.iface.name}|${myAddr.addr}`, { ip: myAddr.addr, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name });
@@ -423,18 +426,23 @@ export function dhcpAcquire(net, d, iface) {
   const dom = floodFrom(net, d, iface);
   for (const e of dom) {
     const ed = e.dev;
+    // [l2sec] DHCP snooping between client and this endpoint: untrusted server side drops
+    // the reply; option 82 may make an IOS server/relay discard the request.
+    const sn = dhcpSnoopPath(net, e);
+    if (dhcpSnoopBlocks(net, sn, e, addrOf(ed, e.iface)?.addr)) continue;
     if (ed.isHost) {
       if (ed.host.ip == null || !ed.host.services.dhcp?.enabled) continue;
       const b = allocServer(ed, ed.host.ip, mac);
-      if (b) return { ...b, server: ed.host.ip };
+      if (b) return dhcpSnoopBind(net, sn, mac, { ...b, server: ed.host.ip });
       continue;
     }
     const a = addrOf(ed, e.iface);
     if (!a) continue;
+    if (dhcpOpt82Rejected(net, sn, ed, e.iface, a.addr)) continue; // [l2sec]
     const pool = routerPoolFor(ed, a.addr);
     if (pool) {
       const b = allocRouter(ed, pool, mac);
-      if (b) return { ...b, server: a.addr, serverDev: ed.id };
+      if (b) return dhcpSnoopBind(net, sn, mac, { ...b, server: a.addr, serverDev: ed.id });
     }
     for (const helper of e.iface.helpers || []) {
       const giaddr = a.addr;
@@ -446,7 +454,7 @@ export function dhcpAcquire(net, d, iface) {
       let b = null;
       if (srv.isHost) b = allocServer(srv, giaddr, mac);
       else { const pool2 = routerPoolFor(srv, giaddr); if (pool2) b = allocRouter(srv, pool2, mac); }
-      if (b) return { ...b, server: helper, serverDev: srv.id };
+      if (b) return dhcpSnoopBind(net, sn, mac, { ...b, server: helper, serverDev: srv.id }); // [l2sec]
     }
   }
   return null;

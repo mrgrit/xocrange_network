@@ -4,6 +4,7 @@ import { registerConfig } from './config.js';
 import { registerRouting, ROUTING_PROMPTS, MODE_PARENTS } from './config-routing.js';
 import * as SR from './show-routing.js';
 import { normalizeIfName } from '../model.js';
+import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -14,6 +15,7 @@ import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
 export const G = new Grammar();
 registerConfig(G);
 registerRouting(G);
+registerL2Sec(G); // [l2sec]
 
 const EXEC = ['user', 'exec'];
 const PRIV = ['exec'];
@@ -27,6 +29,7 @@ const PROMPT = {
 Object.assign(PROMPT, ROUTING_PROMPTS);
 // a getter so modes registered later (other modules) are included
 const CONFIG_MODES = { includes: (m) => m in PROMPT && m !== 'user' && m !== 'exec' };
+Object.assign(PROMPT, L2SEC_PROMPTS); // [l2sec] mst and arp-nacl submodes
 
 // ---------------- exec commands ----------------
 G.add(EXEC, 'enable', (s) => s.enable());
