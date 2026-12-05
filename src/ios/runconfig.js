@@ -2,6 +2,7 @@
 import { fmtIPv4, prefixToMask, fmtIPv6 } from '../util/ip.js';
 import { fmtAclEntry } from '../engine/acl.js';
 import { encodeType7 } from './secrets.js';
+import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgmt.js'; // mgmt plane
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -132,6 +133,7 @@ export function renderInterface(d, i) {
   if (i.speed !== 'auto') L.push(` speed ${i.speed}`);
   if (i.duplex !== 'auto') L.push(` duplex ${i.duplex}`);
   if (i.cdp === false) L.push(' no cdp enable');
+  L.push(...mgmtIfLines(i)); // mgmt plane: lldp, proxy-arp, service-policy
   for (const u of i.unknown || []) L.push(` ${u}`);
   if (i.shutdown) L.push(' shutdown');
   return L;
@@ -139,12 +141,15 @@ export function renderInterface(d, i) {
 
 export function runningConfig(net, d) {
   const c = d.cfg;
-  const L = ['!', 'version 15.4', 'no service timestamps log datetime msec', 'no service timestamps debug datetime msec'];
+  const MB = mgmtBlocks(d); // mgmt plane blocks (runconfig-mgmt.js)
+  const L = ['!', 'version 15.4', ...tsLines(c)];
   L.push(c.passwordEncryption ? 'service password-encryption' : 'no service password-encryption', '!');
   L.push(`hostname ${c.hostname}`, '!');
+  if (MB.top.length) L.push(...MB.top, '!');
   if (c.enableSecret) L.push(`enable secret 5 ${c.enableSecret.hash}`);
   if (c.enablePassword) L.push(`enable password ${pw(c, c.enablePassword)}`);
   if (c.enableSecret || c.enablePassword) L.push('!');
+  L.push(...MB.aaa);
   for (const [a, b] of c.dhcp.excluded) L.push(`ip dhcp excluded-address ${ip(a)}${b != null && b !== a ? ' ' + ip(b) : ''}`);
   if (c.dhcp.excluded.length) L.push('!');
   for (const [name, p] of Object.entries(c.dhcp.pools)) {
@@ -192,6 +197,7 @@ export function runningConfig(net, d) {
       for (const [id, v] of c.vlans) if (id > 1 && id < 1002) { L.push(`vlan ${id}`); if (v.name && v.name !== defaultVlanName(id)) L.push(` name ${v.name}`); L.push('!'); }
     }
   }
+  L.push(...MB.preIf);
   for (const i of sortIfaces([...c.interfaces.values()])) {
     L.push(...renderInterface(d, i), '!');
   }
@@ -291,6 +297,7 @@ export function runningConfig(net, d) {
   }
   for (const [n, a] of Object.entries(c.acls6)) { L.push(`ipv6 access-list ${n}`); for (const e of a.entries) L.push(` ${e.text}`); }
   L.push('!');
+  if (MB.post.length) L.push(...MB.post, '!');
   for (const u of c.unknown) L.push(u);
   if (c.unknown.length) L.push('!');
   if (c.banner != null) L.push(`banner motd ^C${c.banner}^C`, '!');
@@ -301,6 +308,7 @@ export function runningConfig(net, d) {
   if (con.loggingSync) L.push(' logging synchronous');
   if (con.login === 'line') L.push(' login');
   if (con.login === 'local') L.push(' login local');
+  L.push(...mgmtLineLines(con));
   L.push('!', 'line aux 0', '!');
   const vtyLines = (from, to) => {
     const l = c.lines.vty[from];
@@ -312,6 +320,7 @@ export function runningConfig(net, d) {
     if (l.login === 'line') out.push(' login');
     if (l.login === 'local') out.push(' login local');
     if (l.transport) out.push(` transport input ${l.transport}`);
+    out.push(...mgmtLineLines(l));
     return out;
   };
   // group consecutive identical vty lines inside the usual 0-4 / 5-15 blocks
@@ -324,7 +333,7 @@ export function runningConfig(net, d) {
       }
     }
   }
-  L.push('!', '!', '!', 'end');
+  L.push('!', ...MB.tail, '!', '!', 'end');
   // collapse runs of "!"
   const out = [];
   for (const x of L) if (!(x === '!' && out[out.length - 1] === '!')) out.push(x);

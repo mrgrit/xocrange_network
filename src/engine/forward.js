@@ -295,7 +295,7 @@ function serviceCheck(d, port, srcIp) {
     }
     if (port === 22) {
       if (!d.cfg.cryptoKey) return { ok: false, reason: 'refused' };
-      if (line.login !== 'local') return { ok: false, reason: 'refused' };
+      if (line.login !== 'local' && !d.cfg.mgmt?.aaa?.newModel) return { ok: false, reason: 'refused' }; // AAA logins also allow ssh
     }
     return { ok: true, line };
   }
