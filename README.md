@@ -30,14 +30,21 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 
 - 장비: 라우터(Gi0/0-2, Se0/1/0-1), L2 스위치·L3 스위치(Fa0/1-24, Gi0/1-2), PC, 서버(HTTP·DNS·DHCP)
 - L2: VLAN, access/trunk, DTP, native VLAN, allowed VLAN, VTP(server/client/transparent, 암호, 리비전), PVST+/Rapid-PVST(루트·포트 역할·비용·우선순위), PortFast, BPDU Guard, EtherChannel(LACP·PAgP·on), 포트 보안(maximum·sticky·violation), CDP, MAC 테이블
-- L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅 경로, OSPF(다중 영역, stub/totally stubby, area range, 인증, DR/BDR, passive, 재분배, default-information), EIGRP(메트릭, 인증, passive, 재분배), RIPv1/v2, eBGP/iBGP 기초, HSRP(우선순위·preempt·track), GRE 터널, PPP(CHAP·PAP)
+- L2 보안·MST: DHCP 스누핑(신뢰 포트, 옵션 82와 `ip dhcp relay information trust-all`), DAI(ARP ACL 포함), IP Source Guard, protected port, storm-control(설정), errdisable recovery, MST(리전·인스턴스별 트리)
+- L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅·추적(`track`) 경로, GRE 터널, PPP(CHAP·PAP)
+- OSPF: 다중 영역, stub/totally stubby/NSSA(N1·N2, ABR 변환), virtual-link, area range, ASBR summary-address, 인증, DR/BDR, passive, route-map 재분배, distribute-list in, LSA 종류별 `show ip ospf database`, VRF 안 OSPF
+- EIGRP: 토폴로지 표(FD·RD·feasible successor), variance 부등비용 분산, stub, 인터페이스 요약(Null0), 인증, named mode, distribute-list in/out
+- RIPv1/v2, BGP: eBGP/iBGP, weight·local-preference·MED·AS-path prepend·community, route reflector, aggregate-address(summary-only), next-hop-self, 이웃별 route-map·prefix-list·distribute-list, `show ip bgp neighbors`·경로 상세
+- 정책: prefix-list(ge/le), route-map(match ip address/prefix-list/tag/interface, set metric/metric-type/tag/local-preference/weight/prepend/community/next-hop), PBR(`ip policy route-map`)
+- VRF-lite: `ip vrf`·`vrf definition`, 인터페이스 할당, `ip route vrf`, `router ospf N vrf`, `ping vrf`, `show ip route vrf`, VRF 간 주소 중복 허용
+- FHRP·추적: HSRP, VRRP(owner·preempt), GLBP(AVG·AVF 부하 분산), IP SLA icmp-echo, track(sla·interface·route), 추적 객체 기반 우선순위 감소
 - IPv6: 링크 로컬(EUI-64·수동), 전역 주소(고정·eui-64), SLAAC(PC·라우터 `ipv6 address autoconfig [default]`), RA 억제, ND 캐시, 정적 경로(링크 로컬 다음 홉·AD·`::/0`), OSPFv3(router-id 자동 선택, 다중 영역 O/OI, DR/BDR, passive, default-information·재분배 OE1/OE2), EIGRP for IPv6, IPv6 ACL(`ipv6 traffic-filter`, 적중 수), `ping`/`traceroute` IPv6, PC `ipv6config`
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
 - 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
-아직 없는 것: IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
 
 ## 임베드
 
