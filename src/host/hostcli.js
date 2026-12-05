@@ -3,6 +3,9 @@ import { fmtIPv4, parseIPv4, prefixToMask, fmtIPv6, linkLocal, macWindows } from
 import { ping, traceroute, tcpConnect, dnsResolve, hostIface } from '../engine/forward.js';
 import { CliSession } from '../ios/cli.js';
 import { checkSecret } from '../ios/secrets.js';
+import { parseIPv6 } from '../util/ip.js';
+import { hostV6 } from '../engine/l3v6.js';
+import { ping6, traceroute6 } from '../engine/forward6.js';
 
 const HELP = `Available Commands
 ?          Display the list of available commands
@@ -10,6 +13,7 @@ arp        Display the arp table
 dir        Display the list of files in the current directory
 help       Display the list of available commands
 ipconfig   Display network configuration
+ipv6config Display IPv6 network configuration
 nslookup   DNS Lookup
 ping       Send echo messages
 ssh        Ssh client
@@ -54,6 +58,7 @@ export class HostSession {
     switch (cmd.toLowerCase()) {
       case '?': case 'help': return HELP;
       case 'ipconfig': return this.ipconfig(args);
+      case 'ipv6config': return this.ipv6config(args);
       case 'ping': return this.ping(args);
       case 'tracert': case 'traceroute': return this.tracert(args);
       case 'arp': return this.arp(args);
@@ -88,8 +93,11 @@ export class HostSession {
     if (a === '/all') {
       L.push(`   Connection-specific DNS Suffix..: ${h.lease?.domain || ''}`, `   Physical Address................: ${macWindows(nic.mac).toUpperCase()}`);
     } else L.push(`   Connection-specific DNS Suffix..: ${h.lease?.domain || ''}`);
-    L.push(`   Link-local IPv6 Address.........: ${fmtIPv6(linkLocal(nic.mac))}`, '   IPv6 Address....................: ::');
-    L.push(`   IPv4 Address....................: ${ip}`, `   Subnet Mask.....................: ${mask}`, '   Default Gateway.................: ::', `                                     ${gw}`);
+    const v6 = hostV6(this.dev);
+    if (v6.ll != null) L.push(`   Link-local IPv6 Address.........: ${fmtIPv6(v6.ll)}`, `   IPv6 Address....................: ${v6.addr != null ? fmtIPv6(v6.addr) : '::'}`);
+    L.push(`   IPv4 Address....................: ${ip}`, `   Subnet Mask.....................: ${mask}`);
+    if (v6.ll != null) L.push(`   Default Gateway.................: ${v6.gw != null ? fmtIPv6(v6.gw) : '::'}`, `                                     ${gw}`);
+    else L.push(`   Default Gateway.................: ${gw}`);
     if (a === '/all') {
       L.push(`   DHCP Servers....................: ${h.lease?.server != null ? fmtIPv4(h.lease.server) : '0.0.0.0'}`);
       L.push(`   DNS Servers.....................: ::`, `                                     ${h.dns != null ? fmtIPv4(h.dns) : '0.0.0.0'}`);
@@ -114,6 +122,7 @@ export class HostSession {
       else target = args[k];
     }
     if (!target) return 'Cannot ping 0.0.0.0';
+    if (parseIPv6(target) != null) return this.ping6(parseIPv6(target), count);
     const r = this.resolve(target);
     if (r.error) return r.error;
     const ip = fmtIPv4(r.ip);
@@ -138,6 +147,7 @@ export class HostSession {
   tracert(args) {
     const target = args.find((x) => !x.startsWith('-'));
     if (!target) return 'Invalid Command.';
+    if (parseIPv6(target) != null) return this.tracert6(parseIPv6(target));
     const r = this.resolve(target);
     if (r.error) return r.error.replace('Ping request', 'Unable to resolve target system name').replace(/ Please.*$/, '.');
     const ip = fmtIPv4(r.ip);
@@ -148,6 +158,55 @@ export class HostSession {
       if (h.r === '.') L.push(`${n}   *         *         *         Request timed out.`);
       else if (h.r === 'U') L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv4(h.from)}\n      Destination host unreachable.`);
       else L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv4(h.from)}`);
+    });
+    L.push('', 'Trace complete.');
+    return L.join('\n');
+  }
+
+  ipv6config(args) {
+    const nic = hostIface(this.dev);
+    const h = this.dev.host;
+    const v6 = hostV6(this.dev);
+    const L = ['', `${nic.name} Connection:(default port)`, ''];
+    if ((args[0] || '').toLowerCase() === '/all') L.push(`   Physical Address................: ${macWindows(nic.mac).toUpperCase()}`);
+    if (v6.ll == null) { L.push('   IPv6 is disabled on this interface.'); return L.join('\n'); }
+    L.push(`   Autoconfiguration...............: ${h.ipv6Mode === 'auto' ? 'Enabled' : 'Disabled'}`);
+    L.push(`   Link-local IPv6 Address.........: ${fmtIPv6(v6.ll)}`);
+    L.push(`   IPv6 Address....................: ${v6.addr != null ? `${fmtIPv6(v6.addr)}/${v6.len}` : '::'}`);
+    L.push(`   Default Gateway.................: ${v6.gw != null ? fmtIPv6(v6.gw) : '::'}`);
+    if (h.ipv6Mode === 'auto' && !v6.ra) L.push('', '   No router advertisement received.');
+    return L.join('\n');
+  }
+
+  ping6(dst, count) {
+    const ip = fmtIPv6(dst);
+    if (hostV6(this.dev).ll == null) return `\nPinging ${ip} with 32 bytes of data:\n\nPING: transmit failed. General failure.`;
+    const res = ping6(this.net, this.dev, dst, { count });
+    this.net.markDirtyIfNeeded();
+    const L = ['', `Pinging ${ip} with 32 bytes of data:`, ''];
+    let recv = 0;
+    for (const p of res) {
+      if (p.r === '!') { recv++; L.push(`Reply from ${ip}: time<1ms`); }
+      else if (p.r === 'U') L.push(`Reply from ${fmtIPv6(p.from)}: Destination host unreachable.`);
+      else if (p.r === 'TTL') L.push(`Reply from ${fmtIPv6(p.from)}: TTL expired in transit.`);
+      else L.push(p.reason === 'noip' || p.reason === 'noroute' ? 'PING: transmit failed. General failure.' : 'Request timed out.');
+    }
+    const lost = count - recv;
+    L.push('', `Ping statistics for ${ip}:`, `    Packets: Sent = ${count}, Received = ${recv}, Lost = ${lost} (${Math.round((lost * 100) / count)}% loss),`);
+    if (recv) L.push('Approximate round trip times in milli-seconds:', '    Minimum = 0ms, Maximum = 0ms, Average = 0ms');
+    this.lastTrace = res;
+    return L.join('\n');
+  }
+
+  tracert6(dst) {
+    const ip = fmtIPv6(dst);
+    const hops = traceroute6(this.net, this.dev, dst, { maxHops: 30 });
+    const L = ['', `Tracing route to ${ip} over a maximum of 30 hops: `, ''];
+    hops.forEach((h, k) => {
+      const n = String(k + 1).padStart(3);
+      if (h.r === '.') L.push(`${n}   *         *         *         Request timed out.`);
+      else if (h.r === 'U') L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv6(h.from)}\n      Destination host unreachable.`);
+      else L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv6(h.from)}`);
     });
     L.push('', 'Trace complete.');
     return L.join('\n');

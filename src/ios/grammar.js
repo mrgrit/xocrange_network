@@ -33,7 +33,8 @@ function parsePattern(src) {
         const end = src.indexOf('>', pos);
         const body = src.slice(pos + 1, end);
         pos = end + 1;
-        const [name, type] = body.includes(':') ? body.split(':') : [body, 'WORD'];
+        const k = body.indexOf(':'); // split on the first ':' only (types like X:X::X contain more)
+        const [name, type] = k >= 0 ? [body.slice(0, k), body.slice(k + 1)] : [body, 'WORD'];
         const node = { t: 'p', name, type };
         const r = /^(\d+)-(\d+)$/.exec(type);
         if (r) { node.lo = Number(r[1]); node.hi = Number(r[2]); node.type = 'RANGE'; }

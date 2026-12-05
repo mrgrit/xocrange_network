@@ -1,6 +1,8 @@
 // Floating device windows: CLI for routers/switches; desktop (IP config),
 // command prompt and services for PCs/servers. Several can be open at once.
 import { openTerminal, parseIPv4, fmtIPv4 } from '../../src/index.js';
+import { parseIPv6, fmtIPv6 } from '../../src/util/ip.js';
+import { hostV6 } from '../../src/engine/l3v6.js';
 import { h, TYPE_LABEL } from './dom.js';
 import { createTerminal } from './terminal.js';
 
@@ -131,11 +133,40 @@ function ipPane(ed, dev) {
     rDhcp.checked = dhcp; rStatic.checked = !dhcp;
     ip.value = ipOrNull(H.ip); mask.value = H.ip != null ? maskOf(H.prefix) : ''; gw.value = ipOrNull(H.gateway); dns.value = ipOrNull(H.dns);
     lock(dhcp);
+    fill6();
     msg.className = 'ns-msg-line';
     msg.textContent = !dhcp ? '' : H.lease?.apipa ? 'DHCP 서버 응답 없음 — 자동 사설 주소(APIPA) 사용 중' : H.ip == null ? 'DHCP 주소 없음 (링크 확인)' : 'DHCP로 받은 주소입니다';
     dirty = false;
   }
   function lock(on) { for (const i of [ip, mask, gw, dns]) i.readOnly = on; }
+
+  // IPv6: off / static / auto (SLAAC)
+  const r6 = Object.fromEntries(['off', 'static', 'auto'].map((v) => [v, h('input', { type: 'radio', name: `ip6-${rStatic.name}`, value: v })]));
+  const ip6 = h('input', { placeholder: '2001:db8:1::10/64' });
+  const gw6 = h('input', { placeholder: 'fe80::1' });
+  const mode6 = () => Object.keys(r6).find((k) => r6[k].checked) || 'off';
+  function fill6() {
+    const m = H.ipv6Mode || 'off';
+    for (const k of Object.keys(r6)) r6[k].checked = k === m;
+    const cur = hostV6(dev);
+    if (m === 'static') { ip6.value = H.ipv6 != null ? `${fmtIPv6(H.ipv6)}/${H.ipv6Len ?? 64}` : ''; gw6.value = H.ipv6Gateway != null ? fmtIPv6(H.ipv6Gateway) : ''; }
+    else { ip6.value = cur.addr != null ? `${fmtIPv6(cur.addr)}/${cur.len}` : ''; gw6.value = cur.gw != null ? fmtIPv6(cur.gw) : ''; }
+    ip6.readOnly = gw6.readOnly = m !== 'static';
+  }
+  function apply6() {
+    const m = mode6();
+    if (m !== 'static') { Object.assign(H, { ipv6Mode: m }); return null; }
+    const mm = /^\s*([^/\s]+)(?:\/(\d{1,3}))?\s*$/.exec(ip6.value);
+    const a = mm ? parseIPv6(mm[1]) : null;
+    const len = mm?.[2] != null ? +mm[2] : 64;
+    if (ip6.value.trim() && (a == null || len > 128)) return 'IPv6 주소 형식이 올바르지 않습니다 (예: 2001:db8::10/64)';
+    const g = gw6.value.trim() ? parseIPv6(gw6.value) : null;
+    if (gw6.value.trim() && g == null) return 'IPv6 게이트웨이 형식이 올바르지 않습니다';
+    Object.assign(H, { ipv6Mode: 'static', ipv6: ip6.value.trim() ? a : null, ipv6Len: len, ipv6Gateway: g });
+    return null;
+  }
+  for (const k of Object.keys(r6)) r6[k].addEventListener('change', () => { dirty = true; ip6.readOnly = gw6.readOnly = k !== 'static'; });
+  for (const i of [ip6, gw6]) i.addEventListener('input', () => { dirty = true; });
 
   for (const i of [ip, mask, gw, dns]) i.addEventListener('input', () => { dirty = true; });
   rDhcp.addEventListener('change', () => { lock(true); dirty = true; });
@@ -143,6 +174,8 @@ function ipPane(ed, dev) {
 
   apply.addEventListener('click', () => {
     const err = (t) => { msg.className = 'ns-msg-line err'; msg.textContent = t; };
+    const e6 = apply6();
+    if (e6) return err(e6);
     if (rDhcp.checked) {
       Object.assign(H, { ipMode: 'dhcp', lease: null, released: false });
       ed.net.changed();
@@ -168,6 +201,8 @@ function ipPane(ed, dev) {
   const el = h('div', { class: 'ns-pane ns-form' },
     h('div', { class: 'ns-row' }, h('label', {}, rStatic, ' 고정 IP'), h('label', {}, rDhcp, ' DHCP')),
     field('IP 주소', ip), field('서브넷 마스크', mask), field('기본 게이트웨이', gw), field('DNS 서버', dns),
+    h('div', { class: 'ns-row' }, h('label', {}, r6.off, ' IPv6 끔'), h('label', {}, r6.static, ' IPv6 고정'), h('label', {}, r6.auto, ' IPv6 자동(SLAAC)')),
+    field('IPv6 주소/접두사', ip6), field('IPv6 게이트웨이', gw6),
     h('div', { class: 'ns-row' }, apply, msg));
   fill();
   // keep DHCP-acquired values live; don't clobber a half-edited static form

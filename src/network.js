@@ -4,8 +4,9 @@ import { Device, Link, DEVICE_TYPES, normalizeIfName, defaultPorts, shortIf } fr
 import { computePhysical, computeEtherChannel, buildL2Ports, computeDtp, computeVtp, computeStp, applyBpduGuard, computeSvi, floodFrom } from './engine/l2.js';
 import { computeL3, addrOf } from './engine/l3.js';
 import { computeTracks } from './engine/track.js';
+import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
-import { parseIPv4, fmtIPv4, hashStr } from './util/ip.js';
+import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 
 export class Network {
   constructor(opts = {}) {
@@ -145,6 +146,7 @@ export class Network {
     // IP SLA / track objects can change tracked static routes and FHRP priorities
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
     this.updateHosts();
+    computeL3v6(this); // IPv6: addressing, SLAAC, RIB6, OSPFv3, EIGRPv6
     this.flushTables();
     this.diffAndLog();
     this.pendingErr = false;
@@ -290,17 +292,20 @@ export class Network {
 }
 
 function ipStr(v) { return v == null ? null : fmtIPv4(v); }
+function v6Num(v) { return v == null || v === '' ? null : typeof v === 'bigint' ? v : parseIPv6(String(v).replace(/\/\d+$/, '')); }
 function ipNum(v) { return v == null || v === '' ? null : typeof v === 'number' ? v : parseIPv4(v); }
 
 export function hostToJSON(h) {
   const o = { ipMode: h.ipMode, ip: ipStr(h.ip), prefix: h.prefix, gateway: ipStr(h.gateway), dns: ipStr(h.dns) };
   if (h.ipMode === 'dhcp') { o.ip = null; o.gateway = null; o.dns = null; }
+  if (h.ipv6Mode && h.ipv6Mode !== 'off') Object.assign(o, { ipv6Mode: h.ipv6Mode, ipv6: h.ipv6Mode === 'static' && h.ipv6 != null ? fmtIPv6(h.ipv6) : null, ipv6Len: h.ipv6Len ?? 64, ipv6Gateway: h.ipv6Mode === 'static' && h.ipv6Gateway != null ? fmtIPv6(h.ipv6Gateway) : null });
   o.services = JSON.parse(JSON.stringify(h.services, (k, v) => (['start', 'gateway', 'dns', 'addr'].includes(k) && typeof v === 'number' ? fmtIPv4(v) : v)));
   return o;
 }
 
 export function hostFromJSON(o, type) {
   const h = { ipMode: o.ipMode || 'static', ip: ipNum(o.ip), prefix: o.prefix ?? 24, gateway: ipNum(o.gateway), dns: ipNum(o.dns), lease: null };
+  Object.assign(h, { ipv6Mode: o.ipv6Mode || 'off', ipv6: v6Num(o.ipv6), ipv6Len: o.ipv6Len ?? (Number(/\/(\d+)$/.exec(o.ipv6 || '')?.[1]) || 64), ipv6Gateway: v6Num(o.ipv6Gateway) });
   if (o.mask) { const m = parseIPv4(o.mask); if (m != null) { let p = 0; while (p < 32 && (m & (0x80000000 >>> p))) p++; h.prefix = p; } }
   if (o.services) {
     h.services = JSON.parse(JSON.stringify(o.services), (k, v) => (['start', 'gateway', 'dns'].includes(k) && typeof v === 'string' ? parseIPv4(v) : k === 'addr' && typeof v === 'string' && parseIPv4(v) != null ? parseIPv4(v) : v));

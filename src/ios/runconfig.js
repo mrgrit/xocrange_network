@@ -4,6 +4,7 @@ import { fmtAclEntry } from '../engine/acl.js';
 import { encodeType7 } from './secrets.js';
 import * as RR from './runconfig-routing.js';
 import { l2secGlobalLines, l2secIfaceLines } from './runconfig-l2sec.js'; // [l2sec]
+import { ifLines6, routerLines6, staticLines6, aclLines6 } from './runconfig6.js';
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -102,10 +103,7 @@ export function renderInterface(d, i) {
     if (a.keychain) L.push(` ip authentication key-chain eigrp ${as} ${a.keychain}`);
   }
   for (const s of i.summaries || []) L.push(` ip summary-address eigrp ${s.as} ${ip(s.net)} ${mask(s.len)}`);
-  if (i.ipv6Enabled) L.push(' ipv6 enable');
-  for (const a of i.ipv6) L.push(` ipv6 address ${a.linkLocal ? fmtIPv6(a.addr) + ' link-local' : `${fmtIPv6(a.cfgAddr ?? a.addr)}/${a.len}${a.eui64 ? ' eui-64' : ''}`}`);
-  if (i.ipv6Autoconfig) L.push(' ipv6 address autoconfig');
-  if (i.ospfv3) L.push(` ipv6 ospf ${i.ospfv3.pid} area ${i.ospfv3.area}`);
+  L.push(...ifLines6(i));
   if (i.standbyVersion === 2) L.push(' standby version 2');
   for (const [g, s] of Object.entries(i.standby)) {
     const gp = Number(g) === 0 ? '' : `${g} `;
@@ -274,11 +272,7 @@ export function runningConfig(net, d) {
     L.push(...RR.bgpTail(b));
     L.push('!');
   }
-  for (const [pid, p] of Object.entries(c.ospfv3)) {
-    L.push(`ipv6 router ospf ${pid}`);
-    if (p.routerId != null) L.push(` router-id ${ip(p.routerId)}`);
-    L.push(' log-adjacency-changes', '!');
-  }
+  L.push(...routerLines6(c));
   for (const r of c.nat.rules.filter((x) => x.kind === 'list')) void r;
   for (const [name, p] of Object.entries(c.nat.pools)) L.push(`ip nat pool ${name} ${ip(p.start)} ${ip(p.end)} netmask ${mask(p.prefix)}`);
   for (const r of c.nat.rules) {
@@ -289,7 +283,7 @@ export function runningConfig(net, d) {
   if (d.type === 'router' || d.type === 'l3switch') L.push('ip classless');
   if (c.defaultGateway != null) L.push(`ip default-gateway ${ip(c.defaultGateway)}`);
   for (const s of c.static) L.push(RR.staticLine(s));
-  for (const s of c.static6) L.push(`ipv6 route ${fmtIPv6(s.net)}/${s.len} ${[s.ifname, s.nh != null ? fmtIPv6(s.nh) : null].filter(Boolean).join(' ')}`);
+  L.push(...staticLines6(c));
   L.push('!');
   const names = Object.keys(c.acls);
   for (const n of names.filter((x) => !/^\d+$/.test(x))) {
@@ -302,7 +296,7 @@ export function runningConfig(net, d) {
     for (const e of a.entries) L.push(`access-list ${n} ${fmtAclEntry(a.type, { ...e, numberedStyle: true })}`);
   }
   L.push('!', ...RR.policyBlocks(d), ...RR.slaTrackBlocks(d));
-  for (const [n, a] of Object.entries(c.acls6)) { L.push(`ipv6 access-list ${n}`); for (const e of a.entries) L.push(` ${e.text}`); }
+  L.push(...aclLines6(c));
   L.push('!');
   for (const u of c.unknown) L.push(u);
   if (c.unknown.length) L.push('!');
