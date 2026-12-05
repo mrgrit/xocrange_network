@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetSim in xOC Range</title>
+<!--
+  Integration example: NetSim mounted in an xOC Range-style workspace with the JS API.
+  The host only defines its usual tokens (--blue, --ink, --muted, --line, --bg, --fc-*);
+  the simulator reads them, so it follows the host skin without its own colour settings.
+  Switch the theme with the button: workspace (light) / facility (dark).
+-->
+<link rel="stylesheet" href="../netsim.css">
+<style>
+  /* the xOC Range tokens the simulator reads (brand values) */
+  :root { --blue:#7350cf; --nav:#171329; --ink:#26223a; --muted:#726c86; --line:#e5e0ef; --bg:#f5f3fa;
+          --xoc-violet:#a88aee; --xoc-cyan:#4ce5e1; --xoc-magenta:#e16cbd; }
+  body.facility { --fc-bg:#110e1c; --fc-panel:#1b1529; --fc-panel2:#241c36; --fc-raise:#2c2241; --fc-ink:#efe9fa;
+          --fc-ink2:#cfc4e2; --fc-muted:#a397b8; --fc-line:#3a2d52; --fc-line2:#4d3c69; --fc-accent:#b79bff; --fc-accent2:#7350cf;
+          --fc-cyan:#4ce5e1; --fc-ok:#2fbf71; --fc-warn:#ffb020; --fc-crit:#ff4d6d; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { color: var(--ink); background: var(--bg); font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif; }
+  .side { position: fixed; inset: 0 auto 0 0; width: 218px; background: linear-gradient(175deg,#1c1530,#131324); border-right: 1px solid #3a2b50; color: #b9adc9; padding: 26px 15px; }
+  .side b { display: block; color: #f2ebff; font-size: 18px; padding: 0 12px 4px; letter-spacing: -.3px; }
+  .side small { display: block; color: #a291b4; font-size: 9px; letter-spacing: 2px; padding: 0 12px 26px; }
+  .side a { display: block; padding: 11px 13px; border-radius: 5px; color: #b9adc9; text-decoration: none; margin: 3px 0; font-weight: 500; }
+  .side a.on { background: #3a285a; color: #f2ebff; box-shadow: inset 3px 0 #4ce5e1; }
+  .main { margin-left: 218px; height: 100%; display: flex; flex-direction: column; }
+  .top { height: 62px; flex: none; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; font-size: 12px; color: #8390a2; }
+  .top strong { color: #526177; font-weight: 500; }
+  .top button { font: inherit; font-weight: 600; border: 1px solid #d6cde6; background: #fff; border-radius: 5px; padding: 7px 12px; cursor: pointer; color: #4a4460; }
+  .content { flex: 1; min-height: 0; padding: 22px 30px; display: flex; flex-direction: column; gap: 14px; }
+  .head h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.6px; }
+  .head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+  .eyebrow { font-size: 10px; letter-spacing: 1.7px; color: #a291b4; font-weight: 700; }
+  .frame { flex: 1; min-height: 420px; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: #fff; }
+  body.facility { background: #100e1b; color: #efe9fa; }
+  body.facility .top { background: #171323; border-color: #3a2c4c; color: #c9bedb; }
+  body.facility .top strong { color: #d8ccea; }
+  body.facility .top button { background: #241c36; border-color: #4d3c69; color: #cfc4e2; }
+  body.facility .head p { color: #a397b8; }
+  body.facility .frame { border-color: #3a2d52; }
+</style>
+</head>
+<body>
+<aside class="side">
+  <b>xOC Range</b><small>CYBER RANGE</small>
+  <a href="#">대시보드</a><a href="#">실습망</a><a class="on" href="#">네트워크 실습</a><a href="#">SIEM</a><a href="#">아카데미</a>
+</aside>
+<div class="main">
+  <header class="top"><span>실습망 <span style="color:#ccd4df">/</span> <strong>네트워크 실습</strong></span><button id="theme">시설 화면(어둡게)</button></header>
+  <section class="content">
+    <div class="head"><span class="eyebrow">NETWORK LAB</span><h1>네트워크 실습</h1><p>라우터·스위치 구성과 시험을 웹에서 진행합니다.</p></div>
+    <div class="frame" id="netsim"></div>
+  </section>
+</div>
+<script type="module">
+  import { mount } from '../ui/embed-api.js';
+  const lab = await fetch('../../labs/ccna-03-router-on-a-stick.json').then((r) => r.json()).catch(() => null);
+  const sim = mount(document.getElementById('netsim'), { lab, theme: 'light', assistant: false });
+  const btn = document.getElementById('theme');
+  btn.onclick = () => {
+    const dark = document.body.classList.toggle('facility');
+    sim.setTheme(dark ? 'dark' : 'light');
+    btn.textContent = dark ? '업무 화면(밝게)' : '시설 화면(어둡게)';
+  };
+  window.sim = sim;
+</script>
+</body>
+</html>

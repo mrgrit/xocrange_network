@@ -17,6 +17,7 @@
   try { lab = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { lab = null; }
   window.netsim = createEditor(document.getElementById('app'), {
     lab,
+    theme: new URLSearchParams(location.search).get('theme') || 'light',
     toolbar: true,
     assistant: true,
     onChange: (net) => { try { localStorage.setItem(KEY, JSON.stringify(net.toJSON())); } catch { /* quota / private mode */ } },

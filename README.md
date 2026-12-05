@@ -71,6 +71,14 @@ const term = openTerminal(net, 'PC1');   // start / prompt / input / help / comp
 
 호스트 화면이 어시스턴트를 쓰지 않으면(`assistant: false`) `web/ui/assistant.js`와 `src/agent/`를 싣지 않아도 된다(필요할 때만 불러온다). `createEditor(root, { toolbar: true, tools: [node, …] })`로 상단 막대에 호스트 화면의 단추를 넣을 수 있다. 랩의 `meta.notes`(과제 지문)는 화면의 "과제" 패널에 보이고, 편집기에서는 그 자리에서 고칠 수 있다.
 
+## 화면 테마 (xOC Range와 맞추기)
+
+화면은 xOC Range의 디자인 토큰을 따른다. 밝은 업무 화면(보라 주색, 청록 강조, Noto Sans KR 13px)이 기본이고, 어두운 시설·데이터센터 화면 톤도 있다.
+
+- 같은 페이지에 넣으면(`mount()`) 호스트의 `--blue`, `--ink`, `--muted`, `--line`, `--bg`, `--fc-*` 값을 그대로 읽는다. 따로 색을 설정할 필요가 없다.
+- 테마: `mount(el, { theme: 'light' | 'dark' | 'auto' })`, 전체 편집기·iframe은 `?theme=dark`, 실행 중 전환은 `sim.setTheme('dark')` 또는 `postMessage({ type: 'netsim:theme', theme: 'dark' })`.
+- 예시: `web/examples/xoc-embed.html` (xOC 사이드바·상단 바 안에 넣은 모습, 밝게/어둡게 전환)
+
 ## 랩 파일
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.

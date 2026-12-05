@@ -17,10 +17,10 @@ function ensureCss() {
   document.head.append(l);
 }
 
-export function mount(element, { lab = null, readonly = false, assistant = false, onChange } = {}) {
+export function mount(element, { lab = null, readonly = false, assistant = false, theme = 'light', onChange } = {}) {
   ensureCss();
-  const ed = createEditor(element, { lab, readonly, assistant, toolbar: false, onChange });
-  return { net: ed.net, load: ed.load, export: ed.export, destroy: ed.destroy };
+  const ed = createEditor(element, { lab, readonly, assistant, theme, toolbar: false, onChange });
+  return { net: ed.net, load: ed.load, export: ed.export, destroy: ed.destroy, setTheme: ed.setTheme };
 }
 
 // Boot inside embed.html (iframe mode).
@@ -45,6 +45,7 @@ export async function bootIframe(element = document.getElementById('app')) {
     lab,
     readonly: q.get('readonly') === '1',
     assistant: q.get('assistant') === '1',
+    theme: q.get('theme') || 'light',
     onChange: () => post({ type: 'netsim:change', lab: exportLab() }),
   });
   if (loadErr) console.warn('netsim: could not load lab', loadErr);
@@ -52,6 +53,7 @@ export async function bootIframe(element = document.getElementById('app')) {
   window.addEventListener('message', (e) => {
     const d = e.data;
     if (!d || typeof d.type !== 'string' || !d.type.startsWith('netsim:')) return;
+    if (d.type === 'netsim:theme') { api.setTheme(d.theme); return; } // host switched light/dark
     if (allowed !== '*' && e.origin !== allowed) return;
     const reply = (m) => post({ ...m, ...(d.id != null ? { id: d.id } : {}) }, e.source, e.origin);
     try {

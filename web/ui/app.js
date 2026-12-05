@@ -5,12 +5,13 @@ import { h, debounce, TYPE_LABEL } from './dom.js';
 import { iconSvg } from './icons.js';
 import { createCanvas } from './canvas.js';
 import { createWindows } from './windows.js';
+import { renderNotes } from './notes.js';
 
 const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server'];
 
 /**
  * @param {HTMLElement} root container (should have a height)
- * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, toolbar?:boolean, tools?:Node[], onChange?:(net)=>void}} opts
+ * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, theme?:'light'|'dark'|'auto', toolbar?:boolean, tools?:Node[], onChange?:(net)=>void}} opts
  *   tools: extra controls of the host page, placed in the top bar after "저장" (toolbar mode only)
  */
 export function createEditor(root, opts = {}) {
@@ -40,7 +41,9 @@ export function createEditor(root, opts = {}) {
     notesText, notesEdit);
   const notesTab = h('button', { type: 'button', class: 'ns-notes-tab', onclick: () => toggleNotes(true) }, '과제');
   const main = h('div', { class: 'ns-main' });
-  const el = h('div', { class: `nsim${readonly ? ' ro' : ''}`, tabindex: '-1' }, main);
+  // theme: 'light' (xOC workspace, default) | 'dark' (xOC facility views) | 'auto' (follow the OS)
+  const theme = ['light', 'dark', 'auto'].includes(opts.theme) ? opts.theme : 'light';
+  const el = h('div', { class: `nsim${readonly ? ' ro' : ''}`, tabindex: '-1', 'data-theme': theme }, main);
   root.replaceChildren(el);
 
   let popTimer = 0;
@@ -185,7 +188,11 @@ export function createEditor(root, opts = {}) {
     notesEditBtn.textContent = on ? '완료' : '편집';
     if (on) { notesEdit.value = net.meta.notes || ''; notesEdit.focus(); } else showNotes();
   }
-  function showNotes() { notesText.textContent = net.meta.notes || (readonly ? '' : '과제 내용이 없습니다. "편집"으로 적을 수 있습니다.'); notesText.classList.toggle('empty', !net.meta.notes); }
+  function showNotes() {
+    if (net.meta.notes) renderNotes(notesText, net.meta.notes);
+    else notesText.textContent = readonly ? '' : '과제 내용이 없습니다. "편집"으로 적을 수 있습니다.';
+    notesText.classList.toggle('empty', !net.meta.notes);
+  }
 
   function toggleAi(open, remember = true) {
     aiPanel.classList.toggle('closed', !open);
@@ -249,6 +256,7 @@ export function createEditor(root, opts = {}) {
 
   return {
     net, el, load,
+    setTheme(t) { if (['light', 'dark', 'auto'].includes(t)) el.dataset.theme = t; },
     export: exportLab,
     download,
     destroy() { cleanups.forEach((f) => f()); notify.cancel(); canvas.destroy(); wins.closeAll(); el.remove(); },
