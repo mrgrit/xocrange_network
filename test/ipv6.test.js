@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createNetwork, runCommands } from '../src/index.js';
+import { createNetwork, runCommands, pingIp } from '../src/index.js';
 import { ping6, traceroute6 } from '../src/engine/forward6.js';
 import { hostV6 } from '../src/engine/l3v6.js';
 import { parseIPv6, fmtIPv6, eui64 } from '../src/util/ip.js';
@@ -43,6 +43,10 @@ function build() {
   cfg(net, 'R2', `
     hostname R2
     ipv6 unicast-routing
+    interface lo0
+    ip address 2.2.2.2 255.255.255.255
+    ipv6 address 2001:db8:2::2/128
+    ipv6 ospf 1 area 0
     interface g0/0
     ip address 10.0.12.2 255.255.255.252
     ipv6 address 2001:db8:12::2/64
@@ -53,11 +57,7 @@ function build() {
     ipv6 enable
     ipv6 ospf 1 area 0
     clock rate 64000
-    no shutdown
-    interface lo0
-    ip address 2.2.2.2 255.255.255.255
-    ipv6 address 2001:db8:2::2/128
-    ipv6 ospf 1 area 0`);
+    no shutdown`);
   cfg(net, 'R3', `
     hostname R3
     ipv6 unicast-routing
@@ -121,6 +121,8 @@ test('dual-stack end-to-end ping, traceroute and PC prompt', () => {
   assert.match(out, /Trace complete\./);
   assert.match(out, /IPv6 Address\.+: 2001:DB8:1::10/);
   assert.match(out, /Default Gateway\.+: FE80::1/);
+  // pingIp (used by the grader) takes IPv6 targets too
+  assert.deepEqual(pingIp(net, 'PC3', '2001:db8:1::10'), ['!', '!', '!', '!']);
   // the IPv4 side still works next to it
   assert.match(runCommands(net, 'R1', ['ping 10.0.12.2']), /Success rate is (80|100) percent/);
   const rp = runCommands(net, 'R1', ['ping ipv6 2001:db8:2::2', 'ping 2001:DB8:2::2', 'traceroute 2001:db8:3::30']);

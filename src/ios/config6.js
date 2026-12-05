@@ -4,7 +4,7 @@
 import { parseIPv6, fmtIPv6, v6Network } from '../util/ip.js';
 import { normalizeIfName } from '../model.js';
 import { HELP } from './help.js';
-import { ospf6Proc, eigrp6Proc, isLinkLocal } from '../engine/l3v6.js';
+import { ospf6Proc, eigrp6Proc, isLinkLocal, clearOspf6 } from '../engine/l3v6.js';
 import { parseAcl6Entry, addAcl6Entry } from '../engine/acl6.js';
 import { ping6, traceroute6, ndCache } from '../engine/forward6.js';
 import * as S6 from './show6.js';
@@ -167,7 +167,7 @@ export function registerIpv6(G, { PROMPT, CONFIG_MODES } = {}) {
     const off = a.seq != null ? 2 : 0;
     const e = parseAcl6Entry([a.$kw.includes('permit') ? 'permit' : 'deny', ...a.rest.trim().split(/\s+/)]);
     if (e.error != null) return { invalidAt: off + Math.max(e.error, 1) };
-    const sig = (x) => `${x.action}|${fmtSig(x)}`;
+    const sig = (x) => (x.remark != null ? `remark|${x.remark}` : `${x.action}|${fmtSig(x)}`);
     if (neg) { acl.entries = acl.entries.filter((x) => (a.seq != null ? x.seq !== a.seq : sig(x) !== sig(e))); return; }
     if (a.seq == null && acl.entries.some((x) => sig(x) === sig(e))) return;
     addAcl6Entry(acl, e, a.seq);
@@ -202,7 +202,7 @@ export function registerIpv6(G, { PROMPT, CONFIG_MODES } = {}) {
     }
   }
   G.add(['exec'], 'clear ipv6 neighbors', (s) => { ndCache(s.dev).clear(); });
-  G.add(['exec'], 'clear ipv6 ospf [<pid:1-65535>] process', (s) => { s.net.changed(); });
+  G.add(['exec'], 'clear ipv6 ospf [<pid:1-65535>] process', (s) => { clearOspf6(s.dev); s.net.changed(); });
 
   // ---------------- show ----------------
   const sh = (pat, fn) => G.add(EXEC, `show ${pat}`, (s, a) => fn(s, a) ?? '% Invalid input detected');

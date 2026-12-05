@@ -31,11 +31,12 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - 장비: 라우터(Gi0/0-2, Se0/1/0-1), L2 스위치·L3 스위치(Fa0/1-24, Gi0/1-2), PC, 서버(HTTP·DNS·DHCP)
 - L2: VLAN, access/trunk, DTP, native VLAN, allowed VLAN, VTP(server/client/transparent, 암호, 리비전), PVST+/Rapid-PVST(루트·포트 역할·비용·우선순위), PortFast, BPDU Guard, EtherChannel(LACP·PAgP·on), 포트 보안(maximum·sticky·violation), CDP, MAC 테이블
 - L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅 경로, OSPF(다중 영역, stub/totally stubby, area range, 인증, DR/BDR, passive, 재분배, default-information), EIGRP(메트릭, 인증, passive, 재분배), RIPv1/v2, eBGP/iBGP 기초, HSRP(우선순위·preempt·track), GRE 터널, PPP(CHAP·PAP)
+- IPv6: 링크 로컬(EUI-64·수동), 전역 주소(고정·eui-64), SLAAC(PC·라우터 `ipv6 address autoconfig [default]`), RA 억제, ND 캐시, 정적 경로(링크 로컬 다음 홉·AD·`::/0`), OSPFv3(router-id 자동 선택, 다중 영역 O/OI, DR/BDR, passive, default-information·재분배 OE1/OE2), EIGRP for IPv6, IPv6 ACL(`ipv6 traffic-filter`, 적중 수), `ping`/`traceroute` IPv6, PC `ipv6config`
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
-아직 없는 것: IPv6 패킷 전달(주소·경로 설정과 `show`만 됨), OSPFv3 경로 계산, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+아직 없는 것: IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
 
 ## 임베드
 

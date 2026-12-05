@@ -57,7 +57,7 @@ function learnMacs(net, path, mac) {
 }
 
 // neighbor discovery for nh on d's egress interface
-function resolveNd(net, d, iface, nh) {
+function resolveNd(net, d, iface, nh, src) {
   if (iface.kind === 'serial') {
     const p = iface.rt.peer;
     if (!p) return null;
@@ -78,8 +78,9 @@ function resolveNd(net, d, iface, nh) {
   if (back) learnMacs(net, back.path, tmac);
   nd.set(key, { ip: nh, mac: tmac, ifname: iface.name, dev: target.dev.id, peerIf: target.iface.name, router: !target.dev.isHost && routingV6(target.dev) });
   // the solicitation carries our link-local address: the target caches it too
-  const myLl = v6LinkLocal(d, iface);
-  if (myLl != null) ndCache(target.dev).set(`${target.iface.name}|${myLl}`, { ip: myLl, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name, router: !d.isHost && routingV6(d) });
+  // (and the source address when it is one of ours on this link)
+  const mine = [v6LinkLocal(d, iface), v6Addrs(d, iface).some((a) => a.addr === src) ? src : null];
+  for (const a of mine) if (a != null) ndCache(target.dev).set(`${target.iface.name}|${a}`, { ip: a, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name, router: !d.isHost && routingV6(d) });
   return { dev: target.dev, iface: target.iface, path: target.path, miss };
 }
 
@@ -110,7 +111,7 @@ export function sendPacket6(net, origin, pkt, opt = {}) {
       const acl = getAcl6(dev, eg.iface.ipv6TrafficOut);
       if (acl && acl6Match(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, pkt: p };
     }
-    const l2 = resolveNd(net, dev, eg.iface, eg.nh);
+    const l2 = resolveNd(net, dev, eg.iface, eg.nh, p.src);
     if (!l2) return { ...res, fail: 'nd', at: dev, pkt: p, origin: isOrigin };
     res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
     if (l2.miss && !dev.isHost && !opt.ignoreNdMiss) return { ...res, fail: 'nd-pending', at: dev, pkt: p };

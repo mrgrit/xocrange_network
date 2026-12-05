@@ -5,6 +5,8 @@ import { HostSession } from './host/hostcli.js';
 import { ping, traceroute, tcpConnect } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, prefixToMask, maskToPrefix } from './util/ip.js';
 import { DEVICE_TYPES, shortIf } from './model.js';
+import { ping6, traceroute6 } from './engine/forward6.js';
+import { parseIPv6, fmtIPv6 } from './util/ip.js';
 
 export function createNetwork(json, opts) {
   const net = new Network(opts);
@@ -38,10 +40,13 @@ export function runCommands(net, deviceId, commands, { privileged = true } = {})
 
 export function pingIp(net, from, ip, count = 4) {
   const d = net.devices.get(from);
+  const v6 = typeof ip === 'bigint' ? ip : typeof ip === 'string' && parseIPv4(ip) == null ? parseIPv6(ip) : null;
+  if (v6 != null) return ping6(net, d, v6, { count, ignoreNdMiss: true }).map((r) => r.r); // IPv6 target
   const res = ping(net, d, typeof ip === 'string' ? parseIPv4(ip) : ip, { count, ignoreArpMiss: true });
   return res.map((r) => r.r);
 }
 
+export { ping6, traceroute6, parseIPv6, fmtIPv6 };
 export {
   Network, CliSession, HostSession, applyConfig, runningConfig, ping, traceroute, tcpConnect, parseIPv4, fmtIPv4, prefixToMask, maskToPrefix, shortIf, DEVICE_TYPES, G as grammar,
 };

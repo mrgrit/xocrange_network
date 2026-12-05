@@ -238,6 +238,18 @@ function dijkstra(edgesOf, src) {
 const mergeHops = (dst, hops) => { for (const h of hops) if (!dst.some((x) => x.ip === h.ip && x.ifname === h.ifname)) dst.push(h); };
 
 // ---------- OSPFv3 ----------
+// An automatically chosen router-id sticks until the process is cleared (as with OSPFv2).
+const autoRid = new WeakMap();
+function stickyRid(p, d) {
+  if (autoRid.has(p)) return autoRid.get(p);
+  const rid = v4RouterId(d);
+  if (rid != null) autoRid.set(p, rid);
+  return rid;
+}
+export function clearOspf6(d) {
+  for (const p of Object.values(d.cfg.ospfv3 || {})) autoRid.delete(p);
+}
+
 export function ospf6Proc(p) {
   if (!p.passive) p.passive = new Set();
   if (!p.noPassive) p.noPassive = new Set();
@@ -286,7 +298,7 @@ function computeOspf6(net, prevRibs, warn) {
       const base = { key: `${d.id}#${pid}`, d, pid, p, ois, rid: null, active: false };
       if (!routingV6(d)) { base.reason = 'IPv6 routing not enabled'; all.push(base); continue; }
       if (p.shutdown) { base.reason = 'shutdown'; all.push(base); continue; }
-      base.rid = p.routerId ?? v4RouterId(d);
+      base.rid = p.routerId ?? stickyRid(p, d);
       if (base.rid == null) { base.reason = 'no router-id'; warn(d, `ospf6|${pid}`, `%OSPFv3-4-NORTRID: Process ${pid} could not pick a router-id, please configure manually`); all.push(base); continue; }
       base.active = true;
       for (const o of ois) o.s = base;
