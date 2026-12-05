@@ -1,4 +1,6 @@
 // Layer 1/2: link state, EtherChannel, DTP, VTP, per-VLAN spanning tree, frame flooding.
+import { recoverErrdisabled, protectedBlock } from './l2sec.js'; // [l2sec]
+import { computeMst, mstSwitches } from './mst.js'; // [l2sec] MST
 
 export const isSwitching = (d) => d.type === 'switch' || d.type === 'l3switch';
 
@@ -13,6 +15,7 @@ export function vlanExists(d, v) {
 
 // ---------- physical ----------
 export function computePhysical(net) {
+  recoverErrdisabled(net); // [l2sec] errdisable recovery timers
   for (const d of net.devices.values()) {
     for (const i of d.cfg.interfaces.values()) {
       i.rt = { status: 'down', proto: 'down', stp: {}, bundled: false };
@@ -289,8 +292,9 @@ export function computeStp(net) {
   const vlans = new Set();
   for (const d of net.devices.values()) if (isSwitching(d)) for (const k of d.cfg.vlans.keys()) if (k < 1002 || k > 1005) vlans.add(k);
   for (const d of net.devices.values()) d.rt.stp = {};
+  const mstSet = mstSwitches(net); // [l2sec] MST switches are solved per instance in mst.js
   for (const v of vlans) {
-    const part = [...net.devices.values()].filter((d) => isSwitching(d) && vlanExists(d, v) && !d.cfg.stp.disabled.has(v));
+    const part = [...net.devices.values()].filter((d) => isSwitching(d) && !mstSet.has(d) && vlanExists(d, v) && !d.cfg.stp.disabled.has(v));
     const partSet = new Set(part);
     const bid = (d) => ({ prio: bridgePriority(d, v), mac: d.baseMac });
     // edges
@@ -366,6 +370,7 @@ export function computeStp(net) {
       }
     }
   }
+  if (mstSet.size) computeMst(net, mstSet, vlans); // [l2sec]
   // ports of switches with STP disabled for a VLAN forward everything
   for (const d of net.devices.values()) {
     for (const p of d.rt.l2 || []) {
@@ -496,6 +501,7 @@ function inside(net, d, v, ingress, out, ctx, path) {
   ctx.seen.add(key);
   for (const p of d.rt.l2) {
     if (p.name === ingress) continue;
+    if (protectedBlock(d, ingress, p)) continue; // [l2sec] switchport protected
     if (!carries(d, p, v)) continue;
     if (p.cfg.rt.stp[v]?.state === 'BLK') continue;
     const tag = p.op === 'trunk' && v !== p.native ? v : null;
