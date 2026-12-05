@@ -5,6 +5,7 @@ import { parseIPv6, fmtIPv6 } from '../../src/util/ip.js';
 import { hostV6 } from '../../src/engine/l3v6.js';
 import { h, TYPE_LABEL } from './dom.js';
 import { createTerminal } from './terminal.js';
+import { severityOf } from '../../src/engine/services.js';
 
 const maskOf = (p) => fmtIPv4(p ? (0xffffffff << (32 - p)) >>> 0 : 0);
 // Accepts "255.255.255.0", "/24" or "24"; returns the prefix length or null.
@@ -46,7 +47,7 @@ export function createWindows(ed) {
       front() { el.style.zIndex = ++z; },
       close() { wins.delete(dev); el.remove(); },
       setTitle() { title.textContent = `${dev.hostname} · ${TYPE_LABEL[dev.type]}`; },
-      log(msg) { if (term && !dev.isHost) term.log(msg); },
+      log(msg) { if (term && !dev.isHost && consoleShows(dev, msg)) term.log(msg); },
       refresh() { panes.forEach((p) => p.refresh?.()); },
     };
 
@@ -70,7 +71,7 @@ export function createWindows(ed) {
     if (dev.isHost) {
       addPane('데스크톱', ipPane(ed, dev));
       addPane('명령 프롬프트', makeTerm());
-      if (dev.type === 'server') addPane('서비스', servicesPane(ed, dev));
+      if (dev.type === 'server') { addPane('서비스', servicesPane(ed, dev)); addPane('AAA', aaaPane(ed, dev)); addPane('Syslog', syslogPane(ed, dev)); }
     } else {
       const p = makeTerm();
       term = p.t;
@@ -229,6 +230,7 @@ function servicesPane(ed, dev) {
     S.dns ||= { enabled: false, records: [] };
     S.dhcp ||= { enabled: false, pools: [] };
     S.http ||= { enabled: false };
+    S.ntp ||= { enabled: false };
     err.textContent = '';
     // DNS add row
     const rn = h('input', { placeholder: 'www.example.com' });
@@ -253,8 +255,20 @@ function servicesPane(ed, dev) {
       changed();
     };
 
+    // NTP: optional MD5 key that clients using "ntp authenticate" must match
+    const nk = h('input', { value: S.ntp.keyId ?? '', placeholder: '키 번호', size: 5 });
+    const nv = h('input', { value: S.ntp.key ?? '', placeholder: 'MD5 키', size: 12 });
+    const saveNtp = () => {
+      const id = nk.value.trim();
+      if (id && !/^\d+$/.test(id)) { err.textContent = 'NTP 키 번호는 숫자입니다'; return; }
+      S.ntp.keyId = id ? +id : null; S.ntp.key = nv.value.trim() || null;
+      changed();
+    };
+
     el.replaceChildren(
       h('h4', {}, 'HTTP'), toggle(S.http, '웹 서버 사용'),
+      h('h4', {}, 'NTP'), toggle(S.ntp, 'NTP 서버 사용 (stratum 1)'),
+      h('div', { class: 'ns-row' }, h('span', { class: 'ns-msg-line' }, '인증 키(선택)'), nk, nv, h('button', { type: 'button', class: 'ns-mini', onclick: saveNtp }, '저장')),
       h('h4', {}, 'DNS'), toggle(S.dns, 'DNS 서버 사용'),
       table(['이름', '유형', '주소'],
         S.dns.records.map((r, i) => h('tr', {}, h('td', {}, r.name), h('td', {}, r.type), h('td', {}, typeof r.addr === 'number' ? fmtIPv4(r.addr) : r.addr), h('td', {}, del(S.dns.records, i)))),
@@ -267,4 +281,98 @@ function servicesPane(ed, dev) {
   }
   draw();
   return { el };
+}
+
+// console shows a message unless "logging console <level>" filters it out
+function consoleShows(dev, msg) {
+  const lv = dev.cfg.mgmt?.logging.console;
+  if (lv == null) return true;
+  return lv !== false && severityOf(msg) <= lv;
+}
+
+// small shared pieces for the AAA / Syslog panes
+function onOff(obj, label, changed) {
+  return h('label', { class: 'ns-switch' },
+    h('input', { type: 'checkbox', checked: !!obj.enabled, onchange: (e) => { obj.enabled = e.target.checked; changed(); } }), ` ${label}`);
+}
+function grid(head, rows, addRow) {
+  return h('div', { class: 'ns-scroll-x' }, h('table', { class: 'ns-table' },
+    h('thead', {}, h('tr', {}, head.map((x) => h('th', {}, x)), h('th', {}))),
+    h('tbody', {}, rows, addRow)));
+}
+const miniBtn = (label, onclick) => h('button', { type: 'button', class: 'ns-mini', onclick }, label);
+
+// ---------- server AAA (RADIUS / TACACS+) ----------
+function aaaPane(ed, dev) {
+  const el = h('div', { class: 'ns-pane ns-form' });
+  const err = h('div', { class: 'ns-msg-line err' });
+  const PROTO = { radius: 'RADIUS', tacacs: 'TACACS+' };
+  function draw() {
+    const S = dev.host.services;
+    S.aaa ||= { enabled: false, clients: [], users: [] };
+    const A = S.aaa;
+    A.clients ||= []; A.users ||= [];
+    const changed = () => { ed.net.changed(); draw(); };
+    err.textContent = '';
+    const cn = h('input', { placeholder: 'R1', size: 8 });
+    const ci = h('input', { placeholder: '10.0.0.1', size: 12 });
+    const ck = h('input', { placeholder: '공유 키', size: 10 });
+    const ct = h('select', {}, Object.entries(PROTO).map(([v, t]) => h('option', { value: v }, t)));
+    const addClient = () => {
+      const ip = parseIPv4(ci.value);
+      if (ip == null || !ck.value.trim()) { err.textContent = '클라이언트: IP와 공유 키를 입력하세요'; return; }
+      A.clients = A.clients.filter((c) => !(c.ip === fmtIPv4(ip) && c.proto === ct.value));
+      A.clients.push({ name: cn.value.trim(), ip: fmtIPv4(ip), key: ck.value.trim(), proto: ct.value });
+      changed();
+    };
+    const un = h('input', { placeholder: '사용자', size: 10 });
+    const up = h('input', { placeholder: '암호', size: 10 });
+    const ul = h('input', { placeholder: '1-15', size: 4 });
+    const addUser = () => {
+      const lvl = ul.value.trim();
+      if (!un.value.trim() || !up.value || (lvl && !(+lvl >= 0 && +lvl <= 15))) { err.textContent = '사용자: 이름·암호(권한은 0-15)를 확인하세요'; return; }
+      A.users = A.users.filter((u) => u.username !== un.value.trim());
+      A.users.push({ username: un.value.trim(), password: up.value, privilege: lvl ? +lvl : null });
+      changed();
+    };
+    const del = (arr, i) => miniBtn('삭제', () => { arr.splice(i, 1); changed(); });
+    el.replaceChildren(
+      h('h4', {}, 'AAA'), onOff(A, 'AAA 서버 사용', changed),
+      h('h4', {}, '클라이언트 (라우터·스위치)'),
+      grid(['이름', 'IP', '키', '프로토콜'],
+        A.clients.map((c, i) => h('tr', {}, h('td', {}, c.name || ''), h('td', {}, c.ip), h('td', {}, c.key), h('td', {}, PROTO[c.proto] || c.proto), h('td', {}, del(A.clients, i)))),
+        h('tr', {}, h('td', {}, cn), h('td', {}, ci), h('td', {}, ck), h('td', {}, ct), h('td', {}, miniBtn('추가', addClient)))),
+      h('h4', {}, '사용자'),
+      grid(['이름', '암호', '권한'],
+        A.users.map((u, i) => h('tr', {}, h('td', {}, u.username), h('td', {}, '•'.repeat(Math.min(8, String(u.password).length))), h('td', {}, u.privilege ?? ''), h('td', {}, del(A.users, i)))),
+        h('tr', {}, h('td', {}, un), h('td', {}, up), h('td', {}, ul), h('td', {}, miniBtn('추가', addUser)))),
+      err);
+  }
+  draw();
+  return { el };
+}
+
+// ---------- server Syslog (received messages) ----------
+function syslogPane(ed, dev) {
+  const el = h('div', { class: 'ns-pane ns-form' });
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const at = (t) => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+  let shown = -1;
+  function draw(force) {
+    const S = dev.host.services;
+    S.syslog ||= { enabled: false };
+    const box = dev.rt.syslog || [];
+    if (!force && shown === box.length && el.firstChild) return;
+    shown = box.length;
+    const changed = () => { ed.net.changed(); draw(true); };
+    el.replaceChildren(
+      h('h4', {}, 'Syslog'),
+      h('div', { class: 'ns-row' }, onOff(S.syslog, 'Syslog 서버 사용 (UDP 514)', changed),
+        miniBtn('비우기', () => { dev.rt.syslog = []; draw(true); })),
+      box.length
+        ? grid(['시각', '보낸 곳', '장비', '메시지'], box.slice().reverse().map((e) => h('tr', {}, h('td', {}, at(e.t)), h('td', {}, e.from), h('td', {}, e.host), h('td', {}, e.msg), h('td', {}))))
+        : h('div', { class: 'ns-msg-line' }, '받은 로그가 없습니다'));
+  }
+  draw(true);
+  return { el, refresh: () => draw(false) };
 }

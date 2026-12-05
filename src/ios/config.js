@@ -324,7 +324,8 @@ export function registerConfig(G) {
     if (!s.dev.cfg.keychains[a.n]) s.dev.cfg.keychains[a.n] = { keys: {} };
     s.setMode('keychain', { keychain: a.n });
   });
-  G.add(C, ['logging <x:LINE>', 'ntp <x:LINE>', 'snmp-server <x:LINE>', 'clock timezone <x:LINE>', 'errdisable <x:LINE>', 'mac address-table <x:LINE>', 'license <x:LINE>', 'aaa <x:LINE>', 'login <x:LINE>', 'archive', 'boot <x:LINE>', 'security <x:LINE>'], (s, a, neg, raw) => {
+  // logging, ntp, snmp-server, aaa, clock timezone: real handlers in config-mgmt.js
+  G.add(C, ['errdisable <x:LINE>', 'mac address-table <x:LINE>', 'license <x:LINE>', 'login <x:LINE>', 'archive', 'boot <x:LINE>', 'security <x:LINE>'], (s, a, neg, raw) => {
     const line = raw.trim();
     const c = s.dev.cfg;
     const base = line.replace(/^no\s+/, '');
@@ -560,7 +561,7 @@ export function registerConfig(G) {
   G.add('line', 'access-class <n:WORD> (in|out)', (s, a, neg) => { for (const l of lines(s)) l.accessClass = neg ? null : a.n; });
   G.add('line', 'exec-timeout <m:0-35791> [<sec:0-2147483>]', (s, a, neg) => { for (const l of lines(s)) l.execTimeout = neg ? null : `${a.m} ${a.sec ?? 0}`; });
   G.add('line', 'logging synchronous', (s, a, neg) => { for (const l of lines(s)) l.loggingSync = !neg; });
-  G.add('line', ['privilege level <p:0-15>', 'history size <n:0-256>', 'length <n:0-512>'], () => {});
+  G.add('line', ['history size <n:0-256>', 'length <n:0-512>'], () => {}); // privilege level: config-mgmt.js
 
   // ---------------- routing ----------------
   const proc = sameRoutingProc;

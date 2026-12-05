@@ -2,6 +2,7 @@
 import { fmtIPv4, parseIPv4, prefixToMask, fmtIPv6, linkLocal, macWindows } from '../util/ip.js';
 import { ping, traceroute, tcpConnect, dnsResolve, hostIface } from '../engine/forward.js';
 import { CliSession } from '../ios/cli.js';
+import { aaaCheck } from '../ios/config-mgmt.js';
 import { checkSecret } from '../ios/secrets.js';
 import { parseIPv6 } from '../util/ip.js';
 import { hostV6 } from '../engine/l3v6.js';
@@ -240,7 +241,7 @@ export class HostSession {
     const conn = tcpConnect(this.net, this.dev, r.ip, 23);
     if (!conn.ok) return `Trying ${ipStr} ...\n% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     if (conn.dev.isHost) return `Trying ${ipStr} ...Open\n\n[Connection to ${ipStr} closed by foreign host]`;
-    const s = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line });
+    const s = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line, fromIp: conn.srcIp });
     s.peerLabel = ipStr;
     const banner = s.start();
     if (s.closed) return `Trying ${ipStr} ...Open${banner}\n\n[Connection to ${ipStr} closed by foreign host]`;
@@ -260,15 +261,16 @@ export class HostSession {
     const conn = tcpConnect(this.net, this.dev, r.ip, 22);
     if (!conn.ok) return `% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     // reuse the router-side ssh logic through a proxy session
-    const proxy = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line });
+    const proxy = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line, fromIp: conn.srcIp });
     proxy.peerLabel = ipStr;
     const target2 = conn.dev;
     let tries = 0;
     const ask = () => {
       proxy.pending = { kind: 'secret', prompt: 'Password: ', cb: (p) => {
+        const A = aaaCheck(proxy, user, p); // AAA when "aaa new-model" is on, else null
         const u = target2.cfg.users[user];
-        const ok = u && (u.password === p || (u.hash && checkSecret(u.hash, p)));
-        if (ok) { proxy.username = user; if (u.privilege === 15) proxy.mode = 'exec'; return target2.cfg.banner ?? ''; }
+        const ok = A ? A.ok : u && (u.password === p || (u.hash && checkSecret(u.hash, p)));
+        if (ok) { proxy.username = user; if (!A && u.privilege === 15) proxy.mode = 'exec'; return target2.cfg.banner ?? ''; }
         if (++tries >= 3) { proxy.closed = true; return '% Authentication failed.'; }
         ask();
         return '% Authentication failed.\n';

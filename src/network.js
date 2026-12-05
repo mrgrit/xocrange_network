@@ -7,6 +7,7 @@ import { computeTracks } from './engine/track.js';
 import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
+import { onDeviceLog } from './engine/services.js';
 
 export class Network {
   constructor(opts = {}) {
@@ -30,9 +31,11 @@ export class Network {
   emit(type, data) { for (const fn of this.listeners) { try { fn({ type, ...data }); } catch (e) { /* listener errors are ignored */ } } }
 
   log(dev, msg) {
-    dev.rt.logs.push({ t: Date.now(), msg });
+    const e = { t: Date.now(), msg };
+    dev.rt.logs.push(e);
     if (dev.rt.logs.length > 200) dev.rt.logs.shift();
-    if (!this.quiet) this.emit('log', { device: dev.id, msg });
+    onDeviceLog(this, dev, e); // mgmt plane: timestamps + syslog delivery (engine/services.js)
+    if (!this.quiet) this.emit('log', { device: dev.id, msg: e.text || msg });
   }
 
   // ---- devices & links ----

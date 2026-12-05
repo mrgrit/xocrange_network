@@ -6,6 +6,7 @@ import * as SR from './show-routing.js';
 import { normalizeIfName } from '../model.js';
 import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
 import { registerIpv6 } from './config6.js';
+import { registerMgmt, aaaStart, aaaCheck, applyLinePriv, trackVty } from './config-mgmt.js';
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -26,6 +27,7 @@ const PROMPT = {
   'router-ospf': '(config-router)#', 'router-eigrp': '(config-router)#', 'router-rip': '(config-router)#', 'router-bgp': '(config-router)#', 'router-ospfv3': '(config-rtr)#',
   vlan: '(config-vlan)#', 'std-nacl': '(config-std-nacl)#', 'ext-nacl': '(config-ext-nacl)#', 'ipv6-acl': '(config-ipv6-acl)#', dhcp: '(dhcp-config)#', keychain: '(config-keychain)#', 'keychain-key': '(config-keychain-key)#',
 };
+Object.assign(PROMPT, registerMgmt(G)); // mgmt-plane commands and their submodes (config-mgmt.js)
 
 Object.assign(PROMPT, ROUTING_PROMPTS);
 // a getter so modes registered later (other modules) are included
@@ -168,6 +170,8 @@ export class CliSession {
     this.closed = false;
     this.secret = false;
     this.username = opts.username || null;
+    this.fromIp = opts.fromIp ?? null;
+    if (this.via === 'vty') trackVty(this); // for "show users"
   }
 
   // text shown when the console is opened
@@ -175,6 +179,8 @@ export class CliSession {
     const c = this.dev.cfg;
     const out = [];
     if (c.banner != null) out.push(c.banner);
+    const aaa = aaaStart(this); // AAA login when "aaa new-model" is on, else null (config-mgmt.js)
+    if (aaa) return [...out, ...aaa].join('\n');
     const login = this.via === 'console' ? c.lines.con.login : this.line?.login;
     if (login === 'line' || login === 'local') {
       if (login === 'line' && !(this.via === 'console' ? c.lines.con.password : this.line.password)) {
@@ -184,6 +190,7 @@ export class CliSession {
         this.beginLogin(login);
       }
     }
+    if (!this.pending) applyLinePriv(this); // line "privilege level"
     return out.join('\n');
   }
 
@@ -201,7 +208,7 @@ export class CliSession {
           this.pending = { kind: 'secret', prompt: 'Password: ', cb: (p) => {
             const user = this.dev.cfg.users[u];
             const ok = user && (user.hash ? checkSecret(user.hash, p) || user.password === p : user.password === p);
-            if (ok) { this.username = u; if (user.privilege === 15) this.mode = 'exec'; return ''; }
+            if (ok) { this.username = u; if (user.privilege === 15) this.mode = 'exec'; else if (user.privilege == null) applyLinePriv(this); return ''; }
             const f = fail();
             if (f) return f;
             askUser();
@@ -214,7 +221,7 @@ export class CliSession {
     } else {
       const ask = () => {
         this.pending = { kind: 'secret', prompt: 'Password: ', cb: (p) => {
-          if (pwMatch(lineCfg.password, p)) return '';
+          if (pwMatch(lineCfg.password, p)) { applyLinePriv(this); return ''; }
           const f = fail();
           if (f) return f;
           ask();
@@ -308,6 +315,7 @@ export class CliSession {
       if (this.mode === 'config') this.setMode('exec');
       else if (this.mode === 'keychain-key') this.setMode('keychain', { keychain: this.ctx.keychain });
       else if (MODE_PARENTS[this.mode]) this.setMode(MODE_PARENTS[this.mode], this.ctx);
+      else if (this.ctx.parent) this.setMode(this.ctx.parent.mode, this.ctx.parent.ctx); // nested submodes (e.g. policy-map class)
       else this.setMode('config');
       return '';
     }
@@ -457,7 +465,7 @@ export class CliSession {
 
   openRemote(target, ipStr, conn, opts) {
     const line = conn.svc.line;
-    const r = new CliSession(this.net, target, { via: 'vty', line, parent: this, username: opts.username });
+    const r = new CliSession(this.net, target, { via: 'vty', line, parent: this, username: opts.username, fromIp: conn.srcIp });
     r.peerLabel = ipStr;
     return r;
   }
@@ -487,9 +495,10 @@ export class CliSession {
     let tries = 0;
     const ask = () => {
       remote.pending = { kind: 'secret', prompt: 'Password: ', cb: (p) => {
+        const A = aaaCheck(remote, user, p); // AAA when "aaa new-model" is on, else null (config-mgmt.js)
         const u = target.cfg.users[user];
-        const ok = u && (u.hash ? checkSecret(u.hash, p) || u.password === p : u.password === p);
-        if (ok) { remote.username = user; if (u.privilege === 15) remote.mode = 'exec'; return target.cfg.banner ?? ''; }
+        const ok = A ? A.ok : u && (u.hash ? checkSecret(u.hash, p) || u.password === p : u.password === p);
+        if (ok) { remote.username = user; if (!A && u.privilege === 15) remote.mode = 'exec'; return target.cfg.banner ?? ''; }
         if (++tries >= 3) { remote.closed = true; return '% Authentication failed.'; }
         ask();
         return '% Authentication failed.\n';
@@ -534,7 +543,7 @@ export function applyConfig(net, d, text) {
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.replace(/\s+$/, '');
       if (s.pending?.kind === 'banner') { s.input(line); continue; }
-      if (!line.trim() || /^\s*!/.test(line) || /^(version|end|Building configuration|Current configuration|no service timestamps|service timestamps)/.test(line.trim())) continue;
+      if (!line.trim() || /^\s*!/.test(line) || /^(version|end|Building configuration|Current configuration)/.test(line.trim())) continue;
       if (/^banner\s+\w+\s+\^C/.test(line.trim())) {
         const m = /^banner\s+\w+\s+\^C([\s\S]*?)(\^C)?$/.exec(line.trim());
         if (m[2]) { d.cfg.banner = m[1]; continue; }
