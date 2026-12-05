@@ -1,0 +1,25 @@
+{
+ "config": {
+  "SW1": "hostname SW1\n    vtp mode server\n    vtp domain SKILLS\n    vtp password skills\n    vlan 10\n    name SALES\n    vlan 20\n    name ENG\n    vlan 99\n    name MGMT\n    interface range fa0/1 - 10\n    switchport mode access\n    switchport access vlan 10\n    interface range fa0/11 - 19\n    switchport mode access\n    switchport access vlan 20\n    interface range fa0/1 - 19\n    switchport port-security\n    switchport port-security maximum 2\n    switchport port-security mac-address sticky\n    interface fa0/20\n    switchport mode access\n    switchport access vlan 99\n    interface range fa0/23 - 24\n    channel-group 1 mode active\n    interface port-channel 1\n    switchport mode trunk\n    interface g0/1\n    switchport mode trunk",
+  "SW2": "hostname SW2\n    vtp mode client\n    vtp domain SKILLS\n    vtp password skills\n    interface range fa0/1 - 10\n    switchport mode access\n    switchport access vlan 10\n    interface range fa0/11 - 19\n    switchport mode access\n    switchport access vlan 20\n    interface range fa0/23 - 24\n    channel-group 1 mode active\n    interface port-channel 1\n    switchport mode trunk\n    interface g0/1\n    switchport mode trunk",
+  "MLS1": "hostname MLS1\n    ip routing\n    vtp mode transparent\n    vlan 10\n    vlan 20\n    vlan 99\n    spanning-tree vlan 1,10,20,99 root primary\n    interface range fa0/1 - 2\n    switchport trunk encapsulation dot1q\n    switchport mode trunk\n    interface g0/1\n    no switchport\n    ip address 10.0.1.2 255.255.255.252\n    interface vlan 10\n    ip address 192.168.10.1 255.255.255.0\n    ip helper-address 10.0.1.1\n    interface vlan 20\n    ip address 192.168.20.1 255.255.255.0\n    ip helper-address 10.0.1.1\n    interface vlan 99\n    ip address 192.168.99.1 255.255.255.0\n    router ospf 1\n    network 10.0.1.0 0.0.0.3 area 0\n    network 192.168.0.0 0.0.255.255 area 0\n    passive-interface vlan 10\n    passive-interface vlan 20\n    passive-interface vlan 99",
+  "R1": "hostname R1\n    ip domain-name skills.kr\n    username admin secret Skills2026!\n    crypto key generate rsa modulus 1024\n    ip ssh version 2\n    ip dhcp excluded-address 192.168.10.1 192.168.10.9\n    ip dhcp excluded-address 192.168.20.1 192.168.20.9\n    ip dhcp pool V10\n    network 192.168.10.0 255.255.255.0\n    default-router 192.168.10.1\n    dns-server 192.168.99.100\n    ip dhcp pool V20\n    network 192.168.20.0 255.255.255.0\n    default-router 192.168.20.1\n    dns-server 192.168.99.100\n    interface g0/1\n    ip address 10.0.1.1 255.255.255.252\n    no shutdown\n    interface g0/0\n    ip address 10.0.12.1 255.255.255.252\n    no shutdown\n    access-list 10 permit 192.168.99.0 0.0.0.255\n    line vty 0 15\n    login local\n    transport input ssh\n    access-class 10 in\n    router ospf 1\n    network 10.0.1.0 0.0.0.3 area 0\n    network 10.0.12.0 0.0.0.3 area 0",
+  "R2": "hostname R2\n    interface g0/0\n    ip address 10.0.12.2 255.255.255.252\n    ip nat inside\n    no shutdown\n    interface s0/1/0\n    ip address 203.0.113.1 255.255.255.252\n    ip nat outside\n    no shutdown\n    access-list 1 permit 192.168.0.0 0.0.255.255\n    ip nat inside source list 1 interface s0/1/0 overload\n    ip route 0.0.0.0 0.0.0.0 203.0.113.2\n    router ospf 1\n    network 10.0.12.0 0.0.0.3 area 0\n    default-information originate"
+ },
+ "hosts": {
+  "SRV1": {
+   "ip": "192.168.99.100/24",
+   "gw": "192.168.99.1"
+  }
+ },
+ "servers": {
+  "SRV1": {
+   "dns": [
+    {
+     "name": "www.skills.kr",
+     "value": "8.8.8.8"
+    }
+   ]
+  }
+ }
+}

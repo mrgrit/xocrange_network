@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ccna-01-device-basics",
+  "title": "CCNA 01 — 장비 기본 설정과 SSH 원격 관리",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 30,
+  "topics": [
+   "hostname",
+   "enable secret",
+   "콘솔·VTY 암호",
+   "SSH",
+   "배너",
+   "스위치 관리 SVI",
+   "default-gateway"
+  ],
+  "file": "ccna-01-device-basics.json",
+  "checks": 11,
+  "points": 21
+ },
+ {
+  "id": "skills-2026-campus",
+  "title": "지방기능경기 모의과제 — 사내 네트워크 구축",
+  "track": "기능경기",
+  "level": 3,
+  "minutes": 120,
+  "topics": [
+   "VLAN",
+   "VTP",
+   "EtherChannel",
+   "STP",
+   "L3 스위치",
+   "DHCP 릴레이",
+   "OSPF",
+   "NAT/PAT",
+   "SSH",
+   "포트 보안",
+   "DNS"
+  ],
+  "file": "skills-2026-campus.json",
+  "checks": 17,
+  "points": 52
+ }
+]

@@ -248,6 +248,7 @@ export class Network {
         const vl = [...d.cfg.vlans.entries()].filter(([k]) => k > 1 && (k < 1002 || k > 1005));
         if (vl.length) o.vlanDb = vl.map(([k, v]) => ({ id: k, name: v.name }));
         if (d.cfg.vtp.revision) o.vtpRevision = d.cfg.vtp.revision;
+        if (d.cfg.cryptoKey) o.cryptoKey = d.cfg.cryptoKey; // RSA keys live outside running-config, like NVRAM
       }
       devices.push(o);
     }
@@ -282,6 +283,7 @@ export class Network {
         const d = this.devices.get(o.id);
         if (d.isHost) continue;
         if (o.vlanDb) for (const v of o.vlanDb) d.cfg.vlans.set(v.id, { name: v.name });
+        if (o.cryptoKey) d.cfg.cryptoKey = o.cryptoKey;
         if (o.vtpRevision) d.cfg.vtp.revision = o.vtpRevision;
         if (o.config && this.cliFactory) this.cliFactory.applyConfig(this, d, o.config);
         if (o.startup != null) d.startup = o.startup;

@@ -1,0 +1,12 @@
+{
+ "config": {
+  "R1": "hostname R1\n        enable secret class\n        service password-encryption\n        banner motd #Authorized access only#\n        ip domain-name ccna.lab\n        username admin secret Adm1nPass\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line con 0\n        password cisco\n        login\n        line vty 0 15\n        login local\n        transport input ssh\n        interface g0/0\n        ip address 192.168.10.1 255.255.255.0\n        no shutdown",
+  "SW1": "hostname SW1\n        enable secret class\n        service password-encryption\n        banner motd #Authorized access only#\n        ip domain-name ccna.lab\n        username admin secret Adm1nPass\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line con 0\n        password cisco\n        login\n        line vty 0 15\n        login local\n        transport input ssh\n        interface vlan 1\n        ip address 192.168.10.2 255.255.255.0\n        no shutdown\n        ip default-gateway 192.168.10.1"
+ },
+ "hosts": {
+  "ADMIN": {
+   "ip": "192.168.10.100/24",
+   "gw": "192.168.10.1"
+  }
+ }
+}
