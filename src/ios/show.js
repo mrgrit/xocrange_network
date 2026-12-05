@@ -75,7 +75,7 @@ export function showIfStatus(d) {
     const st = i.rt.err ? 'err-disabled' : i.shutdown ? 'disabled' : i.rt.proto === 'up' ? 'connected' : 'notconnect';
     const vlan = !i.switchport ? 'routed' : i.rt.op === 'trunk' || i.mode === 'trunk' ? 'trunk' : i.accessVlan;
     const speed = i.name.startsWith('Gig') ? 'a-1000' : 'a-100';
-    L.push(`${pad(shortIf(i.name), 10)}${pad(i.description.slice(0, 18), 19)}${pad(st, 13)}${pad(vlan, 11)}${pad('auto', 8)}${pad(speed, 6)}${i.name.startsWith('Gig') ? '10/100/1000BaseTX' : '10/100BaseTX'}`);
+    L.push(`${pad(shortIf(i.name), 10)}${pad(i.description.slice(0, 18), 19)}${pad(st, 13)}${pad(vlan, 11)}${pad('auto', 8)}${pad(speed, 7)}${i.name.startsWith('Gig') ? '10/100/1000BaseTX' : '10/100BaseTX'}`);
   }
   return L.join('\n');
 }

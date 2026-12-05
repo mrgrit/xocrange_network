@@ -65,7 +65,19 @@ G.add(PRIV, 'clear ip nat translation (*|<x:LINE>)', (s) => { s.dev.rt.nat = s.d
 G.add(PRIV, ['clear mac address-table [dynamic]', 'clear mac-address-table [dynamic]'], (s) => { s.dev.rt.mac.clear(); });
 G.add(PRIV, ['clear arp-cache', 'clear ip arp [<x:LINE>]'], (s) => { s.dev.rt.arp.clear(); });
 G.add(PRIV, ['clear ip bgp (*|<x:LINE>)', 'clear counters [<x:LINE>]', 'clear ip route *', 'clear ip eigrp neighbors', 'clear spanning-tree <x:LINE>'], (s) => { s.net.changed(); });
-G.add(PRIV, 'clear port-security (all|sticky|dynamic) [<x:LINE>]', (s) => { for (const i of s.dev.physicalPorts()) { i.st.secureMacs = []; if (i.portSecurity) i.portSecurity.macs = i.portSecurity.macs.filter((m) => !m.sticky); } });
+G.add(PRIV, 'clear port-security (all|sticky|dynamic) [<x:LINE>]', (s, a) => {
+  // optional "interface X" narrows it to one port
+  const m = /interface\s+(.+)$/i.exec(a.x || '');
+  const only = m ? s.normIf(m[1].replace(/\s+/g, '')) : null;
+  if (m && !only) return '% Invalid interface';
+  const kind = a.has('all') ? 'all' : a.has('sticky') ? 'sticky' : 'dynamic';
+  for (const i of s.dev.physicalPorts()) {
+    if (only && i.name !== only) continue;
+    if (kind !== 'sticky') i.st.secureMacs = [];
+    if (kind !== 'dynamic' && i.portSecurity) i.portSecurity.macs = i.portSecurity.macs.filter((x) => !x.sticky);
+  }
+  s.net.changed();
+});
 G.add(PRIV, 'debug <x:LINE>', (s, a) => `${a.x.replace(/^ip /, '').toUpperCase()} debugging is on`);
 G.add(PRIV, ['undebug all', 'no debug all'], () => 'All possible debugging has been turned off');
 G.add(PRIV, 'clock set <x:LINE>', () => {});

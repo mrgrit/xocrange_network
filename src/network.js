@@ -232,6 +232,21 @@ export class Network {
       for (const [k, v] of this.prevNbr) if (!nb.has(k) && this.devices.has(v.d.id)) this.log(v.d, v.msg(false));
     }
     this.prevNbr = nb;
+    // CDP notices a native VLAN mismatch on a trunk (logged once when it appears)
+    const nm = new Set();
+    for (const d of this.devices.values()) {
+      if (d.isHost || !d.cfg.cdpRun) continue;
+      for (const p of d.rt.l2 || []) {
+        const pp = p.peer;
+        if (p.op !== 'trunk' || !pp?.isL2 || pp.if.rt.op !== 'trunk' || !pp.dev.cfg.cdpRun) continue;
+        const theirs = pp.if.nativeVlan || 1;
+        if ((p.native || 1) === theirs) continue;
+        const k = `${d.id}|${p.name}|${p.native}|${theirs}`;
+        nm.add(k);
+        if (!this.quiet && !this.prevNative?.has(k)) this.log(d, `%CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on ${p.name} (${p.native}), with ${pp.dev.cfg.hostname} ${pp.if.name} (${theirs}).`);
+      }
+    }
+    this.prevNative = nm;
   }
 
   // ---- (de)serialization ----
