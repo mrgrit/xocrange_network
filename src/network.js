@@ -3,6 +3,7 @@
 import { Device, Link, DEVICE_TYPES, normalizeIfName, defaultPorts, shortIf } from './model.js';
 import { computePhysical, computeEtherChannel, buildL2Ports, computeDtp, computeVtp, computeStp, applyBpduGuard, computeSvi, floodFrom } from './engine/l2.js';
 import { computeL3, addrOf } from './engine/l3.js';
+import { computeTracks } from './engine/track.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr } from './util/ip.js';
 
@@ -141,6 +142,8 @@ export class Network {
     computeSvi(this);
     this.cache.flood = new Map();
     computeL3(this);
+    // IP SLA / track objects can change tracked static routes and FHRP priorities
+    for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
     this.updateHosts();
     this.flushTables();
     this.diffAndLog();

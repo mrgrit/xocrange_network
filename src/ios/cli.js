@@ -1,6 +1,9 @@
 // IOS-style CLI sessions: modes, login, exec commands, show, telnet/ssh.
 import { Grammar, tokenize } from './grammar.js';
 import { registerConfig } from './config.js';
+import { registerRouting, ROUTING_PROMPTS, MODE_PARENTS } from './config-routing.js';
+import * as SR from './show-routing.js';
+import { normalizeIfName } from '../model.js';
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -10,6 +13,7 @@ import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
 
 export const G = new Grammar();
 registerConfig(G);
+registerRouting(G);
 
 const EXEC = ['user', 'exec'];
 const PRIV = ['exec'];
@@ -20,7 +24,9 @@ const PROMPT = {
   vlan: '(config-vlan)#', 'std-nacl': '(config-std-nacl)#', 'ext-nacl': '(config-ext-nacl)#', 'ipv6-acl': '(config-ipv6-acl)#', dhcp: '(dhcp-config)#', keychain: '(config-keychain)#', 'keychain-key': '(config-keychain-key)#',
 };
 
-const CONFIG_MODES = Object.keys(PROMPT).filter((m) => m !== 'user' && m !== 'exec');
+Object.assign(PROMPT, ROUTING_PROMPTS);
+// a getter so modes registered later (other modules) are included
+const CONFIG_MODES = { includes: (m) => m in PROMPT && m !== 'user' && m !== 'exec' };
 
 // ---------------- exec commands ----------------
 G.add(EXEC, 'enable', (s) => s.enable());
@@ -58,6 +64,8 @@ G.add(PRIV, 'debug <x:LINE>', (s, a) => `${a.x.replace(/^ip /, '').toUpperCase()
 G.add(PRIV, ['undebug all', 'no debug all'], () => 'All possible debugging has been turned off');
 G.add(PRIV, 'clock set <x:LINE>', () => {});
 G.add(EXEC, 'ping <t:WORD> [repeat <n:1-1000>] [size <sz:36-18024>] [source (<sip:A.B.C.D>|<sif:INTF>)]', (s, a) => s.ping(a));
+G.add(EXEC, 'ping vrf <vrf:WORD> <t:WORD> [repeat <n:1-1000>] [size <sz:36-18024>] [source (<sip:A.B.C.D>|<sif:INTF>)]', (s, a) => (s.dev.cfg.vrfs?.[a.vrf] ? s.ping(a) : `% VRF ${a.vrf} does not have a usable source address`));
+G.add(EXEC, 'traceroute vrf <vrf:WORD> <t:WORD>', (s, a) => (s.dev.cfg.vrfs?.[a.vrf] ? s.trace(a) : `% VRF ${a.vrf} not configured`));
 G.add(EXEC, 'ping', () => '% Incomplete command.');
 G.add(EXEC, 'traceroute <t:WORD> [source (<sip:A.B.C.D>|<sif:INTF>)]', (s, a) => s.trace(a));
 G.add(EXEC, 'telnet <t:WORD> [<port:1-65535>]', (s, a) => s.telnet(a.t, a.port ?? 23));
@@ -90,13 +98,31 @@ sh('ip route [(connected|static|ospf|eigrp|rip|bgp|<addr:A.B.C.D>)]', (s, a) => 
 sh('ip protocols', (s) => S.showIpProtocols(s.dev));
 sh('ip ospf neighbor [detail]', (s) => S.showOspfNeighbor(s.dev));
 sh('ip ospf interface [brief]', (s, a) => S.showOspfInterface(s.dev, a.has('brief')));
-sh('ip ospf database', (s) => S.showOspfDatabase(s.dev));
+sh('ip ospf database [(router|network|summary|external|nssa-external)]', (s, a) => SR.showOspfDb(s.dev, ['router', 'network', 'summary', 'external', 'nssa-external'].find((x) => a.has(x))));
+sh('ip ospf virtual-links', (s) => SR.showOspfVirtualLinks(s.dev));
 sh('ip ospf', (s) => S.showOspf(s.dev));
 sh('ip eigrp neighbors', (s) => S.showEigrpNeighbors(s.dev));
-sh('ip eigrp topology [all-links]', (s) => S.showEigrpTopology(s.dev));
-sh('ip eigrp interfaces', (s) => S.showEigrpNeighbors(s.dev));
+sh('ip eigrp topology [all-links]', (s, a) => SR.showEigrpTopology(s.dev, a.has('all-links')));
+sh('ip eigrp interfaces', (s) => SR.showEigrpInterfaces(s.dev));
 sh('ip bgp summary', (s) => S.showBgpSummary(s.dev));
-sh('ip bgp', (s) => S.showBgp(s.dev));
+sh('ip bgp', (s) => SR.showBgpTable(s.dev));
+sh('ip bgp neighbors [<ip:A.B.C.D>]', (s, a) => SR.showBgpNeighbors(s.dev, a.ip));
+sh('ip bgp <ip:A.B.C.D> [<m:A.B.C.D>]', (s, a) => SR.showBgpTable(s.dev, a.ip));
+sh('ip prefix-list [<n:WORD>]', (s, a) => SR.showPrefixLists(s.dev, a.n));
+sh('route-map [<n:WORD>]', (s, a) => SR.showRouteMaps(s.dev, a.n));
+sh('ip policy', (s) => SR.showIpPolicy(s.dev));
+sh('(ip vrf|vrf) [brief]', (s) => SR.showVrf(s.dev, true));
+sh('ip vrf interfaces', (s) => SR.showVrfInterfaces(s.dev));
+sh('vrrp [brief]', (s, a) => SR.showVrrp(s.dev, a.has('brief')));
+sh('glbp [brief]', (s, a) => SR.showGlbp(s.dev, a.has('brief')));
+sh('track [<id:1-1000>]', (s, a) => SR.showTrack(s.dev, a.id));
+sh('ip sla (statistics|summary|configuration) [<id:NUM>]', (s, a) => SR.showIpSla(s.dev, ['statistics', 'summary', 'configuration'].find((x) => a.has(x)), a.id));
+sh('ip route vrf <vrf:WORD> [(connected|static|ospf|eigrp|<addr:A.B.C.D>)]', (s, a) => {
+  if (!s.dev.cfg.vrfs?.[a.vrf]) return `% IP routing table ${a.vrf} does not exist`;
+  const map = { connected: ['C', 'L'], static: ['S', 'S*'], ospf: ['O', 'O IA', 'O E1', 'O E2', 'O*E2', 'O*IA', 'O N1', 'O N2'], eigrp: ['D', 'D EX'] };
+  const k = Object.keys(map).find((x) => a.has(x));
+  return S.showIpRoute(s.dev, a.addr != null ? { addr: a.addr, vrf: a.vrf } : k ? { code: map[k], vrf: a.vrf } : { vrf: a.vrf, full: true });
+});
 sh('ip nat translations [verbose]', (s) => S.showNat(s.dev));
 sh('ip nat statistics', (s) => S.showNatStats(s.dev));
 sh('(access-lists|ip access-lists) [<n:WORD>]', (s, a) => S.showAcl(s.dev, a.n));
@@ -210,6 +236,11 @@ export class CliSession {
     this.ctx = ctx || {};
   }
 
+  normIf(x) {
+    const n = normalizeIfName(x);
+    return n && this.dev.cfg.interfaces.has(n) ? n : null;
+  }
+
   makeIface(name) {
     return newInterface(name, this.dev.type);
   }
@@ -271,6 +302,7 @@ export class CliSession {
     if (inConfig && /^\s*exit\s*$/i.test(line)) {
       if (this.mode === 'config') this.setMode('exec');
       else if (this.mode === 'keychain-key') this.setMode('keychain', { keychain: this.ctx.keychain });
+      else if (MODE_PARENTS[this.mode]) this.setMode(MODE_PARENTS[this.mode], this.ctx);
       else this.setMode('config');
       return '';
     }
@@ -393,7 +425,7 @@ export class CliSession {
     if (t.error) return t.error;
     const count = a.n ?? 5;
     const src = this.srcFrom(a);
-    const res = ping(this.net, this.dev, t.ip, { count, source: src ?? undefined, size: a.sz ?? 100 });
+    const res = ping(this.net, this.dev, t.ip, { count, source: src ?? undefined, size: a.sz ?? 100, vrf: a.vrf || '' });
     this.net.markDirtyIfNeeded();
     const marks = res.map((r) => (r.r === '!' ? '!' : r.r === 'U' ? 'U' : r.r === 'TTL' ? '&' : '.')).join('');
     const ok = res.filter((r) => r.r === '!').length;
@@ -408,7 +440,7 @@ export class CliSession {
   trace(a) {
     const t = this.resolveTarget(a.t);
     if (t.error) return t.error;
-    const hops = traceroute(this.net, this.dev, t.ip, { source: this.srcFrom(a) ?? undefined, maxHops: 30, stopOnTimeout: true });
+    const hops = traceroute(this.net, this.dev, t.ip, { source: this.srcFrom(a) ?? undefined, maxHops: 30, stopOnTimeout: true, vrf: a.vrf || '' });
     const L = ['Type escape sequence to abort.', `Tracing the route to ${fmtIPv4(t.ip)}`, 'VRF info: (vrf in name/id, vrf out name/id)'];
     hops.forEach((h, k) => {
       const n = String(k + 1).padStart(3);

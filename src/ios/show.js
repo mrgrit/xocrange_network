@@ -3,7 +3,7 @@ import { fmtIPv4, prefixToMask, classfulPrefix, networkOf, fmtIPv6, linkLocal } 
 import { shortIf, ifType } from '../model.js';
 import { runningConfig, renderInterface, vlistStr } from './runconfig.js';
 import { fmtAclEntry } from '../engine/acl.js';
-import { addrOf, ifBw, ifDelay, l3Ifaces, routingEnabled } from '../engine/l3.js';
+import { addrOf, ifBw, ifDelay, l3Ifaces, routingEnabled, ribFor } from '../engine/l3.js';
 import { vlanExists, allowedHas, isSwitching } from '../engine/l2.js';
 
 const ip = fmtIPv4;
@@ -227,17 +227,19 @@ function routeLine(r, d) {
 
 export function showIpRoute(d, filter) {
   if (d.isHost) return null;
-  let rib = d.rt.rib;
+  let rib = ribFor(d, filter?.vrf || '');
   const L = [];
+  if (filter?.vrf) L.push('', `Routing Table: ${filter.vrf}`);
+  if (filter?.full) filter = null;
   if (filter?.addr != null) {
-    const r = [...rib].filter((x) => x.code !== 'L' || x.net === filter.addr).filter((x) => networkOf(filter.addr, x.len) === x.net).sort((a, b) => b.len - a.len)[0];
+    const r = [...ribFor(d, filter.vrf || '')].filter((x) => x.code !== 'L' || x.net === filter.addr).filter((x) => networkOf(filter.addr, x.len) === x.net).sort((a, b) => b.len - a.len)[0];
     if (!r) return '% Network not in table';
     return `Routing entry for ${ip(r.net)}/${r.len}\n  Known via "${r.code.startsWith('O') ? 'ospf' : r.code.startsWith('D') ? 'eigrp' : r.code.startsWith('R') ? 'rip' : r.code.startsWith('B') ? 'bgp' : r.code.startsWith('S') ? 'static' : 'connected'}", distance ${r.ad}, metric ${r.metric}\n  Routing Descriptor Blocks:\n${r.nh.map((h) => `  * ${h.ip != null ? ip(h.ip) : 'directly connected'}${h.ifname ? ', via ' + h.ifname : ''}`).join('\n')}`;
   }
   if (filter?.code) rib = rib.filter((r) => filter.code.includes(r.code.replace('*', '').split(' ')[0].replace('O', 'O')) || filter.code.includes(r.code));
   if (!filter) L.push(CODES, '');
   if (!filter) {
-    const def = d.rt.rib.find((r) => r.net === 0 && r.len === 0);
+    const def = rib.find((r) => r.net === 0 && r.len === 0);
     if (def) L.push(`Gateway of last resort is ${def.nh[0]?.ip != null ? ip(def.nh[0].ip) : '0.0.0.0'} to network 0.0.0.0`, '');
     else L.push('Gateway of last resort is not set', '');
   }

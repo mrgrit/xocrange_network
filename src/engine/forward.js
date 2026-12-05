@@ -1,7 +1,8 @@
 // Data plane: walks packets hop by hop (ARP, MAC learning, port security, ACL, NAT),
 // and builds ping / traceroute / TCP connect / DNS / DHCP on top of it.
 import { inSubnet, networkOf, broadcastOf, isHostAddr } from '../util/ip.js';
-import { addrOf, allAddrs, ownsIp, lookup, routingEnabled, l3Ifaces } from './l3.js';
+import { addrOf, allAddrs, ownsIp, lookup, routingEnabled, l3Ifaces, vrfOf, ribFor, fhrpAnswer } from './l3.js';
+import { pbrDecision } from './policy.js';
 import { floodFrom, endpointUp, isSwitching } from './l2.js';
 import { aclMatch, getAcl, natOut, natIn } from './acl.js';
 
@@ -9,20 +10,24 @@ export function hostIface(d) {
   return d.cfg.interfaces.get(d.ports[0]);
 }
 
-function hsrpOwner(i, ip) {
+// virtual gateway address owned by this interface (HSRP active, VRRP master, GLBP AVG/AVF)
+function fhrpOwner(i, ip) {
   for (const h of Object.values(i.rt.hsrp || {})) if (h.vip === ip && h.state === 'Active') return h;
+  for (const h of Object.values(i.rt.vrrp || {})) if (h.vip === ip && h.state === 'Master') return h;
+  for (const h of Object.values(i.rt.glbp || {})) if (h.vip === ip && (h.state === 'Active' || h.avf)) return h;
   return null;
 }
 
-export function isLocalIp(d, ip) {
+// vrf undefined: any table
+export function isLocalIp(d, ip, vrf) {
   if (d.isHost) return d.host.ip === ip && endpointUp(hostIface(d)) ? hostIface(d) : null;
-  const i = ownsIp(d, ip);
+  const i = ownsIp(d, ip, vrf);
   if (i) return i;
-  for (const x of l3Ifaces(d)) if (endpointUp(x) && hsrpOwner(x, ip)) return x;
+  for (const x of l3Ifaces(d)) if (endpointUp(x) && (vrf === undefined || vrfOf(x) === vrf) && fhrpOwner(x, ip)) return x;
   return null;
 }
 
-function egressFor(d, dst, flowKey) {
+function egressFor(d, dst, flowKey, vrf = '') {
   if (d.isHost) {
     const h = d.host;
     const i = hostIface(d);
@@ -32,7 +37,7 @@ function egressFor(d, dst, flowKey) {
     if (h.gateway == null) return { fail: 'noroute' };
     return { iface: i, nh: h.gateway };
   }
-  const r = lookup(d, dst);
+  const r = lookup(d, dst, ribFor(d, vrf));
   if (!r) return { fail: 'noroute' };
   if (r.code === 'L') return { local: true };
   const h = r.nh[r.nh.length > 1 ? flowKey % r.nh.length : 0];
@@ -83,10 +88,6 @@ function learnPath(net, path, mac) {
   return true;
 }
 
-function macOf(d, i, ip) {
-  const h = ip != null && hsrpOwner(i, ip);
-  return h ? h.vmac : i.mac;
-}
 
 // Resolve next hop on egress iface -> {dev, iface, path, miss} | null | {drop}
 function resolveL2(net, d, iface, nh) {
@@ -102,15 +103,26 @@ function resolveL2(net, d, iface, nh) {
   const myAddr = addrOf(d, iface);
   const key = `${iface.name}|${nh}`;
   const dom = floodFrom(net, d, iface);
-  const target = dom.find((e) => {
-    if (e.dev.isHost) return e.dev.host.ip === nh;
-    return allAddrs(e.dev, e.iface).some((a) => a.addr === nh) || !!hsrpOwner(e.iface, nh);
-  });
+  let target = null;
+  let tmac = null;
+  for (const e of dom) {
+    if (e.dev.isHost ? e.dev.host.ip === nh : allAddrs(e.dev, e.iface).some((a) => a.addr === nh)) { target = e; tmac = e.iface.mac; break; }
+  }
+  if (!target) {
+    for (const e of dom) {
+      if (e.dev.isHost) continue;
+      const ans = fhrpAnswer(e.iface, nh, iface.mac);
+      if (!ans) continue;
+      // GLBP: the AVG may hand out another router's forwarder MAC
+      target = (ans.dev && dom.find((x) => x.dev.id === ans.dev && x.iface.name === ans.ifname)) || e;
+      tmac = ans.vmac;
+      break;
+    }
+  }
   if (!target) {
     d.rt.arp.delete(key);
     return null;
   }
-  const tmac = macOf(target.dev, target.iface, nh);
   const cached = d.rt.arp.get(key);
   const miss = !cached || cached.mac !== tmac;
   // ARP request is a broadcast, the reply a unicast back: learn both MACs
@@ -149,6 +161,7 @@ export function sendPacket(net, origin, pkt, opts = {}) {
   const res = { hops: [] };
   let dev = origin;
   let ingress = null;
+  let vrf = opts.vrf || '';
   let p = { ...pkt };
   const flowKey = (pkt.src ^ pkt.dst) >>> 0;
   for (let guard = 0; guard < 64; guard++) {
@@ -161,15 +174,20 @@ export function sendPacket(net, origin, pkt, opts = {}) {
       }
       if (ingress.nat === 'outside' && !opts.noNat) p = natIn(dev, p);
     }
-    const local = isLocalIp(dev, p.dst);
-    if (local) { res.delivered = { dev, iface: local, ingress, pkt: p }; return res; }
+    if (!isOrigin) vrf = vrfOf(ingress);
+    res.vrf = vrf;
+    const local = isLocalIp(dev, p.dst, dev.isHost ? undefined : vrf);
+    if (local) { res.delivered = { dev, iface: local, ingress, pkt: p, vrf }; return res; }
     if (!isOrigin && !routed) return { ...res, fail: 'notforme', at: dev, pkt: p };
     if (!isOrigin) {
       p.ttl -= 1;
       if (p.ttl <= 0) return { ...res, fail: 'ttl', at: dev, from: addrOf(dev, ingress)?.addr, pkt: p };
     }
-    const eg = egressFor(dev, p.dst, flowKey);
-    if (eg.local) { res.delivered = { dev, iface: null, pkt: p }; return res; }
+    let eg = null;
+    if (!isOrigin && routed && ingress.policy) eg = policyRoute(dev, ingress.policy, p, vrf);
+    if (!eg) eg = egressFor(dev, p.dst, flowKey, vrf);
+    if (eg.fail && !isOrigin && routed && ingress.policy) eg = policyRoute(dev, ingress.policy, p, vrf, true) || eg;
+    if (eg.local) { res.delivered = { dev, iface: null, pkt: p, vrf }; return res; }
     if (eg.fail) return { ...res, fail: eg.fail === 'noroute' && !isOrigin ? 'unreachable' : eg.fail, at: dev, from: ingress ? addrOf(dev, ingress)?.addr : null, pkt: p, origin: isOrigin };
     if (!isOrigin && routed && ingress.nat === 'inside' && eg.iface.nat === 'outside' && !opts.noNat) {
       const r = natOut(dev, p, (ifn) => { const i = dev.iface(ifn); return i ? addrOf(dev, i)?.addr ?? null : null; });
@@ -191,13 +209,32 @@ export function sendPacket(net, origin, pkt, opts = {}) {
   return { ...res, fail: 'loop' };
 }
 
+// Policy-based routing: set ip next-hop / set interface (or default next-hop when no route)
+function policyRoute(d, rmName, p, vrf, noRoute = false) {
+  const dec = pbrDecision(d, rmName, p);
+  if (!dec) return null;
+  const list = noRoute ? dec.defaultNh : dec.nextHops;
+  for (const nh of list || []) {
+    for (const i of l3Ifaces(d)) {
+      if (!endpointUp(i) || vrfOf(i) !== vrf) continue;
+      const a = addrOf(d, i);
+      if (a && inSubnet(nh, a.addr, a.prefix)) return { iface: i, nh, pbr: true };
+    }
+  }
+  if (!noRoute && dec.iface) {
+    const i = d.iface(dec.iface);
+    if (i && endpointUp(i)) return { iface: i, nh: p.dst, pbr: true };
+  }
+  return null;
+}
+
 function defaultTtl(d) {
   return d.isHost ? 128 : 255;
 }
 
-export function sourceFor(net, d, dst) {
+export function sourceFor(net, d, dst, vrf = '') {
   if (d.isHost) return d.host.ip;
-  const eg = egressFor(d, dst, 0);
+  const eg = egressFor(d, dst, 0, vrf);
   if (eg.local) return dst;
   if (eg.fail) return null;
   return addrOf(d, eg.iface)?.addr ?? null;
@@ -205,17 +242,17 @@ export function sourceFor(net, d, dst) {
 
 // one echo probe: returns {r:'!'|'.'|'U'|'TTL', ttl, from, trace}
 export function echo(net, d, dst, opt = {}) {
-  const src = opt.source ?? sourceFor(net, d, dst);
+  const src = opt.source ?? sourceFor(net, d, dst, opt.vrf || '');
   if (src == null) return { r: '.', reason: 'noroute' };
   const id = flowSeq++;
   const probe = { src, dst, proto: 'icmp', icmpType: 'echo', ttl: opt.ttl ?? defaultTtl(d), id, size: opt.size ?? 32 };
-  const r = sendPacket(net, d, probe, { ignoreArpMiss: opt.ignoreArpMiss });
+  const r = sendPacket(net, d, probe, { ignoreArpMiss: opt.ignoreArpMiss, vrf: opt.vrf });
   const trace = [...r.hops];
   if (r.delivered) {
     const d2 = r.delivered.dev;
     const q = r.delivered.pkt;
     const reply = { src: q.dst, dst: q.src, proto: 'icmp', icmpType: 'echo-reply', ttl: defaultTtl(d2), id: q.id };
-    const rr = sendPacket(net, d2, reply, { ignoreArpMiss: opt.ignoreArpMiss });
+    const rr = sendPacket(net, d2, reply, { ignoreArpMiss: opt.ignoreArpMiss, vrf: r.delivered.iface ? vrfOf(r.delivered.iface) : r.delivered.vrf });
     trace.push(...rr.hops);
     if (rr.delivered && rr.delivered.dev === d) return { r: '!', ttl: rr.delivered.pkt.ttl, from: q.dst, trace };
     return { r: '.', reason: rr.fail, trace };
@@ -226,10 +263,10 @@ export function echo(net, d, dst, opt = {}) {
 }
 
 function backIcmp(net, r, probe, kind, trace) {
-  const from = r.from ?? sourceFor(net, r.at, probe.src);
+  const from = r.from ?? sourceFor(net, r.at, probe.src, r.vrf || '');
   if (from == null) return { r: '.', trace };
   const msg = { src: from, dst: r.pkt.src, proto: 'icmp', icmpType: kind === 'TTL' ? 'time-exceeded' : 'unreachable', ttl: 255, id: 0 };
-  const rr = sendPacket(net, r.at, msg, { ignoreArpMiss: true });
+  const rr = sendPacket(net, r.at, msg, { ignoreArpMiss: true, vrf: r.vrf });
   if (rr.delivered) return { r: kind, from, trace: [...trace, ...rr.hops] };
   return { r: '.', trace };
 }

@@ -187,11 +187,13 @@ export function registerConfig(G) {
     c.static6 = c.static6.filter((x) => !(x.net === net && x.len === a.p.len && (x.nh === nh || x.ifname === ifname)));
     if (!neg) c.static6.push({ net, len: a.p.len, nh, ifname });
   });
-  G.add(C, 'router ospf <id:1-65535>', (s, a, neg) => {
+  G.add(C, 'router ospf <id:1-65535> [vrf <vrf:WORD>]', (s, a, neg) => {
     const c = s.dev.cfg;
     if (!c.ipRouting && s.dev.type !== 'router') { if (s.dev.type === 'switch') return { invalidAt: 0 }; }
     if (neg) { delete c.ospf[a.id]; return; }
-    if (!c.ospf[a.id]) c.ospf[a.id] = { networks: [], passive: new Set(), noPassive: new Set(), passiveDefault: false, routerId: null, areas: {}, redistribute: [], defaultOriginate: null, refBw: null };
+    if (a.vrf && !c.vrfs?.[a.vrf]) return `%VRF ${a.vrf} not configured`;
+    if (!c.ospf[a.id]) c.ospf[a.id] = { networks: [], passive: new Set(), noPassive: new Set(), passiveDefault: false, routerId: null, areas: {}, redistribute: [], defaultOriginate: null, refBw: null, vrf: a.vrf || null };
+    else if ((c.ospf[a.id].vrf || null) !== (a.vrf || null)) return `% Process ${a.id} is already configured ${c.ospf[a.id].vrf ? 'in VRF ' + c.ospf[a.id].vrf : 'in the global table'}`;
     s.setMode('router-ospf', { router: { proto: 'ospf', id: a.id } });
   });
   G.add(C, 'router eigrp <id:1-65535>', (s, a, neg) => {
@@ -572,7 +574,12 @@ export function registerConfig(G) {
   G.add('router-ospf', 'router-id <ip:A.B.C.D>', (s, a, neg) => {
     const p = proc(s);
     p.routerId = neg ? null : a.ip;
-    if (p.rt?.activeRid != null && p.rt.activeRid !== p.routerId) return '% OSPF: Reload or use "clear ip ospf process" command, for this to take effect';
+    if (p.rt?.activeRid != null && p.rt.activeRid !== p.routerId) {
+      // takes effect at once while the process has no neighbours, otherwise only after a clear
+      const hasNbr = (p.rt.inst?.ois || []).some((o) => o.nbrs.length);
+      if (!hasNbr) { p.rt.reset = true; return; }
+      return '% OSPF: Reload or use "clear ip ospf process" command, for this to take effect';
+    }
   });
   G.add('router-ospf', 'router-id', (s, a, neg) => { if (neg) proc(s).routerId = null; }, { noOnly: true });
   G.add(ROUTER_MODES, 'passive-interface (default|<if:INTF>)', (s, a, neg) => {
@@ -582,7 +589,7 @@ export function registerConfig(G) {
     if (p.passiveDefault) { if (neg) p.noPassive.add(a.if); else p.noPassive.delete(a.if); }
     else if (neg) p.passive.delete(a.if); else p.passive.add(a.if);
   });
-  G.add('router-ospf', 'default-information originate [always] [metric <m:0-16777214>] [metric-type <t:1-2>]', (s, a, neg) => { proc(s).defaultOriginate = neg ? null : { always: a.has('always'), metric: a.m ?? null, metricType: a.t ?? null }; });
+  G.add('router-ospf', 'default-information originate [always] [metric <m:0-16777214>] [metric-type <t:1-2>] [route-map <rm:WORD>]', (s, a, neg) => { proc(s).defaultOriginate = neg ? null : { always: a.has('always'), metric: a.m ?? null, metricType: a.t ?? null, routeMap: a.rm ?? null }; });
   G.add(['router-ospf', 'router-rip', 'router-eigrp', 'router-bgp'], 'redistribute (static|connected|rip|ospf <pid:1-65535>|eigrp <as:1-65535>|bgp <asn:1-4294967295>) [<rest:LINE>]', (s, a, neg) => {
     const p = proc(s);
     const source = ['static', 'connected', 'rip', 'ospf', 'eigrp', 'bgp'].find((x) => a.has(x));
@@ -598,19 +605,26 @@ export function registerConfig(G) {
       else if (w === 'metric') {
         if (s.ctx.router.proto === 'eigrp') { r.metric = { bw: Number(t[k + 1]), delay: Number(t[k + 2]), rel: Number(t[k + 3]), load: Number(t[k + 4]), mtu: Number(t[k + 5]) }; k += 5; if (Object.values(r.metric).some((x) => !Number.isFinite(x))) return '% Incomplete command.'; }
         else r.metric = Number(t[++k]);
-      } else if (w === 'route-map' || w === 'tag') k++;
+      } else if (w === 'route-map') r.routeMap = t[++k];
+      else if (w === 'tag') r.tag = Number(t[++k]);
+      else if (w === 'match') { while (k + 1 < t.length && /^(internal|external|1|2|nssa-external|external\s*[12])$/.test(t[k + 1])) k++; }
       else return { invalidAt: 2 + k + (pid != null ? 1 : 0) };
     }
     p.redistribute.push(r);
     if (s.ctx.router.proto === 'ospf' && !r.subnets && source !== 'bgp') return '% Only classful networks will be redistributed';
   });
-  G.add('router-ospf', 'area <ar:WORD> (stub [no-summary]|nssa [no-summary]|range <n:A.B.C.D> <m:A.B.C.D> [not-advertise]|authentication [message-digest]|default-cost <c:0-16777215>)', (s, a, neg) => {
+  G.add('router-ospf', 'area <ar:WORD> (stub [no-summary]|nssa [no-summary] [default-information-originate]|virtual-link <vl:A.B.C.D>|range <n:A.B.C.D> <m:A.B.C.D> [not-advertise]|authentication [message-digest]|default-cost <c:0-16777215>)', (s, a, neg) => {
     const p = proc(s);
     const av = areaVal(a.ar);
     if (!av) return { invalidAt: 1 };
     const ar = (p.areas[av.n] ||= {});
     if (a.has('stub')) { ar.stub = !neg; ar.noSummary = !neg && a.has('no-summary'); }
-    else if (a.has('nssa')) { ar.nssa = !neg; ar.noSummary = !neg && a.has('no-summary'); }
+    else if (a.has('nssa')) { ar.nssa = !neg; ar.noSummary = !neg && a.has('no-summary'); ar.nssaDefault = !neg && a.has('default-information-originate'); }
+    else if (a.has('virtual-link')) {
+      if (av.n === 0) return '% OSPF: Area 0 cannot be a transit area';
+      ar.virtualLinks = (ar.virtualLinks || []).filter((x) => x !== a.vl);
+      if (!neg) ar.virtualLinks.push(a.vl);
+    }
     else if (a.has('range')) {
       const len = maskToPrefix(a.m);
       ar.ranges = (ar.ranges || []).filter((r) => !(r.net === networkOf(a.n, len) && r.len === len));
@@ -790,12 +804,14 @@ function natRule(s, rest, neg) {
   c.rules.push(r);
 }
 
-function ipRoute(s, a, neg) {
+export function ipRoute(s, a, neg) {
   const len = maskToPrefix(a.mask);
   if (len < 0) return '%Inconsistent address and mask';
   if (networkOf(a.net, len) !== a.net) return '%Inconsistent address and mask';
   const t = a.rest.trim().split(/\s+/).filter(Boolean);
-  let k = 0, ifname = null, nh = null, ad = null, permanent = false, name = null, null0 = false;
+  let k = 0, ifname = null, nh = null, ad = null, permanent = false, name = null, null0 = false, track = null, tag = null;
+  const vrf = a.vrf || '';
+  if (vrf && !s.dev.cfg.vrfs?.[vrf]) return `% VRF ${vrf} does not exist`;
   if (t[k] && /^null0?$/i.test(t[k])) { null0 = true; k++; if (t[k] === '0') k++; }
   else if (t[k] && parseIPv4(t[k]) == null) {
     let n = normalizeIfName(t[k]);
@@ -809,18 +825,19 @@ function ipRoute(s, a, neg) {
     if (/^\d+$/.test(t[k])) ad = Number(t[k]);
     else if (t[k] === 'permanent') permanent = true;
     else if (t[k] === 'name') name = t[++k];
-    else if (t[k] === 'track' || t[k] === 'tag') k++;
+    else if (t[k] === 'track') track = Number(t[++k]);
+    else if (t[k] === 'tag') tag = Number(t[++k]);
     else return { invalidAt: 4 + k };
   }
   const c = s.dev.cfg;
   if (neg) {
-    c.static = c.static.filter((x) => !(x.net === a.net && x.len === len && (t.length === 0 || ((x.nh ?? null) === nh && (x.ifname ?? null) === ifname))));
+    c.static = c.static.filter((x) => !((x.vrf || '') === vrf && x.net === a.net && x.len === len && (t.length === 0 || ((x.nh ?? null) === nh && (x.ifname ?? null) === ifname))));
     return;
   }
   if (!null0 && nh == null && !ifname) return '% Incomplete command.';
   if (nh != null && ownIp(s.dev, nh)) return '%Invalid next hop address (it\'s this router)';
-  c.static = c.static.filter((x) => !(x.net === a.net && x.len === len && (x.nh ?? null) === nh && (x.ifname ?? null) === ifname));
-  c.static.push({ net: a.net, len, nh, ifname, ad, permanent, name, null0 });
+  c.static = c.static.filter((x) => !((x.vrf || '') === vrf && x.net === a.net && x.len === len && (x.nh ?? null) === nh && (x.ifname ?? null) === ifname));
+  c.static.push({ net: a.net, len, nh, ifname, ad, permanent, name, null0, track, tag, vrf: vrf || undefined });
 }
 
 function ownIp(d, ip) {
@@ -843,7 +860,7 @@ function ipAddress(s, a, neg) {
     if (len < 31 && (a.ip === networkOf(a.ip, len) || a.ip === (networkOf(a.ip, len) | (~prefixToMask(len) >>> 0)) >>> 0)) return `Bad mask /${len} for address ${fmtIPv4(a.ip)}`;
     // overlap check
     for (const o of d.cfg.interfaces.values()) {
-      if (o === i || !o.ip) continue;
+      if (o === i || !o.ip || (o.vrf || "") !== (i.vrf || "")) continue;
       const p = Math.min(len, o.ip.prefix);
       if (networkOf(o.ip.addr, p) === networkOf(a.ip, p)) {
         if (i.kind === 'loopback' || o.kind === 'loopback') continue;
