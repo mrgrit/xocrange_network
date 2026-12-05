@@ -1,0 +1,22 @@
+{
+ "config": {
+  "WEST": "ipv6 unicast-routing\n        interface GigabitEthernet0/0\n        ipv6 address fe80::1 link-local\n        ipv6 address 2001:db8:15:a::1/64\n        interface GigabitEthernet0/1\n        ipv6 address 2001:db8:15:ff::1/64\n        interface Loopback0\n        ipv6 address 2001:db8:15:100::1/64\n        ipv6 route 2001:db8:15:b::/64 2001:db8:15:ff::2",
+  "EAST": "ipv6 unicast-routing\n        interface GigabitEthernet0/0\n        ipv6 address fe80::1 link-local\n        ipv6 address 2001:db8:15:b::/64 eui-64\n        interface GigabitEthernet0/1\n        ipv6 address 2001:db8:15:ff::2/64\n        ipv6 route ::/0 2001:db8:15:ff::1"
+ },
+ "hosts": {
+  "PC-W1": {
+   "ipv6": "auto"
+  },
+  "PC-E1": {
+   "ipv6": "auto"
+  },
+  "PC-W2": {
+   "ipv6": "2001:db8:15:a::50/64",
+   "gw6": "fe80::1"
+  },
+  "PC-E2": {
+   "ipv6": "2001:db8:15:b::99/64",
+   "gw6": "fe80::1"
+  }
+ }
+}

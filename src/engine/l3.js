@@ -206,10 +206,20 @@ function sourceMatches(r, rd) {
 }
 
 // Redistributed candidates from the previous RIB after route-map filtering.
+function protoIfaces(d, rd) {
+  const names = new Set();
+  if (rd.source === 'eigrp') for (const f of d.cfg.eigrp[rd.pid]?.rt?.inst?.ifs || []) names.add(f.i.name);
+  if (rd.source === 'ospf') for (const o of d.cfg.ospf[rd.pid]?.rt?.inst?.ois || []) names.add(o.i.name);
+  if (rd.source === 'rip') for (const f of d.cfg.rip?.rt?.inst?.ifs || []) names.add(f.i.name);
+  return names;
+}
+
 function redistCandidates(d, rib, rd, skip) {
   const out = [];
   for (const r of rib) {
-    if (r.code === 'L' || !sourceMatches(r, rd)) continue;
+    if (r.code === 'L') continue;
+    // redistributing a protocol also takes the connected networks of the interfaces running it
+    if (!sourceMatches(r, rd) && !(r.code === 'C' && protoIfaces(d, rd).has(r.nh[0]?.ifname))) continue;
     if (skip && skip(r)) continue;
     let set = {};
     if (rd.routeMap) {
@@ -1012,7 +1022,7 @@ export function computeBgp(net, prev) {
 
 function applySet(p, set, s, outbound = false) {
   const q = { ...p };
-  if (set.localPref != null) q.lp = set.localPref;
+  if (set.localPref != null) { q.lp = set.localPref; q.lpSet = true; }
   if (set.weight != null && !outbound) q.weight = set.weight;
   if (set.metric != null) { q.med = set.metric; q.medSet = true; }
   if (set.prepend?.length) q.prepend = [...(q.prepend || []), ...set.prepend];
@@ -1163,7 +1173,9 @@ export function computeL3(net) {
         }
         const dyn = [ospf, eigrp, rip, bgp].flatMap((r) => r.perDev.get(d.id)?.get(t) || []);
         const withDyn = selectRib([...b, ...dyn]);
-        const st = staticCandidates(d, withDyn, t);
+        // two passes so a static route may resolve through another static route
+        const st0 = staticCandidates(d, withDyn, t);
+        const st = staticCandidates(d, selectRib([...b, ...dyn, ...st0]), t);
         m.set(t, selectRib([...b, ...dyn, ...st]));
       }
       next.set(d.id, m);
@@ -1174,7 +1186,17 @@ export function computeL3(net) {
   }
   for (const d of devs) {
     const m = prev.get(d.id);
-    for (const [, rib] of m) for (const r of rib) for (const h of r.nh) if (h.ip != null && !h.ifname) h.ifname = resolveNh(d, h.ip, rib)?.ifname;
+    for (const [, rib] of m) {
+      for (const r of rib) {
+        for (const h of r.nh) {
+          if (h.ip == null) continue;
+          const res = resolveNh(d, h.ip, rib.filter((x) => x !== r));
+          if (!h.ifname) h.ifname = res?.ifname;
+          // directly connected hop the packet is handed to (differs from h.ip for recursive routes)
+          if (res && res.ip !== h.ip) h.l2 = res.ip;
+        }
+      }
+    }
     d.rt.ribs = m;
     d.rt.rib = m.get('') || [];
   }

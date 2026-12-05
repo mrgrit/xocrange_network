@@ -1,0 +1,31 @@
+{
+ "config": {
+  "R1": "ip domain-name saebom.local\n      crypto key generate rsa modulus 1024\n      ip ssh version 2\n      username breakglass privilege 15 secret Em3rgency!\n      aaa new-model\n      radius server RAD-1\n      address ipv4 10.12.0.50 auth-port 1812 acct-port 1813\n      key Sb#Radius\n      exit\n      aaa authentication login default group radius local\n      aaa authentication login CONSOLE local\n      line con 0\n      login authentication CONSOLE\n      line vty 0 15\n      transport input ssh",
+  "SW1": "ip domain-name saebom.local\n      crypto key generate rsa modulus 1024\n      ip ssh version 2\n      username breakglass privilege 15 secret Em3rgency!\n      aaa new-model\n      radius server RAD-1\n      address ipv4 10.12.0.50 auth-port 1812 acct-port 1813\n      key Sb#Radius\n      exit\n      aaa authentication login default group radius local\n      aaa authentication login CONSOLE local\n      line con 0\n      login authentication CONSOLE\n      line vty 0 15\n      transport input ssh"
+ },
+ "servers": {
+  "RAD": {
+   "aaa": {
+    "clients": [
+     {
+      "ip": "10.12.0.1",
+      "key": "Sb#Radius",
+      "proto": "radius"
+     },
+     {
+      "ip": "10.12.0.2",
+      "key": "Sb#Radius",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "netadmin",
+      "password": "Spring2026",
+      "privilege": 15
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "config": {
+  "R1": "router ospf 1\n        area 3 virtual-link 4.4.4.4",
+  "R2": "router ospf 1\n        area 1 nssa",
+  "R3": "ip route 172.20.8.0 255.255.255.0 10.51.36.2\n        ip route 172.20.9.0 255.255.255.0 10.51.36.2\n        router ospf 1\n        area 1 nssa\n        redistribute static subnets",
+  "R4": "router ospf 1\n        area 3 virtual-link 1.1.1.1"
+ }
+}

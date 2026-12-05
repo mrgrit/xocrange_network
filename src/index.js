@@ -31,8 +31,9 @@ export function runCommands(net, deviceId, commands, { privileged = true } = {})
   const list = Array.isArray(commands) ? commands : String(commands).split(/\r?\n/);
   for (const c of list) {
     const p = t.prompt();
+    const secret = t.isSecret?.();
     const r = t.input(c);
-    out.push(`${p}${t.isSecret?.() ? '' : c}`);
+    out.push(`${p}${secret ? '' : c}`);
     if (r) out.push(r);
   }
   return out.join('\n');

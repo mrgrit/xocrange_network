@@ -45,7 +45,8 @@ function egressFor(d, dst, flowKey, vrf = '') {
   if (!h || h.ifname === 'Null0') return { fail: 'null0' };
   const iface = d.iface(h.ifname);
   if (!iface || !endpointUp(iface)) return { fail: 'noroute' };
-  const nh = r.code === 'C' || h.ip == null ? dst : h.ip;
+  // recursive routes (iBGP over loopbacks, static via a remote next hop) leave through the resolved hop
+  const nh = r.code === 'C' || h.ip == null ? dst : h.l2 ?? h.ip;
   return { iface, nh, route: r };
 }
 

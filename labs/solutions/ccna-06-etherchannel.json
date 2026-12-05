@@ -1,0 +1,7 @@
+{
+ "config": {
+  "HUB": "interface range fa0/21 - 22\n        channel-group 1 mode active\n        interface range fa0/23 - 24\n        channel-group 2 mode desirable\n        interface port-channel 1\n        switchport mode trunk\n        switchport trunk allowed vlan 15,25\n        interface port-channel 2\n        switchport mode trunk\n        switchport trunk allowed vlan 15,25",
+  "LIB-SW": "interface range fa0/21 - 22\n        channel-group 1 mode passive\n        interface port-channel 1\n        switchport mode trunk\n        switchport trunk allowed vlan 15,25",
+  "GYM-SW": "interface range fa0/23 - 24\n        channel-group 2 mode auto\n        interface port-channel 2\n        switchport mode trunk\n        switchport trunk allowed vlan 15,25"
+ }
+}

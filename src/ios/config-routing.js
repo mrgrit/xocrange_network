@@ -289,6 +289,12 @@ export function registerRouting(G) {
     p[dir] = (p[dir] || []).filter((x) => !same(x));
     if (!neg) p[dir].push(spec);
   });
+  G.add('router-ospf', 'distance ospf [intra-area <i:1-255>] [inter-area <ia:1-255>] [external <e:1-255>]', (s, a, neg) => {
+    const p = proc(s);
+    if (neg) { p.distanceExt = null; return; }
+    if (a.e != null) p.distanceExt = a.e;
+    if (a.i != null || a.ia != null) p.distance = a.i ?? a.ia;
+  });
   G.add('router-ospf', 'summary-address <n:A.B.C.D> <m:A.B.C.D> [not-advertise] [tag <t:NUM>]', (s, a, neg) => {
     const p = proc(s);
     const len = maskToPrefix(a.m);

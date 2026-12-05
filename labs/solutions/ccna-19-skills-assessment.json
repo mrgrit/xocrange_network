@@ -1,0 +1,22 @@
+{
+ "config": {
+  "SW1": "hostname SW1\n        vlan 10\n        name STAFF\n        vlan 20\n        name LAB\n        vlan 99\n        name MGMT\n        interface range fa0/1 - 10\n        switchport mode access\n        switchport access vlan 10\n        interface range fa0/11 - 20\n        switchport mode access\n        switchport access vlan 20\n        interface range g0/1 - 2\n        switchport mode trunk\n        interface vlan 99\n        ip address 10.19.99.2 255.255.255.0\n        no shutdown\n        ip default-gateway 10.19.99.1",
+  "SW2": "hostname SW2\n        vlan 10\n        name STAFF\n        vlan 20\n        name LAB\n        vlan 99\n        name MGMT\n        interface range fa0/1 - 10\n        switchport mode access\n        switchport access vlan 10\n        interface range fa0/11 - 20\n        switchport mode access\n        switchport access vlan 20\n        interface fa0/24\n        switchport mode access\n        switchport access vlan 99\n        interface g0/1\n        switchport mode trunk\n        interface vlan 99\n        ip address 10.19.99.3 255.255.255.0\n        no shutdown\n        ip default-gateway 10.19.99.1",
+  "DIST": "hostname DIST\n        ip dhcp excluded-address 10.19.10.1 10.19.10.10\n        ip dhcp excluded-address 10.19.20.1 10.19.20.10\n        ip dhcp pool STAFF\n        network 10.19.10.0 255.255.255.0\n        default-router 10.19.10.1\n        dns-server 192.0.2.200\n        ip dhcp pool LAB\n        network 10.19.20.0 255.255.255.0\n        default-router 10.19.20.1\n        dns-server 192.0.2.200\n        interface g0/0\n        no shutdown\n        interface g0/0.10\n        encapsulation dot1Q 10\n        ip address 10.19.10.1 255.255.255.0\n        interface g0/0.20\n        encapsulation dot1Q 20\n        ip address 10.19.20.1 255.255.255.0\n        ip access-group LAB-FILTER in\n        interface g0/0.99\n        encapsulation dot1Q 99\n        ip address 10.19.99.1 255.255.255.0\n        interface g0/1\n        ip address 10.19.0.2 255.255.255.252\n        no shutdown\n        ip access-list extended LAB-FILTER\n        deny ip 10.19.20.0 0.0.0.255 10.19.10.0 0.0.0.255\n        permit ip any any\n        router ospf 19\n        network 10.19.0.0 0.0.0.3 area 0\n        network 10.19.10.0 0.0.0.255 area 0\n        network 10.19.20.0 0.0.0.255 area 0\n        network 10.19.99.0 0.0.0.255 area 0\n        passive-interface g0/0.10\n        passive-interface g0/0.20\n        passive-interface g0/0.99\n        ip domain-name branch.lab\n        username netadmin secret Br4nch!\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        access-list 10 permit 10.19.99.0 0.0.0.255\n        line vty 0 15\n        login local\n        transport input ssh\n        access-class 10 in",
+  "EDGE": "hostname EDGE\n        interface g0/0\n        ip address 10.19.0.1 255.255.255.252\n        ip nat inside\n        no shutdown\n        interface g0/1\n        ip address 192.0.2.2 255.255.255.252\n        ip nat outside\n        no shutdown\n        ip route 0.0.0.0 0.0.0.0 192.0.2.1\n        access-list 1 permit 10.19.0.0 0.0.255.255\n        ip nat inside source list 1 interface g0/1 overload\n        router ospf 19\n        network 10.19.0.0 0.0.0.3 area 0\n        default-information originate"
+ },
+ "hosts": {
+  "PC-S1": {
+   "dhcp": true
+  },
+  "PC-S2": {
+   "dhcp": true
+  },
+  "PC-L1": {
+   "dhcp": true
+  },
+  "PC-L2": {
+   "dhcp": true
+  }
+ }
+}

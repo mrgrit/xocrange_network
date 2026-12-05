@@ -1,0 +1,324 @@
+{
+ "format": "xoc-netsim",
+ "version": 1,
+ "meta": {
+  "name": "CCNA 12 — 라우터 DHCP와 DHCP 릴레이",
+  "notes": "[상황] 3층짜리 사무실 건물. 1층 LAN(LAN-A)은 라우터 GW 가 직접 주소를 나눠 주고, 2층 LAN(LAN-B)은 서버실의 SRV 서버가 주소를 나눠 준다. SRV 는 사내 DNS 도 맡는다. 모든 PC 는 DHCP 로 주소를 받아야 한다. GW 의 인터페이스 주소와 SRV 의 주소는 이미 설정되어 있다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| GW | Gi0/0 | 10.30.1.1/24 | LAN-A (1층) |\n| GW | Gi0/1 | 10.30.2.1/24 | LAN-B (2층) |\n| GW | Gi0/2 | 10.30.9.1/24 | 서버실 |\n| SRV | Fa0 | 10.30.9.5/24, GW 10.30.9.1 | DHCP·DNS 서버 |\n| PC-A1, PC-A2 | | DHCP | LAN-A |\n| PC-B1, PC-B2 | | DHCP | LAN-B |\n\n[과제]\n1. GW 에서 LAN-A 의 10.30.1.1 ~ 10.30.1.20 은 장비용으로 남겨 두고 나눠 주지 않는다.\n2. GW 에 풀 FLOOR1 을 만든다: 네트워크 10.30.1.0/24, 기본 게이트웨이 10.30.1.1, DNS 서버 10.30.9.5.\n3. SRV 에 DHCP 풀 FLOOR2 를 만든다: 게이트웨이 10.30.2.1, DNS 10.30.9.5, 시작 주소 10.30.2.100, 마스크 255.255.255.0, 최대 50개.\n4. SRV 의 DNS 에 intra.mulberry.lab → 10.30.9.5 레코드를 넣는다.\n5. LAN-B 의 DHCP 요청이 SRV 까지 가도록 GW 의 LAN-B 인터페이스에 DHCP 릴레이를 설정한다.\n6. 풀과 릴레이 설정을 모두 마친 뒤 네 PC 의 IP 설정을 DHCP 로 바꾼다. (풀을 다 만들기 전에 주소를 받은 PC 는 게이트웨이·DNS 가 빠진 임대를 받을 수 있다.)\n\n[확인]\n- 각 PC 의 ipconfig /all 에서 주소·게이트웨이·DNS 를 확인한다.\n- GW 의 show ip dhcp binding 에서 첫 임대 주소가 10.30.1.21 인지 본다.\n- PC-B1 에서 ping intra.mulberry.lab 이 되는지 확인한다.",
+  "id": "ccna-12-dhcp",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 35,
+  "topics": [
+   "DHCP 서버(IOS)",
+   "excluded-address",
+   "DHCP 풀",
+   "ip helper-address",
+   "서버 DHCP",
+   "DNS 옵션"
+  ]
+ },
+ "devices": [
+  {
+   "id": "GW",
+   "type": "router",
+   "x": 500,
+   "y": 120,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname GW\n!\ninterface GigabitEthernet0/0\n ip address 10.30.1.1 255.255.255.0\n!\ninterface GigabitEthernet0/1\n ip address 10.30.2.1 255.255.255.0\n!\ninterface GigabitEthernet0/2\n ip address 10.30.9.1 255.255.255.0\n!\ninterface Serial0/1/0\n no ip address\n shutdown\n!\ninterface Serial0/1/1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "SRV",
+   "type": "server",
+   "x": 800,
+   "y": 120,
+   "host": {
+    "ipMode": "static",
+    "ip": "10.30.9.5",
+    "prefix": 24,
+    "gateway": "10.30.9.1",
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": true,
+      "page": "<h1>Welcome</h1>"
+     },
+     "https": {
+      "enabled": true
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     },
+     "ftp": {
+      "enabled": true
+     },
+     "telnet": false
+    }
+   }
+  },
+  {
+   "id": "SW-A",
+   "type": "switch",
+   "x": 280,
+   "y": 330,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname SW-A\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "SW-B",
+   "type": "switch",
+   "x": 720,
+   "y": 330,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname SW-B\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "PC-A1",
+   "type": "pc",
+   "x": 180,
+   "y": 520,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-A2",
+   "type": "pc",
+   "x": 380,
+   "y": 520,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-B1",
+   "type": "pc",
+   "x": 620,
+   "y": 520,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-B2",
+   "type": "pc",
+   "x": 820,
+   "y": 520,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  }
+ ],
+ "links": [
+  {
+   "a": "GW|GigabitEthernet0/2",
+   "b": "SRV|FastEthernet0",
+   "dce": "a"
+  },
+  {
+   "a": "GW|GigabitEthernet0/0",
+   "b": "SW-A|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "GW|GigabitEthernet0/1",
+   "b": "SW-B|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-A1|FastEthernet0",
+   "b": "SW-A|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-A2|FastEthernet0",
+   "b": "SW-A|FastEthernet0/2",
+   "dce": "a"
+  },
+  {
+   "a": "PC-B1|FastEthernet0",
+   "b": "SW-B|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-B2|FastEthernet0",
+   "b": "SW-B|FastEthernet0/2",
+   "dce": "a"
+  }
+ ],
+ "checks": [
+  {
+   "id": "excl",
+   "title": "GW 제외 범위 10.30.1.1-20",
+   "points": 1,
+   "type": "config",
+   "device": "GW",
+   "match": "^ip dhcp excluded-address 10\\.30\\.1\\.1 10\\.30\\.1\\.20$"
+  },
+  {
+   "id": "pool",
+   "title": "GW 풀 FLOOR1",
+   "points": 1,
+   "type": "config",
+   "device": "GW",
+   "match": "^ip dhcp pool FLOOR1\\n(?: .*\\n)*? default-router 10\\.30\\.1\\.1"
+  },
+  {
+   "id": "a1",
+   "title": "PC-A1 DHCP 주소(LAN-A)",
+   "points": 2,
+   "type": "hostIp",
+   "device": "PC-A1",
+   "dhcp": true,
+   "subnet": "10.30.1.0/24"
+  },
+  {
+   "id": "a2",
+   "title": "PC-A2 DHCP 주소(LAN-A)",
+   "points": 1,
+   "type": "hostIp",
+   "device": "PC-A2",
+   "dhcp": true,
+   "subnet": "10.30.1.0/24"
+  },
+  {
+   "id": "binding",
+   "title": "첫 임대 주소 10.30.1.21(제외 범위 적용)",
+   "points": 2,
+   "type": "show",
+   "device": "GW",
+   "command": "show ip dhcp binding",
+   "match": "^10\\.30\\.1\\.21\\s"
+  },
+  {
+   "id": "helper",
+   "title": "GW LAN-B 인터페이스 DHCP 릴레이",
+   "points": 2,
+   "type": "config",
+   "device": "GW",
+   "match": "^interface GigabitEthernet0/1\\n(?: .*\\n)*? ip helper-address 10\\.30\\.9\\.5$"
+  },
+  {
+   "id": "b1",
+   "title": "PC-B1 DHCP 주소(LAN-B)",
+   "points": 2,
+   "type": "hostIp",
+   "device": "PC-B1",
+   "dhcp": true,
+   "subnet": "10.30.2.0/24"
+  },
+  {
+   "id": "b2",
+   "title": "PC-B2 DHCP 주소(LAN-B)",
+   "points": 2,
+   "type": "hostIp",
+   "device": "PC-B2",
+   "dhcp": true,
+   "subnet": "10.30.2.0/24"
+  },
+  {
+   "id": "b1-range",
+   "title": "PC-B1 주소가 SRV 풀(10.30.2.100~)에서 옴",
+   "points": 1,
+   "type": "show",
+   "device": "PC-B1",
+   "command": "ipconfig /all",
+   "match": "IPv4 Address[. ]*: 10\\.30\\.2\\.1[0-4]\\d"
+  },
+  {
+   "id": "a1-dns",
+   "title": "PC-A1 이 DNS 10.30.9.5 를 받음",
+   "points": 1,
+   "type": "show",
+   "device": "PC-A1",
+   "command": "ipconfig /all",
+   "match": "DNS Servers[. ]*:[^\\n]*\\n?\\s*10\\.30\\.9\\.5"
+  },
+  {
+   "id": "dns",
+   "title": "PC-B1 → intra.mulberry.lab",
+   "points": 2,
+   "type": "show",
+   "device": "PC-B1",
+   "command": "ping intra.mulberry.lab",
+   "match": "Reply from 10\\.30\\.9\\.5"
+  },
+  {
+   "id": "ping-a2",
+   "title": "PC-A2 → SRV",
+   "points": 1,
+   "type": "ping",
+   "from": "PC-A2",
+   "to": "10.30.9.5"
+  }
+ ]
+}

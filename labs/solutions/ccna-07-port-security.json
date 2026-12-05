@@ -1,0 +1,5 @@
+{
+ "config": {
+  "OFFICE-SW": "interface fa0/5\n        no switchport port-security mac-address sticky 0019.e8a7.3c41\n        shutdown\n        no shutdown\n        interface range fa0/1 - 2\n        switchport mode access\n        switchport port-security\n        switchport port-security maximum 1\n        switchport port-security violation shutdown\n        switchport port-security mac-address sticky\n        interface fa0/10\n        switchport mode access\n        switchport port-security\n        switchport port-security maximum 2\n        switchport port-security violation restrict\n        switchport port-security mac-address 0002.a88e.7901\n        switchport port-security mac-address 00a2.983d.2601\n        exit\n        errdisable recovery cause psecure-violation\n        errdisable recovery interval 120"
+ }
+}

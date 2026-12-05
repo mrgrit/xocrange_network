@@ -70,6 +70,7 @@ export function igpExtras(kind, p) {
   }
   if (kind === 'eigrp' && p.distance != null) L.push(` distance eigrp ${p.distance} ${p.distanceExt}`);
   if (kind === 'rip' && p.distance != null) L.push(` distance ${p.distance}`);
+  if (kind === 'ospf' && p.distanceExt != null) L.push(` distance ospf external ${p.distanceExt}`);
   if (p.maxPaths) L.push(` maximum-paths ${p.maxPaths}`);
   return L;
 }

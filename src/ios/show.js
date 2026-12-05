@@ -334,7 +334,7 @@ export function showOspf(d) {
     L.push(` Reference bandwidth unit is ${p.refBw || 100} mbps`);
     const areas = new Map();
     for (const o of s.ois) { if (!areas.has(o.area)) areas.set(o.area, []); areas.get(o.area).push(o); }
-    L.push(` Number of areas in this router is ${areas.size}. ${areas.size} normal 0 stub 0 nssa`);
+    L.push(` Number of areas in this router is ${areas.size}. ${[...areas.keys()].filter((a) => !p.areas?.[a]?.stub && !p.areas?.[a]?.nssa).length} normal ${[...areas.keys()].filter((a) => p.areas?.[a]?.stub).length} stub ${[...areas.keys()].filter((a) => p.areas?.[a]?.nssa).length} nssa`);
     for (const [a, list] of areas) {
       L.push(`    Area ${a === 0 ? 'BACKBONE(0)' : a}`, `        Number of interfaces in this area is ${list.length}`);
       const ac = p.areas?.[a];

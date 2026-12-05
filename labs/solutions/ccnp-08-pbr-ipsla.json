@@ -1,0 +1,5 @@
+{
+ "config": {
+  "R1": "ip sla 1\n        icmp-echo 100.64.1.1 source-interface g0/0\n        frequency 5\n        exit\n        ip sla schedule 1 life forever start-time now\n        track 1 ip sla 1 reachability\n        ip route 0.0.0.0 0.0.0.0 100.64.1.1 track 1\n        ip route 0.0.0.0 0.0.0.0 100.64.2.1 10\n        access-list 120 permit ip 10.80.20.0 0.0.0.255 any\n        route-map GUEST-ISP2 permit 10\n        match ip address 120\n        set ip next-hop 100.64.2.1\n        interface g0/2.20\n        ip policy route-map GUEST-ISP2"
+ }
+}

@@ -15,8 +15,588 @@
    "default-gateway"
   ],
   "file": "ccna-01-device-basics.json",
+  "checks": 12,
+  "points": 22
+ },
+ {
+  "id": "ccna-02-vlan-trunk",
+  "title": "CCNA 02 — VLAN과 802.1Q 트렁크",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 40,
+  "topics": [
+   "VLAN 생성·이름",
+   "access 포트",
+   "802.1Q 트렁크",
+   "native VLAN",
+   "allowed VLAN",
+   "voice VLAN",
+   "관리 SVI"
+  ],
+  "file": "ccna-02-vlan-trunk.json",
+  "checks": 13,
+  "points": 25
+ },
+ {
+  "id": "ccna-03-router-on-a-stick",
+  "title": "CCNA 03 — Router-on-a-stick VLAN 간 라우팅",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "서브인터페이스",
+   "encapsulation dot1Q",
+   "native VLAN 서브인터페이스",
+   "트렁크",
+   "VLAN 간 라우팅",
+   "기본 게이트웨이"
+  ],
+  "file": "ccna-03-router-on-a-stick.json",
+  "checks": 13,
+  "points": 24
+ },
+ {
+  "id": "ccna-04-l3-switch-intervlan",
+  "title": "CCNA 04 — L3 스위치 VLAN 간 라우팅과 라우티드 업링크",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "ip routing",
+   "SVI",
+   "라우티드 포트(no switchport)",
+   "trunk encapsulation dot1q",
+   "기본 경로",
+   "VLAN 간 라우팅"
+  ],
+  "file": "ccna-04-l3-switch-intervlan.json",
+  "checks": 13,
+  "points": 22
+ },
+ {
+  "id": "ccna-05-stp-tuning",
+  "title": "CCNA 05 — Rapid-PVST 루트 조정과 엣지 포트 보호",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "Rapid-PVST+",
+   "root primary/secondary",
+   "VLAN별 부하 분산",
+   "포트 역할·상태",
+   "PortFast",
+   "BPDU Guard"
+  ],
+  "file": "ccna-05-stp-tuning.json",
+  "checks": 13,
+  "points": 19
+ },
+ {
+  "id": "ccna-06-etherchannel",
+  "title": "CCNA 06 — LACP·PAgP 이더채널",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "EtherChannel",
+   "LACP active/passive",
+   "PAgP desirable/auto",
+   "Port-channel 트렁크",
+   "show etherchannel summary"
+  ],
+  "file": "ccna-06-etherchannel.json",
+  "checks": 12,
+  "points": 22
+ },
+ {
+  "id": "ccna-07-port-security",
+  "title": "CCNA 07 — 포트 보안과 err-disabled 복구",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "port-security",
+   "sticky MAC",
+   "maximum",
+   "violation shutdown/restrict",
+   "고정 보안 MAC",
+   "err-disabled 복구",
+   "errdisable recovery"
+  ],
+  "file": "ccna-07-port-security.json",
+  "checks": 14,
+  "points": 22
+ },
+ {
+  "id": "ccna-08-dhcp-snooping-dai",
+  "title": "CCNA 08 — DHCP 스누핑과 Dynamic ARP Inspection",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "DHCP snooping",
+   "신뢰/비신뢰 포트",
+   "옵션 82",
+   "snooping binding",
+   "DAI",
+   "ARP ACL",
+   "ipconfig /renew"
+  ],
+  "file": "ccna-08-dhcp-snooping-dai.json",
+  "checks": 14,
+  "points": 20
+ },
+ {
+  "id": "ccna-09-l2-troubleshoot",
+  "title": "CCNA 09 — 스위치망 장애 처리",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "장애 처리",
+   "access VLAN",
+   "native VLAN 불일치",
+   "트렁크 모드",
+   "shutdown 포트",
+   "VLAN 데이터베이스",
+   "show interfaces trunk",
+   "show vlan brief"
+  ],
+  "file": "ccna-09-l2-troubleshoot.json",
+  "checks": 13,
+  "points": 21
+ },
+ {
+  "id": "ccna-10-static-routing",
+  "title": "CCNA 10 — 정적 경로와 플로팅 백업 경로",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 40,
+  "topics": [
+   "정적 경로",
+   "기본 경로",
+   "요약 정적 경로",
+   "플로팅 정적 경로",
+   "관리 거리(AD)"
+  ],
+  "file": "ccna-10-static-routing.json",
+  "checks": 11,
+  "points": 19
+ },
+ {
+  "id": "ccna-11-ospf-single-area",
+  "title": "CCNA 11 — 단일 영역 OSPF와 DR/BDR 제어",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 50,
+  "topics": [
+   "OSPFv2",
+   "router-id",
+   "와일드카드 마스크",
+   "passive-interface",
+   "DR/BDR",
+   "ip ospf priority",
+   "reference-bandwidth",
+   "default-information originate"
+  ],
+  "file": "ccna-11-ospf-single-area.json",
+  "checks": 12,
+  "points": 19
+ },
+ {
+  "id": "ccna-12-dhcp",
+  "title": "CCNA 12 — 라우터 DHCP와 DHCP 릴레이",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 35,
+  "topics": [
+   "DHCP 서버(IOS)",
+   "excluded-address",
+   "DHCP 풀",
+   "ip helper-address",
+   "서버 DHCP",
+   "DNS 옵션"
+  ],
+  "file": "ccna-12-dhcp.json",
+  "checks": 12,
+  "points": 18
+ },
+ {
+  "id": "ccna-13-nat",
+  "title": "CCNA 13 — 정적 NAT 와 PAT(overload)",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 35,
+  "topics": [
+   "NAT inside/outside",
+   "정적 NAT",
+   "PAT(overload)",
+   "표준 ACL",
+   "show ip nat translations"
+  ],
+  "file": "ccna-13-nat.json",
+  "checks": 11,
+  "points": 18
+ },
+ {
+  "id": "ccna-14-acl",
+  "title": "CCNA 14 — 표준·확장·이름 ACL 과 VTY 접근 제한",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "표준 ACL",
+   "확장 ACL",
+   "이름 ACL",
+   "ACL 배치 원칙",
+   "access-class",
+   "Telnet"
+  ],
+  "file": "ccna-14-acl.json",
+  "checks": 14,
+  "points": 20
+ },
+ {
+  "id": "ccna-15-ipv6",
+  "title": "CCNA 15 — IPv6 듀얼 스택과 정적 경로",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "IPv6 주소",
+   "EUI-64",
+   "링크 로컬",
+   "SLAAC",
+   "ipv6 unicast-routing",
+   "IPv6 정적 경로",
+   "IPv6 기본 경로",
+   "듀얼 스택"
+  ],
+  "file": "ccna-15-ipv6.json",
+  "checks": 12,
+  "points": 18
+ },
+ {
+  "id": "ccna-16-hsrp",
+  "title": "CCNA 16 — HSRP 로 기본 게이트웨이 이중화",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 35,
+  "topics": [
+   "FHRP",
+   "HSRP v2",
+   "가상 IP",
+   "priority",
+   "preempt",
+   "interface tracking",
+   "show standby"
+  ],
+  "file": "ccna-16-hsrp.json",
+  "checks": 11,
+  "points": 18
+ },
+ {
+  "id": "ccna-17-mgmt-services",
+  "title": "CCNA 17 — NTP·Syslog·SNMP·CDP/LLDP·DNS 관리 서비스",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "NTP",
+   "Syslog",
+   "logging trap",
+   "service timestamps",
+   "SNMP community",
+   "CDP",
+   "LLDP",
+   "DNS"
+  ],
+  "file": "ccna-17-mgmt-services.json",
+  "checks": 12,
+  "points": 18
+ },
+ {
+  "id": "ccna-18-routing-troubleshoot",
+  "title": "CCNA 18 — 라우팅 네트워크 장애 처리",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "장애 처리",
+   "show ip interface brief",
+   "show ip route",
+   "OSPF 이웃",
+   "서브넷 마스크",
+   "정적 경로",
+   "ACL 적용 위치",
+   "access-class"
+  ],
+  "file": "ccna-18-routing-troubleshoot.json",
+  "checks": 13,
+  "points": 19
+ },
+ {
+  "id": "ccna-19-skills-assessment",
+  "title": "CCNA 19 — 종합 실기 평가(지점 네트워크 구축)",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 90,
+  "topics": [
+   "VLAN",
+   "트렁크",
+   "Router-on-a-stick",
+   "DHCP",
+   "OSPF",
+   "NAT/PAT",
+   "확장 ACL",
+   "SSH",
+   "access-class",
+   "스위치 관리 SVI"
+  ],
+  "file": "ccna-19-skills-assessment.json",
+  "checks": 22,
+  "points": 37
+ },
+ {
+  "id": "ccnp-01-ospf-multiarea",
+  "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 50,
+  "topics": [
+   "OSPF 다중 영역",
+   "stub",
+   "totally stubby",
+   "area range",
+   "ip ospf cost",
+   "redistribute static"
+  ],
+  "file": "ccnp-01-ospf-multiarea.json",
+  "checks": 14,
+  "points": 33
+ },
+ {
+  "id": "ccnp-02-ospf-nssa-vlink",
+  "title": "CCNP 02 — OSPF NSSA와 virtual-link",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "OSPF NSSA",
+   "Type-7 LSA",
+   "N2/E2",
+   "virtual-link",
+   "redistribute static"
+  ],
+  "file": "ccnp-02-ospf-nssa-vlink.json",
+  "checks": 13,
+  "points": 29
+ },
+ {
+  "id": "ccnp-03-eigrp-named",
+  "title": "CCNP 03 — EIGRP named mode: 요약·stub·variance·인증",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 50,
+  "topics": [
+   "EIGRP named mode",
+   "af-interface",
+   "summary-address",
+   "eigrp stub",
+   "variance",
+   "feasible successor",
+   "key chain",
+   "MD5 인증"
+  ],
+  "file": "ccnp-03-eigrp-named.json",
+  "checks": 12,
+  "points": 25
+ },
+ {
+  "id": "ccnp-04-redistribution",
+  "title": "CCNP 04 — OSPF·EIGRP 상호 재분배와 태그 필터링",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 60,
+  "topics": [
+   "상호 재분배",
+   "seed metric",
+   "route-map",
+   "route tag",
+   "prefix-list",
+   "O E2",
+   "D EX"
+  ],
+  "file": "ccnp-04-redistribution.json",
+  "checks": 13,
+  "points": 26
+ },
+ {
+  "id": "ccnp-05-bgp-basics",
+  "title": "CCNP 05 — BGP 기초: eBGP와 루프백 iBGP",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "eBGP",
+   "iBGP",
+   "update-source",
+   "next-hop-self",
+   "network mask",
+   "show ip bgp"
+  ],
+  "file": "ccnp-05-bgp-basics.json",
+  "checks": 13,
+  "points": 25
+ },
+ {
+  "id": "ccnp-06-bgp-path-control",
+  "title": "CCNP 06 — BGP 경로 제어: local-preference·weight·AS-path prepend",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "멀티홈",
+   "local-preference",
+   "weight",
+   "AS-path prepend",
+   "route-map",
+   "BGP 최적 경로 선택"
+  ],
+  "file": "ccnp-06-bgp-path-control.json",
   "checks": 11,
   "points": 21
+ },
+ {
+  "id": "ccnp-07-bgp-route-reflector",
+  "title": "CCNP 07 — BGP route reflector와 경로 집약",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "iBGP 스플릿 호라이즌",
+   "route reflector",
+   "route-reflector-client",
+   "aggregate-address",
+   "summary-only",
+   "next-hop-self"
+  ],
+  "file": "ccnp-07-bgp-route-reflector.json",
+  "checks": 11,
+  "points": 24
+ },
+ {
+  "id": "ccnp-08-pbr-ipsla",
+  "title": "CCNP 08 — IP SLA 추적 기본 경로와 정책 기반 라우팅",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 45,
+  "topics": [
+   "IP SLA icmp-echo",
+   "track",
+   "플로팅 정적 경로",
+   "PBR",
+   "ip policy route-map",
+   "set ip next-hop"
+  ],
+  "file": "ccnp-08-pbr-ipsla.json",
+  "checks": 12,
+  "points": 21
+ },
+ {
+  "id": "ccnp-09-vrf-lite",
+  "title": "CCNP 09 — VRF-lite로 겹치는 고객망 분리",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "VRF-lite",
+   "vrf definition",
+   "rd",
+   "vrf forwarding",
+   "ip route vrf",
+   "router ospf vrf",
+   "ping vrf",
+   "서브인터페이스"
+  ],
+  "file": "ccnp-09-vrf-lite.json",
+  "checks": 13,
+  "points": 26
+ },
+ {
+  "id": "ccnp-10-fhrp",
+  "title": "CCNP 10 — VRRP와 GLBP, 업링크 객체 추적",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "VRRP",
+   "GLBP",
+   "AVG/AVF",
+   "preempt",
+   "track interface",
+   "decrement",
+   "라우터 온 어 스틱"
+  ],
+  "file": "ccnp-10-fhrp.json",
+  "checks": 13,
+  "points": 24
+ },
+ {
+  "id": "ccnp-11-mst",
+  "title": "CCNP 11 — MST 리전과 인스턴스별 루트 분산",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "MST",
+   "spanning-tree mst configuration",
+   "instance",
+   "root primary/secondary",
+   "Alternate 포트",
+   "IST"
+  ],
+  "file": "ccnp-11-mst.json",
+  "checks": 14,
+  "points": 23
+ },
+ {
+  "id": "ccnp-12-aaa-ssh",
+  "title": "CCNP 12 — AAA와 RADIUS 인증, SSH 전용 관리",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "aaa new-model",
+   "RADIUS",
+   "method list",
+   "local fallback",
+   "login authentication",
+   "SSH v2",
+   "transport input ssh"
+  ],
+  "file": "ccnp-12-aaa-ssh.json",
+  "checks": 12,
+  "points": 21
+ },
+ {
+  "id": "ccnp-13-ipv6-ospfv3",
+  "title": "CCNP 13 — 이중 스택과 OSPFv3 다중 영역, SLAAC",
+  "track": "CCNP",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "IPv6 이중 스택",
+   "ipv6 unicast-routing",
+   "OSPFv3",
+   "ABR",
+   "OI 경로",
+   "SLAAC",
+   "링크 로컬 주소"
+  ],
+  "file": "ccnp-13-ipv6-ospfv3.json",
+  "checks": 14,
+  "points": 23
  },
  {
   "id": "skills-2026-campus",
