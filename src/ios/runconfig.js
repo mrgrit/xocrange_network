@@ -2,6 +2,7 @@
 import { fmtIPv4, prefixToMask, fmtIPv6 } from '../util/ip.js';
 import { fmtAclEntry } from '../engine/acl.js';
 import { encodeType7 } from './secrets.js';
+import { l2secGlobalLines, l2secIfaceLines } from './runconfig-l2sec.js'; // [l2sec]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -133,6 +134,7 @@ export function renderInterface(d, i) {
   if (i.duplex !== 'auto') L.push(` duplex ${i.duplex}`);
   if (i.cdp === false) L.push(' no cdp enable');
   for (const u of i.unknown || []) L.push(` ${u}`);
+  L.push(...l2secIfaceLines(d, i)); // [l2sec]
   if (i.shutdown) L.push(' shutdown');
   return L;
 }
@@ -192,6 +194,7 @@ export function runningConfig(net, d) {
       for (const [id, v] of c.vlans) if (id > 1 && id < 1002) { L.push(`vlan ${id}`); if (v.name && v.name !== defaultVlanName(id)) L.push(` name ${v.name}`); L.push('!'); }
     }
   }
+  L.push(...l2secGlobalLines(d)); // [l2sec] snooping, DAI, MST region, errdisable recovery
   for (const i of sortIfaces([...c.interfaces.values()])) {
     L.push(...renderInterface(d, i), '!');
   }

@@ -162,7 +162,7 @@ export function showSpanningTree(d, vlan) {
   const out = [];
   for (const v of vs) {
     const s = d.rt.stp[v];
-    const L = [`VLAN${String(v).padStart(4, '0')}`, `  Spanning tree enabled protocol ${s.mode === 'rapid-pvst' ? 'rstp' : 'ieee'}`];
+    const L = [`VLAN${String(v).padStart(4, '0')}`, `  Spanning tree enabled protocol ${s.mode === 'rapid-pvst' ? 'rstp' : s.mode === 'mst' ? 'mstp' : 'ieee'}`];
     L.push(`  Root ID    Priority    ${s.root.prio}`, `             Address     ${bidStr(s.root)}`);
     if (s.isRoot) L.push('             This bridge is the root');
     else {
@@ -170,8 +170,8 @@ export function showSpanningTree(d, vlan) {
       L.push(`             Cost        ${s.cost}`, `             Port        ${rp?.rt?.l2?.num ?? ''}(${s.rootPort})`);
     }
     L.push('             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec', '');
-    const base = d.cfg.stp.priority[v] ?? 32768;
-    L.push(`  Bridge ID  Priority    ${s.bid.prio}  (priority ${base} sys-id-ext ${v})`, `             Address     ${bidStr(s.bid)}`);
+    const base = s.basePrio ?? d.cfg.stp.priority[v] ?? 32768; // basePrio/sysId: set by MST
+    L.push(`  Bridge ID  Priority    ${s.bid.prio}  (priority ${base} sys-id-ext ${s.sysId ?? v})`, `             Address     ${bidStr(s.bid)}`);
     L.push('             Hello Time  2 sec  Max Age 20 sec  Forward Delay 15 sec', '             Aging Time  20', '');
     L.push('Interface        Role Sts Cost      Prio.Nbr Type', '---------------- ---- --- --------- -------- --------------------------------');
     for (const p of d.rt.l2) {

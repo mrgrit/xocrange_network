@@ -1,6 +1,7 @@
 // IOS-style CLI sessions: modes, login, exec commands, show, telnet/ssh.
 import { Grammar, tokenize } from './grammar.js';
 import { registerConfig } from './config.js';
+import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -10,6 +11,7 @@ import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
 
 export const G = new Grammar();
 registerConfig(G);
+registerL2Sec(G); // [l2sec]
 
 const EXEC = ['user', 'exec'];
 const PRIV = ['exec'];
@@ -20,6 +22,7 @@ const PROMPT = {
   vlan: '(config-vlan)#', 'std-nacl': '(config-std-nacl)#', 'ext-nacl': '(config-ext-nacl)#', 'ipv6-acl': '(config-ipv6-acl)#', dhcp: '(dhcp-config)#', keychain: '(config-keychain)#', 'keychain-key': '(config-keychain-key)#',
 };
 
+Object.assign(PROMPT, L2SEC_PROMPTS); // [l2sec] mst and arp-nacl submodes
 const CONFIG_MODES = Object.keys(PROMPT).filter((m) => m !== 'user' && m !== 'exec');
 
 // ---------------- exec commands ----------------
