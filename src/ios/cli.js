@@ -1,6 +1,7 @@
 // IOS-style CLI sessions: modes, login, exec commands, show, telnet/ssh.
 import { Grammar, tokenize } from './grammar.js';
 import { registerConfig } from './config.js';
+import { registerIpv6 } from './config6.js';
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -120,6 +121,7 @@ sh('clock', () => `*${new Date().toUTCString()}`);
 sh('logging', (s) => s.dev.rt.logs.map((l) => l.msg).join('\n'));
 sh('flash:', (s) => `Directory of flash:/\n\n    1  -rw-     33591768          <no date>  netsim.bin\n${s.dev.type !== 'router' ? '    2  -rw-          736          <no date>  vlan.dat\n' : ''}\n64016384 bytes total`);
 sh('ip ospf border-routers', () => '');
+registerIpv6(G, { PROMPT, CONFIG_MODES }); // IPv6 commands (after the core set: it replaces a few)
 
 // ---------------- session ----------------
 export class CliSession {
