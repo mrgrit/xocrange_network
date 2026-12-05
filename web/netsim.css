@@ -176,3 +176,22 @@
   .ns-ai { position: absolute; inset: 0; width: auto; z-index: 6000; }
   .ns-labname { width: 140px; }
 }
+
+/* lab catalogue / grading */
+.nsim .ns-modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 5000; padding: 16px; }
+.nsim .ns-modal[hidden] { display: none; }
+.nsim .ns-modal-box { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; width: min(720px, 100%); max-height: 86vh; display: flex; flex-direction: column; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+.nsim .ns-modal-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.nsim .ns-modal-body { overflow: auto; padding: 8px 14px 14px; }
+.nsim .ns-cat-track { margin: 14px 0 6px; font-size: 13px; opacity: .75; font-weight: 600; }
+.nsim .ns-cat-item { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; padding: 8px 10px; margin: 0 0 4px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.nsim .ns-cat-item:hover, .nsim .ns-cat-item:focus-visible { border-color: var(--line); background: rgba(127,127,127,.08); }
+.nsim .ns-cat-title { font-weight: 600; }
+.nsim .ns-cat-meta { font-size: 12px; opacity: .7; white-space: nowrap; }
+.nsim .ns-cat-topics { grid-column: 1 / -1; font-size: 12px; opacity: .65; }
+.nsim .ns-grade-bar { height: 8px; border-radius: 4px; background: rgba(127,127,127,.2); overflow: hidden; margin: 8px 0 12px; }
+.nsim .ns-grade-bar span { display: block; height: 100%; background: #3fb27f; }
+.nsim .ns-grade-row { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 5px 2px; border-bottom: 1px solid rgba(127,127,127,.15); }
+.nsim .ns-grade-row.ok .ns-grade-mark { color: #3fb27f; }
+.nsim .ns-grade-row.no .ns-grade-mark { color: #e05d5d; }
+.nsim .ns-grade-pts { opacity: .75; font-variant-numeric: tabular-nums; }

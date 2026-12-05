@@ -31,9 +31,13 @@ export default {
     L.link('ADMIN', 'Fa0', 'SW1', 'Fa0/1');
     L.link('PC1', 'Fa0', 'SW1', 'Fa0/2');
     L.host('PC1', { ip: '192.168.10.11/24', gw: '192.168.10.1' });
+    // factory-fresh names, as on a new device
+    L.cfg('R1', 'hostname Router');
+    L.cfg('SW1', 'hostname Switch');
   },
   checks: [
-    { id: 'hostname', title: '호스트 이름', points: 1, type: 'config', device: 'R1', match: '^hostname R1$' },
+    { id: 'hostname', title: '호스트 이름 R1', points: 1, type: 'config', device: 'R1', match: '^hostname R1$' },
+    { id: 'hostname-sw', title: '호스트 이름 SW1', points: 1, type: 'config', device: 'SW1', match: '^hostname SW1$' },
     { id: 'secret-r1', title: 'R1 enable secret', points: 2, type: 'config', device: 'R1', match: '^enable secret 5 ' },
     { id: 'secret-sw1', title: 'SW1 enable secret', points: 2, type: 'config', device: 'SW1', match: '^enable secret 5 ' },
     { id: 'encrypt', title: '평문 암호 암호화', points: 2, type: 'config', device: 'R1', match: '^service password-encryption$' },
