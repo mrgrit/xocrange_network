@@ -32,6 +32,7 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - L2: VLAN, access/trunk, DTP, native VLAN, allowed VLAN, VTP(server/client/transparent, 암호, 리비전), PVST+/Rapid-PVST(루트·포트 역할·비용·우선순위), PortFast, BPDU Guard, EtherChannel(LACP·PAgP·on), 포트 보안(maximum·sticky·violation), CDP, MAC 테이블
 - L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅 경로, OSPF(다중 영역, stub/totally stubby, area range, 인증, DR/BDR, passive, 재분배, default-information), EIGRP(메트릭, 인증, passive, 재분배), RIPv1/v2, eBGP/iBGP 기초, HSRP(우선순위·preempt·track), GRE 터널, PPP(CHAP·PAP)
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
+- 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
