@@ -149,8 +149,9 @@ function checkLab(id, alt, broken) {
   ];
   const r = ref(id);
   checkLab(id, alt, [
-    { name: 'AQ-B1에만 적용', steps: without(r, 'AQ-B2'), fails: ['b2-dex'] },
-    { name: 'EIGRP 외부 거리를 105로 낮춤', steps: [['AQ-B1', 'router eigrp 50\ndistance eigrp 90 105'], ['AQ-B2', 'router eigrp 50\ndistance eigrp 90 105']], fails: ['b1-ad'] },
+    { name: 'AQ-B1에만 적용', steps: without(r, 'AQ-B2'), fails: ['b2-ad', 'b2-dex', 'b2-trace'] },
+    { name: 'AQ-B2에만 적용(먼저 배운 AQ-B1이 나중에 AQ-B2의 E2를 고름)', steps: without(r, 'AQ-B1'), fails: ['b1-dex'] },
+    { name: 'EIGRP 외부 거리를 105로 낮춤', steps: [['AQ-B1', 'router eigrp 50\ndistance eigrp 90 105'], ['AQ-B2', 'router eigrp 50\ndistance eigrp 90 105']], fails: ['b2-ad'] },
     { name: 'OSPF 전체 거리를 171로', steps: [['AQ-B1', 'router ospf 1\ndistance ospf intra-area 171 inter-area 171 external 171'], ['AQ-B2', 'router ospf 1\ndistance ospf intra-area 171 inter-area 171 external 171']], fails: ['ospf-int'] },
   ]);
 }

@@ -1200,6 +1200,114 @@ export const computeHsrp = computeFhrp;
 // =====================================================================
 // main
 // =====================================================================
+// One pass of every routing protocol over the RIBs of the previous pass (redistribution,
+// static next hops, BGP next hops and tunnel transport read them): each device's new RIBs.
+function l3Pass(net, devs, base, prev) {
+  net.rt.l3prev = prev; // [ipsec] tunnel underlay reachability while converging
+  const ospf = computeOspf(net, prev);
+  const eigrp = computeEigrp(net, prev);
+  const rip = computeRip(net, prev);
+  const bgp = computeBgp(net, prev);
+  const next = new Map();
+  for (const d of devs) {
+    const m = new Map();
+    for (const t of tables(d)) {
+      const b = base.get(d.id).get(t);
+      if (!routingEnabled(d)) {
+        const rib = [...b];
+        if (t === '' && d.cfg.defaultGateway != null) rib.push({ net: 0, len: 0, code: 'S*', ad: 1, metric: 0, nh: [{ ip: d.cfg.defaultGateway }], gw: true });
+        else rib.push(...dhcpDefaults(d, t)); // [wifi] no ip routing: the DHCP router is the default gateway
+        m.set(t, selectRib(rib));
+        continue;
+      }
+      const dyn = [ospf, eigrp, rip, bgp].flatMap((r) => r.perDev.get(d.id)?.get(t) || []);
+      const withDyn = selectRib([...b, ...dyn]);
+      // two passes so a static route may resolve through another static route
+      const st0 = staticCandidates(d, withDyn, t);
+      const st = staticCandidates(d, selectRib([...b, ...dyn, ...st0]), t);
+      m.set(t, selectRib([...b, ...dyn, ...st]));
+    }
+    next.set(d.id, m);
+  }
+  return { next, results: { ospf, eigrp, rip, bgp } };
+}
+
+const ribSig = (m) => JSON.stringify([...m]);
+const SYNC_PASSES = 6;
+const SEQ_ROUNDS = 12;
+const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+// Convergence. First every router recomputes at once from the previous pass. A network
+// without feedback between protocols settles in a few passes; its result is the same
+// whatever order the updates would arrive in.
+// Mutual redistribution at two points can have more than one stable state (which border
+// router keeps the route from its own protocol depends on who learns it first). Recomputing
+// all routers at once then flips both border routers together every pass (D EX <-> O E2) and
+// never settles, which real routers do not do: their updates are processed one after the
+// other. In that case the routers are recomputed again from the start one at a time in a
+// fixed order (hostname, then id), each seeing the latest RIBs of the others, until a full
+// round changes nothing.
+// Some networks have no stable state at all (a GRE tunnel whose destination is learned
+// through the tunnel itself, a BGP peer address learned over that BGP session): real routers
+// flap there too. Then the result is the snapshot after SYNC_PASSES synchronous passes, as
+// before, and the routers still changing are reported as flapping.
+// devs: [{ id, hostname }], start: Map id -> RIBs, step(ribs) -> { next: Map id -> RIBs, results }
+export function converge(devs, start, step) {
+  const sigs = (ribs) => new Map(devs.map((d) => [d.id, ribSig(ribs.get(d.id))]));
+  const sameAs = (a, b) => devs.every((d) => a.get(d.id) === b.get(d.id));
+  let pass = null;
+  let passes = 0;
+  // 1) synchronous passes
+  const hist = [sigs(start)];
+  const states = [start];
+  let snapIn = null; // input of the last synchronous pass (for the snapshot of a flapping network)
+  for (let it = 0; it < SYNC_PASSES; it++) {
+    snapIn = states[it];
+    pass = step(snapIn);
+    passes++;
+    const s = sigs(pass.next);
+    if (it > 0 && sameAs(s, hist[it])) return { ribs: pass.next, results: pass.results, mode: 'sync', passes, converged: true, flapping: [] };
+    // back to the state of two passes ago: a deterministic pass repeats that 2-cycle forever,
+    // so the state the remaining passes would end on is known already
+    if (it > 0 && sameAs(s, hist[it - 1])) { snapIn = (SYNC_PASSES - it) % 2 ? states[it] : states[it - 1]; break; }
+    hist.push(s);
+    states.push(pass.next);
+  }
+  // 2) one router at a time (asynchronous updates in a fixed order)
+  const order = [...devs].sort((a, b) => cmpStr(String(a.hostname ?? ''), String(b.hostname ?? '')) || cmpStr(String(a.id), String(b.id)));
+  let ribs = start;
+  let cur = hist[0];
+  let converged = false;
+  let flapping = [];
+  const seen = new Set();
+  pass = null;
+  for (let round = 0; round < SEQ_ROUNDS; round++) {
+    const changed = [];
+    for (const d of order) {
+      if (!pass) { pass = step(ribs); passes++; }
+      const m = pass.next.get(d.id);
+      const s = ribSig(m);
+      if (s === cur.get(d.id)) continue;
+      ribs = new Map(ribs).set(d.id, m);
+      cur = new Map(cur).set(d.id, s);
+      pass = null; // the others now see this router's new RIB
+      changed.push(d.id);
+    }
+    if (!changed.length) { converged = true; break; }
+    flapping = changed;
+    const all = devs.map((d) => cur.get(d.id)).join('\n');
+    if (seen.has(all)) break; // a round ended where an earlier one did: it cycles
+    seen.add(all);
+  }
+  if (converged) {
+    if (!pass) { pass = step(ribs); passes++; }
+    return { ribs: pass.next, results: pass.results, mode: 'sequential', passes, converged, flapping: [] };
+  }
+  pass = step(snapIn);
+  passes++;
+  return { ribs: pass.next, results: pass.results, mode: 'flapping', passes, converged, flapping };
+}
+
 export function computeL3(net) {
   const devs = [...net.devices.values()].filter((d) => !d.isHost);
   const base = new Map();
@@ -1208,45 +1316,16 @@ export function computeL3(net) {
     for (const t of tables(d)) m.set(t, connectedRoutes(d, t));
     base.set(d.id, m);
   }
-  let prev = new Map();
+  const start = new Map();
   for (const d of devs) {
     const m = new Map();
     for (const t of tables(d)) m.set(t, selectRib([...base.get(d.id).get(t), ...staticCandidates(d, base.get(d.id).get(t), t)]));
-    prev.set(d.id, m);
+    start.set(d.id, m);
   }
-  let results = {};
-  for (let it = 0; it < 6; it++) {
-    net.rt.l3prev = prev; // [ipsec] tunnel underlay reachability while converging
-    const ospf = computeOspf(net, prev);
-    const eigrp = computeEigrp(net, prev);
-    const rip = computeRip(net, prev);
-    const bgp = computeBgp(net, prev);
-    results = { ospf, eigrp, rip, bgp };
-    const next = new Map();
-    for (const d of devs) {
-      const m = new Map();
-      for (const t of tables(d)) {
-        const b = base.get(d.id).get(t);
-        if (!routingEnabled(d)) {
-          const rib = [...b];
-          if (t === '' && d.cfg.defaultGateway != null) rib.push({ net: 0, len: 0, code: 'S*', ad: 1, metric: 0, nh: [{ ip: d.cfg.defaultGateway }], gw: true });
-          else rib.push(...dhcpDefaults(d, t)); // [wifi] no ip routing: the DHCP router is the default gateway
-          m.set(t, selectRib(rib));
-          continue;
-        }
-        const dyn = [ospf, eigrp, rip, bgp].flatMap((r) => r.perDev.get(d.id)?.get(t) || []);
-        const withDyn = selectRib([...b, ...dyn]);
-        // two passes so a static route may resolve through another static route
-        const st0 = staticCandidates(d, withDyn, t);
-        const st = staticCandidates(d, selectRib([...b, ...dyn, ...st0]), t);
-        m.set(t, selectRib([...b, ...dyn, ...st]));
-      }
-      next.set(d.id, m);
-    }
-    const same = devs.every((d) => JSON.stringify([...next.get(d.id)]) === JSON.stringify([...prev.get(d.id)]));
-    prev = next;
-    if (same && it > 0) break;
-  }
+  const c = converge(devs, start, (ribs) => l3Pass(net, devs, base, ribs));
+  const prev = c.ribs;
+  const results = c.results;
+  net.rt.l3conv = { mode: c.mode, passes: c.passes, converged: c.converged, flapping: c.flapping };
   net.rt.l3prev = null; // [ipsec]
   for (const d of devs) {
     const m = prev.get(d.id);

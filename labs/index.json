@@ -1064,12 +1064,13 @@
    "distance ospf external",
    "D EX",
    "O E2",
-   "tracert",
+   "우회 경로",
+   "traceroute",
    "장애 기록"
   ],
   "file": "nc-04b-redist-feedback.json",
-  "checks": 10,
-  "points": 19
+  "checks": 11,
+  "points": 18
  },
  {
   "id": "nc-05a-bgp-basics",
