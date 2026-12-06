@@ -1,0 +1,60 @@
+# nf-01b-unsaved-reload  (1장 1.5, 실습 1-2. run_lab.mjs 형식)
+@grade
+# C1-22
+@WH-PC1
+ping 10.20.100.20
+# C1-23
+@BS-R1
+enable
+show version
+# C1-24
+show ip interface brief
+# C1-25
+show running-config | section GigabitEthernet0/2|router ospf
+show startup-config | section GigabitEthernet0/2|router ospf
+# C1-26
+copy tftp: running-config
+10.20.100.20
+BS-R1-20261205.cfg
+
+# C1-27
+show ip interface brief
+show running-config interface GigabitEthernet0/2
+@grade
+# C1-28
+configure terminal
+interface GigabitEthernet0/2
+no shutdown
+end
+show ip interface brief
+show ip ospf interface brief
+# C1-29
+@HQ-R1
+enable
+show ip route 10.30.20.0
+# C1-30
+@WH-PC1
+ping 10.20.100.20
+@BS-PC1
+ping 10.20.100.20
+@grade
+# C1-31
+@BS-R1
+enable
+reload
+no
+n
+# C1-32
+copy running-config startup-config
+
+show startup-config | section GigabitEthernet0/2|router ospf
+# C1-33
+reload
+
+
+enable
+show ip interface brief
+# C1-34
+@WH-PC1
+ping 10.20.100.20
+@grade

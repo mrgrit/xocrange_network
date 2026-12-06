@@ -1,0 +1,4 @@
+! 실행 위치: nf-01a HQ-A1 콘솔, 특권 EXEC(HQ-A1#). 원고 1.2 실습 1-1(C1-08)
+copy running-config tftp:
+10.20.100.20
+HQ-A1-20261206-base.cfg

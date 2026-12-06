@@ -1,0 +1,11 @@
+! 실행 위치: nf-01b BS-R1 콘솔, 특권 EXEC(BS-R1#). 원고 1.5 실습 1-2(C1-26·C1-28·C1-32)
+copy tftp: running-config
+10.20.100.20
+BS-R1-20261205.cfg
+
+configure terminal
+interface GigabitEthernet0/2
+no shutdown
+end
+copy running-config startup-config
+

@@ -1,0 +1,8 @@
+! 실행 위치: nf-01a BS-R1 콘솔, 특권 EXEC(BS-R1#). 원고 1.3 실습 1-1(C1-10·C1-11)
+configure terminal
+ip ftp username nocbackup
+ip ftp password Bk#Nuri26
+end
+copy running-config ftp:
+10.20.100.20
+BS-R1-20261206-base.cfg

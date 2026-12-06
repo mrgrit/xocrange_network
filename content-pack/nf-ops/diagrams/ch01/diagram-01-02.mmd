@@ -1,0 +1,7 @@
+flowchart TB
+  F["플래시 flash:<br/>IOS 이미지"] -- "부팅 때 적재" --> R["RAM<br/>running-config"]
+  N["NVRAM nvram:<br/>startup-config"] -- "부팅 때 적재" --> R
+  R -- "저장" --> N
+  R -- "백업(업로드)" --> S["NOC-SRV<br/>TFTP·FTP"]
+  S -- "병합" --> R
+  S -- "내려받기" --> N

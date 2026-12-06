@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant C as HQ-R1 (UDP 포트 X)
+  participant S as NOC-SRV
+  C->>S: WRQ 파일 이름 → UDP 69
+  S-->>C: ACK 0 (서버가 고른 포트 Y에서)
+  C->>S: DATA 1 (512바이트) → 포트 Y
+  S-->>C: ACK 1
+  C->>S: DATA 2 (220바이트, 512 미만이면 끝)
+  S-->>C: ACK 2

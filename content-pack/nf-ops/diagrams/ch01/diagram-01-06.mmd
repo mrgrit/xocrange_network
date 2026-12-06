@@ -1,0 +1,4 @@
+flowchart TB
+  BR["BR1 10.255.0.1<br/>SW-BR 10.30.10.2"] -- "Gi0/0" --> HQ["HQ"]
+  HQ -- "Gi0/1 out: DC-OUT" --> SRV["SRV 10.20.100.10"]
+  HQ -.- A["eq tftp만 허용: 요청만 통과<br/>UDP 전체 허용: 데이터도 통과"]

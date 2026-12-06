@@ -1,0 +1,5 @@
+flowchart TB
+  B["백업 파일"] --> M["병합<br/>copy tftp: running-config"]
+  B --> P["교체<br/>copy tftp: startup-config<br/>→ reload"]
+  M --> MR["파일의 줄만 덮어씀<br/>TEMP-TEST 남음"]
+  P --> PR["파일로 다시 만듦<br/>TEMP-TEST 없음"]

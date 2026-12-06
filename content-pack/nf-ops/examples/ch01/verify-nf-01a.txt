@@ -1,0 +1,115 @@
+# nf-01a-backup-restore  (1장 1.1~1.4, 실습 1-1. run_lab.mjs 형식)
+# C1-01
+@HQ-R1
+enable
+show version
+# C1-02
+show flash:
+# C1-03
+dir nvram:
+# C1-04
+@HQ-A1
+enable
+show flash:
+dir nvram:
+# C1-05
+@HQ-R1
+enable
+ping 10.20.100.20
+@sim on
+# C1-06
+@HQ-R1
+enable
+copy running-config tftp:
+10.20.100.20
+HQ-R1-20261206-base.cfg
+@sim list
+@sim off
+# C1-07
+@HQ-D1
+enable
+copy running-config tftp:
+10.20.100.20
+HQ-D1-20261206-base.cfg
+# C1-08
+@HQ-A1
+enable
+copy running-config tftp:
+10.20.100.20
+HQ-A1-20261206-base.cfg
+# C1-09
+@BS-R1
+enable
+copy running-config ftp:
+10.20.100.20
+BS-R1-20261206-base.cfg
+# C1-10
+configure terminal
+ip ftp username nocbackup
+ip ftp password Bk#Nuri26
+end
+show running-config | include ip ftp
+# C1-11
+copy running-config ftp:
+10.20.100.20
+BS-R1-20261206-base.cfg
+@grade
+# C1-12
+@HQ-A1
+enable
+show running-config | section FastEthernet0/11|default-gateway
+show startup-config | section FastEthernet0/11|default-gateway
+# C1-13
+write erase
+
+show startup-config
+dir nvram:
+# C1-14
+copy tftp: startup-config
+10.20.100.20
+HQ-A1-20261206-base.cfg
+
+show startup-config | section FastEthernet0/11|default-gateway
+# C1-15
+reload
+
+
+# C1-16
+enable
+show version | include returned
+show running-config | section FastEthernet0/11|default-gateway
+ping 10.20.100.20
+# C1-17
+@HQ-PC1
+ping 10.20.100.20
+@grade
+# C1-18
+@HQ-A1
+enable
+configure terminal
+interface FastEthernet0/11
+switchport access vlan 99
+exit
+interface FastEthernet0/24
+description TEMP-TEST
+end
+show running-config | section FastEthernet0/11|FastEthernet0/24
+# C1-19
+copy tftp: running-config
+10.20.100.20
+HQ-A1-20261206-base.cfg
+
+show running-config | section FastEthernet0/11|FastEthernet0/24
+# C1-20
+copy tftp: startup-config
+10.20.100.20
+HQ-A1-20261206-base.cfg
+
+reload
+no
+
+
+# C1-21
+enable
+show running-config | section FastEthernet0/11|FastEthernet0/24
+@grade

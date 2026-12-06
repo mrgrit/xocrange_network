@@ -1,0 +1,52 @@
+# nf-02a-backup-upgrade  (1장 1.6, 실습 1-3. run_lab.mjs 형식)
+@grade
+# C1-35
+@BR1
+enable
+ping 10.20.100.10
+copy running-config tftp:
+10.20.100.10
+
+# C1-36
+@HQ
+enable
+show access-lists DC-OUT
+# C1-37
+configure terminal
+ip access-list extended DC-OUT
+15 permit udp 10.255.0.0 0.0.0.3 host 10.20.100.10 eq tftp
+end
+# C1-38
+@BR1
+enable
+copy running-config tftp:
+10.20.100.10
+
+# C1-39
+@HQ
+enable
+show access-lists DC-OUT
+# C1-40
+configure terminal
+ip access-list extended DC-OUT
+no 15
+15 permit udp 10.255.0.0 0.0.0.3 host 10.20.100.10
+16 permit udp 10.30.10.0 0.0.0.255 host 10.20.100.10
+end
+# C1-41
+@BR1
+enable
+copy running-config tftp:
+10.20.100.10
+
+# C1-42
+@SW-BR
+enable
+copy startup-config tftp:
+10.20.100.10
+
+# C1-43
+@HQ
+enable
+show access-lists DC-OUT
+@grade
