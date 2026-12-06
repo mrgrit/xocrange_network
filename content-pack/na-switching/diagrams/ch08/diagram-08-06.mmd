@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant L as LAP1
+  participant R as R1
+  participant W as WLC1
+  L->>R: DHCP 요청
+  R-->>L: 주소, 옵션 43
+  L->>W: Join Request(5246)
+  W-->>L: Join Response, WLAN
+  L->>W: 데이터 터널(5247)

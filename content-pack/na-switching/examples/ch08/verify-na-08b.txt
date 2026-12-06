@@ -1,0 +1,86 @@
+# na-08b-wlc-enterprise  (8장 실습 8-3·8-4. run_lab.mjs 형식. "@apply" 줄 = 장비 창 설정 화면에서 입력하고 「적용」·「연결」을 누른 것)
+@wlstate LAP1 LAP2
+# C8-14
+@SW1
+enable
+show interfaces trunk
+show interfaces FastEthernet0/1 switchport
+# C8-15
+configure terminal
+interface FastEthernet0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,40,100
+end
+show interfaces trunk
+# 8-3 3단계: WLC1 「컨트롤러」 탭 관리 인터페이스(표 8-8)
+@apply {"wireless":{"WLC1":{"mgmt":{"ip":"10.20.100.5/24","gateway":"10.20.100.1","vlan":100}}}}
+# C8-16
+@SRV
+ping 10.20.100.5
+@wlstate LAP1 LAP2
+# C8-17
+@R1
+enable
+configure terminal
+ip dhcp excluded-address 10.20.99.1 10.20.99.10
+ip dhcp pool AP-POOL
+network 10.20.99.0 255.255.255.0
+default-router 10.20.99.1
+end
+# C8-18
+show ip dhcp binding
+@wlstate LAP1 LAP2
+# C8-19
+configure terminal
+ip dhcp pool AP-POOL
+option 43 hex f104.0a14.6405
+end
+show running-config | section dhcp
+@wlstate LAP1 LAP2
+# 8-4 1단계: WLC1 「인터페이스」 탭(표 8-9)
+@apply {"wireless":{"WLC1":{"ifaces":[{"name":"staff","vlan":10,"ip":"10.20.10.5/24","gateway":"10.20.10.1"},{"name":"guest","vlan":40,"ip":"10.20.40.5/24","gateway":"10.20.40.1"}]}}}
+# C8-20
+ping 10.20.10.5
+ping 10.20.40.5
+# 8-4 3단계: WLC1 「컨트롤러」 탭 RADIUS 서버
+@apply {"wireless":{"WLC1":{"radius":[{"ip":"10.20.100.10","port":1812,"secret":"Radius#Key1"}]}}}
+# 8-4 4단계: WLC1 「WLAN」 탭(표 8-10)
+@apply {"wireless":{"WLC1":{"wlans":[{"id":1,"profile":"STAFF","ssid":"NURI-STAFF","security":"wpa2-ent","iface":"staff"},{"id":2,"profile":"GUEST","ssid":"NURI-GUEST","security":"wpa2-psk","psk":"NuriGuest2026","iface":"guest"}]}}}
+# C8-21
+@STAFF-1
+netsh wlan show networks
+# 8-4 6단계: STAFF-1 「무선」 탭(kim) — SRV 설정 전이라 RADIUS 응답 없음
+@apply {"wireless":{"STAFF-1":{"ssid":"NURI-STAFF","security":"wpa2-ent","user":"kim","password":"Kim#Pass1"}}}
+@wlstate STAFF-1 OLD-NB
+# 8-4 7단계: SRV 「AAA」 탭
+@apply {"servers":{"SRV":{"aaa":{"clients":[{"name":"WLC1","ip":"10.20.100.5","key":"Radius#Key1","proto":"radius"}],"users":[{"username":"kim","password":"Kim#Pass1"},{"username":"lee","password":"Lee#Pass2"}]}}}}
+@wlstate STAFF-1 OLD-NB
+# 8-4 8단계: STAFF-1 「데스크톱」 탭 DHCP
+@apply {"hosts":{"STAFF-1":{"dhcp":true}}}
+# C8-22
+@STAFF-1
+netsh wlan show interfaces
+ipconfig
+# 8-4 9단계: STAFF-2(lee)·GUEST-1(PSK) 무선과 DHCP
+@apply {"wireless":{"STAFF-2":{"ssid":"NURI-STAFF","security":"wpa2-ent","user":"lee","password":"Lee#Pass2"}},"hosts":{"STAFF-2":{"dhcp":true}}}
+@apply {"wireless":{"GUEST-1":{"ssid":"NURI-GUEST","security":"wpa2-psk","psk":"NuriGuest2026"}},"hosts":{"GUEST-1":{"dhcp":true}}}
+# C8-23
+@STAFF-2
+ipconfig
+ping 10.20.100.10
+# C8-24
+@GUEST-1
+netsh wlan show interfaces
+ipconfig
+ping 203.0.113.80
+# C8-25
+ping 10.20.10.1
+# C8-26
+@OLD-NB
+netsh wlan show interfaces
+# C8-27
+@R1
+enable
+show ip dhcp binding
+@wlstate
+@grade

@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant C as STAFF-1
+  participant W as WLC1
+  participant S as SRV
+  C->>W: 연결 요청(kim)
+  W->>S: RADIUS 요청
+  S-->>W: Accept / Reject
+  W-->>C: 허락(VLAN 10)

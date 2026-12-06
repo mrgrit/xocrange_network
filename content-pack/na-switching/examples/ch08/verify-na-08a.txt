@@ -1,0 +1,59 @@
+# na-08a-wireless-soho  (8장 실습 8-1·8-2. run_lab.mjs 형식. "@apply" 줄 = 장비 창 설정 화면에서 입력하고 「적용」·「연결」을 누른 것)
+# C8-01
+@Laptop1
+netsh wlan show networks
+# C8-02
+netsh wlan show interfaces
+# C8-03
+ipconfig /all
+# C8-04
+@ISP
+enable
+show ip dhcp binding
+# 8-2 2단계: WR1 「인터넷·LAN」 탭(표 8-4)
+@apply {"wireless":{"WR1":{"wan":{"mode":"dhcp"},"lan":{"ip":"10.20.10.1/24"},"dhcp":{"enabled":true,"start":"10.20.10.100","count":50,"dns":"203.0.113.80"},"nat":true}}}
+# 8-2 3단계: WR1 「무선」 탭(표 8-5)
+@apply {"wireless":{"WR1":{"radio":{"enabled":true,"ssid":"NURIMARKET-OFFICE","hidden":false,"channel":11,"security":"wpa2-psk","psk":"NuriOffice2026!"}}}}
+# C8-05
+@Laptop1
+netsh wlan show networks
+# 8-2 4단계: Laptop1 「무선」 탭에서 연결
+@apply {"wireless":{"Laptop1":{"ssid":"NURIMARKET-OFFICE","security":"wpa2-psk","psk":"NuriOffice2026!"}}}
+@wlstate Laptop1
+# C8-06
+@Laptop1
+netsh wlan show interfaces
+# C8-07
+ipconfig
+# 8-2 5단계: Laptop1 「데스크톱」 탭 DHCP
+@apply {"hosts":{"Laptop1":{"dhcp":true}}}
+# C8-08
+@Laptop1
+ipconfig /all
+# C8-09
+ping www.nurimarket.example
+# 8-2 6단계: Laptop2 무선·DHCP, PC1 DHCP
+@apply {"wireless":{"Laptop2":{"ssid":"NURIMARKET-OFFICE","security":"wpa2-psk","psk":"NuriOffice2026!"}}}
+@apply {"hosts":{"Laptop2":{"dhcp":true}}}
+@apply {"hosts":{"PC1":{"dhcp":true}}}
+# C8-10
+@Laptop2
+ipconfig
+tracert 203.0.113.80
+# C8-11
+@PC1
+ipconfig
+ping 203.0.113.80
+# 8-2 7단계: WR1 채널 1
+@apply {"wireless":{"WR1":{"radio":{"channel":1}}}}
+# C8-12
+@Laptop1
+netsh wlan show interfaces
+# 채널 11로 되돌림
+@apply {"wireless":{"WR1":{"radio":{"channel":11}}}}
+# C8-13
+@NEIGHBOR
+netsh wlan show networks
+netsh wlan show interfaces
+@wlstate
+@grade

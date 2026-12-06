@@ -1,0 +1,4 @@
+flowchart TB
+  L["노트북 Wireless0"] -. "802.11 무선, SSID" .-> AP["AP<br/>무선 ↔ 유선 브리지"]
+  AP -- "이더넷 프레임" --> SW["스위치<br/>VLAN · 트렁크"]
+  SW --> R["라우터<br/>기본 게이트웨이"]

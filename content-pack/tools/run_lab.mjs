@@ -4,6 +4,7 @@
 //   "@host 장비 주소/접두사 게이트웨이" 줄은 PC 데스크톱 탭의 고정 주소 입력과 같다.
 //   빈 줄 = 엔터. "@grade" 줄은 채점 결과를 출력한다. "@solution" 줄은 랩 정답을 적용한다.
 //   "@apply {json}" 줄은 정답 형식의 일부(wireless·hosts·servers·config)를 적용한다(GUI 설정 창 입력과 같은 효과). "@wlstate [장비...]" 줄은 무선 조인·연결·실패 이유를 보인다.
+//   "@host6 장비 주소/접두사 게이트웨이 | auto | off" 줄은 데스크톱 탭의 IPv6 고정·자동(SLAAC)·끔 선택과 「적용」과 같다.
 //   "@unlink 장비 포트" 줄은 캔버스에서 그 포트의 케이블을 「연결 해제」한 것과 같다.
 //   "@sim on|off|clear" 시뮬레이션 모드 켜기·끄기·기록 지우기, "@sim list [ARP,ICMP]" 이벤트 목록, "@sim show N" 이벤트 N의 상세(들어온·나간 계층, 장비 안 결정).
 import fs from 'node:fs';
@@ -36,6 +37,16 @@ for (const raw of lines) {
     out(`
 === ${id} 데스크톱: ${cidr} 게이트웨이 ${gw || '-'}
 `);
+    continue;
+  }
+  if (raw.startsWith('@host6 ')) {   // "@host6 FS1 2001:db8:20:30::10/64 fe80::1" | "@host6 PC1 auto" | "@host6 PC1 off" = 데스크톱 탭의 IPv6 고정·자동(SLAAC)·끔 + 「적용」
+    const [, id, v, gw] = raw.trim().split(/\s+/);
+    const { parseIPv6 } = await import(pathToFileURL(path.join(repo, 'src/util/ip.js')));
+    const h = net.devices.get(id).host;
+    if (v === 'auto' || v === 'off') h.ipv6Mode = v;
+    else { const [a, len] = v.split('/'); Object.assign(h, { ipv6Mode: 'static', ipv6: parseIPv6(a), ipv6Len: Number(len || 64), ipv6Gateway: gw ? parseIPv6(gw) : null }); }
+    net.changed?.();
+    out(`\n=== ${id} 데스크톱 IPv6: ${v}${gw ? ` 게이트웨이 ${gw}` : ''}\n`);
     continue;
   }
   if (raw.startsWith('@unlink ')) {   // "@unlink HQ-A1 Fa0/6" = 캔버스에서 그 포트의 케이블을 오른쪽 클릭 → 「연결 해제」

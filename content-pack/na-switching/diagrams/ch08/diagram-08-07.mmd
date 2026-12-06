@@ -1,0 +1,6 @@
+flowchart TB
+  D1["HQ-D1<br/>WLC1 연결 트렁크"] --- WLC["WLC1<br/>관리 10.20.99.5"]
+  D1 --- A1["HQ-A1"]
+  D1 --- A2["HQ-A2"]
+  A1 -- "Fa0/20 VLAN 99" --- P1["LAP 1층"]
+  A2 -- "Fa0/20 VLAN 99" --- P2["LAP 2층"]

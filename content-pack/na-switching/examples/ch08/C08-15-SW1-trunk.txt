@@ -1,0 +1,6 @@
+! 실행 위치: na-08b SW1 콘솔, 특권 EXEC(SW1#). 원고 8.5 실습 8-3(C8-15)
+configure terminal
+interface FastEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,40,100
+end
