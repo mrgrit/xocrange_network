@@ -13,10 +13,10 @@
 | 장 | 실습(랩 id) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
 | 1 OSPF 다중 영역과 stub 영역 | 1-1 `nc-01a-ospf-multiarea` · 1-2 `nc-01b-areas` | 영역을 나누고 stub·totally stubby와 ABR 요약을 건다. 누리마켓에 DC 영역 40(요약 10.40.0.0/16)과 대전 영역 60(totally stubby, default-cost)을 만든다 | 검증(nc-01a), 검증+(nc-01b-areas) |
-| 2 OSPF NSSA와 virtual-link | 2-1 `nc-02a-ospf-nssa-vlink` · 2-2 `nc-02b-busan-nssa` | NSSA의 N2 → E2 변환과 virtual-link를 확인한다. 부산 설비망을 NSSA no-summary로 만들고 ASBR에서 10.30.200.0/23으로 요약한다 | 검증(nc-02a), 검증+(nc-02b-busan-nssa). stub 영역 ASBR 누출(l3.js 383·521행)은 `O N2` 검사로 비켜 감 |
-| 3 EIGRP | 3-1 `nc-03a-eigrp-named` · 3-2 `nc-03b-acquired-eigrp-ts` | named mode, 요약, stub, variance, key chain 인증을 건다. 인수한 회사망에서 AS·키·passive·network 누락 고장을 찾는다 | 검증(nc-03a), 검증+(nc-03b-acquired-eigrp-ts). 마스크 불일치로는 이웃이 끊기지 않음 |
+| 2 OSPF NSSA와 virtual-link | 2-1 `nc-02a-ospf-nssa-vlink` · 2-2 `nc-02b-busan-nssa` | NSSA의 N2 → E2 변환과 virtual-link를 확인한다. 부산 설비망을 NSSA no-summary로 만들고 ASBR에서 10.30.200.0/23으로 요약한다 | 검증(nc-02a), 검증+(nc-02b-busan-nssa). stub 영역 안 재분배는 실제 장비처럼 영역 0에 나가지 않음(2026-12-06 엔진 수정) |
+| 3 EIGRP | 3-1 `nc-03a-eigrp-named` · 3-2 `nc-03b-acquired-eigrp-ts` | named mode, 요약, stub, variance, key chain 인증을 건다. 인수한 회사망에서 AS·키·passive·network 누락 고장을 찾는다 | 검증(nc-03a), 검증+(nc-03b-acquired-eigrp-ts). 마스크가 달라도 서로의 주소를 포함하면 이웃이 맺어짐(실제 IOS와 같음), 상대 주소가 서브넷 밖이면 이웃 없음 |
 | 4 재분배와 되먹임 차단 | 4-1 `nc-04a-redistribution` · 4-2 `nc-04b-redist-feedback` | 두 지점 상호 재분배에 prefix-list·태그 필터를 건다. EIGRP 외부 경로가 만든 루프를 `tracert`로 찾고 `distance ospf external`로 고친다 | 검증(nc-04a), 검증+(nc-04b-redist-feedback) |
-| 5 BGP 기초 | 5-1 `nc-05a-bgp-basics` · 5-2 `nc-05b-dual-isp` · 5-3 `nc-05c-bgp-neighbor-ts` | eBGP와 루프백 iBGP, next-hop-self를 설정한다. `HQ-R2`와 ISP2를 붙여 두 ISP와 BGP를 맺는다. remote-as·update-source·neighbor shutdown 고장을 이웃 상태로 진단한다 | 검증(nc-05a), 검증+(nc-05b-dual-isp, nc-05c-bgp-neighbor-ts). `neighbor password`는 저장되지 않음(src/ios/config.js 677행) |
+| 5 BGP 기초 | 5-1 `nc-05a-bgp-basics` · 5-2 `nc-05b-dual-isp` · 5-3 `nc-05c-bgp-neighbor-ts` | eBGP와 루프백 iBGP, next-hop-self를 설정한다. `HQ-R2`와 ISP2를 붙여 두 ISP와 BGP를 맺는다. remote-as·password·update-source·neighbor shutdown 고장을 이웃 상태로 진단한다 | 검증(nc-05a), 검증+(nc-05b-dual-isp, nc-05c-bgp-neighbor-ts) |
 | 6 BGP 경로 제어 | 6-1 `nc-06a-bgp-path-control` · 6-2 `nc-06b-med-notransit` | weight·local-preference·prepend로 나가고 들어오는 길을 정한다. MED로 ISP1 입구를 고르고 prefix-list out으로 중계를 막는다 | 검증(nc-06a), 검증+(nc-06b-med-notransit) |
 | 7 BGP 확장 | 7-1 `nc-07a-bgp-route-reflector` · 7-2 `nc-07b-rr-ts` | route reflector와 `aggregate-address summary-only`를 건다. `DC-R2` RR에서 빠진 클라이언트 지정을 찾고 ISP2 쪽 /27 집약을 더한다 | 검증(nc-07a), 검증+(nc-07b-rr-ts) |
 | 8 PBR과 IP SLA | 8-1 `nc-08a-pbr-ipsla` · 8-2 `nc-08b-sla-default` | IP SLA·track·추적 기본 경로와 PBR을 건다. ISP1 상단 장애 때 OSPF 기본 경로 광고가 `HQ-R2`로 넘어가게 한다 | 검증(nc-08a), 검증+(nc-08b-sla-default, 장애 전환은 failover 검사) |
@@ -85,15 +85,10 @@
 
 | 우선 | 항목 | 필요한 장 | 근거 |
 |---|---|---|---|
-| 1 | stub 영역 안 ASBR의 재분배 경로 차단 | 2 | `src/engine/l3.js` 383·521행에 stub 검사가 없어 E2로 영역 0에 샌다(저자 실행). 2.2절을 설명만으로 내렸고, nc-02b는 `O N2` 검사로 비켜 간다 |
-| 1 | 두 지점 재분배의 흔들림 재현 | 4 | 외부 경로를 이전 RIB에서 가져와(l3.js 223·373행) 루프가 굳거나 경로가 사라진다(저자 실행). 태그 효과도 EIGRP 외부 경로가 있어야 보인다 |
-| 2 | BGP `neighbor ... password`(MD5) | 5 | `src/ios/config.js` 677행이 줄을 받기만 하고 저장하지 않아 이웃 판정에 쓰이지 않는다(nc-05c 작성 중 확인). nc-05c는 shutdown 고장으로 바꿨다 |
-| 2 | iBGP에서 한쪽만 update-source를 쓸 때 상태 | 5 | l3.js `computeBgp`가 한쪽을 Established(받은 접두사 0)로 보일 수 있다. 실제 장비는 양쪽 모두 Active다. nc-05c는 받은 접두사 수로 채점한다 |
-| 2 | network로 만든 BGP 경로의 MED | 6 | IGP 메트릭이 그대로 MED로 붙는다. nc-06b는 시작 설정에 `set metric 0` route-map을 두고 비켜 간다 |
+| 1 | 두 지점 재분배의 흔들림 재현 | 4 | 외부 경로를 이전 RIB에서 가져와(l3.js 223·373행) 모든 라우터가 한꺼번에 다시 계산하므로 두 경계 라우터가 D EX와 O E2를 매 계산마다 함께 오가고, 정해진 횟수(6회)에서 멈춰 늘 같은 상태(루프)로 끝난다. 실제 장비는 업데이트 순서에 따라 한쪽이 이기거나 진동한다. 고치려면 라우터별 순차 계산이 필요해 2026-12-06 수정에서 뺐다. 태그 효과도 EIGRP 외부 경로가 있어야 보인다 |
 | 2 | BGP 이웃 중간 상태(Connect, OpenSent, OpenConfirm), `show ip bgp neighbors ... advertised-routes`, community 표시와 `match community`, as-path access-list·filter-list, peer-group | 5, 6 | l3.js 905~925행 상태 네 가지, community는 저장만(l3.js 1068행), 나머지 명령 없음(저자 실행) |
 | 2 | ORIGINATOR_ID·CLUSTER_LIST, `bgp cluster-id`·`bgp bestpath` 동작, BGP 다중 경로 | 7 | 반사 규칙만 있음(l3.js 998~1001행), 명령은 저장만(config-routing.js 395행), best 하나만 설치(l3.js 1053행) |
 | 2 | OSPF LSDB 상세(Type 4 포함), `show ip ospf border-routers` | 1, 2 | show-routing.js 249~272행은 라우팅 표에서 만든 요약, cli.js 213행은 빈 출력 |
-| 2 | EIGRP 서브넷 마스크 불일치 때 이웃 거부 | 3 | 마스크가 달라도 이웃이 맺어진다(nc-03b 작성 중 확인) |
 | 2 | EIGRP 출력(`show ip protocols` 실제 값, K 값 불일치 로그), hello·hold 타이머 | 3 | show.js 426~433행 고정, l3.js 637행은 인접만 막고 로그 없음, config-routing.js 368행 |
 | 2 | IP SLA 주기·임계값과 `track delay`, `track list boolean`, udp-jitter | 8 | track.js에서 해당 필드를 읽지 않음, 명령 없음(저자 실행) |
 | 2 | VRF 사이 경로 누출(정적 `global`, route-target), `show ip eigrp vrf` | 9 | route-target 저장만(config-routing.js 179행), 명령 없음(저자 실행) |
@@ -104,6 +99,8 @@
 | 3 | dial-peer 헌팅, translation-rule, 음성 QoS 효과, H.323·RTP ACL 시험 | 12 | voice.js 209~219행 단일 선택, 명령 없음, voip.test.js 137행은 SCCP만 |
 
 아래는 시험만 더하면 되던 것이다. 새 랩과 test/labs-nc.test.js로 모두 시험이 생겼다(2026-12-06): `area default-cost`와 NSSA no-summary 기본 경로(l3.js 184행), EIGRP 이웃 조건(l3.js 629~639행), BGP 이웃 판정(l3.js 905~925행), MED(l3.js 937행), neighbor prefix-list out(l3.js 1002행), RR 비클라이언트 규칙(l3.js 998~1001행), OSPF 조건부 기본 경로 전파(l3.js 565~570행), EIGRP VRF 주소 계열과 IP SLA `vrf`(config-routing.js 332·227행, l3.js 611행), OSPFv3 조건부 기본 경로 전파(l3v6.js 411~413행).
+
+2026-12-06 엔진 수정으로 풀린 것: stub 영역 안 ASBR의 재분배 경로가 영역 0에 새던 것(이제 Type 5를 만들지 않음, nc-02b 틀린 답 시험이 확인), BGP `neighbor ... password` 저장과 MD5 불일치 때 양쪽 Active(nc-05c에 password 고장을 다시 넣음), EIGRP 상대 주소가 서브넷 밖일 때 이웃 거부, 한쪽만 update-source를 쓴 iBGP(전에는 한쪽만 Established·접두사 0이었다. 실제 IOS는 update-source가 있는 쪽이 루프백에서 연결을 열고 상대가 받아 주어 세션이 생기므로 이제 양쪽 모두 Established로 경로를 주고받는다. nc-05b·nc-05c는 두 라우터의 update-source를 따로 채점한다). 확인 결과 실제 IOS와 같아 그대로 둔 것: network로 만든 BGP 경로의 MED에 IGP 메트릭이 붙는 것, 마스크가 달라도 서로의 주소를 포함하면 EIGRP 이웃이 맺어지는 것. 시험 test/engine-routing.test.js.
 
 ## 8. 소유자가 정할 것
 

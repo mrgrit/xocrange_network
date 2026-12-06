@@ -24,7 +24,7 @@ export default {
 
 [과제]
 1. HQ-R1은 ISP1(203.0.113.1, AS 64501)과, HQ-R2는 ISP2(198.51.100.9, AS 64502)와 eBGP 이웃을 맺는다. 라우터 ID는 각자 Lo0 주소로 정한다.
-2. HQ-R1과 HQ-R2는 서로의 Lo0 주소로 iBGP 이웃을 맺는다. ISP 연결 링크는 OSPF에 넣지 않는다.
+2. HQ-R1과 HQ-R2는 서로의 Lo0 주소로 iBGP 이웃을 맺고, 두 라우터 모두 BGP 연결의 출발 주소를 Lo0으로 정한다. ISP 연결 링크는 OSPF에 넣지 않는다.
 3. iBGP로 받은 ISP 경로를 상대 라우터가 바로 쓸 수 있게, 각 경계 라우터는 iBGP 이웃에게 광고하는 다음 홉을 자신으로 바꾼다.
 4. 두 경계 라우터 모두 공인 대역 192.0.2.0/28을 BGP로 광고한다. BGP network 명령은 라우팅 표에 있는 경로만 광고한다는 점을 확인한다.
 5. 두 ISP의 BGP 표에서 누리마켓 대역이 어떤 AS 경로로 보이는지 확인한다.
@@ -132,6 +132,7 @@ export default {
     { id: 'r2-ebgp', title: 'HQ-R2–ISP2 eBGP 수립', points: 2, type: 'show', device: 'HQ-R2', command: 'show ip bgp summary', match: String.raw`^198\.51\.100\.9\s+4\s+64502\s.*\s\d+$` },
     { id: 'ibgp', title: 'HQ-R1–HQ-R2 루프백 iBGP 수립', points: 3, type: 'show', device: 'HQ-R2', command: 'show ip bgp summary', match: String.raw`^10\.0\.20\.1\s+4\s+64500\s.*\s\d+$` },
     { id: 'upd-src', title: 'HQ-R1 iBGP update-source Loopback0', points: 1, type: 'show', device: 'HQ-R1', command: 'show ip bgp neighbors 10.0.20.4', match: 'Update source is Loopback0' },
+    { id: 'upd-src-r2', title: 'HQ-R2 iBGP update-source Loopback0', points: 1, type: 'show', device: 'HQ-R2', command: 'show ip bgp neighbors 10.0.20.1', match: 'Update source is Loopback0' },
     { id: 'nhs-r2', title: 'HQ-R2의 ISP1 경로 다음 홉이 HQ-R1 루프백', points: 3, type: 'show', device: 'HQ-R2', command: 'show ip bgp', match: String.raw`\*>i\s?203\.0\.113\.128/25\s*10\.0\.20\.1\s` },
     { id: 'nhs-r1', title: 'HQ-R1의 ISP2 경로 다음 홉이 HQ-R2 루프백', points: 2, type: 'show', device: 'HQ-R1', command: 'show ip bgp', match: String.raw`\*>i\s?198\.51\.100\.128/25\s*10\.0\.20\.4\s` },
     { id: 'r1-b', title: 'HQ-R1 라우팅 표에 B 198.51.100.128/25', points: 1, type: 'route', device: 'HQ-R1', prefix: '198.51.100.128/25', code: 'B' },

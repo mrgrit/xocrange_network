@@ -1105,8 +1105,8 @@
    "show ip bgp"
   ],
   "file": "nc-05b-dual-isp.json",
-  "checks": 11,
-  "points": 24
+  "checks": 12,
+  "points": 25
  },
  {
   "id": "nc-05c-bgp-neighbor-ts",
@@ -1121,12 +1121,13 @@
    "Established",
    "remote-as",
    "update-source",
+   "neighbor password",
    "neighbor shutdown",
    "장애 기록"
   ],
   "file": "nc-05c-bgp-neighbor-ts.json",
-  "checks": 9,
-  "points": 16
+  "checks": 10,
+  "points": 17
  },
  {
   "id": "nc-06a-bgp-path-control",

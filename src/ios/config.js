@@ -674,7 +674,7 @@ export function registerConfig(G) {
     if (neg) { delete b.neighbors[a.ip]; return; }
     b.neighbors[a.ip] = { ...(b.neighbors[a.ip] || {}), remoteAs: a.as };
   });
-  G.add('router-bgp', 'neighbor <ip:A.B.C.D> (update-source <if:INTF>|next-hop-self|ebgp-multihop [<h:1-255>]|shutdown|description <t:LINE>|password <p:WORD>|activate|send-community)', (s, a, neg) => {
+  G.add('router-bgp', 'neighbor <ip:A.B.C.D> (update-source <if:INTF>|next-hop-self|ebgp-multihop [<h:1-255>]|shutdown|description <t:LINE>|activate|send-community)', (s, a, neg) => {
     const n = proc(s).neighbors[a.ip];
     if (!n) return '% Specify remote-as or peer-group commands first';
     if (a.has('update-source')) n.updateSource = neg ? null : a.if;

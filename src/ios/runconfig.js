@@ -283,7 +283,7 @@ export function runningConfig(net, d) {
       if (n.multihop) L.push(` neighbor ${a} ebgp-multihop ${n.multihop}`);
       if (n.nextHopSelf) L.push(` neighbor ${a} next-hop-self`);
       if (n.shutdown) L.push(` neighbor ${a} shutdown`);
-      L.push(...RR.bgpNeighborExtras(a, n));
+      L.push(...RR.bgpNeighborExtras(a, n, c));
     }
     for (const nw of b.networks) L.push(` network ${ip(nw.net)}${nw.explicitMask ? ` mask ${mask(nw.len)}` : ''}`);
     for (const r of b.redistribute || []) L.push(RR.redistLine(r, 'bgp'));

@@ -1,6 +1,7 @@
 // running-config lines for VRF, policy, FHRP, tracking and routing extras.
 import { fmtIPv4, prefixToMask } from '../util/ip.js';
 import { setLines } from './show-routing.js';
+import { encodeType7 } from './secrets.js';
 
 const ip = fmtIPv4;
 const mask = (l) => fmtIPv4(prefixToMask(l));
@@ -92,9 +93,9 @@ export function bgpExtras(b) {
   return L;
 }
 
-export function bgpNeighborExtras(a, n) {
+export function bgpNeighborExtras(a, n, c = {}) {
   const L = [];
-  if (n.password) L.push(` neighbor ${a} password ${n.password}`);
+  if (n.password) L.push(` neighbor ${a} password ${c.passwordEncryption ? `7 ${encodeType7(n.password)}` : n.password}`);
   if (n.rrClient) L.push(` neighbor ${a} route-reflector-client`);
   if (n.defaultOriginate) L.push(` neighbor ${a} default-originate`);
   if (n.sendCommunity) L.push(` neighbor ${a} send-community`);

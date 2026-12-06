@@ -108,8 +108,8 @@ function checkLab(id, alt, broken) {
   ];
   const r = ref(id);
   checkLab(id, alt, [
-    // the engine leaks redistributed routes out of a stub area as E2 (src/engine/l3.js); the N2 check catches it
-    { name: 'stub 영역 그대로 재분배', steps: edit(edit(r, 'BS-R1', 'area 30 nssa no-summary', 'area 30 stub no-summary'), 'BS-R2', 'area 30 nssa', 'area 30 stub'), fails: ['nssa-cfg', 'n2'] },
+    // a router inside a stub area originates no type-5, so the facility networks never reach area 0
+    { name: 'stub 영역 그대로 재분배', steps: edit(edit(r, 'BS-R1', 'area 30 nssa no-summary', 'area 30 stub no-summary'), 'BS-R2', 'area 30 nssa', 'area 30 stub'), fails: ['nssa-cfg', 'n2', 'e2', 'ping-200', 'ping-201'] },
     { name: 'ABR에 no-summary 없음', steps: edit(r, 'BS-R1', 'area 30 nssa no-summary', 'area 30 nssa'), fails: ['nssa-cfg', 'bs2-default', 'bs2-only'] },
     { name: 'summary-address 없음', steps: drop(r, 'BS-R2', 'summary-address 10.30.200.0 255.255.254.0'), fails: ['n2', 'e2', 'no-24', 'bs1-no-24'] },
   ]);
@@ -177,7 +177,9 @@ function checkLab(id, alt, broken) {
   const r = ref(id);
   checkLab(id, alt, [
     { name: 'next-hop-self 없음', steps: drop(drop(r, 'HQ-R1', 'neighbor 10.0.20.4 next-hop-self'), 'HQ-R2', 'neighbor 10.0.20.1 next-hop-self'), fails: ['nhs-r1', 'nhs-r2'] },
-    { name: 'HQ-R2 update-source 없음', steps: drop(r, 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), fails: ['ibgp', 'nhs-r1', 'nhs-r2', 'r1-b'] },
+    // one side with update-source opens the TCP session from its loopback and the peer accepts it (as on IOS)
+    { name: 'HQ-R2 update-source 없음(세션은 HQ-R1이 열어 수립)', steps: drop(r, 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), fails: ['upd-src-r2'] },
+    { name: '두 쪽 모두 update-source 없음', steps: drop(drop(r, 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), 'HQ-R1', 'neighbor 10.0.20.4 update-source Loopback0'), fails: ['ibgp', 'upd-src', 'upd-src-r2', 'nhs-r1', 'nhs-r2', 'r1-b'] },
     { name: 'network에 mask 없음(클래스풀 /24)', steps: edit(edit(r, 'HQ-R1', 'network 192.0.2.0 mask 255.255.255.240', 'network 192.0.2.0'), 'HQ-R2', 'network 192.0.2.0 mask 255.255.255.240', 'network 192.0.2.0'), fails: ['isp1-pub', 'isp2-pub', 'ping-inet'] },
   ]);
 }
@@ -189,12 +191,19 @@ function checkLab(id, alt, broken) {
     ['HQ-R2', `router bgp 64500
       no neighbor 198.51.100.9
       neighbor 198.51.100.9 remote-as 64502
-      neighbor 10.0.20.1 update-source Loopback0`],
+      neighbor 198.51.100.9 password 0 NuriIsp2Key
+      neighbor 10.0.20.1 update-source lo0`],
+    ['HQ-R1', `router bgp 64500
+      neighbor 10.0.20.4 update-source Loopback0`],
   ];
   const r = ref(id);
   checkLab(id, alt, [
     { name: 'remote-as만 고침(shutdown 남음)', steps: drop(r, 'HQ-R2', 'no neighbor 198.51.100.9 shutdown'), fails: ['r2-ebgp', 'r1-ibgp', 'no-shut', 'isp2-pub', 'r1-isp2'] },
-    { name: 'update-source 그대로', steps: drop(r, 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), fails: ['r2-ibgp', 'r1-ibgp', 'upd-src', 'r1-isp2'] },
+    { name: '비밀번호 빠뜨림(ISP2 쪽에만 MD5)', steps: drop(r, 'HQ-R2', 'neighbor 198.51.100.9 password NuriIsp2Key'), fails: ['r2-ebgp', 'r1-ibgp', 'isp2-pub', 'r1-isp2'] },
+    { name: '비밀번호 오타', steps: edit(r, 'HQ-R2', 'password NuriIsp2Key', 'password NuriIsp2key'), fails: ['r2-ebgp', 'r1-ibgp', 'isp2-pub', 'r1-isp2'] },
+    // one side with update-source is enough for the session (as on IOS); only the company-standard check fails
+    { name: 'HQ-R2 update-source만 그대로', steps: drop(r, 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), fails: ['upd-src'] },
+    { name: 'update-source 두 쪽 다 그대로', steps: drop(without(r, 'HQ-R1'), 'HQ-R2', 'neighbor 10.0.20.1 update-source Loopback0'), fails: ['r2-ibgp', 'r1-ibgp', 'upd-src', 'upd-src-r1', 'r1-isp2'] },
   ]);
 }
 

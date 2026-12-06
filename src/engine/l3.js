@@ -380,7 +380,11 @@ export function computeOspf(net, prev) {
     const myAreas = areaOf(s);
     const normalArea = [...myAreas].some((a) => areaType(s.p, a) === 'normal');
     const nssaArea = [...myAreas].find((a) => areaType(s.p, a) === 'nssa');
-    for (const e of ext.list) externals.push({ ...e, asbr: s, nssaArea: nssaArea ?? null, type5: normalArea || myAreas.has(0) });
+    const type5 = normalArea || myAreas.has(0);
+    // type-5 LSAs are never flooded into stub areas: a router whose areas are all stub
+    // originates no external LSA at all (redistribution there needs an NSSA)
+    if (!type5 && nssaArea == null) continue;
+    for (const e of ext.list) externals.push({ ...e, asbr: s, nssaArea: nssaArea ?? null, type5 });
   }
   // prefixes per area (+ pseudo prefixes for ASBR reachability)
   const prefixes = new Map();
@@ -633,13 +637,16 @@ export function computeEigrp(net, prev) {
       for (const ep of segPeers(net, s.d, f.i, prev)) { // [labs-a]
         const o = byIf.get(`${ep.dev.id}|${ep.iface.name}|${s.as}`);
         if (!o || o.f.passive || o.s.as !== s.as) continue;
-        if (networkOf(o.f.a.addr, f.a.prefix) !== networkOf(f.a.addr, f.a.prefix)) continue;
         if (kv(s) !== kv(o.s)) { f.kMismatch = true; continue; }
         if (eigrpAuth(s.d, f.i, s.as) !== eigrpAuth(o.s.d, o.f.i, s.as)) continue;
         f.nbrs.push({ s: o.s, f: o.f, ip: o.f.a.addr });
       }
     }
   }
+  // Hellos from a source outside the receiving interface's subnet are dropped ("not on common
+  // subnet"). Masks need not match, but when only one side accepts the other the reliable
+  // exchange never completes (retry limit exceeded), so the adjacency needs both directions.
+  for (const s of inst) for (const f of s.ifs) f.nbrs = f.nbrs.filter((n) => n.f.nbrs.some((x) => x.f === f));
   // origins
   const origins = [];
   const discards = new Map(); // devId -> routes
@@ -900,30 +907,45 @@ export function computeBgp(net, prev) {
   }
   const byDev = new Map(inst.map((s) => [s.d.id, s]));
   const igp = (s) => prevRib(prev, s.d).filter((r) => r.code !== 'B');
+  // source address of the TCP connection this side opens toward its neighbor
+  const srcOf = (s, n, ip) => (n.updateSource ? addrOf(s.d, s.d.iface(n.updateSource))?.addr ?? null : srcToward(s.d, ip, igp(s)));
+  // eBGP without ebgp-multihop sends with TTL 1: the neighbor must be on a connected subnet
+  const hopOk = (s, n, ip) => s.asn === n.remoteAs || n.multihop || l3Ifaces(s.d).some((i) => { const a = addrOf(s.d, i); return a && endpointUp(i) && inSubnet(ip, a.addr, a.prefix); });
+  for (const s of inst) for (const n of Object.values(s.b.neighbors)) n.rt = { state: 'Active', pfx: 0, sent: 0 };
   for (const s of inst) {
     for (const [ipS, n] of Object.entries(s.b.neighbors)) {
       const ip = Number(ipS);
-      n.rt = { state: 'Active', pfx: 0, sent: 0 };
       if (n.shutdown) { n.rt.state = 'Idle (Admin)'; continue; }
       let peerDev = null;
       for (const d of net.devices.values()) if (ownsIp(d, ip, '')) peerDev = d;
       const ps = peerDev && byDev.get(peerDev.id);
       if (!ps) continue;
-      const src = n.updateSource ? addrOf(s.d, s.d.iface(n.updateSource)) ?.addr : srcToward(s.d, ip, igp(s));
-      if (src == null) continue;
-      const back = ps.b.neighbors[src];
-      if (!back) continue;
-      if (n.remoteAs !== ps.asn || back.remoteAs !== s.asn) { n.rt.state = 'Idle'; continue; }
-      if (n.password !== back.password) { n.rt.state = 'Idle'; continue; }
-      if (!lookup(s.d, ip, igp(s)) || !lookup(ps.d, src, igp(ps))) continue;
-      const ebgp = s.asn !== ps.asn;
-      if (ebgp && !n.multihop) {
-        const direct = l3Ifaces(s.d).some((i) => { const a = addrOf(s.d, i); return a && endpointUp(i) && inSubnet(ip, a.addr, a.prefix); });
-        if (!direct) { n.rt.state = 'Active'; continue; }
+      // One TCP connection carries the session and either end may open it. Our open (from src)
+      // is accepted when the peer lists src as a neighbor; the peer's open is accepted when it
+      // comes from the address we list (ip). The session's local address is then the address
+      // the peer has configured for us, whichever side opened it.
+      const src = srcOf(s, n, ip);
+      let local = null;
+      let back = null;
+      if (src != null && ps.b.neighbors[src] && !ps.b.neighbors[src].shutdown) { local = src; back = ps.b.neighbors[src]; }
+      else {
+        for (const [mS, m] of Object.entries(ps.b.neighbors)) {
+          const mip = Number(mS);
+          if (m.shutdown || !ownsIp(s.d, mip, '')) continue;
+          if (srcOf(ps, m, mip) === ip) { local = mip; back = m; break; }
+        }
       }
+      if (!back) continue; // peer shut down or no matching address: keeps trying (Active)
+      if (!lookup(s.d, ip, igp(s)) || !lookup(ps.d, local, igp(ps))) continue;
+      if (!hopOk(s, n, ip) || !hopOk(ps, back, local)) continue;
+      // TCP MD5 signature (RFC 2385): a missing or different password drops the segments, so
+      // the TCP connection never opens and the neighbor stays Active
+      if ((n.password ?? '') !== (back.password ?? '')) continue;
+      if (n.remoteAs !== ps.asn || back.remoteAs !== s.asn) { n.rt.state = 'Idle'; continue; }
+      const ebgp = s.asn !== ps.asn;
       n.rt.state = 'Established';
       n.rt.peerRid = ps.b.rt.rid;
-      s.sessions.push({ ip, n, peer: ps, src, ebgp });
+      s.sessions.push({ ip, n, peer: ps, src: local, ebgp });
     }
   }
   const valid = (s, p) => p.local || !!lookup(s.d, p.nh, igp(s));

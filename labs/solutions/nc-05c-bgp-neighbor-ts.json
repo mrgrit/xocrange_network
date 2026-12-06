@@ -1,5 +1,6 @@
 {
  "config": {
-  "HQ-R2": "router bgp 64500\n        neighbor 198.51.100.9 remote-as 64502\n        no neighbor 198.51.100.9 shutdown\n        neighbor 10.0.20.1 update-source Loopback0"
+  "HQ-R2": "router bgp 64500\n        neighbor 198.51.100.9 remote-as 64502\n        no neighbor 198.51.100.9 shutdown\n        neighbor 198.51.100.9 password NuriIsp2Key\n        neighbor 10.0.20.1 update-source Loopback0",
+  "HQ-R1": "router bgp 64500\n        neighbor 10.0.20.4 update-source Loopback0"
  }
 }

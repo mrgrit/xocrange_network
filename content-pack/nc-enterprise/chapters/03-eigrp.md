@@ -82,7 +82,7 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 - 하는 일: (AQ-R1 콘솔) `show ip eigrp neighbors`로 이웃 수 확인 → 지점별로 `show ip eigrp interfaces`·`show ip protocols`·`show running-config` 비교 → 한 번에 하나씩 고치고 이웃 수와 라우팅 표를 다시 확인 → 장애 기록(증상, 원인, 조치) 작성.
 - 확인: `AQ-R1` 이웃 3개, `AQ-R1`에 지점 LAN 세 개가 `D`, 지점 PC → 서버 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nc-03b-acquired-eigrp-ts). 마스크 불일치는 엔진에서 이웃이 끊기지 않아 network 문 누락으로 바꿨다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
+- 엔진: 검증+(nc-03b-acquired-eigrp-ts). 마스크 고장 대신 network 문 누락을 넣었다. EIGRP는 마스크가 달라도 서로의 주소가 상대 서브넷 안에 있으면 이웃을 맺으므로(실제 IOS와 같음) 마스크만 바꾸는 고장은 상대 주소가 서브넷 밖으로 나갈 때만 증상이 생긴다. 엔진은 그때 두 쪽 모두 이웃을 맺지 않는다(test/engine-routing.test.js). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-03a-eigrp-named: `config`(R1 named mode, R4·R5 MD5 인증, R5 stub), `eigrpNeighbors`(R1 2, R4 3), `route`(R1 `D 10.50.20.0/22`), `show`(R1 상세 경로 없음, R5 Null0, R1 토폴로지 표 두 경로, R1 다음 홉 두 개), `ping`(PC-B → SRV).
@@ -90,13 +90,14 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 
 ## 영상
 - 강의편(약 10분): 훅(링크 하나를 끊어도 EIGRP 라우터가 즉시 다른 경로를 쓰는 장면을 토폴로지 표의 예비 경로로 설명) → 인수한 회사망 소개 → 메트릭 손계산 슬라이드 → FD·RD 판정 도식 → 토폴로지 표 실제 화면 → variance와 stub → named mode 계층 → 정리 한 줄과 4장 예고(OSPF와 EIGRP를 어떻게 잇나).
-- 실습편(약 10분): 진단 랩 초기화 → 이웃이 하나뿐인 증상 → 엉뚱하게 라우팅 표부터 보는 시도 → `show ip eigrp interfaces`의 Peers 0으로 범위 좁히기 → AS 번호, 인증, passive, 마스크를 하나씩 찾아 고치기 → 이웃 3개와 ping → 채점 100% → `nc-03a` 결과 화면만 짧게 → 4장 예고.
+- 실습편(약 10분): 진단 랩 초기화 → 이웃이 하나뿐인 증상 → 엉뚱하게 라우팅 표부터 보는 시도 → `show ip eigrp interfaces`의 Peers 0으로 범위 좁히기 → AS 번호, 인증, passive, network 문을 하나씩 찾아 고치기 → 이웃 3개와 ping → 채점 100% → `nc-03a` 결과 화면만 짧게 → 4장 예고.
 
 ## 실제 장비와의 차이
 - DUAL을 즉시 계산한다. 토폴로지 표는 항상 `P`(passive)이고 Active·query·SIA 상태가 나오지 않는다(`src/ios/show-routing.js` 293~316행).
 - named mode도 classic 32비트 메트릭(256 × (10^7/대역폭 + 지연))으로 계산한다(`src/engine/l3.js` 589~591행). 실제 named mode는 64비트 wide metric과 RIB 축척을 쓰므로 FD 숫자가 다르다. 원고의 숫자는 시뮬레이터 값만 쓰고 이 차이를 밝힌다.
 - `metric weights`로 K 값을 바꾸면 이웃 판정에는 쓰지만(l3.js 637행), `show ip protocols`는 항상 K1=1, K3=1과 "Distance: internal 90 external 170", "Maximum path: 4"를 출력한다(`src/ios/show.js` 426~433행). K 값 불일치는 출력으로 진단할 수 없어 실습 3-2에서 뺐다.
 - named mode의 `hello-interval`·`hold-time`·`bandwidth-percent`는 받기만 하고 무시한다(`src/ios/config-routing.js`의 `eigrp-af-if` 처리). key chain의 `accept-lifetime` 등 수명 명령은 받지 않는다(저자 실행으로 확인).
+- 상대 주소가 받는 인터페이스의 서브넷 밖이면(마스크 불일치로 한쪽만 상대를 포함할 때) 실제 장비는 받는 쪽이 "not on common subnet" 로그를 남기고 다른 쪽은 이웃을 올렸다가 retry limit exceeded로 내리기를 반복한다. 시뮬레이터는 두 쪽 모두 이웃을 표시하지 않고 로그도 없다(`src/engine/l3.js` computeEigrp).
 - 이웃 불일치에 대한 로그(`%DUAL-5-NBRCHANGE`)나 `debug eigrp packets` 출력이 없다. `debug`는 "debugging is on"만 출력한다(`src/ios/cli.js` 93~97행).
 
 ## 확인 문제 후보

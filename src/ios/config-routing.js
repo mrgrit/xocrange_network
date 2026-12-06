@@ -4,6 +4,7 @@
 // BGP policy (route-map, prefix-list, weight, local-preference, RR, aggregates).
 import { parseIPv4, maskToPrefix, networkOf, fmtIPv4 } from '../util/ip.js';
 import { ipRoute } from './config.js';
+import { decodeType7 } from './secrets.js';
 
 export const ROUTING_PROMPTS = {
   'route-map': '(config-route-map)#',
@@ -383,7 +384,10 @@ export function registerRouting(G) {
     else if (a.has('soft-reconfiguration')) n.softIn = !neg;
     else if (a.has('activate')) n.activated = !neg;
   });
-  G.add(['router-bgp', 'bgp-af'], 'neighbor <ip:A.B.C.D> password <p:WORD>', (s, a, neg) => { const n = proc(s).neighbors[a.ip]; if (!n) return '% Specify remote-as or peer-group commands first'; n.password = neg ? undefined : a.p; });
+  // MD5 (TCP option 19) password: stored as plain text, shown as "7 ..." under service password-encryption
+  const bgpPw = (s, a, neg) => { const n = proc(s).neighbors[a.ip]; if (!n) return '% Specify remote-as or peer-group commands first'; n.password = neg ? undefined : a.t === 7 ? decodeType7(a.p) ?? a.p : a.p; };
+  G.add(['router-bgp', 'bgp-af'], 'neighbor <ip:A.B.C.D> password [<t:0-7>] <p:WORD>', bgpPw);
+  G.add(['router-bgp', 'bgp-af'], 'neighbor <ip:A.B.C.D> password', bgpPw, { noOnly: true });
   G.add(['router-bgp', 'bgp-af'], 'aggregate-address <n:A.B.C.D> <m:A.B.C.D> [as-set] [summary-only]', (s, a, neg) => {
     const b = proc(s);
     const len = maskToPrefix(a.m);

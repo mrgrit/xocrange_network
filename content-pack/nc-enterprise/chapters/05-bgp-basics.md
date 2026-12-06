@@ -4,7 +4,7 @@
 - 선수: NC 1장(OSPF 영역), NC 4장(재분배, route-map), NB 5장(공인·사설 주소)
 - 시나리오: 누리마켓이 두 번째 인터넷 회선(ISP2)을 계약하고 두 번째 경계 라우터 `HQ-R2`를 들인다. 공인 대역을 두 ISP에 직접 알리기 위해 AS 번호를 받고 BGP를 연다(AS 번호는 이 팩의 제안값: 누리마켓 64500, ISP1 64501, ISP2 64502)
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nc-05a-bgp-basics). 이웃 상태 판정(remote-as, update-source, ebgp-multihop, password, shutdown)은 엔진 코드만 있음(`src/engine/l3.js` 905~925행, 시험 없음). 이웃 상태는 Idle·Active·Established만 나온다
+- 엔진: 검증(nc-05a-bgp-basics). 이웃 상태 판정(remote-as, update-source, ebgp-multihop, password, shutdown)은 엔진 있음(`src/engine/l3.js` computeBgp, 시험 test/engine-routing.test.js). 이웃 상태는 Idle·Active·Established만 나온다
 
 ## 장의 질문
 회사망과 인터넷 사업자는 서로의 내부를 모른 채 어떻게 경로를 주고받는가?
@@ -48,7 +48,7 @@ ISP 하나에 기본 경로만 쓰던 n2와, ISP 두 곳에 공인 대역을 직
 - 그림 후보: 화면 5-2 `show ip bgp` 읽는 법
 
 ### 5.4 iBGP와 루프백, update-source
-R1·R2·R3이 루프백으로 iBGP 풀 메시를 맺는다. `update-source` 없이 맺으면 상대가 받는 출발 주소가 달라 세션이 안 생기는 것을 보이고 넣어서 고친다. iBGP로 받은 경로를 다른 iBGP 이웃에 넘기지 않는 규칙을 설명하고 7장으로 넘긴다.
+R1·R2·R3이 루프백으로 iBGP 풀 메시를 맺는다. `update-source` 없이 맺으면 상대가 받는 출발 주소가 달라 세션이 안 생기는 것을 보이고 넣어서 고친다. 한쪽에만 넣어도 그쪽이 루프백에서 TCP 연결을 열고 상대가 받아 주므로 세션은 생긴다는 점(실제 IOS와 같음)을 덧붙이고, 연결을 누가 여는지에 기대지 않도록 양쪽에 넣는 것을 기준으로 삼는다. iBGP로 받은 경로를 다른 iBGP 이웃에 넘기지 않는 규칙을 설명하고 7장으로 넘긴다.
 - 핵심 개념: iBGP, 풀 메시, update-source
 - 확인 명령: `show ip bgp summary`(R3)
 - 그림 후보: 도식 5-3 iBGP 풀 메시, 화면 5-3 R3의 이웃 두 개
@@ -79,11 +79,11 @@ R2·R3의 `show ip bgp`에 ISP 경로가 있지만 다음 홉이 ISP 링크 주�
 ### 실습 5-3 BGP 이웃이 안 붙을 때 (약 35분) — 검증+(`nc-05c-bgp-neighbor-ts`)
 - 상황: 티켓 "ISP2 회선 공사 뒤 BGP 세션 두 개가 안 올라옴. ISP 쪽은 변경 없음 확인."
 - 토폴로지: 실습 5-2의 정답 구성을 바탕으로 한다.
-- 시작 상태(주입한 고장): `HQ-R2`의 ISP2 이웃 `remote-as`가 64520으로 틀림, `HQ-R1`–`HQ-R2` iBGP에서 `HQ-R2` 쪽 `update-source` 누락, `HQ-R2`의 ISP2 이웃이 `neighbor ... shutdown` 상태(공사 때 내려 두고 잊음).
+- 시작 상태(주입한 고장): `HQ-R2`의 ISP2 이웃 `remote-as`가 64520으로 틀림, `HQ-R2`의 ISP2 이웃이 `neighbor ... shutdown` 상태(공사 때 내려 두고 잊음), 새 계약의 MD5 비밀번호가 ISP2 쪽에만 있음, `HQ-R1`–`HQ-R2` iBGP에서 두 쪽 모두 `update-source` 누락(한쪽만 빠지면 세션이 생기므로).
 - 하는 일: (HQ-R1·HQ-R2) `show ip bgp summary`로 Idle·Active 줄 찾기 → `show ip bgp neighbors <주소>`·`show running-config | section bgp` 비교 → 한 가지씩 고치고 상태 재확인 → 장애 기록 작성.
 - 확인: 두 라우터의 모든 이웃 줄이 숫자(PfxRcd)로 끝남, 두 ISP에 `192.0.2.0/28`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nc-05c-bgp-neighbor-ts). password 고장은 엔진이 `neighbor ... password` 줄을 저장하지 않아(src/ios/config.js 677행) shutdown 고장으로 바꿨다. update-source가 빠지면 엔진은 한쪽만 Established로 보일 수 있어 양쪽 받은 접두사 수로 채점한다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
+- 엔진: 검증+(nc-05c-bgp-neighbor-ts). ISP2 이웃 줄은 고치는 순서에 따라 `Idle (Admin)` → `Active`(비밀번호 불일치) → `Idle`(remote-as 불일치) → 숫자로 바뀐다. update-source는 한쪽만 고쳐도 세션이 생기므로 두 라우터의 `Update source is Loopback0`을 따로 채점한다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-05a-bgp-basics: `show`(R1 eBGP 수립과 받은 경로 2, R3 iBGP 이웃 2, R2 다음 홉 10.0.20.1, ISP Path 64500), `config`(R3 update-source), `route`(R3 `B` 2개, R1 `B 10.40.100.0/24`, ISP `B` 3개), `ping`(PC-HQ → WEB, 198.51.100.1).
@@ -97,7 +97,7 @@ R2·R3의 `show ip bgp`에 ISP 경로가 있지만 다음 홉이 ISP 링크 주�
 ## 실제 장비와의 차이
 - 이웃 상태는 `Idle`, `Idle (Admin)`, `Active`, `Established`만 나온다(`src/engine/l3.js` 905~925행). Connect·OpenSent·OpenConfirm이 없고 keepalive·hold 타이머도 없다. `neighbor ... timers`는 받기만 하고 저장하지 않는다(`src/ios/config-routing.js` 371행 처리에 timers 분기 없음).
 - `show ip bgp summary`의 MsgRcvd·MsgSent(12), TblVer(5), Up/Down(`00:05:12`)은 고정값이다(`src/ios/show.js` 463행). 원고에서 이 칸을 판정 근거로 쓰지 않는다.
-- password가 다르면 상태가 Idle로만 남는다(l3.js 917행). 실제 장비는 TCP MD5 오류 로그를 남긴다.
+- password가 다르거나 한쪽에만 있으면 양쪽 모두 `Active`로 남는다(`src/engine/l3.js` computeBgp). 실제 장비는 여기에 더해 `%TCP-6-BADAUTH` 로그를 남기지만 시뮬레이터는 로그를 내지 않는다. 비밀번호는 `service password-encryption`이 있으면 `password 7 …`로 보인다(형식만 같고 암호화 방식은 시뮬레이터 고유).
 - `show ip bgp neighbors <주소> advertised-routes`·`received-routes`가 없다(`src/ios/cli.js` 174행 문법에 없음, 저자 실행으로 확인). `peer-group`, `maximum-prefix`, `local-as`도 받지 않는다(저자 실행).
 - 정책을 바꾸면 즉시 다시 계산하므로 `clear ip bgp`가 없어도 결과가 바뀐다. 실제 장비에서는 소프트 리셋이 필요할 수 있다는 점을 원고에 적는다.
 

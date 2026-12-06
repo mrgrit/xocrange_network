@@ -1,7 +1,7 @@
 // NC 2-2: 부산 설비망 — totally stubby 영역 30을 NSSA no-summary로 바꾸고 ASBR(BS-R2)에서 /23 요약
 // 시작 상태: 1장(nc-01b)과 같은 원칙으로 지사 영역 30이 totally stubby. FAC은 OSPF를 쓰지 않는 설비 라우터(고정).
-// 엔진 주의: stub 영역 안 ASBR의 재분배 경로가 영역 0에 E2로 새는 엔진 빈 곳(src/engine/l3.js)이 있어,
-// "영역 0에 E2가 보인다"만으로는 NSSA를 증명하지 못한다. 그래서 ABR(BS-R1)의 N2 코드와 영역 종류 설정을 함께 채점한다.
+// stub 영역 그대로 재분배하면 실제 장비처럼 Type 5가 생기지 않아 영역 0(HQ-R1)에 설비 대역이 없다. ABR(BS-R1)의 N2 코드와
+// 영역 종류 설정, HQ-R1의 E2를 함께 채점한다.
 export default {
   id: 'nc-02b-busan-nssa',
   title: 'NC 2-2 — 부산 설비망 NSSA와 ASBR 요약',
