@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph S1["실주소 게이트웨이"]
+    P1["PC1<br/>게이트웨이 10.20.10.2"] --> A1["GW-A 10.20.10.2<br/>(멈춤)"]
+    B1["GW-B 10.20.10.3<br/>(쓰이지 않음)"]
+  end
+  subgraph S2["가상 게이트웨이(HSRP)"]
+    P2["PC1<br/>게이트웨이 10.20.10.1"] --> V["10.20.10.1<br/>0000.0c9f.f00a"]
+    V -. "Active" .- A2["GW-A"]
+    V -. "Standby" .- B2["GW-B"]
+  end
+  S1 ~~~ S2

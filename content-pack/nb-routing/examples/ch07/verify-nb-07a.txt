@@ -1,0 +1,199 @@
+# nb-07a-hsrp  (7장 7.1~7.5, 실습 7-1. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+# C7-01
+@PC1
+ipconfig
+# C7-02
+@PC1
+ping 10.20.100.10
+# C7-03
+@PC1
+tracert 10.20.100.10
+# C7-04
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+shutdown
+end
+# C7-05
+@PC1
+ping 10.20.100.10
+# C7-06
+@PC1
+ping 10.20.10.3
+# C7-07
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+no shutdown
+end
+# C7-08
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+standby version 2
+standby 10 ip 10.20.10.1
+end
+# C7-09
+@GW-A
+enable
+show standby brief
+# C7-10
+@GW-B
+enable
+configure terminal
+interface GigabitEthernet0/0
+standby version 2
+standby 10 ip 10.20.10.1
+end
+# C7-11
+@GW-B
+enable
+show standby brief
+# PC2 데스크톱 탭: 게이트웨이 10.20.10.1, 시뮬레이션 켬
+@host PC2 10.20.10.12/24 10.20.10.1
+@sim on
+@sim clear
+# C7-12
+@PC2
+ping 10.20.10.1
+@sim list
+@sim show 4
+@sim show 6
+@sim off
+# C7-13
+@PC2
+arp -a
+# PC1 데스크톱 탭: 게이트웨이 10.20.10.1
+@host PC1 10.20.10.11/24 10.20.10.1
+# C7-14
+@PC1
+ipconfig
+# C7-15
+@GW-A
+enable
+show standby brief
+# C7-16
+@GW-A
+enable
+show standby
+# C7-17
+@GW-B
+enable
+show standby
+# 상단 「저장」 → 「열기」
+@reopen
+# C7-18
+@GW-A
+enable
+show standby brief
+# C7-19
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+standby 10 priority 150
+end
+show standby brief
+# C7-20
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+standby 10 preempt
+end
+show standby brief
+# C7-21
+@GW-B
+enable
+configure terminal
+interface GigabitEthernet0/0
+standby 10 priority 120
+standby 10 preempt
+end
+show standby brief
+# C7-22
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+shutdown
+end
+# C7-23
+@GW-B
+enable
+show standby brief
+# C7-24
+@PC1
+ping 10.20.100.10
+# C7-25
+@UP
+enable
+show ip route static
+# C7-26
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/0
+no shutdown
+end
+show standby brief
+# C7-27
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/1
+shutdown
+end
+show standby brief
+# C7-28
+@PC1
+ping 10.20.100.10
+# C7-29
+@GW-A
+enable
+show ip route 0.0.0.0
+# C7-30
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/1
+no shutdown
+interface GigabitEthernet0/0
+standby 10 track GigabitEthernet0/1 60
+end
+# C7-31
+@GW-A
+enable
+show standby
+# C7-32
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/1
+shutdown
+end
+show standby
+# C7-33
+@GW-B
+enable
+show standby brief
+# C7-34
+@PC1
+ping 10.20.100.10
+tracert 10.20.100.10
+# C7-35
+@GW-A
+enable
+configure terminal
+interface GigabitEthernet0/1
+no shutdown
+end
+show standby brief
+# C7-36
+@PC2
+ping 10.20.100.10
+# C7-99
+@grade

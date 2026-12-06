@@ -1,0 +1,8 @@
+! 실행 위치: nb-07a GW-B 콘솔, 특권 EXEC(GW-B#). 원고 7.2·7.4 실습 7-1(C7-10 버전·가상 IP, C7-21 우선순위·preempt)
+configure terminal
+interface GigabitEthernet0/0
+ standby version 2
+ standby 10 ip 10.20.10.1
+ standby 10 priority 120
+ standby 10 preempt
+end

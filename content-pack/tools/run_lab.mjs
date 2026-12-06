@@ -7,6 +7,8 @@
 //   "@host6 장비 주소/접두사 게이트웨이 | auto | off" 줄은 데스크톱 탭의 IPv6 고정·자동(SLAAC)·끔 선택과 「적용」과 같다.
 //   "@unlink 장비 포트" 줄은 캔버스에서 그 포트의 케이블을 「연결 해제」한 것과 같다.
 //   "@sim on|off|clear" 시뮬레이션 모드 켜기·끄기·기록 지우기, "@sim list [ARP,ICMP]" 이벤트 목록, "@sim show N" 이벤트 N의 상세(들어온·나간 계층, 장비 안 결정).
+//   "@phone 장비" 줄은 전화기 창의 상태 칸(상태·내선·IP·TFTP·CUCME·음성 VLAN·전원)을 보인다. "@call 장비 번호"는 전화기 창에 번호를 넣고 「통화」, "@hangup 장비"는 「끊기」와 같다.
+//   "@reopen" 줄은 상단 「저장」으로 받은 JSON을 「열기」로 다시 연 것과 같다(지금 망을 내보낸 뒤 다시 불러옴. 장비가 함께 켜진 상태로 다시 계산되고 ARP 표 같은 실행 상태는 비워진다).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -79,6 +81,41 @@ for (const raw of lines) {
       if (!j && !a && !f) continue;
       out(`${d.id}: ${j ? `조인 ${j.wlc} (${j.via})` : a ? `연결 ${a.ssid} via ${a.ap}${a.ap !== a.bridge ? `/${a.bridge}` : ''} ${a.security} 채널 ${a.channel}${a.vlan != null ? ` VLAN ${a.vlan}` : ''}${a.user ? ` 사용자 ${a.user}` : ''}` : ''}${f ? `실패 ${f.fail || f.reason}` : ''}\n`);
     }
+    continue;
+  }
+  if (raw.startsWith('@phone ') || raw.startsWith('@call ') || raw.startsWith('@hangup ')) {
+    // 전화기 창(web/ui/phone.js): "@phone 장비" 창의 상태 칸, "@call 장비 번호" 번호를 넣고 「통화」, "@hangup 장비" 「끊기」
+    const V = await import(pathToFileURL(path.join(repo, 'src/index.js')));
+    const [cmd, id, num] = raw.trim().split(/\s+/);
+    const ipStr = (v) => (v == null ? '—' : V.fmtIPv4(v));
+    if (cmd === '@call') {
+      const r = V.placeCall(net, id, num);
+      out(`\n=== ${id} 전화기: ${num} 통화\n${r.result === 'connected' ? `연결됨 · ${num} (${r.peer})` : `${V.CALL_RESULTS[r.result]}${r.detail ? ` — ${r.detail}` : ''}`}\n`);
+    } else if (cmd === '@hangup') {
+      V.hangUp(net, id);
+      out(`\n=== ${id} 전화기: 끊기\n`);
+    } else {
+      const st = V.phoneStatus(net, id) || {};
+      const d = net.devices.get(id);
+      const rows = [
+        ['상태', st.registered ? '등록됨' : `등록 안 됨${st.reasonText ? ` (${st.reasonText})` : ''}`],
+        ['내선 번호', st.lines?.length ? st.lines.map((l) => `${l.btn}: ${l.number ?? '—'}${l.name ? ` ${l.name}` : ''}`).join(', ') : '—'],
+        ['IP 주소', ipStr(d.host.ip)],
+        ['TFTP 서버', ipStr(st.tftp)],
+        ['CUCME', st.cme || '—'],
+      ];
+      if (d.type === 'phone') {
+        rows.push(['음성 VLAN', st.voiceVlan ?? '없음 (태그 없이 동작)']);
+        rows.push(['전원', d.rt.power === 'poe' ? 'PoE (스위치 포트)' : d.rt.power === 'adapter' ? '전원 어댑터' : '없음']);
+      }
+      out(`\n=== ${id} 전화기 창\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`);
+    }
+    continue;
+  }
+  if (raw.startsWith('@reopen')) {   // 「저장」 → 「열기」(web/ui/app.js load: net.load(JSON))
+    net.load(net.toJSON());
+    s = null;
+    out('\n=== 저장한 파일 다시 열기\n');
     continue;
   }
   if (raw.startsWith('@solution')) {

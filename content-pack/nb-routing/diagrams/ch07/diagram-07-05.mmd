@@ -1,0 +1,6 @@
+flowchart TB
+  SRV["SRV"] === UP["UP"]
+  UP -. "Gi0/1 끊김" .- A["GW-A<br/>150 − 60 = 90, Standby"]
+  UP == "10.255.0.4/30" === B["GW-B<br/>120, Active"]
+  PC["PC1<br/>게이트웨이 10.20.10.1"] == "가상 MAC 0000.0c9f.f00a" ==> B
+  PC ~~~ A

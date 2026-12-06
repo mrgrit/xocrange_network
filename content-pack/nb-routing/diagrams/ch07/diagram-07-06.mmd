@@ -1,0 +1,6 @@
+flowchart TB
+  R["HQ-R1"] --- D1["HQ-D1 (.2)<br/>Active·STP 루트: VLAN 10·30·99"]
+  R --- D2["HQ-D2 (.3)<br/>Active·STP 루트: VLAN 20·40"]
+  D1 -- "Gi0/2 트렁크" --- A["HQ-A1"]
+  D2 -- "Gi0/2 트렁크" --- A
+  A --- P["PC-10·30·99 → HQ-D1<br/>PC-20·40 → HQ-D2<br/>게이트웨이는 모두 .1"]

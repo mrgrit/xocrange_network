@@ -1,0 +1,5 @@
+flowchart TB
+  S["GW-B Active, GW-A Standby<br/>GW-A 우선순위 150, GW-B 100"] --> N["GW-A에 preempt 없음"]
+  S --> Y["GW-A에 preempt 있음"]
+  N --> N2["GW-B가 Active로 남음<br/>(C7-19)"]
+  Y --> Y2["GW-A가 Active를 가져옴<br/>(C7-20)"]
