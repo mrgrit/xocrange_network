@@ -1,0 +1,57 @@
+# na-01b-save-reload  (1장 실습 1-5. run_lab.mjs 형식)
+# C1-14
+@HQ-A1
+enable
+show startup-config
+# C1-15
+configure terminal
+hostname HQ-A1
+enable secret Nuri#En1
+line console 0
+password Con#Pass1
+login
+exit
+interface vlan 1
+ip address 10.20.10.2 255.255.255.0
+no shutdown
+end
+# C1-16
+reload
+
+no
+
+# C1-99
+enable
+configure terminal
+hostname HQ-A1
+enable secret Nuri#En1
+line console 0
+password Con#Pass1
+login
+exit
+interface vlan 1
+ip address 10.20.10.2 255.255.255.0
+no shutdown
+end
+# C1-17
+copy running-config startup-config
+
+show startup-config
+# C1-18
+configure terminal
+interface FastEthernet0/24
+description TEMP-TEST
+end
+reload
+no
+
+# C1-19
+
+Con#Pass1
+enable
+Nuri#En1
+show running-config | include TEMP
+# C1-20
+@PC1
+ping 10.20.10.2
+@grade

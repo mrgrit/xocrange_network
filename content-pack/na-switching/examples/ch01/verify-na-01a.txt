@@ -1,0 +1,96 @@
+# na-01a-device-basics  (1장 실습 1-1~1-4, 1.6 SSH 순서. run_lab.mjs 형식)
+# C1-01
+@R1
+show version
+# C1-02
+show ip interface brief
+# C1-21
+enable
+configure terminal
+crypto key generate rsa modulus 1024
+end
+# C1-03
+@SW1
+?
+# C1-04
+enable
+configure terminal
+interface FastEthernet0/1
+exit
+line console 0
+end
+# C1-05
+show histroy
+# C1-06
+@R1
+enable
+configure terminal
+hostname R1
+enable secret NuriEnable
+# C1-07
+line console 0
+password NuriCon
+login
+end
+# C1-08
+show running-config
+# C1-09
+configure terminal
+service password-encryption
+end
+show running-config | include password|secret
+# C1-10
+exit
+
+NuriCon
+enable
+NuriEnable
+# C1-11
+@SW1
+enable
+configure terminal
+hostname SW1
+interface vlan 1
+ip address 10.20.10.2 255.255.255.0
+end
+show ip interface brief
+# C1-12
+configure terminal
+interface vlan 1
+no shutdown
+exit
+ip default-gateway 10.20.10.1
+end
+show ip interface brief
+# C1-13
+@host ADMIN 10.20.10.100/24 10.20.10.1
+@ADMIN
+ping 10.20.10.2
+# C1-22
+@R1
+NuriCon
+enable
+NuriEnable
+configure terminal
+ip domain-name nurimarket.example
+crypto key generate rsa modulus 1024
+username admin secret Adm1nPass
+ip ssh version 2
+# C1-23
+line vty 0 15
+login local
+transport input ssh
+exit
+interface GigabitEthernet0/0
+ip address 10.20.10.1 255.255.255.0
+no shutdown
+end
+show ip ssh
+# C1-24
+@ADMIN
+telnet 10.20.10.1
+ssh -l admin 10.20.10.1
+Adm1nPass
+# C1-25
+show users
+exit

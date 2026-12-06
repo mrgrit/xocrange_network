@@ -1,0 +1,16 @@
+[
+ {"id": "01-01", "lab": "na-01a-device-basics", "target": "page"},
+ {"id": "01-02", "lab": "na-01a-device-basics", "device": "SW1", "hidden": ["enable"], "lines": ["?"], "size": [860, 520]},
+ {"id": "01-03", "lab": "na-01a-device-basics", "device": "R1",
+  "hidden": ["enable", "configure terminal", "hostname R1", "enable secret NuriEnable", "line console 0", "password NuriCon", "login", "end", "configure terminal", "service password-encryption", "end"],
+  "lines": ["show running-config | include password|secret"], "size": [860, 300]},
+ {"id": "01-04", "lab": "na-01a-device-basics", "device": "SW1",
+  "hidden": ["enable", "configure terminal", "hostname SW1", "interface vlan 1", "ip address 10.20.10.2 255.255.255.0", "no shutdown", "exit", "ip default-gateway 10.20.10.1", "end"],
+  "lines": ["show ip interface brief"], "size": [860, 520]},
+ {"id": "01-05", "lab": "na-01b-save-reload", "device": "HQ-A1",
+  "hidden": ["enable", "configure terminal", "hostname HQ-A1", "enable secret Nuri#En1", "line console 0", "password Con#Pass1", "login", "exit", "interface vlan 1", "ip address 10.20.10.2 255.255.255.0", "no shutdown", "end"],
+  "lines": ["reload", "", "no", ""], "size": [860, 520]},
+ {"id": "01-06", "lab": "na-01b-save-reload", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "01-07", "lab": "na-01a-device-basics", "solution": true, "device": "ADMIN", "tab": "명령 프롬프트",
+  "lines": ["telnet 10.20.10.1", "ssh -l admin 10.20.10.1", "Adm1nPass"], "size": [860, 360]}
+]

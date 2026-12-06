@@ -1,0 +1,14 @@
+! 실행 위치: na-01b HQ-A1 콘솔, 특권 EXEC(Switch#). 원고 1.5 실습 1-5(C1-15, 저장은 C1-17)
+configure terminal
+hostname HQ-A1
+enable secret Nuri#En1
+line console 0
+ password Con#Pass1
+ login
+ exit
+interface vlan 1
+ ip address 10.20.10.2 255.255.255.0
+ no shutdown
+end
+copy running-config startup-config
+

@@ -1,0 +1,7 @@
+flowchart TB
+  subgraph N1["네트워크 10.20.10.0/24"]
+    PC1["PC1<br/>10.20.10.11"] --- SW["SW1 스위치<br/>프레임 전달(MAC)"]
+    ADMIN["ADMIN<br/>10.20.10.100"] --- SW
+  end
+  SW --- R1["R1 라우터<br/>패킷 전달(IP)"]
+  R1 --- N2["다른 네트워크"]

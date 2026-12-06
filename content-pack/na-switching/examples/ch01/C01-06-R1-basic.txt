@@ -1,0 +1,10 @@
+! 실행 위치: na-01a Router 콘솔, 특권 EXEC(Router#). 원고 1.3 실습 1-3(C1-06·C1-07·C1-09)
+configure terminal
+hostname R1
+enable secret NuriEnable
+line console 0
+ password NuriCon
+ login
+ exit
+service password-encryption
+end

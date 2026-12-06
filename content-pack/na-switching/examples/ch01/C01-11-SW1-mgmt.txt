@@ -1,0 +1,9 @@
+! 실행 위치: na-01a Switch 콘솔, 특권 EXEC(Switch#). 원고 1.4 실습 1-4(C1-11·C1-12)
+configure terminal
+hostname SW1
+interface vlan 1
+ ip address 10.20.10.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.10.1
+end

@@ -1,0 +1,9 @@
+flowchart TB
+  U["사용자 EXEC<br/>Router&gt;"] -- "enable" --> P["특권 EXEC<br/>Router#"]
+  P -- "disable" --> U
+  P -- "configure terminal" --> G["전역 설정<br/>Router(config)#"]
+  G -- "interface G0/0" --> I["인터페이스 설정<br/>Router(config-if)#"]
+  G -- "line console 0" --> L["회선 설정<br/>Router(config-line)#"]
+  I -- "exit" --> G
+  L -- "exit" --> G
+  G -- "end" --> P

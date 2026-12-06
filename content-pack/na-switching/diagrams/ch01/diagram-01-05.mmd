@@ -1,0 +1,4 @@
+flowchart LR
+  ADMIN["ADMIN PC<br/>10.20.10.100"] -- "SSH TCP 22" --> SW1["SW1"]
+  SW1 --> R1VTY["R1 VTY 0~15<br/>10.20.10.1"]
+  CON["관리자 노트북"] -- "콘솔 케이블" --> R1CON["R1 콘솔 포트<br/>line con 0"]

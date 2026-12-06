@@ -1,0 +1,5 @@
+flowchart TB
+  CLI["설정 모드에서 친 명령"] --> RUN["RAM<br/>running-config"]
+  RUN -- "copy running-config startup-config" --> NV["NVRAM<br/>startup-config"]
+  NV -- "부팅할 때 적재" --> RUN
+  OFF["전원 꺼짐·reload"] -. "RAM 내용 사라짐" .-> RUN
