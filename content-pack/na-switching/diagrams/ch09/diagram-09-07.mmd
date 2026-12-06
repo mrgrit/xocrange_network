@@ -1,0 +1,6 @@
+flowchart TB
+  W["WEST<br/>Lo0 2001:db8:20:100::1/64"] -- "Gi0/1 ↔ Gi0/1<br/>2001:db8:ff::/64, ::1 ↔ ::2" --- E["EAST"]
+  W -- "Gi0/0 2001:db8:20:10::1/64" --- SW["SW-W"]
+  E -- "Gi0/0 2001:db8:30:10::/64 eui-64" --- SE["SW-E"]
+  SW --- PW["PC-W1 SLAAC<br/>PC-W2 ::50"]
+  SE --- PE["PC-E1 SLAAC<br/>PC-E2 ::99"]

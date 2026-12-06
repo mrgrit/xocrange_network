@@ -1,0 +1,76 @@
+# na-09b-ipv6  (9장 실습 9-5. run_lab.mjs 형식)
+# C9-32
+@PC-W1
+ping 10.30.10.99
+# C9-33
+@WEST
+enable
+configure terminal
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ipv6 address fe80::1 link-local
+ipv6 address 2001:db8:20:10::1/64
+exit
+interface GigabitEthernet0/1
+ipv6 address 2001:db8:ff::1/64
+exit
+interface Loopback0
+ipv6 address 2001:db8:20:100::1/64
+end
+# C9-34
+show ipv6 interface brief
+# C9-35
+@EAST
+enable
+configure terminal
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ipv6 address fe80::1 link-local
+ipv6 address 2001:db8:30:10::/64 eui-64
+exit
+interface GigabitEthernet0/1
+ipv6 address 2001:db8:ff::2/64
+end
+# C9-36
+show ipv6 interface brief
+show interfaces GigabitEthernet0/0 | include address
+# C9-37
+show ipv6 interface GigabitEthernet0/0
+# C9-38
+@WEST
+enable
+configure terminal
+ipv6 route 2001:db8:30:10::/64 2001:db8:ff::2
+end
+show ipv6 route static
+# C9-39
+@EAST
+enable
+configure terminal
+ipv6 route ::/0 2001:db8:ff::1
+end
+show ipv6 route
+@host6 PC-W1 auto
+@host6 PC-E1 auto
+@host6 PC-W2 2001:db8:20:10::50/64 fe80::1
+@host6 PC-E2 2001:db8:30:10::99/64 fe80::1
+# C9-40
+@PC-E1
+ipv6config /all
+# C9-41
+@PC-W2
+ping 2001:db8:30:10::99
+# C9-42
+tracert 2001:db8:30:10::99
+# C9-43
+@PC-E1
+ping 2001:db8:20:10::50
+# C9-44
+@PC-E2
+ping 2001:db8:20:100::1
+# C9-45
+@PC-W1
+ipv6config
+ping 2001:db8:20:100::1
+ping 10.30.10.99
+@grade

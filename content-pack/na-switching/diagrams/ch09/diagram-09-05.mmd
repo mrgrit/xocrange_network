@@ -1,0 +1,7 @@
+sequenceDiagram
+  participant PC as PC10-1
+  participant D1 as HQ-D1 Vlan10
+  Note over PC: 링크 로컬 주소를 먼저 만든다
+  PC->>D1: RS 라우터 요청<br/>목적지 FF02::2
+  D1->>PC: RA 라우터 광고, 출발 FE80::1<br/>접두사 2001:db8:20:10::/64
+  Note over PC: 주소 = 접두사 + 인터페이스 ID<br/>게이트웨이 = FE80::1

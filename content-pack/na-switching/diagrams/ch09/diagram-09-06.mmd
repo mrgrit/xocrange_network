@@ -1,0 +1,6 @@
+flowchart TB
+  M["MAC 00-EE-D9-F1-B8-01"] --> S["반으로 나눈다<br/>00EED9 | F1B801"]
+  S --> F["가운데에 FFFE를 넣는다<br/>00EE:D9FF:FEF1:B801"]
+  F --> U["첫 바이트 7번째 비트 반전<br/>00 → 02"]
+  U --> I["인터페이스 ID<br/>02EE:D9FF:FEF1:B801"]
+  I --> G["SLAAC 주소<br/>2001:DB8:20:10:2EE:D9FF:FEF1:B801"]

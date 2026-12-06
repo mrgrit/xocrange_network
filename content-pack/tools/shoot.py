@@ -32,6 +32,8 @@
    "simCloseDetail": true                # simSelect 뒤 상세를 닫음(멈춘 단계의 줄 강조와 캔버스 표시만 남김)
    "fit": true                           # 찍기 전에 캔버스 오른쪽 아래 「전체 보기」(⤢)를 눌러 장비가 캔버스에 꽉 차게 함
    "target": "simdetail"                 # 이벤트 상세만(스크롤 없이 전체가 보이게 상세 칸의 높이 제한을 풀고 찍음)
+  채점 대화 상자에서 더 쓰는 키(없으면 예전과 같이 동작):
+   "modalScroll": "fail"                 # click 뒤 대화 상자 본문을 스크롤해 첫 실패(✗) 줄이 보이게 함(target "modal"과 함께)
 뷰포트 1280×800, 배율 2(MANUSCRIPT-STYLE 5절).
 """
 import argparse
@@ -159,6 +161,9 @@ def shoot(page, base, spec, out):
     if spec.get("click"):
         page.locator(".ns-top button", has_text=spec["click"]).first.click()
         page.wait_for_timeout(700)
+        if spec.get("modalScroll") == "fail":
+            page.evaluate("() => { const r = document.querySelector('.ns-modal-body .ns-grade-row.no'); if (r) r.scrollIntoView({block: 'center'}); }")
+            page.wait_for_timeout(200)
     target = spec.get("target", "window" if win else "page")
     out.parent.mkdir(parents=True, exist_ok=True)
     if target == "window" and win:

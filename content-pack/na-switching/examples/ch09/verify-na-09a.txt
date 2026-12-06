@@ -1,0 +1,141 @@
+# na-09a-slaac-linklocal  (9장 실습 9-1~9-4. run_lab.mjs 형식)
+# C9-01
+@HQ-D1
+enable
+show ipv6 interface brief
+# C9-02
+configure terminal
+interface vlan 10
+ipv6 address 2001:db8:20:10::1/64
+end
+show ipv6 interface brief
+# C9-03
+show interfaces vlan 10 | include address
+# C9-04
+configure terminal
+interface vlan 10
+ipv6 address fe80::1 link-local
+exit
+interface vlan 20
+ipv6 address 2001:db8:20:20::1/64
+ipv6 address fe80::1 link-local
+exit
+interface vlan 30
+ipv6 address 2001:db8:20:30::1/64
+ipv6 address fe80::1 link-local
+end
+# C9-05
+show ipv6 interface brief
+# C9-06
+show ipv6 interface vlan 10
+# C9-07
+configure terminal
+ipv6 unicast-routing
+end
+show ipv6 interface vlan 10
+# C9-08
+show ipv6 route
+@host6 FS1 2001:db8:20:30::10/64 fe80::1
+# C9-09
+@FS1
+ipv6config
+# C9-10
+@HQ-D1
+enable
+show ipv6 neighbors
+# C9-11
+@FS1
+@sim on
+ping -n 1 10.20.30.1
+@sim list
+@sim show 2
+# C9-12
+@sim clear
+ping -n 1 2001:db8:20:30::1
+@sim list
+@sim show 1
+@sim show 2
+@sim show 4
+@sim off
+# C9-13
+@HQ-D1
+enable
+show ipv6 neighbors
+show ip arp
+# C9-14
+clear ipv6 neighbors
+show ipv6 neighbors
+# C9-15
+@FS1
+ping 2001:db8:20:30::1
+# C9-16
+@HQ-D1
+enable
+show ipv6 neighbors
+@host6 PC10-1 auto
+# C9-17
+@PC10-1
+ipv6config
+# C9-18
+ipconfig /all
+# C9-19
+@HQ-D1
+enable
+configure terminal
+no ipv6 unicast-routing
+end
+# C9-20
+@PC10-1
+ipv6config
+# C9-21
+@HQ-D1
+enable
+configure terminal
+ipv6 unicast-routing
+end
+# C9-22
+@PC10-1
+ipv6config
+@host6 PC20-1 auto
+@host6 PC30-1 auto
+@host6 PC10-2 auto
+@host6 PC20-2 auto
+@host6 PC30-2 auto
+# C9-23
+@PC30-1
+ipv6config
+# C9-24
+@PC10-1
+@sim on
+ping -n 1 10.20.30.10
+@sim list
+# C9-25
+@sim clear
+ping -n 1 2001:db8:20:30::10
+@sim list
+@sim show 1
+@sim show 6
+@sim off
+# C9-26
+@PC20-2
+ping 2001:db8:20:30::10
+# C9-27
+@PC30-2
+ping 2001:db8:20:30::10
+# C9-28
+@FS1
+ping 2001:db8:20:10::1
+@host6 PC10-1 off
+# C9-29
+@PC10-1
+ipconfig
+ping 2001:db8:20:30::10
+ping 10.20.30.10
+@host6 PC10-1 auto
+# C9-30
+ipv6config
+# C9-31
+@HQ-D1
+enable
+show ipv6 neighbors
+@grade

@@ -1,0 +1,12 @@
+! 실행 위치: na-09b EAST 콘솔, 특권 EXEC(EAST#). 원고 실습 9-5(C9-35, C9-39)
+configure terminal
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ ipv6 address fe80::1 link-local
+ ipv6 address 2001:db8:30:10::/64 eui-64
+exit
+interface GigabitEthernet0/1
+ ipv6 address 2001:db8:ff::2/64
+exit
+ipv6 route ::/0 2001:db8:ff::1
+end
