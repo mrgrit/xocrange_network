@@ -9,6 +9,7 @@ import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgm
 import { poolVoiceLines, voiceGlobalLines, voiceIfLines, voiceBlocks } from './runconfig-voice.js'; // [voip]
 import { cryptoGlobalLines, tunnelCryptoLines, ifaceCryptoLines } from './runconfig-crypto.js'; // [ipsec]
 import { opsRunBlocks } from './runconfig-ops.js'; // [ops]
+import { zpfGlobalLines, zpfIfaceLines } from './runconfig-zpf.js'; // [zpf]
 import { poolOptionLines } from '../wireless/ios.js'; // [wifi]
 
 const ip = fmtIPv4;
@@ -92,6 +93,7 @@ export function renderInterface(d, i) {
   if (i.aclIn != null) L.push(` ip access-group ${i.aclIn} in`);
   if (i.aclOut != null) L.push(` ip access-group ${i.aclOut} out`);
   if (i.nat) L.push(` ip nat ${i.nat}`);
+  L.push(...zpfIfaceLines(i)); // [zpf] zone-member security
   if (i.mtu) L.push(` ip mtu ${i.mtu}`);
   const o = i.ospf;
   if (o.pid != null) L.push(` ip ospf ${o.pid} area ${o.area}`);
@@ -213,6 +215,7 @@ export function runningConfig(net, d) {
   L.push(...l2secGlobalLines(d)); // [l2sec] snooping, DAI, MST region, errdisable recovery
   L.push(...MB.preIf);
   L.push(...voiceGlobalLines(d)); // [voip] mls qos, tftp-server
+  L.push(...zpfGlobalLines(d)); // [zpf] class-map/policy-map type inspect, zones, zone-pairs
   L.push(...cryptoGlobalLines(d)); // [ipsec] license boot, isakmp, transform-sets, profiles, crypto maps
   for (const i of sortIfaces([...c.interfaces.values()])) {
     L.push(...renderInterface(d, i), '!');
