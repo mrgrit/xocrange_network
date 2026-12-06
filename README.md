@@ -88,7 +88,7 @@ placeCall(net, 'Phone1', '1002');        // [voip] { result: connected|busy|notf
 
 ## 실습
 
-`labs/`에 실습 56개가 있다(CCNA 32, CCNP 16, 실기 평가형 3, 캠퍼스망 단계별 4, 기능경기 1, 학습 시간 합계 약 47시간). 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`.
+`labs/`에 실습 56개가 있다(CCNA 32, CCNP 16, 실기 평가형 3, 캠퍼스망 단계별 4, 기능경기 1, 학습 시간 합계 약 47시간). 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`, 팩·장 시놉시스(9개 팩, 62장 + 기능경기 과제 12 + 장애 드릴 20)는 `content-pack/`.
 
 ## 랩 파일
 

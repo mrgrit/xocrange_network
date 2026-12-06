@@ -1,0 +1,262 @@
+# 네트워크 과정 콘텐츠팩 — 팩과 장 목록
+
+상태: **초안, 소유자 검토 전.** 2026-12-06. 규모의 근거는 [../docs/content-pack-estimate.md](../docs/content-pack-estimate.md). 규칙은 [SERIES.md](SERIES.md), 장 양식은 [CHAPTER-TEMPLATE.md](CHAPTER-TEMPLATE.md).
+
+## 1. 규모
+
+| 팩 | 장 | 실습(보유/목표) | 영상(강의+실습+소개) |
+|---|---|---|---|
+| NA 네트워크 기초와 스위칭 | 10 | 13 / 24 | 21 |
+| NB 라우팅과 IP 서비스 | 10 | 11 / 24 | 21 |
+| NC 엔터프라이즈 라우팅 심화 | 12 | 13 / 28 | 25 |
+| ND 캠퍼스망 설계·구축 | 5 | 4 / 8 | 11 |
+| NE 기능경기 4과제 실전 | 과제 12 | 1 / 12 | 16 (과제 12 + 해설 3 + 소개 1) |
+| NF 네트워크 일상 운영 | 8 | 3 / 16 | 17 |
+| NG 장애 처리 드릴 | 방법론 3 + 드릴 20 | 6 / 26 | 24 (방법론 6 + 드릴 묶음 17 + 소개 1) |
+| NH 네트워크 보안 | 8 | 5 / 18 | 17 |
+| NI AI 에이전트로 네트워크 운영 | 6 | 0 / 12 | 13 |
+| 합계 | 62 + 과제 12 + 드릴 20 | 56 / 168 | 165 |
+
+## 2. 장 목록
+
+파일 이름은 `<팩 폴더>/chapters/<번호>-<영문 요약>.md`이다. 랩 id는 `labs/<id>.json`.
+
+### NA 네트워크 기초와 스위칭 (`na-switching`) — n0 → n1
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-device-basics` | 장비와 IOS 첫 설정 | ccna-01-device-basics |
+| 2 | `02-packet-walk` | 패킷이 지나가는 길: 시뮬레이션 모드로 보는 ARP와 MAC 주소 표 | 없음 |
+| 3 | `03-ipv4-vlsm` | IPv4 주소 설계와 VLSM | ccna-28-vlsm |
+| 4 | `04-vlan-trunk-vtp` | VLAN, 트렁크, VTP | ccna-02-vlan-trunk, ccna-26-vtp |
+| 5 | `05-inter-vlan` | VLAN 간 라우팅 | ccna-03-router-on-a-stick, ccna-04-l3-switch-intervlan |
+| 6 | `06-stp` | 스패닝 트리 | ccna-05-stp-tuning |
+| 7 | `07-etherchannel` | EtherChannel | ccna-06-etherchannel |
+| 8 | `08-wireless` | 무선 LAN: 공유기에서 컨트롤러까지 | ccna-22-wireless-soho, ccna-23-wlc-enterprise |
+| 9 | `09-ipv6` | IPv6 기초와 이중 스택 | ccna-15-ipv6 |
+| 10 | `10-switching-review` | 스위칭 종합 | ptsa-1-basics, ptsa-2-switching |
+
+### NB 라우팅과 IP 서비스 (`nb-routing`) — n1 → n2
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-static-routing` | 라우팅 표와 정적 경로 | ccna-10-static-routing |
+| 2 | `02-ripv2` | 거리 벡터 라우팅과 RIPv2 | ccna-29-ripv2 |
+| 3 | `03-ospf` | 링크 상태 라우팅과 단일 영역 OSPF | ccna-11-ospf-single-area |
+| 4 | `04-dhcp` | DHCP와 DHCP 릴레이 | ccna-12-dhcp |
+| 5 | `05-nat` | NAT와 PAT | ccna-13-nat |
+| 6 | `06-acl` | ACL로 트래픽 거르기 | ccna-14-acl |
+| 7 | `07-hsrp` | 기본 게이트웨이 이중화: HSRP | ccna-16-hsrp |
+| 8 | `08-wan-ppp-gre` | 지사 연결: PPP와 GRE 터널 | ccna-27-ppp-chap-gre |
+| 9 | `09-voip` | IP 전화와 음성 VLAN | ccna-24-voip-cucme |
+| 10 | `10-routing-review` | 라우팅·서비스 종합 | ccna-19-skills-assessment, ptsa-3-routing-security |
+
+### NC 엔터프라이즈 라우팅 심화 (`nc-enterprise`) — n2 → n3
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-ospf-multiarea` | OSPF 다중 영역과 stub 영역 | ccnp-01-ospf-multiarea |
+| 2 | `02-ospf-nssa-vlink` | OSPF NSSA와 virtual-link | ccnp-02-ospf-nssa-vlink |
+| 3 | `03-eigrp` | EIGRP | ccnp-03-eigrp-named |
+| 4 | `04-redistribution` | 재분배와 되먹임 차단 | ccnp-04-redistribution |
+| 5 | `05-bgp-basics` | BGP 기초 | ccnp-05-bgp-basics |
+| 6 | `06-bgp-path-control` | BGP 경로 제어 | ccnp-06-bgp-path-control |
+| 7 | `07-bgp-scale` | BGP 확장: route reflector와 경로 집약 | ccnp-07-bgp-route-reflector |
+| 8 | `08-pbr-ipsla` | 정책 기반 라우팅과 IP SLA | ccnp-08-pbr-ipsla |
+| 9 | `09-vrf-lite` | VRF-lite | ccnp-09-vrf-lite |
+| 10 | `10-distribution-redundancy` | 분배 계층 이중화: VRRP·GLBP·MST | ccnp-10-fhrp, ccnp-11-mst |
+| 11 | `11-ipv6-routing` | IPv6 라우팅: OSPFv3 | ccnp-13-ipv6-ospfv3 |
+| 12 | `12-voip-multisite` | 사이트 간 IP 전화 | ccnp-16-voip-two-sites |
+
+### ND 캠퍼스망 설계·구축 (`nd-campus`) — 물류 캠퍼스 신축
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-requirements-addressing` | 요구사항과 주소 계획 | 없음 |
+| 2 | `02-layer2` | 2계층 구축 | campus-1-l2 |
+| 3 | `03-layer3` | 3계층 구축 | campus-2-l3 |
+| 4 | `04-services` | 서비스 구축 | campus-3-services |
+| 5 | `05-security` | 보안 적용과 인수 시험 | campus-4-security |
+
+### NE 기능경기 IT네트워크시스템 4과제 실전 (`ne-worldskills`)
+
+| 과제 | 파일 | 주제(4시간 종합 과제의 중심) | 보유 랩 |
+|---|---|---|---|
+| E-01 | `E-01-campus` | 사내 네트워크 구축 | skills-2026-campus |
+| E-02 | `E-02-hq-branch-internet` | 본사·지사 라우팅과 인터넷 연결(OSPF·NAT·ACL) | 없음 |
+| E-03 | `E-03-wireless` | 무선 LAN 통합(SOHO·WLC·WPA2-Enterprise) | 없음 |
+| E-04 | `E-04-voip` | IP 전화 구축 | 없음 |
+| E-05 | `E-05-vpn` | VPN으로 지사 연결(crypto map·GRE over IPsec·VTI) | 없음 |
+| E-06 | `E-06-device-management` | 장비 관리(백업·IOS 업그레이드·암호 복구) | 없음 |
+| E-07 | `E-07-ipv6` | IPv6 이중 스택 사내망 | 없음 |
+| E-08 | `E-08-server-services` | 서버 서비스(DNS·HTTP·DHCP·TFTP·이메일) | 없음 |
+| E-09 | `E-09-redundancy` | 이중화(HSRP·EtherChannel·STP·IP SLA) | 없음 |
+| E-10 | `E-10-bgp-dual-isp` | ISP 이중 연결과 BGP | 없음 |
+| E-11 | `E-11-security` | 보안(포트 보안·DHCP 스누핑·ACL·AAA·방화벽) | 없음 |
+| E-12 | `E-12-troubleshooting` | 고장 난 망 복구 | 없음 |
+
+### NF 네트워크 일상 운영 (`nf-ops`) — n2·n3
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-config-backup` | 설정 파일과 백업·복원 | ccna-20-backup-upgrade(일부) |
+| 2 | `02-ios-upgrade` | IOS 이미지 관리와 업그레이드 | ccna-20-backup-upgrade |
+| 3 | `03-password-recovery` | 암호 복구와 설정 레지스터 | ccna-21-password-recovery |
+| 4 | `04-ntp-syslog` | 시간과 기록: NTP·Syslog | ccna-17-mgmt-services(일부) |
+| 5 | `05-snmp-discovery` | 장비와 이웃 감시: SNMP·CDP·LLDP | ccna-17-mgmt-services |
+| 6 | `06-remote-management` | 원격 관리: SSH·로컬 AAA·VTY 제한 | 없음 |
+| 7 | `07-change-documentation` | 변경 절차와 문서화 | 없음 |
+| 8 | `08-ops-review` | 운영 종합 | 없음 |
+
+### NG 장애 처리 드릴 (`ng-drills`) — n2·n3
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-method` | 장애 처리 방법론 | 없음 |
+| 2 | `02-layer2-diagnosis` | 2계층 장애 진단 | ccna-09-l2-troubleshoot, ccna-30-ts-stp-etherchannel |
+| 3 | `03-layer3-service-diagnosis` | 3계층·서비스 장애 진단 | ccna-18-routing-troubleshoot, ccna-31-ts-dhcp-nat, ccna-32-ts-ospf-adjacency, ccna-33-ts-acl-order |
+
+| 드릴 | 파일 | 주입하는 고장 |
+|---|---|---|
+| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 |
+| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 |
+| D-03 | `D-03-native-vlan` | native VLAN 불일치 |
+| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 |
+| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 |
+| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 |
+| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 |
+| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 |
+| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 |
+| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface |
+| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 |
+| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 |
+| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 |
+| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 |
+| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 |
+| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 |
+| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 |
+| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 |
+| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled |
+| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 |
+
+### NH 네트워크 보안 (`nh-security`) — n2 보안 감사
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-device-access` | 장비 접근 보안 | 없음 |
+| 2 | `02-port-security` | 포트 보안 | ccna-07-port-security |
+| 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | ccna-08-dhcp-snooping-dai |
+| 4 | `04-acl-advanced` | ACL 심화 | 없음 |
+| 5 | `05-aaa` | AAA와 RADIUS·TACACS+ | ccnp-12-aaa-ssh |
+| 6 | `06-ipsec-vpn` | IPsec 사이트 간 VPN과 GRE over IPsec | ccnp-14-ipsec-site-to-site, ccnp-15-gre-over-ipsec |
+| 7 | `07-wireless-security` | 무선 보안 | 없음(ccna-23 확장) |
+| 8 | `08-security-review` | 보안 종합 | 없음 |
+
+### NI AI 에이전트로 네트워크 운영 (`ni-ai-agent`) — n3
+
+| 장 | 파일 | 제목 | 보유 랩 |
+|---|---|---|---|
+| 1 | `01-connect-model` | 에이전트와 모델 연결 | 없음 |
+| 2 | `02-natural-language-config` | 자연어로 구성 요청하기 | 없음 |
+| 3 | `03-test-automation` | 시험과 검증 자동화 | 없음 |
+| 4 | `04-change-request` | 변경 요청 처리 | 없음 |
+| 5 | `05-troubleshooting-assist` | 장애 진단 보조 | 없음 |
+| 6 | `06-verify-limits` | 에이전트 결과 검증과 한계 | 없음 |
+
+## 3. 교재
+
+| 권 | 팩 |
+|---|---|
+| 1 네트워크 기초 | NA + NB |
+| 2 엔터프라이즈 네트워크 | NC + ND |
+| 3 네트워크 운영·장애·보안 | NF + NG + NH (+ NI) |
+| 별권 | NE 기능경기 풀이집 |
+
+## 4. 개념 색인 (TCP/IP 기초 밖의 개념을 처음 설명하는 장)
+
+| 개념 | 장 |
+|---|---|
+| 스위치·라우터의 역할, 콘솔, IOS 모드, running/startup-config, 장비 암호, SSH(미리 보기) | NA 1 |
+| MAC 주소 표 학습과 플러딩, ARP 요청·응답의 실제 흐름, 충돌·브로드캐스트 도메인, 시뮬레이션 모드 | NA 2 |
+| 서브넷 나누기 연습, VLSM, 경로 요약의 기초 | NA 3 |
+| VLAN, 액세스·트렁크 포트, 802.1Q 태그, native VLAN, DTP, VTP | NA 4 |
+| 라우터 하위 인터페이스, SVI, L3 스위치, 라우티드 포트 | NA 5 |
+| 2계층 루프와 브로드캐스트 폭주, STP·Rapid-PVST, 루트 브리지, 포트 역할, PortFast·BPDU Guard | NA 6 |
+| 링크 묶음, LACP·PAgP, 부하 분산 | NA 7 |
+| 802.11, SSID, 채널, WPA2-PSK·Enterprise, WLC와 경량 AP, CAPWAP | NA 8 |
+| IPv6 주소 표기, 접두사, 링크 로컬, EUI-64, SLAAC, NDP, 이중 스택 | NA 9 |
+| 라우팅 표, 연결·정적·동적 경로, 최장 일치, 관리 거리, 플로팅 경로, 기본 경로, ECMP, 직렬 링크와 DCE `clock rate` | NB 1 |
+| 거리 벡터, 홉 수, RIPv1·v2 차이, 자동 요약과 불연속 네트워크, passive-interface | NB 2 |
+| 링크 상태, OSPF 이웃·인접, DR/BDR, 비용, 라우터 ID, 네트워크 유형, 와일드카드 마스크(`network` 명령에서 처음) | NB 3 |
+| DHCP 4단계 교환(DORA), 풀, 제외 범위, 릴레이(ip helper-address) | NB 4 |
+| 사설 주소, NAT inside/outside, 정적 NAT, 동적 NAT 풀, PAT(대상 지정용 표준 ACL은 미리 보기) | NB 5 |
+| 표준·확장·이름 ACL, 암묵적 deny, 적용 방향과 위치, 순서 번호 편집, VTY `access-class` | NB 6 |
+| FHRP, 가상 IP·가상 MAC, HSRP 버전·우선순위·preempt·인터페이스 추적 | NB 7 |
+| PPP, CHAP, 터널, GRE | NB 8 |
+| 음성 VLAN, PoE, CoS 신뢰, DHCP 옵션 150, IP 전화 등록, CUCME, 내선 번호(ephone-dn) | NB 9 |
+| OSPF 영역, ABR, ASBR과 E1·E2(미리 보기), LSA 종류, stub·totally stub, 경로 요약 | NC 1 |
+| NSSA, ASBR, virtual-link | NC 2 |
+| EIGRP, DUAL, successor·feasible successor, variance, stub, named mode, key chain 인증 | NC 3 |
+| 재분배, 시드 메트릭, route-map·prefix-list 기초, 경로 태그, `distance`, 되먹임 | NC 4 |
+| 자율 시스템, eBGP·iBGP, BGP 이웃 상태, NEXT_HOP | NC 5 |
+| BGP 경로 속성(weight, local-preference, AS-path, MED, community), 경로 선택 순서, route-map·prefix-list로 경로 고르기 | NC 6 |
+| iBGP 전부 연결 문제, route reflector, aggregate-address | NC 7 |
+| PBR, IP SLA, 객체 추적 | NC 8 |
+| VRF, 라우팅 표 분리, 겹치는 주소 | NC 9 |
+| VRRP, GLBP, MST 리전·인스턴스·리전 경계, STP 루트와 게이트웨이 정렬 | NC 10 |
+| OSPFv3, IPv6 라우팅 표 | NC 11 |
+| dial-peer, 사이트 간 호 연결 | NC 12 |
+| 플래시·NVRAM, TFTP·FTP 백업 | NF 1 |
+| IOS 이미지, boot system | NF 2 |
+| ROMMON, 설정 레지스터(0x2102·0x2142), 암호 복구 절차 | NF 3 |
+| NTP 계층(stratum), Syslog 심각도, 로그 타임스탬프 | NF 4 |
+| SNMP 커뮤니티·버전, CDP·LLDP | NF 5 |
+| SSH 키, 로컬 AAA, VTY 접근 제한을 여러 장비에 표준으로 적용하고 허용·거부 양쪽을 증명하는 절차 | NF 6 |
+| 변경 관리, 확인 점검표, 구성도·주소표 문서화 | NF 7 |
+| 요구사항 문서, 축소 코어, 전송 VLAN, 인수 시험 | ND 1·5 |
+| 장애 처리 절차(증상 → 가설 → 확인 → 원인 → 조치 → 재발 확인), 계층별 접근 | NG 1 |
+| 장비 접근 보안(enable secret, 암호 암호화, 배너, 특권 수준) | NH 1 |
+| 포트 보안, sticky MAC, 위반 모드, err-disabled | NH 2 |
+| DHCP 위장 공격과 스누핑, 옵션 82, ARP 위장과 DAI, IP Source Guard | NH 3 |
+| `established` ACL, 관리 평면 보호, 제어 평면 인증(시간·객체 그룹 ACL은 엔진 빈 곳) | NH 4 |
+| AAA, RADIUS, TACACS+ | NH 5 |
+| IPsec(IKE, ESP, SA, 변환 집합), crypto map, VTI | NH 6 |
+| WPA2-Enterprise와 RADIUS, 손님망 격리(ACL). 유선 802.1X는 엔진 빈 곳이라 설명만 | NH 7 |
+| LLM, 도구 호출, 에이전트 | NI 1 |
+
+## 5. 제작 순서
+
+[../docs/content-pack-estimate.md](../docs/content-pack-estimate.md) 5절을 따른다: NA·NB → NF·NG → NC·ND → NH(공격 단말 이후) → NE(ASA/ZPF 이후) → NI.
+
+## 6. 소유자가 정할 것
+
+1. 회사 이름(xShop 가칭)과 사내망 주소 계획([SERIES.md](SERIES.md) 5절).
+2. 보유 실습 56개를 시나리오 주소·장비 이름으로 바꿀지, 실습은 각자 주소를 쓰고 시나리오는 이야기 틀로만 둘지.
+3. 장당 영상 길이(약 10분 기준)와 실습편에서 녹화할 실습의 선택.
+4. 교재 권 구분과 NI를 3권에 넣을지 클라우드 J 팩과 묶을지.
+5. NE 과제의 출제 경향 확인용 공개과제 파일 입수(사람이 받아야 함). 대회 설명서 범위 가운데 엔진에 없는 것(프레임 릴레이, L2TP, VPN 서버, PEAP, QoS 효과, 방화벽, 이메일)을 과제에서 뺄지.
+6. 새 랩 id 규칙: 기존 `ccna-NN`·`ccnp-NN`을 이어 쓸지, 시놉시스가 쓴 팩별 가칭(`na-01-…`, `nb-01-…`, `nf-01-…`, `skills-e02-…` 등)으로 할지.
+7. 종합 평가 랩을 팩의 목표 실습 수에 넣어 셀지(시놉시스는 넣어서 셌다). NG 종합 평가(드릴 3개, 60분)를 둘지.
+8. NG 드릴을 방법론 장 앞에서 풀게 할지 뒤에서 풀게 할지(드릴 상당수가 보유 장애 랩 ccna-30~33과 같은 종류다).
+
+## 7. 시놉시스 작업에서 드러난 엔진 빈 곳 (팩 공통 상위 항목)
+
+팩마다 OUTLINE.md 7절과 장 파일의 「열린 문제」에 근거(파일·행)와 함께 자세히 적었다. 여러 팩에 걸친 것만 모은다.
+
+| 우선 | 항목 | 영향 팩 |
+|---|---|---|
+| 1 | 장애 전환 채점: 채점이 학습자 망을 그대로 검사해서 회선을 내린 뒤의 상태(HSRP·IP SLA·플로팅 경로 넘김)를 볼 수 없다. 망을 복제해 고장을 넣고 검사하는 검사 종류가 필요하다 | NB, NC, ND, NE |
+| 1 | 랩 파일의 고장 주입 필드와 드릴 생성기 | NG, NE E-12, NI |
+| 1 | 방화벽(ZPF 또는 ASA)과 공격 단말 | NH, NE |
+| 2 | 시간 흐름: 수렴이 즉시 일어나고 제어 평면 메시지가 시뮬레이션 모드에 기록되지 않는다. STP 상태 전이, 라우팅 수렴, 무한대까지 세기를 보일 수 없다 | NA, NB, NC |
+| 2 | `debug`가 OSPF 인접 실패만 내용을 낸다. 고정값 출력(인터페이스 카운터, 타이머, `show flash`·`show clock`) | NA, NB, NF, NG |
+| 2 | 받기만 하고 동작하지 않는 명령: `login block-for`, `exec-timeout`, `privilege`, ACL `log`, `archive`, `maximum-paths`, NAT timeout, HSRP timers | NB, NF, NH |
+| 2 | 없는 명령: `show spanning-tree root/summary`, `show line`, `show ssh`, `show ip dhcp conflict`, `reload in`, `configure replace`, `verify /md5` | NA, NB, NF, NG |
+| 2 | 저장되지 않는 실행 상태: err-disabled, HSRP 역할, 스누핑 바인딩, MAC·ARP 표 | NG, NH |
+| 3 | DHCP 충돌 검사·임대 만료, SNMP 조회·트랩, DHCPv6, IPv6 HSRP, 이메일 서버, 웹 페이지 편집, 유선 802.1X, time-range·object-group | NB, NE, NF, NH |
+| 3 | EtherChannel 부하 분산·멤버 일치 검사, 브로드캐스트 폭주, 허브, 스위치 Gi 포트 수 | NA |
+| 3 | BGP 이웃 상태 세분, community 효과, ORIGINATOR_ID·CLUSTER_LIST, stub 영역 ASBR 경로 누출(버그) | NC |
+| 3 | 채점 보완: 관찰·문답형 항목, `iface`의 administratively down 판정, `hostIp` IPv6, HSRP 가상 주소 기준 `gwIface`, 랩 검사 정규식 끝 묶기(ccna-12 a1-dns) | 전 팩 |
+| 3 | AI 에이전트: 변경 전 승인 단계, 대화 기록 내보내기, 랩 지문 읽기 도구, run_cli가 로그인·AAA를 거치지 않음 | NI |
+
+코드는 있으나 시험이 없는 기능(EIGRP VRF, IP SLA `vrf`, OSPF 조건부 기본 경로 전파, MED, RR 비클라이언트 규칙, L3 스위치 SVI IPv6, L3 EtherChannel)은 랩을 쓰기 전에 시험부터 더한다.
