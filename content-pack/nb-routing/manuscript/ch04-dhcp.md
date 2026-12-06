@@ -1299,11 +1299,10 @@ IP address       Client-ID/              Lease expiration        Type
                  Hardware address
 10.20.10.11      0086.3202.FB01          --                      Automatic
 10.20.20.11      0086.B0D5.FE01          --                      Automatic
-10.20.30.11      00C6.0556.A101          --                      Automatic
 10.20.40.11      00B2.C2FA.A401          --                      Automatic
 ```
 
-시뮬레이터에서는 `ipconfig /release` 뒤에도 `10.20.30.11` 임대가 남는다. 실제 Windows는 `ipconfig /release` 때 서버에 DHCPRELEASE를 보내고 서버는 그 임대를 지운다. C4-43과 같이 PC가 서버에 닿지 못하는 상태라면 실제 장비에서도 임대는 만료될 때까지 남는다.
+`10.20.30.11` 임대가 없다. `ipconfig /release`는 서버에 DHCPRELEASE를 보내고 서버는 그 임대를 지운다. DHCPRELEASE는 서버 주소로 가는 유니캐스트라서 릴레이가 없어도 게이트웨이를 거쳐 서버에 닿는다. 그 뒤의 `/renew`는 브로드캐스트 DISCOVER라 VLAN 30 밖으로 나가지 못했다.
 
 7. VLAN 30의 릴레이를 두 스위치에 되돌린다.
 
@@ -1375,15 +1374,14 @@ PC-30은 다시 보낸 요청으로 `.11`을 받았다. 받지 못했으면 `ipc
 ## 4.7 실제 장비와의 차이
 
 - 임대 시간이 흐르지 않는다. `lease` 명령은 저장만 하고 `show ip dhcp binding`의 `Lease expiration`은 `--`이다. 실제 장비는 만료 날짜·시각을 보이고 PC는 임대의 50%(T1)에 갱신하며 만료된 임대를 서버가 회수한다. 풀을 고친 뒤에는 PC에서 `ipconfig /renew`를 해야 새 옵션을 받는다(C4-10~C4-13).
-- 주소를 제안하기 전의 충돌 검사(ping)와 `show ip dhcp conflict`가 없다. 라우터 자신의 인터페이스 주소와 `default-router` 주소는 제외 범위가 없어도 나눠 주지 않는다. 고정 주소 PC와 같은 주소를 나눠 줄 수 있다.
-- `show ip dhcp binding`의 `Client-ID/Hardware address` 칸에 MAC 주소만 나온다. 실제 IOS는 Windows 클라이언트의 Client-ID(`01` + MAC, 예 `0100.6686.39c2.01`)를 보인다. `show ip dhcp binding <주소>`는 받아들이지 않는다.
-- `show ip dhcp pool <이름>`이 이름을 무시하고 모든 풀을 보인다. `Current index`가 풀의 첫 주소로 고정되어 있다. 실제 IOS는 다음에 나눠 줄 주소를 보인다.
-- `debug ip dhcp server events`는 `DHCP SERVER EVENTS debugging is on` 한 줄만 낸다. `show ip dhcp server statistics`가 없다.
-- `ipconfig /release`가 서버에 DHCPRELEASE를 보내지 않아 서버의 임대가 남는다(C4-44). `ipconfig /release`·`/renew`의 출력 형식이 Windows와 다르다. 169.254 주소를 쓰는 PC의 `ipconfig /all`에 Windows의 `Autoconfiguration IPv4 Address` 칸 이름이 나오지 않는다.
+- 주소를 제안하기 전의 충돌 검사(ping)가 없어 `show ip dhcp conflict`는 늘 머리 줄만 보인다. 라우터 자신의 인터페이스 주소와 `default-router` 주소는 제외 범위가 없어도 나눠 주지 않는다. 고정 주소 PC와 같은 주소를 나눠 줄 수 있다.
+- `show ip dhcp binding`의 `Client-ID/Hardware address` 칸에 MAC 주소만 나온다. 실제 IOS는 Windows 클라이언트의 Client-ID(`01` + MAC, 예 `0100.6686.39c2.01`)를 보인다.
+- `show ip dhcp pool`의 `Current index`가 풀의 첫 주소로 고정되어 있다. 실제 IOS는 다음에 나눠 줄 주소를 보인다.
+- `debug ip dhcp server events`는 `DHCP SERVER EVENTS debugging is on` 한 줄만 낸다.
+- `ipconfig /release`는 DHCPRELEASE가 서버까지 가는 길을 따지지 않고 서버의 임대를 지운다. `ipconfig /release`·`/renew`의 출력 형식이 Windows와 다르다. 169.254 주소를 쓰는 PC의 `ipconfig /all`에 Windows의 `Autoconfiguration IPv4 Address` 칸 이름이 나오지 않는다.
 - 169.254 주소를 쓰는 PC는 망이 바뀔 때마다 즉시 DHCP 요청을 다시 보낸다(C4-06, C4-20, C4-47). 실제 Windows는 몇 분 간격으로 다시 보낸다.
-- 시뮬레이션 모드가 릴레이 구간을 줄여 기록한다. REQUEST·ACK의 중계 구간은 「중계 → 서버 확인」 한 줄이고 중계 메시지의 L7 칸에 메시지 종류와 giaddr이 나오지 않는다(giaddr은 릴레이 장비의 결정 줄에만 나온다). 서버가 풀을 찾지 못하거나 DHCP 서비스가 꺼져 있어도 서버 → 릴레이 중계 메시지가 기록된다. 실제 서버는 답하지 않는다.
+- 시뮬레이션 모드가 릴레이 구간을 줄여 기록한다. REQUEST·ACK의 중계 구간은 「중계 → 서버 확인」 한 줄이고 중계 메시지의 L7 칸에 메시지 종류와 giaddr이 나오지 않는다(giaddr은 릴레이 장비의 결정 줄에만 나온다).
 - helper가 여러 곳(두 SVI, 또는 한 인터페이스의 helper 여러 개)이면 먼저 답한 서버의 임대 하나만 쓴다. 실제로는 모든 helper로 요청이 가고 PC가 OFFER 하나를 고른다.
-- `show ip dhcp ?`의 `pool` 줄에 설명이 없다.
 
 ## 4.8 정리
 

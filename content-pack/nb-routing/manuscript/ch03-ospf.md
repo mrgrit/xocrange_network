@@ -92,14 +92,14 @@ C:\> tracert 10.80.10.10
 Tracing route to 10.80.10.10 over a maximum of 30 hops: 
 
   1   0 ms      0 ms      0 ms      10.30.10.1
-  2   0 ms      0 ms      0 ms      10.255.0.2
-  3   0 ms      0 ms      0 ms      10.255.0.6
-  4   0 ms      0 ms      0 ms      10.80.10.10
+  2   *         0 ms      0 ms      10.255.0.2
+  3   *         0 ms      0 ms      10.255.0.6
+  4   *         0 ms      0 ms      10.80.10.10
 
 Trace complete.
 ```
 
-2홉이 R2의 `10.255.0.2`, 3홉이 R3의 `10.255.0.6`이다. 패킷이 기가비트 회선으로 R2를 거쳤다. NetSim은 같은 비용의 다음 홉 가운데 하나를 흐름마다 고르므로 PC에 따라 R4(`10.255.0.10`)를 거칠 수도 있다(1장 1.7).
+2홉이 R2의 `10.255.0.2`, 3홉이 R3의 `10.255.0.6`이다. 패킷이 기가비트 회선으로 R2를 거쳤다. 2~4홉 첫 칸의 `*`는 라우터가 새 다음 홉의 MAC 주소를 ARP로 찾는 동안 버린 첫 요청이다(2장 C2-38). NetSim은 같은 비용의 다음 홉 가운데 하나를 흐름마다 고르므로 PC에 따라 R4(`10.255.0.10`)를 거칠 수도 있다(1장 1.7).
 
 OSPF가 직렬 회선을 피한 이유는 인터페이스마다 매긴 비용에 있다.
 
@@ -162,9 +162,9 @@ R1# show ip ospf database
                 Router Link States (Area 0)
 
 Link ID         ADV Router      Age         Seq#       Checksum Link count
-10.255.0.17     10.255.0.17     42          0x80000003 0x000011 4
+10.255.0.17     10.255.0.17     42          0x80000003 0x000011 5
 10.255.0.5      10.255.0.5      42          0x80000003 0x000005 2
-10.255.0.18     10.255.0.18     42          0x80000003 0x000012 4
+10.255.0.18     10.255.0.18     42          0x80000003 0x000012 5
 10.255.0.13     10.255.0.13     42          0x80000003 0x00000d 2
 
                 Net Link States (Area 0)
@@ -176,7 +176,7 @@ Link ID         ADV Router      Age         Seq#       Checksum
 10.255.0.14     10.255.0.18     42          0x80000001 0x00a1b2
 ```
 
-첫 줄의 `Router with ID (10.255.0.17)`이 R1의 라우터 ID이다(3.2). `Router Link States`는 라우터마다 하나씩 만드는 라우터 LSA의 목록이다. `ADV Router`(광고한 라우터)가 네 개이므로 네 라우터의 LSA가 모두 R1에 들어와 있다. `Net Link States`는 이더넷처럼 여러 라우터가 붙을 수 있는 구간마다 그 구간의 대표 라우터(DR, 3.4)가 만드는 네트워크 LSA이다. 기가비트 링크 네 개에 하나씩 있다. `Age`·`Seq#`·`Checksum`은 LSA가 언제 만들어졌고 몇 번째 판인지 나타내는 값이다. NetSim에서는 고정값이다(3.8).
+첫 줄의 `Router with ID (10.255.0.17)`이 R1의 라우터 ID이다(3.2). `Router Link States`는 라우터마다 하나씩 만드는 라우터 LSA의 목록이다. `ADV Router`(광고한 라우터)가 네 개이므로 네 라우터의 LSA가 모두 R1에 들어와 있다. `Link count`는 라우터 LSA에 든 링크 항목 수이다. R1은 OSPF 인터페이스가 넷인데, 점대점 직렬 회선 하나가 항목 두 개(상대 라우터, 회선 대역)를 차지해 5이다. `Net Link States`는 이더넷처럼 여러 라우터가 붙을 수 있는 구간마다 그 구간의 대표 라우터(DR, 3.4)가 만드는 네트워크 LSA이다. 기가비트 링크 네 개에 하나씩 있다. `Age`·`Seq#`·`Checksum`은 LSA가 언제 만들어졌고 몇 번째 판인지 나타내는 값이다. NetSim에서는 고정값이다(3.8).
 
 **C3-07.** R3 콘솔
 ```ios
@@ -191,9 +191,9 @@ R3# show ip ospf database
                 Router Link States (Area 0)
 
 Link ID         ADV Router      Age         Seq#       Checksum Link count
-10.255.0.17     10.255.0.17     42          0x80000003 0x000011 4
+10.255.0.17     10.255.0.17     42          0x80000003 0x000011 5
 10.255.0.5      10.255.0.5      42          0x80000003 0x000005 2
-10.255.0.18     10.255.0.18     42          0x80000003 0x000012 4
+10.255.0.18     10.255.0.18     42          0x80000003 0x000012 5
 10.255.0.13     10.255.0.13     42          0x80000003 0x00000d 2
 ```
 
@@ -568,10 +568,10 @@ NORTH# show logging | include OSPF
 ```
 %OSPF-5-ADJCHG: Process 20, Nbr 10.0.20.2 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
 %OSPF-5-ADJCHG: Process 20, Nbr 10.0.20.3 on GigabitEthernet0/0 from LOADING to FULL, Loading Done
-%OSPF-5-ADJCHG: Process 20, Nbr 10.0.20.2 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Interface down or detached
+%OSPF-5-ADJCHG: Process 20, Nbr 10.0.20.2 on GigabitEthernet0/0 from FULL to DOWN, Neighbor Down: Dead timer expired
 ```
 
-`%OSPF-5-ADJCHG`는 `log-adjacency-changes`(C3-12)가 남기는 이웃 상태 변경 로그이다. 앞 두 줄은 C3-15·C3-17에서 SOUTH·EDGE와 인접이 된 기록, 셋째 줄은 SOUTH와의 인접이 끊긴 기록이다. 실제 장비에서는 hello가 맞지 않으면 SOUTH의 hello를 받지 못한 채 dead 간격 40초가 지나 끊기므로 이유가 `Dead timer expired`로 찍힌다. NetSim은 이 경우에도 `Interface down or detached`로 찍는다(3.8).
+`%OSPF-5-ADJCHG`는 `log-adjacency-changes`(C3-12)가 남기는 이웃 상태 변경 로그이다. 앞 두 줄은 C3-15·C3-17에서 SOUTH·EDGE와 인접이 된 기록, 셋째 줄은 SOUTH와의 인접이 끊긴 기록이다. hello 간격이 맞지 않으면 NORTH는 SOUTH의 hello를 버린다. hello를 받지 못한 채 dead 간격 40초가 지나 끊기므로 이유가 `Dead timer expired`이다. 인터페이스가 내려가서 끊겼다면 `Interface down or detached`로 찍힌다. NetSim은 기다리지 않고 바로 끊는다(3.8).
 
 5. SOUTH의 hello 간격을 기본값으로 되돌린다. 조치 뒤에는 증상이 사라졌는지 다시 확인한다.
 
@@ -1000,7 +1000,7 @@ nb-03a의 백본처럼 라우터 여럿이 붙을 수 있는 이더넷 구간은
 | `show ip ospf interface brief`의 State | `DR`, `BDR`, `DROTH` | `P2P` |
 | 네트워크 LSA | DR이 만든다 | 없다 |
 
-링크 양 끝의 네트워크 유형은 같아야 한다. 한쪽만 바꾸면 hello 간격이 같아 이웃은 맺어질 수 있어도 두 라우터가 링크를 다르게 기술해 경로가 빠질 수 있다. 양쪽을 연달아 바꾼다.
+링크 양 끝의 네트워크 유형은 같아야 한다. 한쪽만 바꾸면 hello 간격이 같아 이웃은 맺어져도 두 라우터가 링크를 다르게 기술해 SPF가 그 링크를 쓰지 못하고 경로가 빠진다. 양쪽을 연달아 바꾼다.
 
 ### 실습 3-2. 점대점 링크와 비용으로 경로 고르기 (약 30분)
 
@@ -1789,9 +1789,7 @@ PC → INET(`203.0.113.200`)은 1장과 같이 여전히 실패한다. ISP1이 �
 - DR·BDR 선출이 선점식이다. NetSim은 설정이 바뀔 때마다 우선순위와 라우터 ID로 다시 뽑는다. 우선순위를 바꾼 직후(C3-28), hello 불일치를 고친 직후(C3-24), 라우터 ID를 바꾼 직후(C3-50) 역할이 즉시 바뀐다. 실제 장비는 이미 뽑힌 DR·BDR을 바꾸지 않고, 결과가 장비가 켜진 순서에 달려 있다. 계획한 역할을 만들려면 현재 DR·BDR에서 `clear ip ospf process`를 한다.
 - 이웃 상태는 `FULL`과 `2WAY`만 나온다. Init·ExStart·Exchange·Loading은 보이지 않는다. `Dead Time` 칸은 고정값이다. hello·LSA 교환과 수렴 시간이 없고, 시뮬레이션 모드에도 OSPF 패킷이 기록되지 않는다.
 - `debug ip ospf hello`는 명령을 친 순간 불일치 줄을 한 번 찍는다. 실제 장비는 hello를 받을 때마다(기본 10초) 찍는다.
-- hello 불일치로 이웃이 끊길 때 로그의 이유가 `Interface down or detached`이다. 실제 장비는 dead 간격이 지나 `Dead timer expired`로 끊긴다.
-- `show ip ospf database`의 `Age`(42), `Seq#`, `Checksum`은 고정값이다. 라우터 LSA의 `Link count`는 OSPF 인터페이스 수로 나온다. 실제 장비는 링크 항목 수를 센다(점대점 링크는 항목 2개, 이웃 없는 broadcast 구간은 stub 항목 1개). C3-06의 R1은 실제 장비에서 5이다.
-- 링크 양 끝의 네트워크 유형이 달라도(point-to-point와 broadcast) 이웃이 `FULL`이 되고 경로도 정상으로 나온다. 실제 장비에서는 경로가 빠질 수 있으므로 양쪽을 같이 바꾼다(3.6).
+- `show ip ospf database`의 `Age`(42), `Seq#`, `Checksum`은 고정값이다.
 - 링크 장애 때 경로가 즉시 넘어간다(C3-61). 실제 장비는 인터페이스가 내려가면 곧바로, 중간 장비 때문에 끊김을 감지하지 못하면 dead 간격 뒤에 넘어간다.
 
 ## 3.9 정리

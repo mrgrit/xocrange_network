@@ -39,10 +39,10 @@
 
 ## 실제 장비와 다른 점(원고 8.8에 반영)
 
-- 터널 line protocol이 설정만으로 정해진다. `tunnel source`와 `tunnel destination`이 있으면 up/up이고, 전송 경로나 출발지 인터페이스 상태를 보지 않는다(`src/engine/l2.js` 36~41행, D2).
+- 터널 line protocol이 설정만으로 정해진다. `tunnel source`와 `tunnel destination`이 있으면 up/up이고, 전송 경로나 출발지 인터페이스 상태를 보지 않는다(`src/engine/l2.js` 36~41행, D2). (2026-12-07 고침, engine-defects.md D-43).
 - 양 끝이 맞물리지 않으면 보내는 라우터에서 버린다(D1).
 - GRE keepalive 없음.
-- 재귀 경로에서 `RECURDOWN`과 터널 flap이 없다(D3).
+- 재귀 경로에서 `RECURDOWN`과 터널 flap이 없다(D3). (2026-12-07 `RECURDOWN`과 터널 내림은 고침, D-43. flap은 보류, B-38)
 - MTU·조각화 없음. 터널 MTU가 1500으로 보이고 1500바이트 ping도 성공한다(D5).
 - PPP LCP·CHAP 교환이 시뮬레이션 모드와 디버그에 나오지 않는다(D4).
 - 직렬 DCE `clock rate` 없이도 링크가 올라온다(1장과 같음).
@@ -74,6 +74,8 @@
 - D4. PPP LCP·NCP·CHAP 교환이 시뮬레이션 모드 이벤트로 기록되지 않고, `debug ppp authentication`·`debug ppp negotiation`은 `PPP AUTHENTICATION debugging is on` 같은 한 줄만 낸다(`src/ios/cli.js` 96행의 범용 `debug` 처리). 인증은 설정 비교로 즉시 결정된다. 재현: `verify-nb-08a.txt` C8-09.
 - D5. 터널 MTU와 조각화가 없다. `show interfaces tunnel 0`이 `MTU 1500 bytes`이고, 바깥 헤더 24바이트를 더해도 큰 패킷이 조각나거나 버려지지 않는다. 재현(랩 `nb-08a-ppp-chap-gre`): `@solution`, `@HQ`, `enable`, `ping 10.30.10.1 size 1500` → `Success rate is 100 percent (5/5)`. 라우터 `ping`에 `df-bit`가 없고, PC의 `ping -l`은 크기 옵션을 무시하고 32바이트로 보낸다.
 - D6. PAT로 나간 패킷에 대한 ICMP 목적지 도달 불가가 시뮬레이션 모드에서 `BS-R1` 도착까지만 기록되고, 역변환해 PC-BS1에 전달하는 이벤트가 없다. ping 결과(`Reply from 203.0.113.5: Destination host unreachable.`)는 PC에 나온다. 재현(랩 `nb-08b-branch-gre`): `@solution`, `@HQ-R1`에서 `router ospf 1`에 `network 203.0.113.0 0.0.0.3 area 0`, `@sim on`, `@PC-BS1`, `ping -n 1 10.20.10.11`, `@sim list` → 이벤트 6개, 6번이 `ISP1 → BS-R1 ICMP 수신 | ICMP 목적지 도달 불가 203.0.113.5 → 203.0.113.6`에서 끝난다.
+
+2026-12-07: D2·D3(RECURDOWN)·D6은 엔진에서 고쳤다(engine-defects.md D-43·D-35). verify-nb-08b.txt C8-53에 `show logging | include TUN`, `show ip interface brief | include Tunnel`을 더하고 원고 C8-52·C8-53 출력과 설명(BS-R1의 `RECURDOWN`, Tunnel0 `up down`), 터널 상태 상자(본문 문단으로 옮김), 재귀 경로 상자, 8.8 항목, 정리, 확인 문제 5·6을 고쳤다. NAT 항목은 ping 한 번에 한 줄(D-33), 이벤트 상세 식별자를 실측으로, C8-49의 ARP 대기 칸을 `*`(D-19)로 고쳤다. D1은 보류(B-41), D4·D5는 보류(B-42·B-28), 터널 flap은 보류(B-38).
 
 ## 시놉시스와 달라진 점
 

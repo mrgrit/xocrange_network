@@ -466,7 +466,7 @@ ICMP 에코 요청 10.20.10.10 → 10.30.10.10
 들어온 계층
 L2 PPP PPP 프레임 (직렬 링크, MAC 주소 없음)
 L3 IPv4 출발 10.20.10.10 · 목적지 10.30.10.10 · TTL 127 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 15
+L4 ICMP 에코 요청 · 식별자 4
 나간 계층
 없음
 장비 안 결정
@@ -667,7 +667,9 @@ Success rate is 100 percent (5/5), round-trip min/avg/max = 0/0/1 ms
 
 다섯 개 모두 응답했다. HQ의 `source 203.0.113.2 / destination 203.0.113.6`과 BR의 `source 203.0.113.6 / destination 203.0.113.2`가 서로 맞물렸다. 터널 안쪽은 점대점 링크라 ARP가 필요 없다. ISP–BR 구간의 ARP는 C8-13에서 끝났으므로 첫 패킷부터 성공한다.
 
-> **실제 장비에서는** GRE 터널 인터페이스의 line protocol이 `tunnel destination`으로 가는 경로가 라우팅 표에 있고 `tunnel source` 인터페이스가 up일 때만 up이 된다. 기본 경로를 넣기 전(C8-12 전)에 터널을 만들었다면 실제 장비의 Tunnel0은 down이다. NetSim은 출발지와 목적지가 있으면 경로와 관계없이 up/up이므로 전송 경로 문제도 건너편 주소 ping으로 찾는다. C8-19처럼 목적지 주소가 틀려도 그 주소로 가는 경로가 있으면 실제 장비에서도 up/up이다. 상대 터널이 살아 있는지를 line protocol에 반영하려면 터널 인터페이스에 `keepalive`를 넣는다. NetSim에는 GRE keepalive가 없다(8.8).
+GRE 터널 인터페이스의 line protocol은 `tunnel destination`으로 가는 경로가 라우팅 표에 있고 `tunnel source` 인터페이스가 up일 때 up이 된다. 기본 경로를 넣기 전(C8-12 전)에 터널을 만들었다면 Tunnel0은 up/down이다. 반대로 C8-19처럼 목적지 주소가 틀려도 그 주소로 가는 경로가 있으면 up/up이다. 그래서 터널 상태가 up/up이어도 건너편 주소 ping으로 확인한다.
+
+> **실제 장비에서는** 상대 터널이 살아 있는지를 line protocol에 반영하려면 터널 인터페이스에 `keepalive`를 넣는다. NetSim에는 GRE keepalive가 없다(8.8).
 
 #### 결과가 다를 때
 
@@ -787,11 +789,11 @@ ICMP 에코 요청 10.20.10.10 → 10.30.10.10
 들어온 계층
 L2 Ethernet II 출발 MAC 000a.3f28.5101 · 목적지 MAC 0096.e3de.8701 · 유형 IPv4
 L3 IPv4 출발 10.20.10.10 · 목적지 10.30.10.10 · TTL 128 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 35
+L4 ICMP 에코 요청 · 식별자 9
 나간 계층
 L2 GRE Tu0 터널 · 외부 IP 헤더 203.0.113.2 → 203.0.113.6
 L3 IPv4 출발 10.20.10.10 · 목적지 10.30.10.10 · TTL 127 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 35
+L4 ICMP 에코 요청 · 식별자 9
 장비 안 결정
 1. TTL 128 → 127
 2. 라우팅 표에서 S 10.30.10.0/24 → Tu0, 다음 홉 10.255.0.2
@@ -814,11 +816,11 @@ ICMP 에코 요청 10.20.10.10 → 10.30.10.10
 들어온 계층
 L2 GRE Tu0 터널 · 외부 IP 헤더 203.0.113.2 → 203.0.113.6
 L3 IPv4 출발 10.20.10.10 · 목적지 10.30.10.10 · TTL 127 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 35
+L4 ICMP 에코 요청 · 식별자 9
 나간 계층
 L2 Ethernet II 출발 MAC 005a.d143.3202 · 목적지 MAC 00ee.2ccb.0001 · 유형 IPv4
 L3 IPv4 출발 10.20.10.10 · 목적지 10.30.10.10 · TTL 126 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 35
+L4 ICMP 에코 요청 · 식별자 9
 장비 안 결정
 1. GRE 역캡슐화 → 내부 패킷을 Tu0에서 받은 것으로 처리
 2. TTL 127 → 126
@@ -1120,13 +1122,10 @@ BS-R1# show ip nat translations
 
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
-icmp 203.0.113.6:6         10.30.10.21:6         203.0.113.200:6       203.0.113.200:6
-icmp 203.0.113.6:7         10.30.10.21:7         203.0.113.200:7       203.0.113.200:7
-icmp 203.0.113.6:8         10.30.10.21:8         203.0.113.200:8       203.0.113.200:8
-icmp 203.0.113.6:9         10.30.10.21:9         203.0.113.200:9       203.0.113.200:9
+icmp 203.0.113.6:2         10.30.10.21:2         203.0.113.200:2       203.0.113.200:2
 ```
 
-`Inside global`이 `203.0.113.6:번호`이다. 첫 요청(식별자 5)은 ARP 단계에서 버려져 항목이 없다. 번호는 그때까지 보낸 ping 수에 따라 달라진다.
+`Inside global`이 `203.0.113.6:번호`이다. ping 한 번의 요청 네 개는 같은 식별자를 쓰므로 한 줄이다. 번호는 그때까지 실행한 ping 수에 따라 달라진다.
 
 4. 두 라우터에 터널을 만든다.
 
@@ -1360,12 +1359,12 @@ Tracing route to 10.20.30.5 over a maximum of 30 hops:
   1   0 ms      0 ms      0 ms      10.30.10.1
   2   0 ms      0 ms      0 ms      10.255.1.1
   3   0 ms      0 ms      0 ms      10.255.0.2
-  4   0 ms      0 ms      0 ms      10.20.30.5
+  4   *         0 ms      0 ms      10.20.30.5
 
 Trace complete.
 ```
 
-`TTL=125`는 응답이 라우터 세 대(`HQ-D1`, `HQ-R1`, `BS-R1`)를 지났다는 표시이다. `tracert`의 홉은 `BS-R1`(`10.30.10.1`), `HQ-R1`의 터널 주소(`10.255.1.1`), `HQ-D1`의 `HQ-R1` 쪽 주소(`10.255.0.2`), `WEB-HQ` 순서이다. 2번 홉이 터널 주소이고 `203.0.113.`으로 시작하는 주소는 없다. 8.6의 C8-27과 같은 이유이다.
+`TTL=125`는 응답이 라우터 세 대(`HQ-D1`, `HQ-R1`, `BS-R1`)를 지났다는 표시이다. `tracert`의 홉은 `BS-R1`(`10.30.10.1`), `HQ-R1`의 터널 주소(`10.255.1.1`), `HQ-D1`의 `HQ-R1` 쪽 주소(`10.255.0.2`), `WEB-HQ` 순서이다. 2번 홉이 터널 주소이고 `203.0.113.`으로 시작하는 주소는 없다. 8.6의 C8-27과 같은 이유이다. 4번 홉 첫 칸의 `*`는 `HQ-D1`이 `WEB-HQ`의 MAC을 ARP로 찾는 동안 버린 첫 요청이다.
 
 ![화면 8-7](images/ch08/screen-08-07.png)
 
@@ -1396,10 +1395,7 @@ BS-R1# show ip nat translations
 
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
-icmp 203.0.113.6:6         10.30.10.21:6         203.0.113.200:6       203.0.113.200:6
-icmp 203.0.113.6:7         10.30.10.21:7         203.0.113.200:7       203.0.113.200:7
-icmp 203.0.113.6:8         10.30.10.21:8         203.0.113.200:8       203.0.113.200:8
-icmp 203.0.113.6:9         10.30.10.21:9         203.0.113.200:9       203.0.113.200:9
+icmp 203.0.113.6:2         10.30.10.21:2         203.0.113.200:2       203.0.113.200:2
 ```
 
 C8-39의 INET 항목 네 줄뿐이다. PC-BS1 → PC-10 패킷은 출구가 `Tunnel0`이라 outside 인터페이스를 지나지 않았고, 이 패킷을 실은 GRE 패킷은 출발지가 `203.0.113.6`이라 ACL 1에 맞지 않는다. 사내 통신은 사설 주소를 단 채 터널 안으로 간다.
@@ -1435,23 +1431,29 @@ HQ-R1#show ip interface brief | include Tunnel
 Tunnel0                10.255.1.1      YES manual up                    up
 ```
 
-`Gi0/2`가 OSPF 인터페이스 목록에 들어왔다(`passive-interface default`로 hello는 보내지 않지만 대역은 광고된다). `Tu0`의 `Nbrs F/C`가 `0/0`이 되었고, 이웃 목록에서 `BS-R1`(`10.0.30.1`)이 사라졌다. Tunnel0은 여전히 up/up이다.
+`Gi0/2`가 OSPF 인터페이스 목록에 들어왔다(`passive-interface default`로 hello는 보내지 않지만 대역은 광고된다). `Tu0`의 `Nbrs F/C`가 `0/0`이 되었고, 이웃 목록에서 `BS-R1`(`10.0.30.1`)이 사라졌다. `HQ-R1`의 Tunnel0은 여전히 up/up이다. 문제는 건너편 `BS-R1`에서 생겼다.
 
 **C8-53.** BS-R1 콘솔
 ```ios
 BS-R1> enable
 BS-R1# show ip route ospf
 BS-R1# show logging | include OSPF
+BS-R1# show logging | include TUN
+BS-R1# show ip interface brief | include Tunnel
 ```
-- 목적: 부산 쪽의 경로와 인접 변화 기록을 본다.
+- 목적: 부산 쪽의 경로, 인접 변화 기록, 터널 상태를 본다.
 
 ```
 BS-R1#show logging | include OSPF
 %OSPF-5-ADJCHG: Process 1, Nbr 10.0.20.1 on Tunnel0 from LOADING to FULL, Loading Done
 %OSPF-5-ADJCHG: Process 1, Nbr 10.0.20.1 on Tunnel0 from FULL to DOWN, Neighbor Down: Interface down or detached
+BS-R1#show logging | include TUN
+%TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+BS-R1#show ip interface brief | include Tunnel
+Tunnel0                10.255.1.2      YES manual up                    down
 ```
 
-`show ip route ospf`는 아무 줄도 내지 않는다. C8-47의 본사 경로 열 개가 모두 빠졌다. 기록의 마지막 줄이 터널 위 인접이 `FULL`에서 `DOWN`으로 바뀐 시점이다. 도식 8-5의 ②~⑤가 일어났다. `BS-R1`이 `203.0.113.0/30`을 터널 너머에서 배우는 순간 터널 목적지 `203.0.113.2`로 가는 전송 경로가 터널 자신이 된다. 터널이 바깥 패킷을 보내지 못해 인접이 끊어졌다.
+`show ip route ospf`는 아무 줄도 내지 않는다. C8-47의 본사 경로 열 개가 모두 빠졌다. 기록의 마지막 줄이 터널 위 인접이 `FULL`에서 `DOWN`으로 바뀐 시점이다. 도식 8-5의 ②~⑤가 일어났다. `BS-R1`이 `203.0.113.0/30`을 터널 너머에서 배우는 순간 터널 목적지 `203.0.113.2`로 가는 전송 경로가 터널 자신이 된다. `BS-R1`은 이를 재귀 경로로 알아채고 `%TUN-5-RECURDOWN` 메시지와 함께 Tunnel0의 line protocol을 내렸다(`up down`). 터널이 내려가 인접이 `Interface down or detached`로 끊어졌다.
 
 **C8-54.** PC-BS1 「명령 프롬프트」 탭
 ```cmd
@@ -1471,7 +1473,7 @@ Ping statistics for 10.20.10.11:
     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
 ```
 
-본사 경로가 빠진 `BS-R1`은 `10.20.10.11`을 기본 경로로 `ISP1`에 보냈다. 이 패킷은 outside인 Se0/1/0으로 나가므로 PAT가 출발지를 `203.0.113.6`으로 바꾼다. 사설 목적지의 경로가 없는 `ISP1`(`203.0.113.5`)이 목적지 도달 불가를 돌려보냈다. 터널의 up/up만 보면 문제가 드러나지 않는다. 증상은 터널 위 OSPF 이웃의 소멸과 사설 목적지 ping의 `Destination host unreachable`로 나타난다.
+본사 경로가 빠진 `BS-R1`은 `10.20.10.11`을 기본 경로로 `ISP1`에 보냈다. 이 패킷은 outside인 Se0/1/0으로 나가므로 PAT가 출발지를 `203.0.113.6`으로 바꾼다. 사설 목적지의 경로가 없는 `ISP1`(`203.0.113.5`)이 목적지 도달 불가를 돌려보냈다. `HQ-R1` 쪽 터널은 up/up이므로 본사에서만 보면 문제가 드러나지 않는다. 증상은 터널 위 OSPF 이웃의 소멸, `BS-R1`의 `RECURDOWN` 기록과 Tunnel0 `up down`, 사설 목적지 ping의 `Destination host unreachable`로 나타난다.
 
 10. 공인 링크를 OSPF에서 뺀다.
 
@@ -1506,7 +1508,7 @@ Reply from 10.20.10.11: bytes=32 time<1ms TTL=125
 Reply from 10.20.10.11: bytes=32 time<1ms TTL=125
 ```
 
-> **실제 장비에서는** 재귀 경로가 생기면 터널 쪽 라우터가 `%TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing` 메시지를 내고 Tunnel0의 line protocol을 내린다. 터널이 내려가면 터널 너머에서 배운 `/30`이 빠지고, 전송 경로가 기본 경로로 돌아오면 터널이 다시 올라와 인접을 맺고 다시 `/30`을 배운다. 이 되풀이(터널 플랩) 동안 `show ip ospf neighbor`의 터널 이웃이 나타났다 사라지고, 로그에 `RECURDOWN`과 `ADJCHG`가 반복해서 찍힌다. NetSim은 터널을 up/up으로 둔 채 인접만 끊긴 상태에 머문다(C8-52·C8-53).
+> **실제 장비에서는** 터널이 내려가면 터널 너머에서 배운 `/30`이 빠지고, 전송 경로가 기본 경로로 돌아오면 터널이 다시 올라와 인접을 맺고 다시 `/30`을 배운다. 이 되풀이(터널 플랩) 동안 `show ip ospf neighbor`의 터널 이웃이 나타났다 사라지고, 로그에 `RECURDOWN`과 `ADJCHG`가 반복해서 찍힌다. NetSim은 첫 `RECURDOWN` 뒤 터널이 내려간 상태에 머문다(C8-53).
 
 11. 상단의 「채점」을 누른다. 20개 항목 30점이 모두 맞아야 한다.
 
@@ -1528,10 +1530,9 @@ Reply from 10.20.10.11: bytes=32 time<1ms TTL=125
 
 ## 8.8 실제 장비와의 차이
 
-- GRE 터널 인터페이스는 `tunnel source`(인터페이스 또는 주소)와 `tunnel destination`만 있으면 up/up이다. 목적지로 가는 경로가 없어도, 출발지 인터페이스가 down이어도 up/up이다. 실제 장비는 전송 경로가 없거나 출발지 인터페이스가 down이면 line protocol이 down이다. 본문은 터널 상태를 건너편 주소 ping으로 확인했다(C8-18·C8-22).
 - 양 끝의 출발지·목적지가 맞물리지 않으면 NetSim은 패킷을 보내는 라우터에서 GRE로 싸지 않고 버린다. 시뮬레이션 모드의 결정 줄은 `ARP 요청에 응답이 없음 → 버림`이다. 실제 장비에서는 GRE 패킷이 상대 라우터까지 가서 맞는 터널이 없어 버려진다(C8-20). 결과(ping 실패)는 같다.
 - GRE keepalive(터널 인터페이스의 `keepalive`)가 없다. 실제 장비는 keepalive를 켜면 상대 터널이 응답하지 않을 때 line protocol을 내린다.
-- 재귀 경로는 터널을 up/up으로 둔 채 터널 위 OSPF 인접만 끊는다(C8-52·C8-53). 실제 장비의 `%TUN-5-RECURDOWN` 메시지와 터널이 내려갔다 올라오는 되풀이는 재현되지 않는다.
+- 재귀 경로가 생기면 `%TUN-5-RECURDOWN`을 한 번 남기고 터널이 내려간 상태에 머문다(C8-53). 실제 장비처럼 터널이 내려갔다 올라오기를 되풀이하지 않는다.
 - MTU와 조각화를 다루지 않는다. 터널 인터페이스의 MTU가 1500으로 표시되고(C8-17), 바깥 헤더 24바이트를 더해도 패킷이 조각나거나 버려지지 않는다. 실제 장비는 터널의 IP MTU를 1476바이트로 잡고 `show interfaces tunnel`에 터널 전송 MTU, 터널 TTL, keepalive 상태 같은 줄을 더 보인다.
 - PPP의 LCP·CHAP 교환은 시뮬레이션 모드에 기록되지 않는다. `debug ppp authentication`, `debug ppp negotiation`은 디버그를 켰다는 줄만 나온다(C8-09). 인증은 설정 비교로 즉시 성립·실패하고, 실패한 쪽의 `LCP` 줄은 `Listen`으로 표시된다. 실제 장비는 협상 단계에 따라 다른 상태 이름을 보일 수 있고, 인증 실패 동안 LCP 협상을 되풀이한다.
 - 직렬 링크는 DCE 쪽 `clock rate`가 없어도 올라온다(1장 1.9). 두 랩의 ISP 쪽 DCE에는 `clock rate 128000`이 들어 있다.
@@ -1545,7 +1546,7 @@ Reply from 10.20.10.11: bytes=32 time<1ms TTL=125
 - 사설 주소의 패킷은 목적지도 출발지도 공인망을 지나지 못한다(표 8-4). GRE는 사설 패킷 앞에 공인 주소의 바깥 IP 헤더와 4바이트 GRE 헤더를 붙여 보낸다(도식 8-4). 시뮬레이션 모드에서 GRE 줄은 바깥 헤더, ICMP 줄은 안쪽 패킷이었고, ISP는 바깥 헤더만 보고 전달했다(표 8-6, 화면 8-3).
 - 터널 인터페이스는 주소, `tunnel source`, `tunnel destination`으로 만든다. 양 끝의 출발지·목적지가 엇갈려 맞아야 하고, 목적지가 틀려도 상태는 up/up이므로 건너편 주소 ping으로 확인했다(C8-19~C8-22, 표 8-5).
 - 터널 위로 정적 경로나 OSPF를 보내 두 LAN을 이었다(표 8-7). 안쪽 패킷의 TTL은 터널 양 끝에서만 줄어 `tracert`에 통신사 주소가 나오지 않았다(화면 8-4, 화면 8-7).
-- 공인 대역을 OSPF에 넣으면 터널 목적지를 터널로 배우는 재귀 경로가 생긴다(도식 8-5). NetSim에서는 터널 위 이웃이 사라지고 사설 목적지 ping이 실패했다(C8-52~C8-54). OSPF에는 터널과 사설 LAN만 넣는다.
+- 공인 대역을 OSPF에 넣으면 터널 목적지를 터널로 배우는 재귀 경로가 생긴다(도식 8-5). `BS-R1`이 `%TUN-5-RECURDOWN`과 함께 Tunnel0을 내려 터널 위 이웃이 사라지고 사설 목적지 ping이 실패했다(C8-52~C8-54). OSPF에는 터널과 사설 LAN만 넣는다.
 - 누리마켓은 부산의 인터넷을 `BS-R1`의 PAT로 직접 내보내고, 사내 통신만 터널 위 OSPF로 본사와 주고받는다(도식 8-6). 남길 기록: HQ의 `LCP Open`, `show interfaces tunnel 0`, GRE 이벤트, 두 `tracert`, `HQ-R1`의 이웃 3개.
 
 ## 8.10 확인 문제
@@ -1563,8 +1564,8 @@ Reply from 10.20.10.11: bytes=32 time<1ms TTL=125
 2. 상대의 호스트 이름 `TEL`. 형식은 `username TEL password <공유 암호>`이다. CHAP 응답은 식별자·공유 암호 원문·난수의 MD5 해시라 원문이 있어야 계산할 수 있는데, `secret`은 암호를 단방향 해시로 저장해 원문을 되살릴 수 없다(C8-06).
 3. 바깥 헤더 출발지 `203.0.113.6`(BR), 목적지 `203.0.113.2`(HQ), 프로토콜 GRE. 안쪽 패킷 출발지 `10.30.10.10`(PC-BR), 목적지 `10.20.10.10`(PC-HQ)(표 8-6의 11번 줄).
 4. 네 개. `10.30.10.1`(BS-R1 Gi0/0), `10.255.1.1`(HQ-R1 Tunnel0), `10.255.0.2`(HQ-D1의 HQ-R1 쪽 링크), `10.20.30.5`(WEB-HQ). `ISP1`은 GRE 바깥 헤더의 TTL만 줄이고 안쪽 패킷의 TTL은 줄이지 않으므로 `ISP1`에서는 안쪽 TTL이 0이 되지 않고 시간 초과도 나오지 않는다(C8-49, 화면 8-7).
-5. ① `BS-R1`이 `203.0.113.0/30`을 터널 너머 OSPF 경로로 배운다. ② 터널 목적지 `203.0.113.2`의 최장 일치가 기본 경로 `/0`에서 `/30 via Tunnel0`으로 바뀐다. ③ 바깥 GRE 패킷을 터널로 보내야 하는 재귀 경로가 되어 전송 경로가 없어진다. ④ 터널 위 OSPF 인접이 끊기고 OSPF 경로가 빠진다(도식 8-5). NetSim은 터널이 up/up인 채 이웃만 사라지고 사설 목적지 ping이 `Destination host unreachable`로 실패한다(C8-52~C8-54). 실제 장비는 `%TUN-5-RECURDOWN`과 함께 터널이 내려갔다 올라오기를 되풀이한다.
-6. 목적지로 가는 경로가 있으면 실제 장비에서도 터널은 up/up이고(NetSim은 경로와 관계없이 up/up), 인터페이스 상태는 상대 터널과 맞는지 확인하지 않는다. 터널 건너편 주소로 `ping`하고, 양쪽 `show interfaces tunnel 0`의 `Tunnel source`·`destination` 줄을 나란히 비교한다(C8-20·C8-21).
+5. ① `BS-R1`이 `203.0.113.0/30`을 터널 너머 OSPF 경로로 배운다. ② 터널 목적지 `203.0.113.2`의 최장 일치가 기본 경로 `/0`에서 `/30 via Tunnel0`으로 바뀐다. ③ 바깥 GRE 패킷을 터널로 보내야 하는 재귀 경로가 되어 전송 경로가 없어진다. ④ `BS-R1`이 `%TUN-5-RECURDOWN`과 함께 Tunnel0을 내리고, 터널 위 OSPF 인접이 끊겨 OSPF 경로가 빠진다(도식 8-5). 사설 목적지 ping은 `Destination host unreachable`로 실패한다(C8-52~C8-54). 실제 장비는 그 뒤 터널이 다시 올라왔다 내려가기를 되풀이한다.
+6. 목적지로 가는 경로가 있으면 터널은 up/up이고, 인터페이스 상태는 상대 터널과 맞는지 확인하지 않는다. 터널 건너편 주소로 `ping`하고, 양쪽 `show interfaces tunnel 0`의 `Tunnel source`·`destination` 줄을 나란히 비교한다(C8-20·C8-21).
 
 ## 참고 자료
 

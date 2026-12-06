@@ -396,11 +396,13 @@ GigabitEthernet0/0 - Group 10 (version 2)
   State is Active
   Virtual IP address is 10.20.10.1
   Active virtual MAC address is 0000.0c9f.f00a
+    Local virtual MAC address is 0000.0c9f.f00a (v2 default)
   Hello time 3 sec, hold time 10 sec
   Preemption disabled
   Active router is local
   Standby router is 10.20.10.3
   Priority 100 (configured 100)
+  Group name is "hsrp-Gi0/0-10" (default)
 ```
 
 ![화면 7-3](images/ch07/screen-07-03.png)
@@ -408,7 +410,7 @@ GigabitEthernet0/0 - Group 10 (version 2)
 **화면 7-3.** GW-A의 `show standby brief`와 `show standby`. GW-A가 그룹 10의 Active, GW-B(`10.20.10.3`)가 Standby이고 가상 MAC은 `0000.0c9f.f00a`이다.
 <!-- 촬영: nb-07a, pre로 GW-A·GW-B 순서로 standby version 2·standby 10 ip(C7-15·C7-16 시점과 같은 출력), GW-A show standby brief·show standby. shots/ch07.json 07-03 -->
 
-첫 줄의 `(version 2)`가 버전, `Active virtual MAC address`가 표 7-2의 규칙으로 만든 가상 MAC이다. `Hello time 3 sec, hold time 10 sec`는 기본 타이머, `Preemption disabled`는 preempt가 꺼져 있다는 표시이다. 마지막 줄의 `Priority 100 (configured 100)`에서 앞의 수는 지금 우선순위, 괄호 안은 설정한 값이다. 추적으로 깎이면 두 수가 달라진다(7.5).
+첫 줄의 `(version 2)`가 버전, `Active virtual MAC address`가 표 7-2의 규칙으로 만든 가상 MAC이다. 그 아래 `Local virtual MAC address`는 이 장비가 쓰는 가상 MAC이고, 괄호의 `v2 default`는 버전 2의 기본 규칙으로 만들었다는 뜻이다. `Hello time 3 sec, hold time 10 sec`는 기본 타이머(`standby 10 timers`로 바꾼다), `Preemption disabled`는 preempt가 꺼져 있다는 표시이다. `Priority 100 (configured 100)`에서 앞의 수는 지금 우선순위, 괄호 안은 설정한 값이다. 추적으로 깎이면 두 수가 달라진다(7.5). 마지막 줄은 그룹 이름이다. `standby 10 name`으로 이름을 주지 않으면 `hsrp-<인터페이스>-<그룹>` 형식의 기본 이름(`default`)이 붙는다.
 
 **C7-17.** GW-B 콘솔, 특권 EXEC 모드
 ```ios
@@ -421,15 +423,18 @@ GigabitEthernet0/0 - Group 10 (version 2)
   State is Standby
   Virtual IP address is 10.20.10.1
   Active virtual MAC address is 0000.0c9f.f00a
+    Local virtual MAC address is 0000.0c9f.f00a (v2 default)
+  Hello time 3 sec, hold time 10 sec
   Preemption disabled
   Active router is 10.20.10.2
   Standby router is local
   Priority 100 (configured 100)
+  Group name is "hsrp-Gi0/0-10" (default)
 ```
 
 Standby도 같은 가상 IP와 가상 MAC을 알고 있다. Active가 되면 이 MAC으로 ARP에 답한다.
 
-HSRP 라우터는 그룹에 들어올 때 여러 상태를 거친다. RFC 2281이 정한 상태는 표 7-6과 같다. xOC NetSim의 출력에는 Init, Listen, Standby, Active만 나온다. 라우터가 세 대 이상인 그룹에서는 Active·Standby가 아닌 라우터가 Listen에 머문다.
+HSRP 라우터는 그룹에 들어올 때 여러 상태를 거친다. RFC 2281이 정한 상태는 표 7-6과 같다. xOC NetSim의 `show standby`에는 Init, Listen, Standby, Active만 나오고, 상태가 바뀔 때 남는 `%HSRP-5-STATECHANGE` 로그(`show logging`)에는 Speak도 나온다. 라우터가 세 대 이상인 그룹에서는 Active·Standby가 아닌 라우터가 Listen에 머문다.
 
 **표 7-6.** HSRP 상태[1].
 
@@ -445,7 +450,7 @@ HSRP 라우터는 그룹에 들어올 때 여러 상태를 거친다. RFC 2281�
 #### 결과가 다를 때
 
 - 두 라우터가 모두 `Active`이고 `Standby` 칸이 `unknown`이다: 두 장비의 그룹 번호(`Grp` 칸)와 가상 IP(`Virtual IP` 칸)를 비교한다. 시뮬레이터에서 GW-B에 `standby 11 ip 10.20.10.1`을 넣으면 GW-A는 그룹 10, GW-B는 그룹 11의 Active가 되어 서로를 모른다.
-- `Active virtual MAC address`가 `0000.0c07.ac0a`이다: 그 장비에 `standby version 2`가 빠져 버전 1로 동작한다. 실제 장비에서는 버전이 다르면 서로의 hello를 알아듣지 못해 둘 다 Active가 된다. 시뮬레이터는 버전이 달라도 한 그룹으로 묶으므로 출력으로는 드러나지 않는다. 두 장비의 `show standby` 첫 줄에 `(version 2)`가 있는지 본다.
+- `Active virtual MAC address`가 `0000.0c07.ac0a`이다: 그 장비에 `standby version 2`가 빠져 버전 1로 동작한다. 버전이 다르면 서로의 hello를 알아듣지 못해 두 장비가 모두 Active가 된다. 두 장비의 `show standby` 첫 줄에 `(version 2)`가 있는지 본다.
 - PC2의 ping이 실패한다: PC2 「데스크톱」 탭의 기본 게이트웨이가 `10.20.10.1`인지 `ipconfig`로 본다.
 
 ## 7.4 우선순위와 preempt
@@ -940,11 +945,11 @@ C:\> tracert 203.0.113.200
 ```
   1   0 ms      0 ms      0 ms      10.20.10.1
   2   0 ms      0 ms      0 ms      10.255.0.1
-  3   0 ms      0 ms      0 ms      203.0.113.1
-  4   0 ms      0 ms      0 ms      203.0.113.200
+  3   *         0 ms      0 ms      203.0.113.1
+  4   *         0 ms      0 ms      203.0.113.200
 ```
 
-첫 홉 `10.20.10.1`은 지금 `HQ-D1` SVI의 실주소이다.
+첫 홉 `10.20.10.1`은 지금 `HQ-D1` SVI의 실주소이다. 3·4홉 첫 칸의 `*`는 `HQ-R1`과 `ISP1`이 다음 장비의 MAC을 ARP로 찾는 동안 버린 첫 요청이다.
 
 2. 표 7-8의 (나)를 VLAN 10에서 확인한다. `HQ-D1` Vlan10의 실주소만 `.2`로 바꾼다.
 
@@ -978,10 +983,11 @@ Request timed out.
 Ping statistics for 203.0.113.200:
     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
 ...
-No ARP Entries Found
+  Internet Address      Physical Address      Type
+  10.20.10.3            00ee.1329.7881        dynamic
 ```
 
-ping이 모두 실패하고 ARP 표가 비었다. `10.20.10.1`의 MAC을 묻는 ARP 요청에 답하는 장비가 없다.
+ping이 모두 실패하고 ARP 표에 `10.20.10.1` 항목이 없다. `10.20.10.1`의 MAC을 묻는 ARP 요청에 답하는 장비가 없다. 남은 `10.20.10.3`은 `HQ-D2` SVI이다. C7-41의 `tracert` 응답 가운데 `HQ-D2`를 거쳐 돌아온 것이 있었고, 그때 `HQ-D2`가 PC-10의 MAC을 ARP로 물으면서 PC-10도 `HQ-D2`의 MAC을 배웠다.
 
 3. 같은 SVI에 HSRP를 넣는다.
 
@@ -1144,11 +1150,14 @@ Vlan10 - Group 10 (version 2)
   State is Active
   Virtual IP address is 10.20.10.1
   Active virtual MAC address is 0000.0c9f.f00a
+    Local virtual MAC address is 0000.0c9f.f00a (v2 default)
+  Hello time 3 sec, hold time 10 sec
   Preemption enabled
   Active router is local
   Standby router is 10.20.10.3
   Priority 110 (configured 110)
     Track interface GigabitEthernet0/1 state Up decrement 20
+  Group name is "hsrp-Vl10-10" (default)
 ```
 
 `show standby` 뒤에 인터페이스를 붙이면 그 인터페이스의 그룹만 나온다. 그룹 번호를 더 붙이면(`show standby vlan 10 10`) 그 그룹 하나만, 끝에 `brief`를 붙이면 요약 형식으로 나온다. 그룹 10의 가상 MAC은 7.2의 nb-07a와 같은 `0000.0c9f.f00a`이다. 가상 MAC은 그룹 번호로 정해지므로 다른 LAN에서 같은 그룹 번호를 써도 된다.
@@ -1398,10 +1407,9 @@ end
 ## 7.7 실제 장비와의 차이
 
 - Active 넘김이 즉시 일어난다(C7-23, C7-32, C7-54). 실제 장비는 Active가 멈춘 뒤 hold time(기본 10초) 동안 hello를 받지 못해야 넘기므로 그동안 PC의 ping이 몇 개 실패한다. 추적이나 preempt로 넘길 때는 Active가 스스로 물러나므로 더 짧다.
-- `show standby`의 `Hello time 3 sec, hold time 10 sec`는 고정 문자열이다. `standby timers`, `standby authentication`, `standby name`은 받아들이기만 하고 동작과 출력에 반영되지 않는다. 실제 `show standby`에는 다음 hello 시각, Standby 라우터의 우선순위와 만료 시간, 그룹 이름 같은 줄이 더 있다.
-- 상태는 Init·Listen·Standby·Active만 나온다. Learn·Speak 단계와 상태가 바뀔 때의 로그(`%HSRP-5-STATECHANGE`)가 없다. `debug standby`는 `STANDBY debugging is on` 한 줄만 낸다.
+- `standby timers`, `standby authentication`은 설정과 `show standby` 출력에만 반영되고 동작(hello 주기, 인증 불일치)에는 반영되지 않는다. 실제 `show standby`에는 다음 hello 시각, Standby 라우터의 우선순위와 만료 시간 같은 줄이 더 있다.
+- `show standby`의 상태는 Init·Listen·Standby·Active만 나온다. 상태가 바뀔 때의 로그(`%HSRP-5-STATECHANGE`)에는 Speak 단계가 나오지만 Learn은 나오지 않고, 단계 사이의 시간도 없다. `debug standby`는 `STANDBY debugging is on` 한 줄만 낸다.
 - 시뮬레이션 모드에 HSRP hello, 넘김 때의 gratuitous ARP가 기록되지 않는다. 넘긴 직후 스위치의 `show mac address-table`에는 가상 MAC이 옛 Active 쪽 포트로 남아 있고 다음 프레임부터 새 Active 쪽으로 전달된다.
-- 버전이 다른 두 장비도 한 그룹으로 묶인다. 실제 장비는 버전 1·2의 hello를 서로 알아듣지 못해 둘 다 Active가 된다.
 - 우선순위가 같을 때 장비가 함께 켜지면 실주소가 큰 쪽이 Active가 된다(C7-18). 설정을 하나씩 넣을 때는 먼저 Active가 된 쪽이 남는다(C7-11).
 - 가상 IP의 주인이 둘이어도(표 7-8의 (가)) 주소 충돌 로그가 나오지 않는다. 시뮬레이터에서 인터페이스 실주소와 같은 가상 IP도 경고 없이 받아들인다. 실제 장비에서는 가상 IP로 대역 안의 비어 있는 주소를 쓴다.
 - PC가 가상 게이트웨이와 통신하면 PC의 ARP 표에 Active 라우터의 실주소 항목이 함께 생긴다(C7-13). 인터페이스 주소를 바꾸면 PC의 ARP 표에서 그 항목이 즉시 지워진다(C7-43).

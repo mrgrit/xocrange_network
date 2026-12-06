@@ -37,13 +37,13 @@
 ## 실제 장비와 다른 점(원고 5.8에 반영)
 
 - 변환 항목 시간 제한 없음(`src/ios/config.js` 307행 `ip nat translation timeout` 무시, `src/ios/cli.js` 75행 `clear ip nat translation`만 동적 항목을 지움).
-- ping 한 번에 PAT 항목 네 줄(아래 D2).
+- ping 한 번에 PAT 항목 네 줄(아래 D2). (2026-12-07 고침, engine-defects.md D-33).
 - 사용 중인 동적 규칙 삭제 때 확인 없음, 남은 항목 유지(D3).
-- `show ip nat statistics` 네 줄만, `Hits`는 inside → outside만 셈(D4).
+- `show ip nat statistics` 네 줄만, `Hits`는 inside → outside만 셈(D4). (2026-12-07 고침, engine-defects.md D-34).
 - `show ip nat translations verbose`는 일반 출력과 같고(`src/ios/cli.js` 199행), `debug ip nat`은 문구만.
 - 풀 `overload`는 첫 주소만(`src/engine/acl.js` 182행 부근 `if (r.overload) ig = pool.start`).
 - `interface` 규칙은 `overload` 없이도 PAT(`src/engine/acl.js` `if (r.overload || r.iface)`).
-- 라우팅 루프가 64번 전달 뒤 끝나고 ICMP 시간 초과가 없음(D1).
+- 라우팅 루프가 64번 전달 뒤 끝나고 ICMP 시간 초과가 없음(D1). (2026-12-07 고침, engine-defects.md D-32).
 
 ## 엔진 결함(재현 방법)
 
@@ -93,6 +93,8 @@
   결과(2026-12-07 실측): 이 순서에서는 PC-10의 ping이 경로의 ARP가 비어 있어 네 번 모두 시간 초과지만 풀 항목은 생긴다. `no` 줄에 아무 메시지가 없고, `show ip nat translations`에 `--- 192.0.2.1 10.20.10.11`과 ICMP 항목 네 줄이 남는다. 실제 IOS는 `%Dynamic mapping in use, do you want to delete all entries? [no]:`로 묻는다(확인 필요, 위 절).
 - D4. `show ip nat statistics`가 네 줄(`Total translations`, `Outside Interfaces`, `Inside Interfaces`, `Hits/Misses`)만 낸다(`src/ios/show.js` `showNatStats`). 풀별 할당 수·실패 수, 동적 매핑 줄이 없다. `Hits`는 `natOut`에서만 늘어 outside → inside 변환을 세지 않는다(`src/engine/acl.js` `natHits`). 재현: `verify-nb-05a.txt` C5-20(`Hits: 13`), `verify-nb-05b.txt` C5-27.
 - D5. 시뮬레이션 모드에서 라우터가 경로 없음으로 패킷을 버리며 보낸 ICMP 목적지 도달 불가가 이벤트로 기록되지 않는다. 장비 안 결정에는 `버리고 ICMP 목적지 도달 불가를 보냄`이라고 적히지만 그 패킷의 이벤트가 없다. 재현: `verify-nb-05b-private.txt` C5-02(이벤트 8개, 8번에서 끝남). 실제 장비라면 `ISP1`이 INET에게 도달 불가를 보낸다. 원고는 「목적지 도달 불가 알림은 응답을 보낸 INET에게 가므로」로 동작만 적었다.
+
+2026-12-07: D1·D2·D4·D5는 엔진에서 고쳤다(engine-defects.md D-32·D-33·D-34·D-35). 원고에서 `show ip nat statistics` 출력 전부를 새 형식으로, NAT 항목을 ping 한 번에 한 줄로, 이벤트 상세의 식별자를 실측으로 바꿨다. C5-39·C5-41은 `TTL expired in transit.`과 이벤트 132개(129번에서 TTL 0, 130~132번 시간 초과)로 다시 쓰고 5.7 「실제 장비에서는」 상자를 고쳤다. C5-02는 ISP1이 보낸 도달 불가(9·10번)를 더해 이벤트 10개로 고쳤다. 5.8의 해당 항목을 고치거나 지웠다. D3은 확인 문구를 문서로 확인하지 못해 보류(B-32), 변환 항목 시간 제한은 보류(B-33). Windows 통계의 `Received`가 TTL 만료 응답을 세지 않는 것은 보류(B-49).
 
 ## 시놉시스와 달라진 점
 

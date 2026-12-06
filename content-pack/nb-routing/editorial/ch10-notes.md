@@ -38,7 +38,7 @@
 
 ## 고친 사실(시놉시스·랩 문구 대비)
 
-- nb-10b 채점 항목 「참조 대역폭 1000 (R1 → LAN-R3 비용 2)」는 참조 대역폭을 바꾸지 않아도 통과한다. LAN-R3까지 Gigabit 링크 두 개이고 Gigabit의 비용은 기준 100에서도 1000에서도 1이라 metric이 2로 같다. 원고는 C10-27(DMZ metric 65)과 C10-30(648)을 나란히 두어 직렬 경로로 판단하게 했다. R1의 참조 대역폭은 이 항목 하나로만 채점되므로 R1에 `auto-cost`를 빠뜨려도 감점이 없다(아래 엔진 결함 1).
+- nb-10b 채점 항목 「참조 대역폭 1000 (R1 → LAN-R3 비용 2)」는 참조 대역폭을 바꾸지 않아도 통과한다. LAN-R3까지 Gigabit 링크 두 개이고 Gigabit의 비용은 기준 100에서도 1000에서도 1이라 metric이 2로 같다. 원고는 C10-27(DMZ metric 65)과 C10-30(648)을 나란히 두어 직렬 경로로 판단하게 했다. R1의 참조 대역폭은 이 항목 하나로만 채점되므로 R1에 `auto-cost`를 빠뜨려도 감점이 없다(아래 엔진 결함 1). 2026-12-07 항목을 「참조 대역폭 1000 (R1 직렬 비용 647)」(`show ip ospf interface Serial0/1/0`의 `Cost: 647`)로 고쳤다(engine-defects.md 3절). 원고 C10-30 아래 문장과 화면 10-4 캡션을 맞췄다.
 - nb-10c 시작 설정에서 `HQ-D1`·`HQ-D2` Gi0/2의 `switchport mode trunk`가 거부되어 있다(running-config에 줄이 없다). 트렁크는 DTP 협상(`auto`, `n-802.1q`)으로 성립한다. 지문의 「HQ-A1 쪽 트렁크 Gi0/2」와 결과는 같지만 시작 설정이 의도와 다르다(아래 엔진 결함 2). 원고 C10-44는 이 출력을 DTP 협상으로 설명했다.
 - nb-10c의 SSH 요구는 `VTY 0 4`만 정한다. 텔넷은 설정이 없는 vty 5로 들어가 `Password required, but none set`으로 끊기고, 채점 「PC-99 → HQ-R1 텔넷 거부(SSH만)」는 통과한다. `MGMT-ONLY`가 vty 5~15에 없으므로 관리 VLAN 밖(PC-10)에서도 텔넷 연결이 `Open`까지 간다. 원고 C10-65에 적고 NH 팩의 감사 대상으로 넘겼다.
 
@@ -140,6 +140,8 @@
    telnet 10.0.20.1
    ```
    결과: PC-10은 `Trying 10.0.20.1 ...Open` 뒤 `Password required, but none set`, PC-40은 GUEST-IN에 막혀 `% Connection timed out; remote host not responding`. 실제 IOS에서도 vty 5~15에 기본 `login`이 있고 텔넷을 받는 버전이면 같은 결과가 예상된다(확인 필요). 결함보다 랩 요구사항의 빈틈이다.
+
+2026-12-07: 1은 랩 채점 항목을 고쳤다(engine-defects.md 3절). 2는 랩 시작 설정 항목으로 보류(B-47), 3은 보류(B-33), 4는 버전 의존이라 보류(B-48), 5는 결함이 아니다(engine-defects.md 4절). 다른 장의 엔진 수정으로 원고에서 바꾼 곳: C10-18·C10-38·C10-57 NAT 항목(ping 한 번에 한 줄, D-33), C10-56 INET `ping 192.0.2.10`이 `TTL expired in transit.` 네 줄(D-32)과 설명, 표 10-7 아래 문장.
 
 ## 시놉시스와 달라진 점
 

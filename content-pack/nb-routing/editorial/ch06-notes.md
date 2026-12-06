@@ -42,6 +42,8 @@
 
 `log` 키워드, 적중 수의 단위(TCP 연결 1, DHCP 1, `tracert` 홉당 1), ICMP 문구, `resequence` 미지원, 순서 번호 중복, `any` 표시, 표준 ACL 정렬, SVI ACL의 시뮬레이션 상세. 원고 C6-29 뒤에 「실제 장비에서는」 상자(`ip access-list resequence`)를 두었다.
 
+2026-12-07: `tracert` 홉당 1(D-19), `resequence`(D-38), 순서 번호 중복(D-37), `any` 표시(D-36), SVI ACL 상세(D-39)는 엔진에서 고쳐 6.8에서 지웠다. resequence 상자는 본문 문단으로 바꿨다.
+
 ## 엔진 결함(재현 방법)
 
 재현은 xoc-netsim 루트에서 `node content-pack/tools/run_lab.mjs <랩 ID> <스크립트>`로 한다. 스크립트의 첫 줄은 장비 전환(`@R1`)부터 쓴다.
@@ -101,6 +103,8 @@
 - D6. SVI에 건 in ACL로 버린 패킷의 시뮬레이션 상세가 `ACL에 걸려 버림`만 보이고 목록 이름·줄 번호가 없다. 라우터 물리 인터페이스의 ACL은 `입력 ACL 15 10번 줄 "deny …"에 걸려 버림 (Gi0/1)`처럼 나온다. src/engine/trace.js의 ACL 문구 함수가 SVI(Vlan40)가 아니라 물리 수신 포트(Gi0/2)의 ACL을 찾는 것으로 보인다. 재현: `verify-nb-06c.txt` C6-57(`@sim show 3`). 원고 화면 6-10과 본문에 "NetSim이 이름과 줄을 표시하지 않는다"로 적었다.
 - D7. DHCP 주소 받기 한 번을 첫 SVI의 `bootps` 줄에만 1로 센다. 같은 VLAN 40에 SVI가 있는 `HQ-D2`는 0이다. 실제 장비는 DISCOVER·REQUEST를 각각 세고, 브로드캐스트를 받는 두 SVI에서 모두 센다. 재현(랩 `nb-06c-guest-acl`): `HQ-D1`에 `examples/ch06/C6-52-HQ-D1.txt`, `HQ-D2`에 `C6-58-HQ-D2.txt`를 넣고 PC-40에서 `ipconfig /release`, `ipconfig /renew` 뒤 두 장비의 `show access-lists GUEST-IN`. 결과: `HQ-D1` `10 … eq bootps (1 match)`, `HQ-D2` 적중 수 없음.
 - D9. PC의 `tracert`가 홉마다 요청을 하나만 보내고 결과 칸 세 개를 같은 값으로 채운다. 실제 Windows `tracert`는 홉마다 세 개를 보낸다. 재현(랩 `nb-06c-guest-acl`): `HQ-D1`에 GUEST-IN을 건 뒤 PC-40 `ping 203.0.113.200` → `HQ-D1` `show access-lists GUEST-IN`(40번 4) → PC-40 `tracert 203.0.113.200`(4홉) → 다시 보면 40번 8. 원고 C6-56 해설과 6.8에 적었다.
+
+2026-12-07: D1·D2·D3·D4·D6·D9는 엔진에서 고쳤다(engine-defects.md D-36·D-37·D-38·D-39·D-19). 원고 C6-56은 `tracert` 네 홉 × 세 번으로 40번이 16 matches가 되어 출력과 설명을 고쳤고, 화면 6-10 캡션과 설명에 SVI ACL 줄(`Vl40`)을 넣었다. 6.8의 tracert·resequence·순서 번호 중복·any 표시·SVI ACL 항목을 지웠다. D5는 보류(B-34), D7·D8은 원고 적중 수가 크게 바뀌어 보류(B-35).
 
 ## 고친 사실(시놉시스·랩 문구 대비)
 

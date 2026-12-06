@@ -35,9 +35,9 @@
 - DR·BDR 선출이 선점식이다(아래 D1).
 - 이웃 상태는 `FULL`·`2WAY`만, `Dead Time` 고정값, hello·LSA 교환과 수렴 시간 없음, 시뮬레이션 모드에 OSPF 패킷 기록 없음.
 - `debug ip ospf hello`가 한 번만 찍힌다(D5).
-- hello 불일치로 끊길 때 ADJCHG 이유가 `Interface down or detached`이다(D2).
-- LSDB의 `Age`(42)·`Seq#`·`Checksum` 고정값, 라우터 LSA의 `Link count`가 OSPF 인터페이스 수이다(D3).
-- 링크 양 끝의 네트워크 유형이 달라도 인접이 맺어진다(D4). 원고에서는 R1만 바꾼 중간 시점의 `show ip ospf neighbor`를 싣지 않고, 양쪽을 같이 바꾸라고만 적었다.
+- hello 불일치로 끊길 때 ADJCHG 이유가 `Interface down or detached`이다(D2). (2026-12-07 고침, engine-defects.md D-24).
+- LSDB의 `Age`(42)·`Seq#`·`Checksum` 고정값, 라우터 LSA의 `Link count`가 OSPF 인터페이스 수이다(D3). `Link count`는 2026-12-07 고침(D-25).
+- 링크 양 끝의 네트워크 유형이 달라도 인접이 맺어진다(D4). (2026-12-07 고침, engine-defects.md D-26). 원고에서는 R1만 바꾼 중간 시점의 `show ip ospf neighbor`를 싣지 않고, 양쪽을 같이 바꾸라고만 적었다.
 - 링크 장애 때 경로가 즉시 넘어간다.
 
 ## 엔진 결함(재현 방법)
@@ -79,6 +79,8 @@
 
   결과: R1은 R2를 `0  FULL/  -`, R2는 R1을 `1  FULL/BDR`로 보고, R1의 `show ip route ospf`에 경로 5개가 정상으로 나온다. 실제 장비는 한쪽이 점대점, 다른 쪽이 broadcast이면 hello는 맞아 인접이 될 수 있으나 LSA의 링크 표현이 달라 SPF에서 경로가 빠진다.
 - D5. `debug ip ospf hello`가 명령을 친 순간 불일치 세 줄을 한 번만 찍고, 이후 hello마다 다시 찍지 않는다. 재현: `verify-nb-03a.txt` C3-21.
+
+2026-12-07: D2·D3·D4는 엔진에서 고쳤다(engine-defects.md D-24·D-25·D-26). 원고 C3-06·C3-07의 `Link count` 4 → 5와 설명, hello 불일치 뒤 ADJCHG(`Dead timer expired`)와 설명, 네트워크 유형 불일치 문장을 고치고 3.8의 세 항목을 지웠다. `tracert` 세 번 전송(D-19)으로 C3-04의 ARP 대기 칸이 `*`가 되었다. D1은 RFC로 확인했으나 큰 항목이라 보류(B-29), D5는 디버그 모델이 없어 보류(B-28). nb-03a PC의 /26을 /24로 고쳤다(engine-defects.md 3절).
 
 ## 시놉시스와 달라진 점
 

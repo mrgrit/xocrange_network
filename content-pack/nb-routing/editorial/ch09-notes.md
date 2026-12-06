@@ -51,7 +51,7 @@
 - 전화기가 다시 시작하지 않아도 새 VLAN·옵션 150을 받음(9.4 「실제 장비에서는」 상자).
 - `show vlan brief` 음성 VLAN 줄 빈칸(D-09), CDP `Holdtme` 고정, Capability 코드 일부 없음.
 - 전원 없는 전화기 창에 음성 VLAN 값이 나옴.
-- `show ephone-dn summary` 통화 중 `IDLE`, `show mac address-table` 필터 무시, `show running-config interface` 바이트 수 고정, 이벤트 상세의 플러딩 포트 표시.
+- `show ephone-dn summary` 통화 중 `IDLE`, `show mac address-table` 필터 무시, `show running-config interface` 바이트 수 고정, 이벤트 상세의 플러딩 포트 표시. (2026-12-07 `show mac address-table` 필터는 고침, D-44. 9.8 항목 지움)
 
 ## 엔진 결함(재현 방법)
 
@@ -104,6 +104,8 @@
 - D10. `show ephone`이 등록된 전화기가 없을 때 아무 줄도 보이지 않는다(실제 CME도 등록 전 ephone이 없으면 비슷할 수 있으나 `Max`·`Registered` 요약이 없다). 재현: 시작 상태 `@CME`, `enable`, `show ephone`.
 - D11. NA 4.7 D-09와 같다: `show vlan brief`에 음성 VLAN 줄이 비어 있다. 실제 장비 표시는 확인하지 못했다. Voice VLAN은 `show interfaces switchport`로 확인한다. 재현: `verify-nb-09a.txt` C9-10.
 - D12(동작 차이, 확인 필요). `auto assign`이 이미 등록되어 단추가 없는 전화기에 나중에 만든 `ephone-dn`을 붙인다. `ip source-address`를 `ephone-dn`보다 먼저 넣으면 전화기가 번호 없이 등록했다가 번호를 받는다. 원고는 `ip source-address`를 맨 끝에 넣는 순서로 이 경우를 피했다.
+
+2026-12-07: D1은 엔진에서 고쳤다(engine-defects.md D-44). 원고 C9-33은 전체 표를 읽으므로 출력은 그대로이고 9.8의 필터 항목만 지웠다. D2·D10 보류(B-43), D3 보류(B-40), D4·D5 보류(B-44), D6·D8 보류(B-45), D7·D9·D12 보류(B-46), D11은 NA D-09와 같아 보류.
 
 ## 시놉시스와 달라진 점
 

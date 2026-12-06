@@ -1176,7 +1176,7 @@ Fa0/6이 `notconnect`가 되었다. err-disabled가 풀렸다. 케이블이 없�
 - STP는 설정을 바꾸는 즉시 다시 계산된다. 듣기·학습 상태와 Hello·Forward Delay·Max Age 타이머가 동작하지 않는다. 포트 상태는 `FWD`·`BLK` 둘뿐이다. 출력의 `Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec` 줄은 기본값을 보일 뿐이다.
 - `spanning-tree mode pvst`와 `rapid-pvst`의 차이는 출력의 `protocol` 줄(`ieee`·`rstp`)뿐이다. 수렴 시간 차이와 PortFast의 효과(링크가 올라온 뒤 전달까지 걸리는 시간)는 볼 수 없다.
 - STP를 끈 루프에서도 브로드캐스트 폭주와 MAC 주소 표 흔들림이 일어나지 않는다. 플러딩이 장비·VLAN마다 한 번만 방문한다. 시뮬레이션 모드에는 BPDU 이벤트가 기록되지 않는다.
-- `show spanning-tree`의 `Type` 칸은 항상 `P2p`, `Aging Time`은 `20`으로 고정이다. 실제 장비는 링크 종류(`P2p`, `Shr`)를 따르고 `Aging Time  300 sec`로 단위를 붙인다. `show spanning-tree summary`·`root`·`interface`는 없다.
+- `show spanning-tree`의 `Type` 칸은 항상 `P2p`, `Aging Time`은 `20`으로 고정이다. 실제 장비는 링크 종류(`P2p`, `Shr`)를 따르고 `Aging Time  300 sec`로 단위를 붙인다. `show spanning-tree root`·`interface`는 없다.
 - `show spanning-tree`의 `Port` 줄은 `25(GigabitEthernet0/1)`로 붙여 쓴다. 실제 IOS는 번호와 괄호 사이에 빈칸이 있다.
 - PortFast 경고문은 `interface range`로 여러 포트를 설정해도 한 번만 나오고 포트 이름을 줄여 쓴다(`Fa0/1, Fa0/2`). 실제 장비는 포트마다 경고를 찍는다.
 - 스위치에 Gi 포트가 둘뿐이라 분배 스위치 사이를 Fa로 잇는다. 실제 설계에서는 분배 스위치 사이를 가장 빠른 링크로 잇고 이중으로 묶는다(7장).

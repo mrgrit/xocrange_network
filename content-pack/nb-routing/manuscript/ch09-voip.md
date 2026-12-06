@@ -1325,7 +1325,6 @@ Reply from 10.20.10.1: bytes=32 time<1ms TTL=255
 - `show cdp neighbors`의 `Holdtme`이 늘 163(전화기)과 171(라우터)이다. 실제 장비는 180초에서 줄어들다가 이웃이 CDP를 보낼 때(기본 60초마다) 다시 180이 된다. 첫 줄 `Capability Codes`의 목록에 `M - Two-port Mac Relay` 같은 코드가 빠져 있다.
 - 전원이 없는 전화기의 창에 「음성 VLAN」이 포트 설정 값으로 나온다(표 9-9의 Phone1). 실제 전화기는 켜지지 않았으므로 아무 정보도 없다.
 - `show ephone-dn summary`의 `ST`가 통화 중에도 `IDLE`이다. 통화 중인 회선은 `show ephone registered`의 `CONNECTED`로 확인한다(C9-30).
-- `show mac address-table interface <포트>`와 `show mac address-table vlan <번호>`가 거르지 않고 전체 표를 보인다. C9-33에서는 전체 표를 읽는다.
 - `show running-config interface <포트>`의 `Current configuration :` 바이트 수가 포트 설정과 상관없이 120이다(C9-38, C9-42).
 - 시뮬레이션 이벤트 상세에서 PC2의 브로드캐스트를 플러딩한 포트가 `Gi0/1, PC`로 나온다(화면 9-9). 실제로 나간 포트는 Gi0/1과 Fa0/1이다. 같은 이벤트 목록에서 CME가 전화기에 보낸 TFTP·TCP 응답은 SW1을 지나는 줄(17번 등)의 종류 칸에 동작이 비어 있고, 전화기가 받는 줄(18번 등)의 「이전 장비」가 `-`이다.
 

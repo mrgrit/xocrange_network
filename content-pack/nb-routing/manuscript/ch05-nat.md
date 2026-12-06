@@ -73,7 +73,7 @@ Ping statistics for 203.0.113.200:
     Packets: Sent = 1, Received = 0, Lost = 1 (100% loss),
 ```
 
-이벤트 창에 `이벤트 8개`가 기록된다. C5-01에서 ARP가 끝났으므로 ARP 이벤트는 없다.
+이벤트 창에 `이벤트 10개`가 기록된다. C5-01에서 ARP가 끝났으므로 ARP 이벤트는 없다.
 
 **표 5-1.** PC-10 → INET 에코 요청 하나의 이벤트.
 
@@ -87,6 +87,8 @@ Ping statistics for 203.0.113.200:
 | 6 | ISP1 | INET | ICMP 수신 | 에코 요청 10.20.10.11 → 203.0.113.200 |
 | 7 | - | INET | ICMP 생성 | 에코 응답 203.0.113.200 → 10.20.10.11 |
 | 8 | INET | ISP1 | ICMP 버림 | 에코 응답 203.0.113.200 → 10.20.10.11 |
+| 9 | - | ISP1 | ICMP 생성 | 목적지 도달 불가 203.0.113.193 → 203.0.113.200 |
+| 10 | ISP1 | INET | ICMP 수신 | 목적지 도달 불가 203.0.113.193 → 203.0.113.200 |
 
 에코 요청은 INET까지 갔다(이벤트 6의 `수신`). INET은 응답을 만들어 출발지였던 `10.20.10.11`로 보냈고, 그 응답이 `ISP1`에서 버려졌다(이벤트 8). 목록에서 8번 줄을 눌러 상세를 연다.
 
@@ -95,7 +97,7 @@ Ping statistics for 203.0.113.200:
 **화면 5-1.** 이벤트 8의 상세. 들어온 계층의 목적지가 `10.20.10.11`이고, 장비 안 결정이 `라우팅 표에 10.20.10.11 경로 없음 → 버리고 ICMP 목적지 도달 불가를 보냄`이다.
 <!-- 촬영: nb-05b를 연 뒤 PC-10에서 ping 203.0.113.200(보이지 않게), 시뮬레이션 켬, PC-10 ping -n 1 203.0.113.200, 장비 창 닫고 8번 줄 상세. shots/ch05.json 05-01 -->
 
-「나간 계층」은 `없음`이다. `ISP1`은 응답을 어디로도 보내지 않았다. 목적지 도달 불가 알림은 응답을 보낸 INET에게 가므로 PC-10은 시간 초과만 본다. 「시뮬레이션」을 다시 눌러 시뮬레이션 모드를 끈다.
+「나간 계층」은 `없음`이다. `ISP1`은 응답을 어디로도 보내지 않았다. 대신 9번에서 ICMP 목적지 도달 불가를 만들어 응답을 보낸 INET에게 보냈다(10번). 알림이 INET으로 가므로 PC-10은 시간 초과만 본다. 「시뮬레이션」을 다시 눌러 시뮬레이션 모드를 끈다.
 
 **C5-03.** ISP1 콘솔
 ```ios
@@ -276,13 +278,18 @@ BORDER# show ip nat statistics
 - 목적: NAT의 방향을 정하고 어느 인터페이스가 inside·outside인지 확인한다.
 
 ```
-Total translations: 0 (0 static, 0 dynamic, 0 extended)
-Outside Interfaces: GigabitEthernet0/1
-Inside Interfaces: GigabitEthernet0/0
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Outside interfaces:
+  GigabitEthernet0/1
+Inside interfaces:
+  GigabitEthernet0/0
 Hits: 0  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
 ```
 
-`show ip nat statistics`는 NAT 전체의 요약이다. `Outside Interfaces`와 `Inside Interfaces` 줄이 C5-09에서 지정한 인터페이스와 같은지 먼저 본다. 반대로 넣으면 변환이 일어나지 않는다. `Total translations`는 변환 표의 항목 수, `Hits`는 변환 표를 써서 주소를 바꾼 횟수, `Misses`는 바꿔야 하는데 바꿀 주소를 얻지 못한 횟수이다(5.6). 아직 변환 규칙이 없으므로 모두 0이다.
+`show ip nat statistics`는 NAT 전체의 요약이다. `Outside interfaces`와 `Inside interfaces` 아래 줄이 C5-09에서 지정한 인터페이스와 같은지 먼저 본다. 반대로 넣으면 변환이 일어나지 않는다. `Total active translations`는 변환 표의 항목 수, `Hits`는 이미 있는 변환 항목으로 주소를 바꾼 패킷 수, `Misses`는 바꿔야 하는데 바꿀 주소를 얻지 못한 횟수이다(5.6). `Dynamic mappings:` 아래에는 동적 규칙(5.5, 5.6)이 하나씩 나온다. 아직 변환 규칙이 없으므로 모두 0이고 비어 있다. `CEF`로 시작하는 줄은 빠른 전달 경로(CEF)에서 바꾼 패킷 수인데 NetSim에서는 늘 0이다(5.8).
 
 4. WEB-IN을 공인 주소 `192.0.2.20`으로 정적 NAT 한다.
 
@@ -342,11 +349,11 @@ ICMP 에코 요청 10.20.10.80 → 198.51.100.10
 들어온 계층
 L2 Ethernet II 출발 MAC 00de.9338.1601 · 목적지 MAC 00e6.b00f.9401 · 유형 IPv4
 L3 IPv4 출발 10.20.10.80 · 목적지 198.51.100.10 · TTL 128 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 5
+L4 ICMP 에코 요청 · 식별자 2
 나간 계층
 L2 Ethernet II 출발 MAC 00e6.b00f.9402 · 목적지 MAC 002a.e84e.bc01 · 유형 IPv4
 L3 IPv4 출발 192.0.2.20 · 목적지 198.51.100.10 · TTL 127 · 프로토콜 ICMP
-L4 ICMP 에코 요청 · 식별자 5
+L4 ICMP 에코 요청 · 식별자 2
 장비 안 결정
 1. TTL 128 → 127
 2. 라우팅 표에서 S* 0.0.0.0/0 → Gi0/1, 다음 홉 203.0.113.1
@@ -368,11 +375,11 @@ ICMP 에코 응답 198.51.100.10 → 192.0.2.20
 들어온 계층
 L2 Ethernet II 출발 MAC 002a.e84e.bc01 · 목적지 MAC 00e6.b00f.9402 · 유형 IPv4
 L3 IPv4 출발 198.51.100.10 · 목적지 192.0.2.20 · TTL 127 · 프로토콜 ICMP
-L4 ICMP 에코 응답 · 식별자 5
+L4 ICMP 에코 응답 · 식별자 2
 나간 계층
 L2 Ethernet II 출발 MAC 00e6.b00f.9401 · 목적지 MAC 00de.9338.1601 · 유형 IPv4
 L3 IPv4 출발 198.51.100.10 · 목적지 10.20.10.80 · TTL 126 · 프로토콜 ICMP
-L4 ICMP 에코 응답 · 식별자 5
+L4 ICMP 에코 응답 · 식별자 2
 장비 안 결정
 1. NAT: 목적지 192.0.2.20 → 10.20.10.80 (내부 글로벌 → 내부 로컬)
 2. TTL 127 → 126
@@ -380,7 +387,7 @@ L4 ICMP 에코 응답 · 식별자 5
 4. ARP 표: 10.20.10.80 → 00de.9338.1601
 ```
 
-응답은 목적지가 바뀌었다. 이번에는 NAT가 결정 1이고 라우팅 표가 결정 3이다. 목적지를 `10.20.10.80`으로 되돌린 뒤에야 직접 연결 경로 `10.20.10.0/24`가 맞는다. `식별자`는 에코 요청마다 붙는 번호로, 그때까지 보낸 ping 수에 따라 값이 다르다. 「시뮬레이션」을 다시 눌러 끈다.
+응답은 목적지가 바뀌었다. 이번에는 NAT가 결정 1이고 라우팅 표가 결정 3이다. 목적지를 `10.20.10.80`으로 되돌린 뒤에야 직접 연결 경로 `10.20.10.0/24`가 맞는다. `식별자`는 ping 명령 한 번이 보내는 에코 요청에 공통으로 붙는 번호로, 그때까지 실행한 ping 수에 따라 값이 다르다. 「시뮬레이션」을 다시 눌러 끈다.
 
 6. 변환 표를 다시 본다.
 
@@ -394,10 +401,10 @@ BORDER# show ip nat translations
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.20            10.20.10.80           ---                   ---
-icmp 192.0.2.20:5          10.20.10.80:5         198.51.100.10:5       198.51.100.10:5
+icmp 192.0.2.20:2          10.20.10.80:2         198.51.100.10:2       198.51.100.10:2
 ```
 
-`icmp`로 시작하는 줄이 늘었다. C5-11의 왕복 하나를 기록한 흐름 항목이다. 네 칸이 모두 `주소:번호` 형태이고, ICMP의 번호는 포트 대신 C5-11의 식별자 5이다. 칸을 표 5-3에 맞춰 읽으면 내부 로컬 `10.20.10.80`이 바깥에서 `192.0.2.20`으로 보였고, 상대는 `198.51.100.10`이다. 외부 로컬과 외부 글로벌은 같은 값이다.
+`icmp`로 시작하는 줄이 늘었다. C5-11의 왕복 하나를 기록한 흐름 항목이다. 네 칸이 모두 `주소:번호` 형태이고, ICMP의 번호는 포트 대신 C5-11의 식별자 2이다. 칸을 표 5-3에 맞춰 읽으면 내부 로컬 `10.20.10.80`이 바깥에서 `192.0.2.20`으로 보였고, 상대는 `198.51.100.10`이다. 외부 로컬과 외부 글로벌은 같은 값이다.
 
 #### 결과가 다를 때
 
@@ -464,18 +471,15 @@ BORDER# show ip nat translations
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.20            10.20.10.80           ---                   ---
-icmp 192.0.2.20:5          10.20.10.80:5         198.51.100.10:5       198.51.100.10:5
-icmp 192.0.2.20:6          10.20.10.80:6         198.51.100.10:6       198.51.100.10:6
-icmp 192.0.2.20:7          10.20.10.80:7         198.51.100.10:7       198.51.100.10:7
-icmp 192.0.2.20:8          10.20.10.80:8         198.51.100.10:8       198.51.100.10:8
-icmp 192.0.2.20:9          10.20.10.80:9         198.51.100.10:9       198.51.100.10:9
+icmp 192.0.2.20:2          10.20.10.80:2         198.51.100.10:2       198.51.100.10:2
+icmp 192.0.2.20:3          10.20.10.80:3         198.51.100.10:3       198.51.100.10:3
 BORDER#clear ip nat translation *
 BORDER#show ip nat translations
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.20            10.20.10.80           ---                   ---
 ```
 
-REMOTE가 먼저 보낸 ping 네 개(식별자 6~9)도 흐름 항목으로 남았다. 바깥에서 시작한 연결도 정적 항목을 거쳐 같은 모양의 항목을 만든다. `clear ip nat translation *`는 변환 표의 동적 항목을 모두 지운다. `*`는 전부라는 뜻이다. 정적 항목은 설정에서 나오므로 지워지지 않는다.
+REMOTE가 먼저 보낸 ping(식별자 3)도 흐름 항목으로 남았다. ping 한 번이 보낸 에코 요청 네 개는 식별자가 같아 한 줄이다. 바깥에서 시작한 연결도 정적 항목을 거쳐 같은 모양의 항목을 만든다. `clear ip nat translation *`는 변환 표의 동적 항목을 모두 지운다. `*`는 전부라는 뜻이다. 정적 항목은 설정에서 나오므로 지워지지 않는다.
 
 3. PC1에서 다시 REMOTE로 ping 한다.
 
@@ -629,28 +633,29 @@ BORDER# show ip nat statistics
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.20            10.20.10.80           ---                   ---
-icmp 203.0.113.2:18        10.20.10.11:18        198.51.100.10:18      198.51.100.10:18
-icmp 203.0.113.2:19        10.20.10.11:19        198.51.100.10:19      198.51.100.10:19
-icmp 203.0.113.2:20        10.20.10.11:20        198.51.100.10:20      198.51.100.10:20
-icmp 203.0.113.2:21        10.20.10.11:21        198.51.100.10:21      198.51.100.10:21
-icmp 203.0.113.2:22        10.20.10.12:22        198.51.100.10:22      198.51.100.10:22
-icmp 203.0.113.2:23        10.20.10.12:23        198.51.100.10:23      198.51.100.10:23
-icmp 203.0.113.2:24        10.20.10.12:24        198.51.100.10:24      198.51.100.10:24
-icmp 203.0.113.2:25        10.20.10.12:25        198.51.100.10:25      198.51.100.10:25
+icmp 203.0.113.2:6         10.20.10.11:6         198.51.100.10:6       198.51.100.10:6
+icmp 203.0.113.2:7         10.20.10.12:7         198.51.100.10:7       198.51.100.10:7
 BORDER#show ip nat statistics
-Total translations: 9 (1 static, 8 dynamic, 8 extended)
-Outside Interfaces: GigabitEthernet0/1
-Inside Interfaces: GigabitEthernet0/0
-Hits: 13  Misses: 0
+Total active translations: 3 (1 static, 2 dynamic; 2 extended)
+Outside interfaces:
+  GigabitEthernet0/1
+Inside interfaces:
+  GigabitEthernet0/0
+Hits: 19  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 1 interface GigabitEthernet0/1 refcount 2
 ```
 
-`Inside global` 칸이 모두 `203.0.113.2`이다. `Inside local` 칸의 PC1(`10.20.10.11`)과 PC2(`10.20.10.12`)는 뒤의 번호로 구별된다. REMOTE가 `203.0.113.2:22`로 응답하면 BORDER는 이 표에서 `10.20.10.12:22`를 찾아 PC2에게 보낸다. 안쪽 번호와 바깥 번호가 같은 것은 IOS가 안쪽 포트를 가능하면 바꾸지 않고 쓰기 때문이다. 이미 다른 흐름이 쓰고 있는 번호이면 다른 번호를 골라 그 칸에 적는다.
+`Inside global` 칸이 모두 `203.0.113.2`이다. `Inside local` 칸의 PC1(`10.20.10.11`)과 PC2(`10.20.10.12`)는 뒤의 번호로 구별된다. REMOTE가 `203.0.113.2:7`로 응답하면 BORDER는 이 표에서 `10.20.10.12:7`을 찾아 PC2에게 보낸다. 안쪽 번호와 바깥 번호가 같은 것은 IOS가 안쪽 포트를 가능하면 바꾸지 않고 쓰기 때문이다. 이미 다른 흐름이 쓰고 있는 번호이면 다른 번호를 골라 그 칸에 적는다.
 
-NetSim은 에코 요청마다 새 식별자를 붙이므로 ping 한 번에 항목이 네 줄 생긴다(5.8). 번호 자체는 그때까지 보낸 ping 수에 따라 달라진다. 통계의 `8 extended`는 포트(번호)까지 적은 항목 수이다. 정적 항목 1개는 `static`으로 따로 센다.
+ping 한 번의 에코 요청 네 개는 같은 식별자를 쓰므로 PC마다 한 줄이다. 번호 자체는 그때까지 실행한 ping 수에 따라 달라진다. 통계의 `2 extended`는 포트(번호)까지 적은 항목 수이다. 정적 항목 1개는 `static`으로 따로 센다. `Dynamic mappings` 아래의 `[Id: 1]` 줄이 C5-17의 PAT 규칙이다. ACL 1에 맞는 출발지를 Gi0/1 주소로 바꾸고, 이 규칙으로 만든 항목이 지금 두 개(`refcount 2`)라는 뜻이다.
 
 ![화면 5-3](images/ch05/screen-05-03.png)
 
-**화면 5-3.** 실습 5-1을 마친 BORDER의 변환 표. 정적 항목 한 줄 아래에 `203.0.113.2:번호` 항목 여덟 줄이 있다.
+**화면 5-3.** 실습 5-1을 마친 BORDER의 변환 표. 정적 항목 한 줄 아래에 `203.0.113.2:번호` 항목 두 줄이 있다.
 <!-- 촬영: nb-05a에서 C5-06~C5-19의 명령을 보이지 않게 넣은 뒤 BORDER 콘솔 enable, show ip nat translations. shots/ch05.json 05-03 -->
 
 4. 상단의 「채점」을 누른다. 11개 항목 18점이 모두 맞아야 한다.
@@ -729,13 +734,18 @@ HQ-R1# show ip nat statistics
 - 목적: inside 두 곳과 outside 한 곳을 지정한다. 인터페이스 설정 모드에서 `interface`를 치면 다음 인터페이스의 설정 모드로 옮겨 간다.
 
 ```
-Total translations: 0 (0 static, 0 dynamic, 0 extended)
-Outside Interfaces: GigabitEthernet0/2
-Inside Interfaces: GigabitEthernet0/0, GigabitEthernet0/1
+Total active translations: 0 (0 static, 0 dynamic; 0 extended)
+Outside interfaces:
+  GigabitEthernet0/2
+Inside interfaces:
+  GigabitEthernet0/0, GigabitEthernet0/1
 Hits: 0  Misses: 0
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
 ```
 
-`Inside Interfaces`에 두 링크가 모두 있다. 부서 VLAN의 패킷은 OSPF의 같은 비용 경로(3장 3.7)에 따라 `HQ-D1`·`HQ-D2` 어느 쪽으로도 들어올 수 있으므로 두 링크를 모두 inside로 둔다. 하나만 두면 다른 쪽으로 들어온 패킷은 변환되지 않는다.
+`Inside interfaces` 아래에 두 링크가 모두 있다. 부서 VLAN의 패킷은 OSPF의 같은 비용 경로(3장 3.7)에 따라 `HQ-D1`·`HQ-D2` 어느 쪽으로도 들어올 수 있으므로 두 링크를 모두 inside로 둔다. 하나만 두면 다른 쪽으로 들어온 패킷은 변환되지 않는다.
 
 3. 사내 대역 전체를 고르는 ACL 1과 공인 주소 두 개짜리 풀을 만들고 동적 NAT를 건다. `overload`는 붙이지 않는다.
 
@@ -822,25 +832,29 @@ HQ-R1# show ip nat statistics
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.1             10.20.10.11           ---                   ---
-icmp 192.0.2.1:5           10.20.10.11:5         203.0.113.200:5       203.0.113.200:5
-icmp 192.0.2.1:6           10.20.10.11:6         203.0.113.200:6       203.0.113.200:6
-icmp 192.0.2.1:7           10.20.10.11:7         203.0.113.200:7       203.0.113.200:7
-icmp 192.0.2.1:8           10.20.10.11:8         203.0.113.200:8       203.0.113.200:8
+icmp 192.0.2.1:2           10.20.10.11:2         203.0.113.200:2       203.0.113.200:2
 ---  192.0.2.2             10.20.20.11           ---                   ---
-icmp 192.0.2.2:9           10.20.20.11:9         203.0.113.200:9       203.0.113.200:9
-icmp 192.0.2.2:10          10.20.20.11:10        203.0.113.200:10      203.0.113.200:10
-icmp 192.0.2.2:11          10.20.20.11:11        203.0.113.200:11      203.0.113.200:11
-icmp 192.0.2.2:12          10.20.20.11:12        203.0.113.200:12      203.0.113.200:12
+icmp 192.0.2.2:3           10.20.20.11:3         203.0.113.200:3       203.0.113.200:3
 HQ-R1#show ip nat statistics
-Total translations: 10 (0 static, 10 dynamic, 8 extended)
-Outside Interfaces: GigabitEthernet0/2
-Inside Interfaces: GigabitEthernet0/0, GigabitEthernet0/1
-Hits: 8  Misses: 4
+Total active translations: 4 (0 static, 4 dynamic; 2 extended)
+Outside interfaces:
+  GigabitEthernet0/2
+Inside interfaces:
+  GigabitEthernet0/0, GigabitEthernet0/1
+Hits: 10  Misses: 4
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 1 pool HQ-POOL refcount 2
+  pool HQ-POOL: netmask 255.255.255.240
+    start 192.0.2.1 end 192.0.2.2
+    type generic, total addresses 2, allocated 2 (100%), misses 4
 ```
 
-`---`로 시작하는 줄이 두 개이다. 정적 항목과 모양은 같지만 이번에는 동적 NAT가 빌려 준 주소의 짝이다. `192.0.2.1`은 PC-10(`10.20.10.11`), `192.0.2.2`는 PC-20(`10.20.20.11`)에게 나갔다. 흐름 항목의 `Inside global`도 `192.0.2.1:5`처럼 번호가 안쪽과 같다. `overload`가 없으므로 번호를 바꾸지 않았다. 풀에 남은 주소가 없으므로 PC-30(`10.20.30.11`)의 줄은 없다.
+`---`로 시작하는 줄이 두 개이다. 정적 항목과 모양은 같지만 이번에는 동적 NAT가 빌려 준 주소의 짝이다. `192.0.2.1`은 PC-10(`10.20.10.11`), `192.0.2.2`는 PC-20(`10.20.20.11`)에게 나갔다. 흐름 항목의 `Inside global`도 `192.0.2.1:2`처럼 번호가 안쪽과 같다. `overload`가 없으므로 번호를 바꾸지 않았다. 풀에 남은 주소가 없으므로 PC-30(`10.20.30.11`)의 줄은 없다.
 
-통계의 `Misses: 4`가 PC-30의 에코 요청 네 개이다. ACL 1에 맞아 변환해야 했지만 풀에서 주소를 얻지 못해 버린 패킷 수이다. 풀 소진은 `Misses`가 늘어나는 것으로 확인한다.
+통계의 `Misses: 4`가 PC-30의 에코 요청 네 개이다. ACL 1에 맞아 변환해야 했지만 풀에서 주소를 얻지 못해 버린 패킷 수이다. 풀 소진은 `Misses`가 늘어나는 것으로 확인한다. 맨 아래 풀 줄은 같은 내용을 풀 기준으로 보인다. 주소 2개 가운데 2개가 나갔고(`allocated 2 (100%)`), 이 풀에서 주소를 얻지 못한 횟수가 4이다.
 
 ![화면 5-5](images/ch05/screen-05-05.png)
 
@@ -870,13 +884,23 @@ HQ-R1# show ip nat statistics
 - 목적: `Misses`가 다시 늘었는지 본다.
 
 ```
-Total translations: 10 (0 static, 10 dynamic, 8 extended)
-Outside Interfaces: GigabitEthernet0/2
-Inside Interfaces: GigabitEthernet0/0, GigabitEthernet0/1
-Hits: 8  Misses: 8
+Total active translations: 4 (0 static, 4 dynamic; 2 extended)
+Outside interfaces:
+  GigabitEthernet0/2
+Inside interfaces:
+  GigabitEthernet0/0, GigabitEthernet0/1
+Hits: 10  Misses: 8
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 1 pool HQ-POOL refcount 2
+  pool HQ-POOL: netmask 255.255.255.240
+    start 192.0.2.1 end 192.0.2.2
+    type generic, total addresses 2, allocated 2 (100%), misses 8
 ```
 
-`Misses`가 4에서 8이 되었다. PC-10·PC-20은 ping을 마쳤지만 변환 항목이 남아 있으므로 두 주소는 반납되지 않았다. NetSim의 변환 항목에는 시간 제한이 없어서 이 상태가 계속된다(5.8).
+`Misses`가 4에서 8이 되었다(풀 줄의 `misses`도 8). PC-10·PC-20은 ping을 마쳤지만 변환 항목이 남아 있으므로 두 주소는 반납되지 않았다. NetSim의 변환 항목에는 시간 제한이 없어서 이 상태가 계속된다(5.8).
 
 7. 변환 항목을 지우고 PC-30에서 다시 ping 한다.
 
@@ -923,10 +947,7 @@ HQ-R1# show ip nat translations
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
 ---  192.0.2.1             10.20.30.11           ---                   ---
-icmp 192.0.2.1:21          10.20.30.11:21        203.0.113.200:21      203.0.113.200:21
-icmp 192.0.2.1:22          10.20.30.11:22        203.0.113.200:22      203.0.113.200:22
-icmp 192.0.2.1:23          10.20.30.11:23        203.0.113.200:23      203.0.113.200:23
-icmp 192.0.2.1:24          10.20.30.11:24        203.0.113.200:24      203.0.113.200:24
+icmp 192.0.2.1:6           10.20.30.11:6         203.0.113.200:6       203.0.113.200:6
 ```
 
 PC-30이 `192.0.2.1`을 받았다. 이제 PC-10과 PC-20이 다시 나가면 둘 가운데 하나가 실패한다. 공인 주소 두 개로는 동시에 두 대까지만 나간다. 부서 PC 전체를 내보내려면 주소 하나를 포트로 나눠 쓰는 PAT가 필요하다.
@@ -996,22 +1017,23 @@ HQ-R1# show ip nat statistics
 
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
-icmp 203.0.113.2:25        10.20.30.11:25        203.0.113.200:25      203.0.113.200:25
-icmp 203.0.113.2:26        10.20.30.11:26        203.0.113.200:26      203.0.113.200:26
-icmp 203.0.113.2:27        10.20.30.11:27        203.0.113.200:27      203.0.113.200:27
-icmp 203.0.113.2:28        10.20.30.11:28        203.0.113.200:28      203.0.113.200:28
-icmp 203.0.113.2:29        10.20.40.11:29        203.0.113.200:29      203.0.113.200:29
-icmp 203.0.113.2:30        10.20.40.11:30        203.0.113.200:30      203.0.113.200:30
-icmp 203.0.113.2:31        10.20.40.11:31        203.0.113.200:31      203.0.113.200:31
-icmp 203.0.113.2:32        10.20.40.11:32        203.0.113.200:32      203.0.113.200:32
+icmp 203.0.113.2:7         10.20.30.11:7         203.0.113.200:7       203.0.113.200:7
+icmp 203.0.113.2:8         10.20.40.11:8         203.0.113.200:8       203.0.113.200:8
 HQ-R1#show ip nat statistics
-Total translations: 8 (0 static, 8 dynamic, 8 extended)
-Outside Interfaces: GigabitEthernet0/2
-Inside Interfaces: GigabitEthernet0/0, GigabitEthernet0/1
-Hits: 20  Misses: 8
+Total active translations: 2 (0 static, 2 dynamic; 2 extended)
+Outside interfaces:
+  GigabitEthernet0/2
+Inside interfaces:
+  GigabitEthernet0/0, GigabitEthernet0/1
+Hits: 25  Misses: 8
+CEF Translated packets: 0, CEF Punted packets: 0
+Expired translations: 0
+Dynamic mappings:
+-- Inside Source
+[Id: 1] access-list 1 interface GigabitEthernet0/2 refcount 2
 ```
 
-`---` 줄이 없어지고 모든 항목이 `203.0.113.2:번호`이다. PAT는 주소 짝을 따로 만들지 않고 흐름마다 항목을 만든다. 서로 다른 VLAN의 PC-30(`10.20.30.11`)과 PC-40(`10.20.40.11`)이 한 주소를 함께 썼다. `Misses`는 8에서 늘지 않았다. `Hits`와 `Misses`는 변환 항목을 지워도 0으로 돌아가지 않는 누적 값이다.
+`---` 줄이 없어지고 모든 항목이 `203.0.113.2:번호`이다. PAT는 주소 짝을 따로 만들지 않고 흐름마다 항목을 만든다. 서로 다른 VLAN의 PC-30(`10.20.30.11`)과 PC-40(`10.20.40.11`)이 한 주소를 함께 썼다. `Dynamic mappings` 아래가 풀 대신 `interface GigabitEthernet0/2`로 바뀌었다. `Misses`는 8에서 늘지 않았다. `Hits`와 `Misses`는 변환 항목을 지워도 0으로 돌아가지 않는 누적 값이다.
 
 #### 결과가 다를 때
 
@@ -1092,20 +1114,20 @@ C:\>ping 192.0.2.10
 
 Pinging 192.0.2.10 with 32 bytes of data:
 
-Request timed out.
-Request timed out.
-Request timed out.
-Request timed out.
+Reply from 203.0.113.2: TTL expired in transit.
+Reply from 203.0.113.2: TTL expired in transit.
+Reply from 203.0.113.2: TTL expired in transit.
+Reply from 203.0.113.2: TTL expired in transit.
 
 Ping statistics for 192.0.2.10:
     Packets: Sent = 4, Received = 0, Lost = 4 (100% loss),
 ```
 
-`Open`은 `WEB-HQ`의 TCP 80과 연결이 열렸다는 뜻이다. NetSim의 `telnet`은 연결이 열리는지만 시험한 뒤 닫는다. 같은 주소로 보낸 ping은 모두 시간 초과이다. ICMP는 `tcp ... :80` 항목에 맞지 않으므로 `HQ-R1`은 목적지를 바꾸지 않는다.
+`Open`은 `WEB-HQ`의 TCP 80과 연결이 열렸다는 뜻이다. NetSim의 `telnet`은 연결이 열리는지만 시험한 뒤 닫는다. 같은 주소로 보낸 ping에는 `HQ-R1`(`203.0.113.2`)이 `TTL expired in transit.`으로 답했다. ICMP는 `tcp ... :80` 항목에 맞지 않으므로 `HQ-R1`은 목적지를 바꾸지 않는다. 패킷이 어디서 TTL을 다 썼는지는 C5-41에서 본다. `Ping statistics`의 `Received`에는 이런 응답을 세지 않았다.
 
 ![화면 5-6](images/ch05/screen-05-06.png)
 
-**화면 5-6.** INET에서 본 포트 포워딩. `telnet 192.0.2.10 80`은 `Open`, `ping 192.0.2.10`은 시간 초과이다.
+**화면 5-6.** INET에서 본 포트 포워딩. `telnet 192.0.2.10 80`은 `Open`, `ping 192.0.2.10`은 `TTL expired in transit.`이다.
 <!-- 촬영: nb-05b 정답 적용, INET 「명령 프롬프트」 탭에서 telnet 192.0.2.10 80, ping 192.0.2.10. shots/ch05.json 05-06 -->
 
 **C5-40.** HQ-R1 콘솔
@@ -1117,19 +1139,13 @@ HQ-R1# show ip nat translations
 
 ```
 Pro  Inside global         Inside local          Outside local         Outside global
-icmp 203.0.113.2:25        10.20.30.11:25        203.0.113.200:25      203.0.113.200:25
-icmp 203.0.113.2:26        10.20.30.11:26        203.0.113.200:26      203.0.113.200:26
-icmp 203.0.113.2:27        10.20.30.11:27        203.0.113.200:27      203.0.113.200:27
-icmp 203.0.113.2:28        10.20.30.11:28        203.0.113.200:28      203.0.113.200:28
-icmp 203.0.113.2:29        10.20.40.11:29        203.0.113.200:29      203.0.113.200:29
-icmp 203.0.113.2:30        10.20.40.11:30        203.0.113.200:30      203.0.113.200:30
-icmp 203.0.113.2:31        10.20.40.11:31        203.0.113.200:31      203.0.113.200:31
-icmp 203.0.113.2:32        10.20.40.11:32        203.0.113.200:32      203.0.113.200:32
+icmp 203.0.113.2:7         10.20.30.11:7         203.0.113.200:7       203.0.113.200:7
+icmp 203.0.113.2:8         10.20.40.11:8         203.0.113.200:8       203.0.113.200:8
 tcp  192.0.2.10:80         10.20.30.5:80         ---                   ---
-tcp  192.0.2.10:80         10.20.30.5:80         203.0.113.200:1059    203.0.113.200:1059
+tcp  192.0.2.10:80         10.20.30.5:80         203.0.113.200:1035    203.0.113.200:1035
 ```
 
-마지막 줄이 C5-39의 TCP 연결이다. INET의 출발지 포트 1059에서 `192.0.2.10:80`으로 들어온 연결이 `10.20.30.5:80`으로 갔다. 위의 `icmp` 줄은 안쪽에서 시작한 흐름(PAT), 아래 두 `tcp` 줄은 바깥에서 시작할 수 있게 열어 둔 항목(포트 포워딩)과 그 항목을 거친 흐름이다. INET의 출발지 포트는 연결마다 다르다.
+마지막 줄이 C5-39의 TCP 연결이다. INET의 출발지 포트 1035에서 `192.0.2.10:80`으로 들어온 연결이 `10.20.30.5:80`으로 갔다. 위의 `icmp` 줄은 안쪽에서 시작한 흐름(PAT), 아래 두 `tcp` 줄은 바깥에서 시작할 수 있게 열어 둔 항목(포트 포워딩)과 그 항목을 거친 흐름이다. INET의 출발지 포트는 연결마다 다르다.
 
 13. ping이 어디로 갔는지 시뮬레이션 모드로 본다. 상단의 「시뮬레이션」을 누른다.
 
@@ -1142,14 +1158,14 @@ C:\> ping -n 1 192.0.2.10
 ```
 Pinging 192.0.2.10 with 32 bytes of data:
 
-Request timed out.
+Reply from 203.0.113.2: TTL expired in transit.
 ```
 
-이벤트 창에 `이벤트 65개`가 기록된다. 3번 이후는 `ISP1`과 `HQ-R1` 사이를 오가는 같은 에코 요청이다.
+이벤트 창에 `이벤트 132개`가 기록된다. 3번부터 129번까지는 `ISP1`과 `HQ-R1` 사이를 오가는 같은 에코 요청이고, 130번 이후는 `HQ-R1`이 INET에 보내는 ICMP 시간 초과이다.
 
 ![화면 5-7](images/ch05/screen-05-07.png)
 
-**화면 5-7.** INET → `192.0.2.10` 에코 요청 하나의 이벤트. 3번 이후 이전 장비·현재 장비 칸에 `ISP1`과 `HQ-R1`이 번갈아 나온다.
+**화면 5-7.** INET → `192.0.2.10` 에코 요청 하나의 이벤트. 3번 이후 이전 장비·현재 장비 칸에 `ISP1`과 `HQ-R1`이 번갈아 나온다. 화면 아래로 이어지는 목록 끝(130~132번)에서 ICMP 시간 초과가 INET으로 돌아간다(C5-41).
 <!-- 촬영: nb-05b 정답 적용, INET ping 192.0.2.10(보이지 않게), 시뮬레이션 켬, INET ping -n 1 192.0.2.10, 장비 창 닫고 재생 중 전체 화면. shots/ch05.json 05-07 -->
 
 **표 5-6.** 이벤트 3·4의 장비 안 결정.
@@ -1159,9 +1175,9 @@ Request timed out.
 | 3 | `ISP1` Gi0/0 → `HQ-R1` Gi0/2 | 127 → 126 | 라우팅 표에서 `S* 0.0.0.0/0` → Gi0/2, 다음 홉 203.0.113.1 |
 | 4 | `HQ-R1` Gi0/2 → `ISP1` Gi0/0 | 126 → 125 | 라우팅 표에서 `S 192.0.2.0/28` → Gi0/0, 다음 홉 203.0.113.2 |
 
-`HQ-R1`의 결정에 NAT 줄이 없다. 목적지 `192.0.2.10`은 바뀌지 않았다. `HQ-R1`의 표에서 이 주소에 맞는 경로는 기본 경로뿐이라 패킷을 다시 `ISP1`로 보냈다. `ISP1`은 `192.0.2.0/28`을 `HQ-R1`로 보내므로 패킷은 두 장비 사이를 오가다가 사라진다. 바깥에서 볼 때 `192.0.2.10`은 TCP 80에만 응답하는 주소이다. 「시뮬레이션」을 다시 눌러 끈다.
+`HQ-R1`의 결정에 NAT 줄이 없다. 목적지 `192.0.2.10`은 바뀌지 않았다. `HQ-R1`의 표에서 이 주소에 맞는 경로는 기본 경로뿐이라 패킷을 다시 `ISP1`로 보냈다. `ISP1`은 `192.0.2.0/28`을 `HQ-R1`로 보내므로 패킷은 두 장비 사이를 오간다. 라우터를 지날 때마다 TTL이 1씩 줄어, INET이 128로 보낸 패킷은 129번 이벤트에서 TTL이 0이 되어 `HQ-R1`에서 버려진다. 버린 라우터는 출발지(INET)에 ICMP 시간 초과를 보낸다(130~132번). C5-39의 `TTL expired in transit.`이 이 메시지이다. 바깥에서 볼 때 `192.0.2.10`은 TCP 80에만 응답하는 주소이다. 「시뮬레이션」을 다시 눌러 끈다.
 
-> **실제 장비에서는** 두 라우터를 오가는 패킷은 TTL이 0이 될 때 버려지고, 버린 라우터가 INET에 ICMP 시간 초과를 보낸다. INET의 ping은 `Reply from 203.0.113.x: TTL expired in transit.` 같은 줄을 보인다. NetSim은 64번 오간 뒤 기록을 멈추고 시간 초과로 끝낸다(5.8). 공인 블록 가운데 쓰지 않는 주소로 오는 패킷이 이렇게 오가지 않게 하려면 경계 라우터에 그 블록을 Null0으로 보내는 정적 경로를 두는 방법이 쓰인다. 이 실습의 과제에는 들어 있지 않다.
+> **실제 장비에서는** 루프 한 번에 대역폭과 처리 시간을 쓰므로 이런 패킷이 많으면 두 라우터 사이 링크가 붐빈다. 공인 블록 가운데 쓰지 않는 주소로 오는 패킷이 이렇게 오가지 않게 하려면 경계 라우터에 그 블록을 Null0으로 보내는 정적 경로를 두는 방법이 쓰인다. 이 실습의 과제에는 들어 있지 않다.
 
 14. 상단의 「채점」을 누른다. 14개 항목 22점이 모두 맞아야 한다.
 
@@ -1183,13 +1199,11 @@ Request timed out.
 ## 5.8 실제 장비와의 차이
 
 - 변환 항목에 시간 제한이 없다. 동적 항목은 `clear ip nat translation *`로만 지워진다. 실제 장비는 쓰지 않는 항목을 지운다. 기본값은 동적 항목 24시간(`ip nat translation timeout`), UDP 5분, ICMP 1분 등 종류마다 다르다. NetSim은 `ip nat translation timeout`을 받아들이기만 한다. 실제 장비에서는 C5-29처럼 풀 주소가 영영 묶이지 않고 시간이 지나면 반납된다.
-- ping 한 번에 PAT 항목이 네 줄 생긴다(C5-20). NetSim의 PC는 에코 요청마다 새 식별자를 쓴다. Windows의 ping은 에코 요청 네 개에 같은 식별자를 쓰고 순서 번호만 늘리므로 실제 장비의 변환 표에는 ping 한 번에 한 줄이 생긴다.
 - 사용 중인 동적 규칙을 `no ip nat inside source list 1 pool HQ-POOL`로 지우면 NetSim은 묻지 않고 지우고, 남은 변환 항목은 표에 둔다. 실제 장비는 `%Dynamic mapping in use, do you want to delete all entries? [no]:`처럼 확인을 묻는다. 본문은 `clear ip nat translation *`를 먼저 하게 썼다(C5-33).
-- `show ip nat statistics`는 네 줄만 나온다. 실제 장비는 머리 줄이 `Total active translations`이고, 동적 규칙과 풀마다 주소 수·할당 비율·실패 수를 따로 보이는 줄이 더 있다. `Hits`는 NetSim에서 inside → outside 변환만 센다.
+- `show ip nat statistics`의 `CEF Translated packets`·`CEF Punted packets`는 늘 0이다. NetSim에는 CEF와 프로세스 스위칭의 구별이 없다. `Expired translations`도 항목이 만료되지 않으므로 0이다.
 - `show ip nat translations verbose`는 일반 출력과 같다. `debug ip nat`은 `debugging is on`만 나온다.
 - 풀에 `overload`를 붙인 PAT는 풀의 첫 주소만 쓴다. 실제 장비는 포트가 모자라면 다음 주소로 넘어간다. 이 장은 풀 PAT를 쓰지 않았다.
 - `ip nat inside source list … interface …`는 `overload`가 없어도 PAT로 동작한다. 본문은 `overload`를 항상 붙였다.
-- 라우팅 루프에 빠진 패킷은 64번 전달된 뒤 기록이 멈추고 ping은 시간 초과로 끝난다(C5-41). 실제 장비에서는 TTL이 0이 된 자리에서 ICMP 시간 초과가 나온다.
 
 ## 5.9 정리
 

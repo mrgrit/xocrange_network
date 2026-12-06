@@ -45,7 +45,7 @@ ch01~ch10-notes.md의 「엔진 결함」과 「확인이 필요한 사실」 �
 | B-03 | 7 (결함 6) | 부하 분산 없음(첫 멤버만 사용), `port-channel load-balance` 없음 | src/engine/l2.js `wireOut` | 2960-X 안내서·Cisco 12023-4 | 보류 | 큰 기능. 해시·명령·표시를 함께 만들어야 한다 |
 | B-04 | 7 (확인 사항) | LACP 상대가 없을 때 늘 `I` | - | 버전·설정에 따라 I 또는 s | 보류 | 버전 의존 |
 | B-05 | 6 (결함 1) | STP를 끈 루프에서 폭주가 없다. BPDU 이벤트, 듣기·학습 상태, 타이머 없음 | na-06a `no spanning-tree vlan 200` 뒤 ping | IEEE 802.1D, Cisco 24062-146 | 보류 | 큰 항목(STP 타이머·폭주 모델) |
-| B-06 | 6 (결함 6) | err-disabled 첫 줄, `Port 25(…)` 빈칸, `Type P2p` 고정, Aging 단위, PortFast 경고 횟수, `show spanning-tree summary`·`root`·`interface` 없음 | 실습 6-5 | 항목마다 실장비 형식 확인 필요 | 보류 | 형식 근거를 항목별로 확인하지 못함. 원고 6.7에 적혀 있음 |
+| B-06 | 6 (결함 6) | err-disabled 첫 줄, `Port 25(…)` 빈칸, `Type P2p` 고정, Aging 단위, PortFast 경고 횟수, `show spanning-tree summary`·`root`·`interface` 없음 | 실습 6-5 | 항목마다 실장비 형식 확인 필요 | 보류 | 형식 근거를 항목별로 확인하지 못함. 원고 6.7에 적혀 있음. `show spanning-tree summary`는 2026-12-07 NB 작업에서 고쳤다(nb-routing/editorial/engine-defects.md D-45). 원고 6.7 문장에서 summary를 뺐다 |
 | B-07 | 6 (결함 7) | 액세스 포트로 이어진 VLAN이 다른 스위치가 STP 인스턴스를 섞지 않는다 | na-06b MEET-SW | PVST+는 액세스 포트에서 IEEE BPDU를 주고받는다 | 보류 | STP 모델 개편 |
 | B-08 | 4 (결함 5) | native VLAN 불일치에서 PVID inconsistent 차단이 없다 | 4장 실측 VLAN 1 ↔ 999 ping | https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24063-pvid-inconsistency-24063.html | 보류 | STP 모델 개편과 함께. 기존 랩의 native 불일치 진단 결과가 바뀐다 |
 | B-09 | 9 (결함 1) | 받는 쪽 ND 캐시가 NS·NA 없이 채워진다 | verify-na-09a C9-14~16 | RFC 4861 7.2.3·7.2.5 | 보류 | ND 캐시 모델 개편(큰 항목) |

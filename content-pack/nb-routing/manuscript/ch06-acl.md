@@ -669,7 +669,7 @@ Extended IP access list SRV-IN
 
 끼워 넣은 5번 줄이 10번이 되고 나머지가 10씩 다시 매겨졌다. 설정 파일에는 순서만 저장되므로 다시 시작하면 10부터 다시 번호가 붙는다. 순서는 바뀌지 않았다. 다음에 이 목록에 줄을 끼워 넣을 때는 다시 시작한 뒤의 번호를 `show access-lists`로 확인하고 번호를 고른다. 적중 수는 다시 시작하면 0이 된다.
 
-> **실제 장비에서는** `ip access-list resequence SRV-IN 10 10`으로 다시 시작하지 않고 순서 번호를 10부터 10 간격으로 다시 매길 수 있다. NetSim은 이 명령을 받지 않는다(`% Invalid input detected`). NetSim에서는 C6-29처럼 저장 후 다시 시작하면 같은 결과가 된다.
+다시 시작하지 않고 순서 번호만 다시 매기려면 전역 설정 모드에서 `ip access-list resequence SRV-IN 10 10`을 넣는다. 앞의 `10`은 첫 번호, 뒤의 `10`은 간격이다. 적중 수는 그대로 남는다.
 
 7. 상단의 「채점」을 누른다. 13개 항목 19점이 모두 맞아야 한다.
 
@@ -1374,10 +1374,10 @@ Extended IP access list GUEST-IN
     10 permit udp any any eq bootps (1 match)
     20 permit udp any any eq domain (1 match)
     30 deny ip any 10.0.0.0 0.255.255.255 (12 matches)
-    40 permit ip any any (8 matches)
+    40 permit ip any any (16 matches)
 ```
 
-10번 1개는 C6-55의 DHCP 요청, 20번 1개는 C6-54의 DNS 질의, 30번 12개는 C6-53의 `ping` 세 번(4개씩), 40번 8개는 INET으로 간 `ping` 네 개와 `tracert`가 홉마다 하나씩 보낸 요청 네 개이다. 실제 PC의 `tracert`는 홉마다 요청을 세 개씩 보내므로 실제 장비라면 40번이 16개가 된다(6.8).
+10번 1개는 C6-55의 DHCP 요청, 20번 1개는 C6-54의 DNS 질의, 30번 12개는 C6-53의 `ping` 세 번(4개씩), 40번 16개는 INET으로 간 `ping` 네 개와 `tracert`가 네 홉에 세 개씩 보낸 요청 12개이다.
 
 ![화면 6-9](images/ch06/screen-06-09.png)
 
@@ -1402,10 +1402,10 @@ Reply from 10.20.40.1: Destination host unreachable.
 
 ![화면 6-10](images/ch06/screen-06-10.png)
 
-**화면 6-10.** 손님의 요청이 `HQ-D1`에서 버려진 이벤트. SVI에 건 ACL은 상세에 목록 이름과 줄 번호가 나오지 않는다.
+**화면 6-10.** 손님의 요청이 `HQ-D1`에서 버려진 이벤트. 2번 결정에 SVI 40에 건 GUEST-IN의 30번 줄이 나온다.
 <!-- 촬영: nb-06c 정답 적용, pre로 PC-40 ping 10.20.10.11(ARP 채움), 시뮬레이션 켬, PC-40 ping -n 1 10.20.10.11, 이벤트 3번 선택. shots/ch06.json 06-10 -->
 
-「들어온 계층」의 L2 줄에 `802.1Q 태그 VLAN 40`이 있다. 요청은 트렁크 Gi0/2로 들어와 VLAN 40의 SVI가 받았다(1번 결정 `목적지 MAC이 Vl40의 MAC → 자기 인터페이스로 받음`). 2번 결정이 `ACL에 걸려 버림`이다. 라우터 인터페이스의 ACL은 화면 6-2·6-5처럼 목록 이름과 줄이 나오지만, SVI에 건 ACL은 NetSim이 이름과 줄을 표시하지 않는다. 어느 줄인지는 C6-56의 적중 수로 확인한다. 「시뮬레이션」을 다시 눌러 끈다.
+「들어온 계층」의 L2 줄에 `802.1Q 태그 VLAN 40`이 있다. 요청은 트렁크 Gi0/2로 들어와 VLAN 40의 SVI가 받았다(1번 결정 `목적지 MAC이 Vl40의 MAC → 자기 인터페이스로 받음`). 2번 결정이 `입력 ACL GUEST-IN 30번 줄 "deny ip any 10.0.0.0 0.255.255.255"에 걸려 버림 (Vl40)`이다. 라우터 인터페이스의 ACL(화면 6-2·6-5)과 같이 목록 이름과 줄이 나오고, 괄호 안이 물리 포트 Gi0/2가 아니라 ACL을 건 SVI `Vl40`이다. C6-56의 30번 줄 적중 수가 이 요청으로 하나 늘어난다. 「시뮬레이션」을 다시 눌러 끈다.
 
 7. `HQ-D2`에도 같은 목록을 건다.
 
@@ -1557,13 +1557,8 @@ Standard IP access list MGMT-ONLY
 
 - 항목 끝의 `log` 키워드를 받아들이고 `show access-lists`에도 `log`가 보이지만 Syslog 메시지를 만들지 않는다. 실제 장비는 `log`를 붙인 줄에 맞은 패킷을 `%SEC-6-IPACCESSLOGP` 같은 메시지로 남긴다. 차단 기록이 필요하면 실제 장비에서 거부 줄에 `log`를 붙이고 `show logging`으로 본다.
 - 적중 수는 TCP 연결 하나를 1로 센다(C6-17, C6-42의 웹 연결). 실제 장비는 연결을 이루는 패킷(연결 요청, 응답 확인, 데이터)마다 센다. DHCP도 주소 받기 한 번이 1이다(C6-56). 실제 장비는 DISCOVER와 REQUEST를 따로 세고, 브로드캐스트를 받는 SVI가 여럿이면(`HQ-D1`·`HQ-D2`) 각 장비에서 센다.
-- NetSim PC의 `tracert`는 홉마다 요청을 하나 보내고 결과 칸 세 개를 같은 값으로 채운다. 실제 Windows의 `tracert`는 홉마다 세 개를 보낸다. 그래서 C6-56의 40번 줄 적중 수가 실제보다 작다.
 - ACL에 버려진 패킷에 대해 PC는 `Destination host unreachable`을 보인다. 실제 장비는 ACL로 버린 패킷에 ICMP 목적지 도달 불가 중 관리상 금지(type 3, code 13)를 보낸다. PC가 보이는 문구는 운영체제에 따라 다를 수 있다.
-- `ip access-list resequence`를 받지 않는다(C6-29의 상자).
-- 이름 ACL에 이미 있는 순서 번호로 항목을 넣으면 NetSim은 그 줄을 새 항목으로 바꾼다. 실제 장비는 `% Duplicate sequence number`로 거절한다. 줄을 바꿀 때는 `no <번호>`로 지운 뒤 다시 넣는다.
-- 표준 ACL에 `permit 0.0.0.0 255.255.255.255`로 넣은 줄을 `permit 0.0.0.0, wildcard bits 255.255.255.255`로 보인다. 실제 장비는 `permit any`로 바꿔 보인다. 확장 ACL의 `0.0.0.0 255.255.255.255`도 `any`로 바뀌지 않는다. 이 책은 `any`를 직접 쓴다.
 - 실제 장비는 표준 ACL의 호스트 항목을 따로 정렬해 `show access-lists`에서 입력 순서와 다르게 보일 수 있다[1]. 겹치지 않는 항목끼리는 결과가 같다.
-- 시뮬레이션 모드에서 SVI에 건 ACL로 버린 패킷은 `ACL에 걸려 버림`만 나오고 목록 이름과 줄 번호가 없다(화면 6-10).
 
 ## 6.9 정리
 

@@ -792,9 +792,12 @@ Automatic network summarization is not in effect
 Passive Interface(s):
 	GigabitEthernet0/0
 	Serial0/1/0
+Routing Information Sources:
+	Gateway         Distance      Last Update
+	10.255.0.9      120           00:00:12
 ```
 
-`Interface` 목록이 비었다. R-CORE로 가는 Se0/1/0까지 passive가 되었다.
+`Interface` 목록이 비었다. R-CORE로 가는 Se0/1/0까지 passive가 되었다. passive는 보내기만 막으므로 R-B는 R-CORE(`10.255.0.9`)의 갱신을 계속 받고, `Routing Information Sources`에 R-CORE가 남아 있다.
 
 **C2-29.** R-CORE 콘솔, 특권 EXEC 모드
 ```ios
@@ -1061,7 +1064,7 @@ C:\> tracert 10.80.10.10
 ```
   1   0 ms      0 ms      0 ms      10.30.10.1
   2   0 ms      0 ms      0 ms      10.255.0.18
-  3   0 ms      0 ms      0 ms      10.80.10.10
+  3   *         0 ms      0 ms      10.80.10.10
 ```
 
 ![화면 2-6](images/ch02/screen-02-06.png)
@@ -1069,7 +1072,7 @@ C:\> tracert 10.80.10.10
 **화면 2-6.** nb-02b 처음 상태에서 PC-1의 `tracert 10.80.10.10`. 두 번째 홉이 R3의 직렬 주소 10.255.0.18이다.
 <!-- 촬영: nb-02b 처음 상태, PC-1 명령 프롬프트 tracert 10.80.10.10(C2-38). shots/ch02.json 02-06 -->
 
-두 번째 홉 10.255.0.18은 R3의 Se0/1/0이다. 패킷은 R1에서 직렬 회선으로 R3에 갔다.
+두 번째 홉 10.255.0.18은 R3의 Se0/1/0이다. 패킷은 R1에서 직렬 회선으로 R3에 갔다. 세 번째 줄 첫 칸의 `*`는 응답이 없던 요청이다. `tracert`는 홉마다 요청을 세 개 보내는데, R3이 PC-3의 MAC 주소를 ARP로 찾는 동안 첫 요청을 버렸다. 라우터는 ARP 응답을 기다리는 패킷을 버리므로 처음 지나는 길에서 이런 `*`가 하나씩 생긴다(NA 2장 2.2).
 
 2. 두 길의 대역폭을 비교한다.
 
@@ -1140,12 +1143,12 @@ C:\> tracert 10.80.10.10
 
 ```
   1   0 ms      0 ms      0 ms      10.30.10.1
-  2   0 ms      0 ms      0 ms      10.255.0.2
-  3   0 ms      0 ms      0 ms      10.255.0.6
+  2   *         0 ms      0 ms      10.255.0.2
+  3   *         0 ms      0 ms      10.255.0.6
   4   0 ms      0 ms      0 ms      10.80.10.10
 ```
 
-이 흐름은 R2(10.255.0.2)와 R3의 R2 쪽 주소(10.255.0.6)를 지났다. 시뮬레이터는 같은 비용 경로에서 흐름마다 하나를 고른다(1장 1.7). 다른 흐름은 R4로 갈 수 있다.
+이 흐름은 R2(10.255.0.2)와 R3의 R2 쪽 주소(10.255.0.6)를 지났다. 2·3번 홉의 `*`는 R1과 R2가 새 다음 홉의 MAC 주소를 ARP로 찾는 동안 버린 첫 요청이다. 시뮬레이터는 같은 비용 경로에서 흐름마다 하나를 고른다(1장 1.7). 다른 흐름은 R4로 갈 수 있다.
 
 4. 직렬 회선을 되돌린다. 보고는 직렬 회선을 끄라는 것이 아니다. 직렬 회선은 다른 대역의 백업으로 남긴다.
 
@@ -1298,7 +1301,6 @@ C:\> ping 10.80.10.10
 - `show ip protocols`의 형식이 실제 IOS와 다르다. 실제 IOS는 프로토콜 이름 아래 줄을 두 칸 들여 쓰고 `Outgoing update filter list for all interfaces is not set`, `Redistributing: rip` 같은 줄이 더 있다. `Maximum path: 4`는 `maximum-paths`를 바꿔도 4로 남는다.
 - `show ip route <주소>`에 `Last update from ...`, `Route metric is ...` 같은 줄이 없다. 실제 IOS는 RIP 경로에 갱신을 보낸 이웃과 지난 시간을 함께 보인다.
 - `show ip route rip`·`show ip route static`의 주 네트워크 머리 줄(`10.0.0.0/30 is subnetted, 2 subnets`, C2-44)은 걸러 낸 줄만 세어 만든다. 실제 IOS는 표 전체를 기준으로 머리 줄을 쓰는 것으로 알려져 있다.
-- 인터페이스를 `shutdown`·`no shutdown` 해도 `%LINK-5-CHANGED`, `%LINEPROTO-5-UPDOWN` 메시지가 콘솔에 나오지 않는다.
 - `timers basic`, `ip rip authentication`, `offset-list`가 없다. `maximum-paths`는 받아들이지만 적용하지 않아 같은 홉 수의 경로가 모두 오른다.
 - 같은 비용 경로에서 시뮬레이터는 흐름마다 다음 홉 하나를 고른다(C2-14, C2-42). 실제 장비는 CEF 설정에 따라 목적지별 또는 패킷별로 나눈다.
 

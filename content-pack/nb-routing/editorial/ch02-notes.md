@@ -31,7 +31,7 @@
 - `show ip protocols` 들여쓰기·생략 줄, `Maximum path: 4` 고정.
 - `show ip route <주소>`에 `Last update from`, `Route metric is` 줄 없음.
 - `show ip route rip|static`의 주 네트워크 머리 줄이 걸러 낸 줄만 센다(예: C2-44의 `10.0.0.0/30 is subnetted, 2 subnets`). 실제 IOS는 표 전체 기준으로 쓰는 것으로 알고 있으나 실제 장비로 확인하지 못했다(원고에 「알려져 있다」로 적음).
-- `shutdown`·`no shutdown` 때 `%LINK-5-CHANGED`·`%LINEPROTO-5-UPDOWN` 메시지가 run_lab 출력에 없다. 웹 화면 콘솔에서도 나오지 않는지는 확인하지 않았다(`src/ios`에 해당 문자열 없음).
+- `shutdown`·`no shutdown` 때 `%LINK-5-CHANGED`·`%LINEPROTO-5-UPDOWN` 메시지가 run_lab 출력에 없다. 웹 화면 콘솔에서도 나오지 않는지는 확인하지 않았다(`src/ios`에 해당 문자열 없음). (2026-12-07 고침, engine-defects.md D-23). 2.8 항목 지움.
 - `timers basic`, `ip rip authentication`, `offset-list` 없음. `maximum-paths` 저장만 함.
 - 같은 비용 경로를 흐름마다 하나로 고름(1장 1.7과 같은 근거).
 
@@ -57,3 +57,5 @@
 2. passive 인터페이스로 갱신을 받아 경로를 배우는데 `Routing Information Sources`에 그 이웃이 나오지 않는다. 재현(nb-02a 정답 적용 뒤): R-B `router rip` → `passive-interface default` → `show ip route rip`에 10.255.0.9 경유 경로가 남아 있으나 `show ip protocols`의 `Routing Information Sources` 아래가 비어 있다(C2-28 출력과 같음). 실제 IOS는 갱신을 받은 이웃을 목록에 보인다. `src/ios/show.js` RIP 부분이 passive가 아닌 인터페이스의 `nbrs`만 돈다. 원고 C2-28은 실측대로 싣고 갱신 상대 줄은 해석하지 않았다.
 3. 인터페이스 `shutdown`·`no shutdown` 때 `%LINK-5-CHANGED`·`%LINEPROTO-5-UPDOWN` 메시지가 없다(run_lab 기준). 재현: nb-02b R1 `interface serial 0/1/0` → `shutdown`(C2-41).
 4. (시놉시스 열린 문제 재확인) `show ip rip database` 없음, `debug ip rip` 문구만, 갱신의 시간 진행·시뮬레이션 모드 기록 없음, `maximum-paths` 미적용.
+
+2026-12-07: 1·2·3은 엔진에서 고쳤다(engine-defects.md D-21·D-22·D-23). 원고 C2-28 출력에 `Routing Information Sources`의 `10.255.0.9` 줄을 넣고 설명을 더했다. 2.8의 LINK 메시지 항목을 지웠다. run_lab 출력에 콘솔 로그가 섞이지 않는 것은 도구 항목(NA B-24). `tracert`가 홉마다 세 번 보내게 되어(D-19) C2-38·C2-42의 ARP 대기 칸이 `*`가 되었고 설명을 고쳤다. 4는 보류(B-27·B-28).

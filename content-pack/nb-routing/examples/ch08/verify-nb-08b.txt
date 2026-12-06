@@ -120,6 +120,8 @@ show ip interface brief | include Tunnel
 enable
 show ip route ospf
 show logging | include OSPF
+show logging | include TUN
+show ip interface brief | include Tunnel
 # C8-54
 @PC-BS1
 ping 10.20.10.11

@@ -40,7 +40,7 @@
 ## 실제 장비와 다른 점(원고 4.7과 「실제 장비에서는」 상자에 반영)
 
 - 임대 시간 없음(`Lease expiration --`, `lease`는 저장만), T1 갱신 없음.
-- 충돌 검사(ping)·`show ip dhcp conflict` 없음. 제외 범위 없이도 자기 주소·`default-router` 주소를 주지 않음.
+- 충돌 검사(ping)·`show ip dhcp conflict` 없음. 제외 범위 없이도 자기 주소·`default-router` 주소를 주지 않음. (2026-12-07 `show ip dhcp conflict`는 명령이 생겨 빈 표를 보인다, D-30. 충돌 검사 없음은 그대로)
 - 바인딩 Client-ID가 MAC.
 - OFFER·ACK를 제안 주소로 유니캐스트(브로드캐스트 플래그 없음). 라우터가 보낸 OFFER의 TTL이 128.
 - APIPA PC가 망이 바뀔 때마다 즉시 재요청(실제 Windows는 몇 분 간격). 원고 C4-06·C4-20·C4-47이 이 동작에 기대므로 본문에서 「APIPA 주소를 쓰는 PC는 요청을 계속 다시 보낸다」로 설명하고 4.7에 차이를 적었다.
@@ -116,6 +116,8 @@ show ip dhcp binding
 결과: PC-30의 주소는 `0.0.0.0`인데 `10.20.30.11  00C6.0556.A101` 줄이 남는다. 원고 C4-44에서 이 차이를 설명했다.
 
 D8. `debug ip dhcp server events`가 `DHCP SERVER EVENTS debugging is on`만 내고 이후 임대·중계 때 아무 줄도 찍지 않는다. 재현: D6과 같은 위치에서 명령 후 PC에서 `ipconfig /renew`.
+
+2026-12-07: D1·D3·D5·D6·D7은 엔진에서 고쳤다(engine-defects.md D-27·D-28·D-29·D-30·D-31). 바인딩 표는 주소 순이다. 원고 C4-44(`/release` 뒤 바인딩에서 `10.20.30.11`이 빠짐)와 설명, 4.7의 conflict·binding 주소·풀 이름·server statistics·release·중계 기록·도움말 항목을 고쳤다. D2·D4는 큰 항목이라 보류(B-30·B-31), D8은 디버그 모델이 없어 보류(B-28).
 
 ## 다른 장으로 넘기는 것
 

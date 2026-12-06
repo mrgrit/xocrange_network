@@ -39,10 +39,10 @@
 ## 실제 장비와 다른 점(원고 7.7과 「실제 장비에서는」 상자에 반영)
 
 - 넘김이 즉시 일어나고 hold time이 없다.
-- `show standby`의 타이머 줄이 고정이고, timers·authentication·name은 저장만 된다. Local virtual MAC, Next hello, Standby 우선순위·만료, Group name 줄이 없다.
-- 상태는 Init·Listen·Standby·Active만. `%HSRP-5-STATECHANGE` 로그 없음. `debug standby`는 한 줄만.
+- `show standby`의 타이머 줄이 고정이고, timers·authentication·name은 저장만 된다. Local virtual MAC, Next hello, Standby 우선순위·만료, Group name 줄이 없다. (2026-12-07 timers·name 반영, Local virtual MAC·Group name 줄 추가, D-42)
+- 상태는 Init·Listen·Standby·Active만. `%HSRP-5-STATECHANGE` 로그 없음. `debug standby`는 한 줄만. (2026-12-07 STATECHANGE 로그 고침, D-40)
 - 시뮬레이션 모드에 hello·gratuitous ARP가 없다.
-- 버전이 달라도 한 그룹으로 묶인다.
+- 버전이 달라도 한 그룹으로 묶인다. (2026-12-07 고침, engine-defects.md D-41).
 - 가상 IP 중복·실주소와 같은 가상 IP에 경고가 없다.
 - PC ARP 표에 Active 실주소 항목이 생기고, 인터페이스 주소를 바꾸면 PC ARP 항목이 즉시 지워진다.
 
@@ -130,3 +130,5 @@ D8. 인터페이스 주소를 바꾸면 그 주소에 대한 PC의 ARP 항목이
 D9. 우선순위가 같을 때 설정 순서에 따라 결과가 다르다. 하나씩 넣으면 먼저 Active가 된 쪽이 남고(C7-11), 「저장」→「열기」 뒤에는 실주소가 큰 쪽이 Active가 된다(C7-18). preempt가 있고 우선순위가 같으면 실주소가 커도 가져오지 않는다. 원고는 두 경우를 그대로 설명했다.
 
 D10. 사소한 것: 시뮬레이션 1번 이벤트(ICMP 생성) 상세에 ARP를 하기 전인데 목적지 MAC이 `0000.0c9f.f00a`로 나온다. `show running-config interface Vlan10`의 `Current configuration : 120 bytes`는 내용과 상관없이 같은 값이다(원고 C7-62 출력에서 이 줄을 뺐다). `show spanning-tree summary`·`show spanning-tree root`는 받아들이지 않는다(원고에서 쓰지 않고 `show spanning-tree vlan N | include root`를 썼다).
+
+2026-12-07: D2·D3·D4와 D10의 `show spanning-tree summary`는 엔진에서 고쳤다(engine-defects.md D-40·D-41·D-42·D-45). 원고 C7-16·C7-17·C7-49의 `show standby` 출력에 `Local virtual MAC`·`Hello time`·`Group name` 줄을 넣고 설명을 더했다. 버전 불일치 문장, STATECHANGE 언급, 7.7 항목을 고쳤다. `tracert` 세 번 전송(D-19)으로 C7-41의 ARP 대기 칸이 `*`가 되었고, C7-43의 `arp -a`에 `10.20.10.3` 항목이 생겨(HQ-D2가 tracert 중 PC-10을 ARP로 찾음) 설명을 고쳤다. D1은 보류(B-36), D5·D6은 보류(B-37), D7·D8은 보류(B-39), D10 나머지는 보류(B-40), `debug standby`는 보류(B-28). D9는 RFC 2281과 같아 결함이 아니다(engine-defects.md 4절).
