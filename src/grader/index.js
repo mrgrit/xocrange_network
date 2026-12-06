@@ -8,6 +8,7 @@ import { phoneStatus, callCheck, placeCall, CALL_RESULTS } from '../engine/voice
 import { ipsecStats } from '../engine/ipsec.js'; // [ipsec]
 import { OPS_CHECKS } from './ops-checks.js'; // [ops]
 import { wirelessCheck } from './wireless.js'; // [wifi]
+import { runThreat } from '../host/threat-sim.js'; // [threat]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -274,6 +275,25 @@ CHECKS.failover = (net, c) => {
   const sub = grade(copy, c.checks || []);
   const bad = sub.results.filter((r) => !r.ok);
   return { ok: bad.length === 0, detail: bad.length ? 'after fault: ' + bad.map((r) => `${r.id || r.title} (${r.detail})`).join('; ') : 'all checks pass after the fault' };
+};
+
+// [threat] A test host scenario (src/host/threat-sim.js) run on a copy of the network, so the learner's
+// network is not changed and runtime leftovers (err-disabled ports, filled tables) do not count:
+// {type:'threatSim', from:'TH1', scenario:'dhcp-server'|'dhcp-exhaust'|'arp-claim'|'ip-claim'|'mac-table-fill'|
+//  'stp-priority'|'trunk-request'|'double-tag', args?:[...], victim?: host id (its address becomes the first
+//  argument, for arp-claim / ip-claim), expect:'blocked'(default)|'effect'}
+CHECKS.threatSim = (net, c) => {
+  const copy = createNetwork(JSON.parse(JSON.stringify(net.toJSON())));
+  let args = (c.args || []).map(String);
+  if (c.victim) {
+    const v = copy.devices.get(c.victim);
+    if (!v?.isHost || v.host.ip == null) return { ok: false, detail: `${c.victim} has no address` };
+    args = [fmtIPv4(v.host.ip), ...args];
+  }
+  const r = runThreat(copy, c.from, c.scenario, args);
+  if (r.error) return { ok: false, detail: r.error };
+  const want = c.expect || 'blocked';
+  return { ok: (want === 'blocked') === !r.effect, detail: `${c.scenario}: ${r.effect ? 'effect' : 'blocked'} | ${r.lines.slice(1).join(' ').slice(0, 300)}` };
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);

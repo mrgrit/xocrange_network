@@ -135,6 +135,7 @@ export function renderInterface(d, i) {
   if (st.portfast === 'disable') L.push(' spanning-tree portfast disable');
   if (st.bpduguard === true) L.push(' spanning-tree bpduguard enable');
   if (st.bpduguard === false) L.push(' spanning-tree bpduguard disable');
+  if (st.guard === 'root') L.push(' spanning-tree guard root'); // [threat]
   if (st.cost != null) L.push(` spanning-tree cost ${st.cost}`);
   if (st.priority !== 128) L.push(` spanning-tree port-priority ${st.priority}`);
   for (const [v, c] of Object.entries(st.vlanCost || {})) L.push(` spanning-tree vlan ${v} cost ${c}`);

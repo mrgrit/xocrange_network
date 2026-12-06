@@ -188,12 +188,12 @@ export class Network {
         }
         const sig = floodFrom(this, d, i).map((e) => `${e.dev.id}|${e.iface.name}`).sort().join(',');
         const cur = d.isHost ? d.host.lease : i.st.dhcp;
-        if (cur && cur.sig === sig && !cur.apipa && (d.isHost || !leaseStale(this, cur))) continue; // [wifi] network devices renew when the pool's router option changes
+        if (cur && cur.sig === sig && !cur.apipa && !cur.rogue && (d.isHost || !leaseStale(this, cur))) continue; // [threat] a lease from a test host is re-checked every time // [wifi] network devices renew when the pool's router option changes
         const b = this.tracer ? traceDhcp(this, d, i, dhcpAcquire) : dhcpAcquire(this, d, i); // [sim]
         if (d.isHost) {
           if (b) {
             d.host.ip = b.ip; d.host.prefix = b.prefix; d.host.gateway = b.gw; d.host.dns = b.dns;
-            d.host.lease = { sig, server: b.server, domain: b.domain, pool: b.pool, serverDev: b.serverDev }; // [voip] pool kept for option 150
+            d.host.lease = { sig, server: b.server, domain: b.domain, pool: b.pool, serverDev: b.serverDev, ...(b.rogue ? { rogue: true } : {}) }; // [voip] pool kept for option 150 [threat] rogue
           } else {
             const h = hashStr(i.mac);
             d.host.ip = parseIPv4(`169.254.${(h >>> 8) & 255 || 1}.${h & 255 || 1}`);

@@ -3,20 +3,20 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 `54ab2e9`.
 - 선수 팩: NA, NB (NF 권장. NF 6장의 SSH·VTY 제한을 건너뛴 독자는 1장의 요약 절로 보충한다)
 - 시나리오: 누리마켓 n2(본사·부산 물류센터, OSPF, DHCP, NAT, ACL, HSRP, GRE) → 보안 감사 지적 사항을 모두 고친 n2 보강판
-- 장·실습: 8장, 실습 20 (기존 5 + 2026-12-06에 쓴 15, 종합 평가 1 포함). 모두 `test/labs.test.js` 정답 100%, 새 13개는 `test/labs-nh.test.js`, nh-04c-zone-firewall은 `test/labs-zpf.test.js`, nh-04d-asa-edge는 `test/labs-asa.test.js`에서 다른 정답·오답도 검사
+- 장·실습: 8장, 실습 22 (기존 5 + 2026-12-06에 쓴 17, 종합 평가 1 포함). 모두 `test/labs.test.js` 정답 100%, 새 13개는 `test/labs-nh.test.js`, nh-04c-zone-firewall은 `test/labs-zpf.test.js`, nh-04d-asa-edge는 `test/labs-asa.test.js`, 시험 단말 실습 nh-02c·nh-03d는 `test/labs-threatsim.test.js`에서 다른 정답·오답도 검사
 - 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장 색인: [chapters/README.md](chapters/README.md)
 
 ## 1. 쓰는 방식
 
-SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 공격 단말이 엔진에 들어온 뒤 적용한다. 그전까지 이 팩은 **방어 설정 → 통과 시험(허용해야 할 통신이 되는지) → 차단 시험(막아야 할 통신이 막히는지) → 계수기·로그 확인** 순서로 쓴다. 차단 시험의 상대는 지금 엔진으로 만들 수 있는 것만 쓴다: 불법 DHCP 서버(서버 장비의 DHCP 서비스, nh-03a의 ROGUE), 주소를 고정으로 바꾼 PC, 인증 키가 없는 라우터, 허가되지 않은 사용자 계정, 허가되지 않은 출발지 주소. 장마다 「열린 문제」에 공격 단말이 들어오면 무엇을 더 보일 수 있는지를 적는다.
+SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 공격 단말이 엔진에 들어온 뒤 적용한다. 그전까지 이 팩은 **방어 설정 → 통과 시험(허용해야 할 통신이 되는지) → 차단 시험(막아야 할 통신이 막히는지) → 계수기·로그 확인** 순서로 쓴다. 차단 시험의 상대는 지금 엔진으로 만들 수 있는 것만 쓴다: 불법 DHCP 서버(서버 장비의 DHCP 서비스, nh-03a의 ROGUE), 주소를 고정으로 바꾼 PC, 인증 키가 없는 라우터, 허가되지 않은 사용자 계정, 허가되지 않은 출발지 주소. 장마다 「열린 문제」에 공격 단말이 들어오면 무엇을 더 보일 수 있는지를 적는다. 2026-12-06에 교육용 시험 단말(`testhost`, `src/host/threat-sim.js`)이 들어와 2·3장은 차단 시험의 상대로 이것을 쓴다: 가짜 DHCP 서버, DHCP 풀 비우기, ARP 응답 위장, IP 위장, MAC 표 채우기, 더 좋은 BPDU, 트렁크 요청, 이중 태그. 시험 단말은 시뮬레이터 안의 표와 상태만 바꾸고 저장되지 않는다. 포트 검색·무차별 로그인 시도는 아직 없다.
 
 ## 2. 장 표
 
 | 장 | 실습(랩 id) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
 | 1 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 검증+(nh-01a, nh-01b). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작, 상대 장비 쪽 CDP 표시 |
-| 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 검증+(nh-02b). 빈 곳: MAC 폭주 공격, port-security aging |
-| 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 검증+(nh-03b, nh-03c). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
+| 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening, nh-02c-threat-sim-access | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port, 시험 단말로 MAC 표 채우기·DHCP 풀 비우기·더 좋은 BPDU·트렁크 요청·이중 태그가 막히는지 확인 | 검증(nh-02a), 검증+(nh-02b, nh-02c). 빈 곳: port-security aging, MST의 root guard |
+| 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay, nh-03d-threat-sim-dhcp-arp | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩, 시험 단말로 가짜 DHCP·ARP 위장·IP 위장이 막히는지 확인 | 검증(nh-03a), 검증+(nh-03b, nh-03c, nh-03d). 빈 곳: DAI 속도 제한 동작 |
 | 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall, nh-04d-asa-edge | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, 영역 기반 방화벽(INSIDE·DMZ·OUTSIDE·self, inspect 세션, NAT 뒤 실제 주소), ASA(nameif·security-level, object NAT, 실제 주소 access-group, inspect icmp, SSH 관리 제한, packet-tracer), OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b, nh-04c, nh-04d). 빈 곳: time-range, IOS object-group, IOS ACL log 메시지, ACL 순번·적중 수 보존 |
 | 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 검증+(nh-05b). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
 | 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b, nh-06c, nh-06d). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
@@ -50,7 +50,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 - 암호 저장: `secret` 값은 실제 Cisco 알고리즘이 아니라 시뮬레이터 고유의 일방향 해시를 `5 $1$…` 모양으로 보인다. `password 7`은 되돌릴 수 있는 난독화다(`src/ios/secrets.js` 1~3줄). 출력 문자열을 실제 장비와 대조하지 않게 한다.
 - 받아들이기만 하고 동작하지 않는 명령: `login block-for`, `security passwords min-length`(running-config에 남지만 동작 없음, `src/ios/config.js` 328줄), `privilege exec level N 명령`(저장만 됨, `src/engine/services.js` 36줄, `src/ios/runconfig-mgmt.js` 107줄), `exec-timeout`(저장만 됨, `src/ios/config.js` 569줄), `storm-control`과 DHCP 스누핑·DAI의 속도 제한(표시만 됨, `src/ios/show-l2sec.js` 30·75줄), `aaa authorization`·`aaa accounting`(`src/ios/config-mgmt.js` 409~413줄).
-- IP Source Guard는 출발지 위장을 걸러 내는 기능인데, 시뮬레이터 단말은 주소를 위장하지 않으므로 보호 포트에 들어오는 단말 자신의 IP·MAC을 바인딩과 대조하는 것으로 근사한다(`src/engine/l2sec.js` 202~206줄).
+- IP Source Guard는 출발지 위장을 걸러 내는 기능인데, 일반 단말은 주소를 위장하지 않으므로 보호 포트에 들어오는 단말 자신의 IP·MAC을 바인딩과 대조하는 것으로 근사한다(`src/engine/l2sec.js` ipsgPass). 시험 단말의 `sim ip-claim`은 같은 대조(`sourceGuard`)를 위장한 출발지로 거친다.
 - 시간: err-disabled 자동 복구는 실제 시간으로 흐른다(`src/engine/l2sec.js` 52~58줄). 제어 평면은 변경 즉시 수렴한다.
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
 - 표시: ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. (2026-12-06 해결: 상대 장비의 `show cdp neighbors`가 이쪽 `no cdp enable`을 반영하고, `show ip ospf interface`에 "Message digest authentication enabled"·"Youngest key id is n" 줄이 나온다. NTP 인증 키가 `ntp authentication-key 1 md5 <암호문> 7`로 남는 것은 실제 IOS와 같다. IOS는 NTP 키를 늘 type 7로 숨겨 적는다.)
@@ -64,7 +64,6 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 | 우선 | 항목 | 근거(없음을 확인한 방법) | 장 |
 |---|---|---|---|
-| 1 | 공격 단말(가짜 DHCP·ARP 위장·MAC 폭주·IP 위장·포트 검색·무차별 로그인 시도) | `docs/content-pack-estimate.md` 4절, `src/engine/l2sec.js` 204줄 "never spoofs" | 전 장 |
 | 3 | ZPF의 HTTP 밖 응용 계층 검사(FTP 데이터 채널 등)와 TCP 연결 종료(FIN·RST) (parameter-map·HTTP 검사·세션 유휴 만료·IPv6는 2026-12-06 해결) | `src/engine/zpf.js` 머리 주석, 시뮬레이터 TCP에 FIN 없음(`src/engine/forward.js` tcpConnect) | 4 |
 | 3 | ASA의 동적 라우팅(OSPF), failover 쌍, 연결 시간 만료, ICMP 밖 응용 계층 검사 (ASA 장비는 2026-12-06에 들어옴: `src/asa/`, 실습 nh-04d-asa-edge) | `src/asa/model.js` syncRoutes는 정적 경로만, `src/asa/engine.js`에 만료 없음 | 4, 8 |
 | 3 | `ip inspect`(CBAC) | `src/ios`에 `ip inspect` 없음 | 4 |
@@ -75,7 +74,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 2 | time-range, IOS object-group ACL (ASA object-group은 있음) | `src/ios`·`src/engine`에 `time-range`·`object-group` 없음 | 4 |
 | 3 | 유선 802.1X(`dot1x`, `authentication port-control`) | `src/`에 없음 | 7 |
 | 3 | WPA3, 무선 클라이언트 격리 | `src/wireless/config.js` 10줄 보안 목록 | 7 |
-| 3 | storm-control·스누핑·DAI 속도 제한의 동작, port-security aging | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
+| 3 | storm-control·DAI 속도 제한의 동작, port-security aging (스누핑 속도 제한은 시험 단말 `sim dhcp-exhaust`에만 걸림) | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
 | 3 | IKEv2, 인증서 인증, NAT-T, 시뮬레이션 모드의 ESP 표시 | README 「아직 없는 것」, `docs/sim-mode.md` 37줄 기록 프로토콜 목록 | 6 |
 | 완료 | ~~상대 장비 쪽 CDP 표시, `show ip ospf interface` 인증 줄~~ | `src/ios/show.js` showCdp, showOspfInterface | 1, 4 |
 | 3 | ACL 순번·적중 수 보존(저장·불러오기 뒤) | running-config에 순번이 없어 다시 불러오면 10 단위로 다시 매김 | 4 |

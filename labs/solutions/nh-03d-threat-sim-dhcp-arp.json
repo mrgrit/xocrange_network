@@ -1,0 +1,16 @@
+{
+ "config": {
+  "HQ-A1": "ip dhcp snooping\n        ip dhcp snooping vlan 10\n        no ip dhcp snooping information option\n        ip arp inspection vlan 10\n        ip source binding 000e.9c4f.1801 vlan 10 10.20.10.20 interface FastEthernet0/10\n        interface GigabitEthernet0/1\n        ip dhcp snooping trust\n        ip arp inspection trust\n        interface range FastEthernet0/1 - 24\n        ip verify source"
+ },
+ "hosts": {
+  "SALES-1": {
+   "dhcp": true
+  },
+  "SALES-2": {
+   "dhcp": true
+  },
+  "TH1": {
+   "dhcp": true
+  }
+ }
+}

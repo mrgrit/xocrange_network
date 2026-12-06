@@ -431,6 +431,8 @@ export function registerConfig(G) {
   });
   G.add(I, 'spanning-tree bpduguard (enable|disable)', (s, a, neg) => { for (const i of ifs(s)) i.stp.bpduguard = neg ? null : a.has('enable'); });
   G.add(I, 'spanning-tree bpduguard', (s, a, neg) => { if (neg) for (const i of ifs(s)) i.stp.bpduguard = null; }, { noOnly: true });
+  G.add(I, 'spanning-tree guard (root|none)', (s, a, neg) => { for (const i of ifs(s)) i.stp.guard = !neg && a.has('root') ? 'root' : null; }); // [threat] root guard (src/engine/l2.js rogueBpdu)
+  G.add(I, 'spanning-tree guard', (s, a, neg) => { if (neg) for (const i of ifs(s)) i.stp.guard = null; }, { noOnly: true });
   G.add(I, 'spanning-tree cost <c:1-200000000>', (s, a, neg) => { for (const i of ifs(s)) i.stp.cost = neg ? null : a.c; });
   G.add(I, 'spanning-tree port-priority <p:0-240>', (s, a, neg) => { for (const i of ifs(s)) i.stp.priority = neg ? 128 : a.p; });
   G.add(I, 'spanning-tree vlan <v:VLIST> cost <c:1-200000000>', (s, a, neg) => { const l = parseVlist(a.v) || []; for (const i of ifs(s)) for (const v of l) { if (neg) delete i.stp.vlanCost[v]; else i.stp.vlanCost[v] = a.c; } });

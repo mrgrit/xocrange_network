@@ -2824,6 +2824,29 @@
   "points": 19
  },
  {
+  "id": "nh-02c-threat-sim-access",
+  "title": "NH 2-3 — 시험 단말로 확인하는 접근 계층 방어",
+  "track": "NH 보안",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "시험 단말",
+   "MAC 주소 표 채우기",
+   "DHCP 풀 고갈",
+   "port-security maximum",
+   "BPDU Guard",
+   "root guard",
+   "DTP",
+   "switchport mode access",
+   "nonegotiate",
+   "이중 태그",
+   "native VLAN"
+  ],
+  "file": "nh-02c-threat-sim-access.json",
+  "checks": 14,
+  "points": 22
+ },
+ {
   "id": "nh-03a-dhcp-snooping-dai",
   "title": "NH 3-1 — DHCP 스누핑과 Dynamic ARP Inspection",
   "track": "NH 보안",
@@ -2878,6 +2901,28 @@
   "file": "nh-03c-snooping-relay.json",
   "checks": 19,
   "points": 22
+ },
+ {
+  "id": "nh-03d-threat-sim-dhcp-arp",
+  "title": "NH 3-4 — 위장 DHCP·ARP를 막는 설정 확인",
+  "track": "NH 보안",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "시험 단말",
+   "가짜 DHCP 서버",
+   "ARP 위장",
+   "IP 위장",
+   "DHCP snooping",
+   "옵션 82",
+   "DAI",
+   "IP Source Guard",
+   "ip source binding",
+   "sim capture"
+  ],
+  "file": "nh-03d-threat-sim-dhcp-arp.json",
+  "checks": 14,
+  "points": 21
  },
  {
   "id": "nh-04a-acl-established",

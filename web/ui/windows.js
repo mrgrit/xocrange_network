@@ -113,7 +113,7 @@ export function createWindows(ed) {
     layer.append(el);
     api.setTitle();
     api.front();
-    show(dev.isHost && dev.type === 'pc' ? 1 : 0); // PCs open on the command prompt
+    show(dev.isHost && (dev.type === 'pc' || dev.type === 'testhost') ? 1 : 0); // PCs open on the command prompt [threat] test host too
     return api;
   }
 

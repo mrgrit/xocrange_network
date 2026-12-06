@@ -191,7 +191,7 @@ export function showSpanningTree(d, vlan) {
     for (const p of d.rt.l2) {
       const st = p.cfg.rt.stp[v];
       if (!st) continue;
-      L.push(`${pad(shortIf(p.name), 17)}${pad(st.role, 5)}${pad(st.state, 4)}${pad(st.cost, 10)}${pad(`${st.prio}.${st.num}`, 9)}P2p${st.edge ? ' Edge' : ''}`);
+      L.push(`${pad(shortIf(p.name), 17)}${pad(st.role, 5)}${pad(st.rootInc ? 'BKN*' : st.state, 4)}${pad(st.cost, 10)}${pad(`${st.prio}.${st.num}`, 9)}P2p${st.edge ? ' Edge' : ''}${st.rootInc ? ' *ROOT_Inc' : ''}`); // [threat] root guard
     }
     out.push(L.join('\n'));
   }

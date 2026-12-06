@@ -14,6 +14,8 @@ import { WIFI_TYPES } from './wireless.js'; // [wifi]
 const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', 'phone', ...WIFI_TYPES]; // [voip] phone [wifi]
 import { ASA_TYPES } from './asa.js'; // [asa] ASA firewall (icon + label)
 TYPES.push(...ASA_TYPES); // [asa]
+import { THREAT_TYPES } from './threat.js'; // [threat] test host (simulated misbehaving PC)
+TYPES.push(...THREAT_TYPES); // [threat]
 
 /**
  * @param {HTMLElement} root container (should have a height)

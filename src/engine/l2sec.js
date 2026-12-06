@@ -195,6 +195,22 @@ function daiVerdict(d, t, ip, mac) {
   return { ok: false, by: 'dhcpDrops', why: 'no matching DHCP snooping binding' };
 }
 
+// IP Source Guard on the port where a frame enters switch t.dev (logs and counts a drop)
+function ipsgPass(net, d, t, ip, mac) {
+  const vs = d.iface(t.in)?.l2sec?.verifySource || (t.inPhys && d.iface(t.inPhys)?.l2sec?.verifySource);
+  if (!vs || ipsgOk(d, t, ip, mac, vs)) return true;
+  const st = (d.rt.ipsgStats ||= { dropped: 0 });
+  st.dropped++;
+  logOnce(net, d, `ipsg|${t.in}|${ip}|${mac}`, `%IPSG-4-DENY: traffic from ${fmtIPv4(ip)} (${mac}) on ${shortIf(t.in)} has no source binding; dropped`);
+  return false;
+}
+
+// [threat] IP packets with source ip / mac along a path: false when IP Source Guard drops them
+export function sourceGuard(net, path, ip, mac) {
+  for (const t of transits(net, path)) if (t.in && !ipsgPass(net, t.dev, t, ip, mac)) return false;
+  return true;
+}
+
 function ipsgOk(d, t, ip, mac, mode) {
   return bindingsOf(d).some((b) => b.ip === ip && b.vlan === t.vlan && (b.port === t.in || b.port === t.inPhys) && (mode !== 'ip-mac' || b.mac === mac));
 }
@@ -204,18 +220,13 @@ function ipsgOk(d, t, ip, mac, mode) {
 // IP Source Guard is approximated here as well: the simulator never spoofs source
 // addresses, so checking the sender's own IP/MAC where it enters the guarded port has
 // the same visible effect as filtering its IP packets.
-export function arpInspect(net, path, ip, mac) {
+// [threat] opts.arpOnly: a forged ARP answer of the test host is judged by DAI alone (IP Source Guard filters IP packets)
+export function arpInspect(net, path, ip, mac, opts = {}) {
   if (ip == null || !mac) return true;
   for (const t of transits(net, path)) {
     if (!t.in) continue;
     const d = t.dev;
-    const vs = d.iface(t.in)?.l2sec?.verifySource || (t.inPhys && d.iface(t.inPhys)?.l2sec?.verifySource);
-    if (vs && !ipsgOk(d, t, ip, mac, vs)) {
-      const st = (d.rt.ipsgStats ||= { dropped: 0 });
-      st.dropped++;
-      logOnce(net, d, `ipsg|${t.in}|${ip}|${mac}`, `%IPSG-4-DENY: traffic from ${fmtIPv4(ip)} (${mac}) on ${shortIf(t.in)} has no source binding; dropped`);
-      return false;
-    }
+    if (!opts.arpOnly && !ipsgPass(net, d, t, ip, mac)) return false;
     const s = d.cfg.l2sec;
     if (!s || !s.daiVlans.has(t.vlan)) continue;
     if (portFlag(d, t.in, t.inPhys, 'daiTrust')) continue;

@@ -30,6 +30,7 @@ export const DEVICE_TYPES = {
   wlc: { label: 'Wireless LAN Controller', prefix: 'WLC', wireless: true }, // [wifi]
   lap: { label: 'Lightweight AP', prefix: 'LAP', wireless: true }, // [wifi]
   asa: { label: 'ASA Firewall', l3: true, prefix: 'ASA' }, // [asa] Cisco ASA 5506-X-like firewall (src/asa/)
+  testhost: { label: '시험 단말 (위협 시뮬레이션)', host: true, prefix: 'TH' }, // [threat] PC whose prompt has `sim ...` (src/host/threat-sim.js)
 };
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -43,6 +44,7 @@ export function defaultPorts(type) {
       return [...range(1, 24).map((i) => `FastEthernet0/${i}`), 'GigabitEthernet0/1', 'GigabitEthernet0/2'];
     case 'pc':
     case 'server':
+    case 'testhost': // [threat]
       return ['FastEthernet0'];
     case 'phone': // [voip]
       return ['Switch', 'PC']; // [voip] first port is the phone's own NIC (hostIface)

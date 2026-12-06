@@ -5,6 +5,8 @@ import { phonePower, phoneWire, phoneFlood } from './voice-l2.js'; // [voip] IP 
 import { wlPhysical, wlIngress, wlFloodFrom, wlIsL3 } from './wireless.js'; // [wifi]
 
 export const isSwitching = (d) => d.type === 'switch' || d.type === 'l3switch';
+// [threat] what a test host (src/engine/threat.js) currently pretends on its port: DTP desirable, BPDUs
+const threatOf = (d) => (d?.type === 'testhost' ? d.rt.threat || null : null);
 
 export function allowedHas(i, v) {
   return i.allowed == null || i.allowed.has(v);
@@ -184,7 +186,7 @@ export function computeDtp(net) {
     for (const p of d.rt.l2) {
       const c = p.cfg;
       const peerC = p.peer.isL2 ? p.peer.if : null;
-      const pm = peerC ? (peerC.nonegotiate && peerC.mode !== 'trunk' ? 'access' : peerC.mode) : 'none';
+      const pm = peerC ? (peerC.nonegotiate && peerC.mode !== 'trunk' ? 'access' : peerC.mode) : threatOf(p.peer.dev)?.dtp ? 'dynamic desirable' : 'none'; // [threat] test host asks for a trunk
       let op;
       if (c.mode === 'trunk') op = 'trunk';
       else if (c.mode === 'access') op = 'access';
@@ -333,8 +335,12 @@ export function computeStp(net) {
     }
     for (const members of new Set(comp.values())) {
       const root = members.reduce((a, b) => (bidCmp(bid(b), bid(a)) < 0 ? b : a));
+      // [threat] a test host sending BPDUs better than the root's becomes the root, attached through its port;
+      // a port with root guard goes root-inconsistent (blocked) instead
+      const rg = rogueBpdu(members, v, bid(root), edges);
+      const rootBid = rg ? rg.bid : { prio: bridgePriority(root, v), mac: root.baseMac };
       // Dijkstra on root path cost
-      const dist = new Map([[root, 0]]);
+      const dist = rg ? new Map([[rg.d, portCost(rg.e.p, v)]]) : new Map([[root, 0]]);
       const done = new Set();
       while (done.size < members.length) {
         let cur = null;
@@ -353,14 +359,15 @@ export function computeStp(net) {
       for (const d of members) {
         // root port
         let rp = null, rpKey = null;
-        if (d !== root) {
+        if (rg && d === rg.d) rp = rg.e; // [threat]
+        else if (rg || d !== root) {
           for (const e of edges.get(d)) {
             if (!e.peer || !dist.has(e.peer)) continue;
             const key = [dist.get(e.peer) + portCost(e.p, v), bid(e.peer), (e.pp.cfg.stp.priority ?? 128) * 1000 + e.pp.num, (e.p.cfg.stp.priority ?? 128) * 1000 + e.p.num];
             if (!rpKey || tupleCmp(key, rpKey) < 0) { rp = e; rpKey = key; }
           }
         }
-        d.rt.stp[v] = { root: { prio: bridgePriority(root, v), mac: root.baseMac }, isRoot: d === root, cost: dist.get(d) ?? 0, rootPort: rp ? rp.p.name : null, bid: bid(d), mode: d.cfg.stp.mode };
+        d.rt.stp[v] = { root: rootBid, isRoot: !rg && d === root, cost: dist.get(d) ?? 0, rootPort: rp ? rp.p.name : null, bid: bid(d), mode: d.cfg.stp.mode }; // [threat] rootBid
         for (const e of edges.get(d)) {
           let role;
           if (rp && e === rp) role = 'Root';
@@ -370,7 +377,8 @@ export function computeStp(net) {
             const theirs = [dist.get(e.peer), bid(e.peer), (e.pp.cfg.stp.priority ?? 128) * 1000 + e.pp.num];
             role = tupleCmp(mine, theirs) < 0 ? 'Desg' : 'Altn';
           }
-          const st = { role, state: role === 'Altn' ? 'BLK' : 'FWD', cost: portCost(e.p, v), prio: e.p.cfg.stp.priority ?? 128, num: e.p.num, edge: isPortfast(d, e.p) };
+          const rootInc = !e.peer && e.rootInc; // [threat] root guard
+          const st = { role, state: role === 'Altn' || rootInc ? 'BLK' : 'FWD', cost: portCost(e.p, v), prio: e.p.cfg.stp.priority ?? 128, num: e.p.num, edge: isPortfast(d, e.p) && !threatOf(e.p.peer.dev)?.stp, ...(rootInc ? { rootInc: true } : {}) };
           e.p.cfg.rt.stp[v] = st;
           for (const m of e.p.members) m.rt.stp[v] = st;
         }
@@ -378,6 +386,7 @@ export function computeStp(net) {
     }
   }
   if (mstSet.size) computeMst(net, mstSet, vlans); // [l2sec]
+  rootGuardLog(net); // [threat]
   // ports of switches with STP disabled for a VLAN forward everything
   for (const d of net.devices.values()) {
     for (const p of d.rt.l2 || []) {
@@ -387,6 +396,38 @@ export function computeStp(net) {
       }
     }
   }
+}
+
+// [threat] log when a root-guard port turns root-inconsistent and when it recovers
+function rootGuardLog(net) {
+  for (const d of net.devices.values()) {
+    if (!isSwitching(d)) continue;
+    const now = new Set();
+    for (const p of d.rt.l2 || []) for (const [v, st] of Object.entries(p.cfg.rt.stp)) if (st.rootInc) now.add(`${p.name}|${v}`);
+    const old = d.rt.rootInc || new Set();
+    const vl = (v) => `VLAN${String(v).padStart(4, '0')}`;
+    for (const k of now) if (!old.has(k)) { const [n, v] = k.split('|'); net.log(d, `%SPANTREE-2-ROOTGUARD_BLOCK: Root guard blocking port ${n} on ${vl(v)}.`); }
+    for (const k of old) if (!now.has(k)) { const [n, v] = k.split('|'); net.log(d, `%SPANTREE-2-ROOTGUARD_UNBLOCK: Root guard unblocking port ${n} on ${vl(v)}.`); }
+    d.rt.rootInc = now;
+  }
+}
+
+// [threat] best BPDU from a test host in this component that beats the current root.
+// Edges facing such a host on a root-guard port are marked rootInc (blocked, the root stays).
+function rogueBpdu(members, v, rootBid, edges) {
+  let best = null;
+  for (const d of members) {
+    for (const e of edges.get(d)) {
+      e.rootInc = false;
+      const th = e.peer ? null : threatOf(e.p.peer.dev);
+      if (th?.stp == null) continue;
+      const b = { prio: th.stp + v, mac: e.p.peer.dev.baseMac };
+      if (bidCmp(b, rootBid) >= 0) continue;
+      if (e.p.cfg.stp.guard === 'root') { e.rootInc = true; continue; }
+      if (!best || bidCmp(b, best.bid) < 0) best = { d, e, bid: b };
+    }
+  }
+  return best;
 }
 
 function peerCarries(pd, pp, p, v) {
@@ -412,7 +453,7 @@ export function applyBpduGuard(net) {
       const guard = c.stp.bpduguard === true || (c.stp.bpduguard == null && d.cfg.stp.bpduguardDefault && isPortfast(d, p));
       if (!guard) continue;
       const pd = p.peer.dev;
-      if (isSwitching(pd) && p.peer.isL2 && pd.cfg.stp.disabled.size < 4094) {
+      if ((isSwitching(pd) && p.peer.isL2 && pd.cfg.stp.disabled.size < 4094) || threatOf(pd)?.stp != null) { // [threat] test host sending BPDUs
         for (const m of p.members) { m.st.err = 'bpduguard'; }
         hit = true;
         net.log(d, `%SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port ${p.name} with BPDU Guard enabled. Disabling port.`);

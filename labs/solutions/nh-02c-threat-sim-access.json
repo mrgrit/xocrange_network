@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-A1": "vlan 999\n        name NATIVE\n        exit\n        interface range FastEthernet0/1 - 24\n        switchport mode access\n        switchport nonegotiate\n        switchport port-security\n        switchport port-security maximum 2\n        spanning-tree portfast\n        spanning-tree bpduguard enable\n        interface GigabitEthernet0/1\n        switchport trunk native vlan 999",
+  "HQ-D1": "vlan 999\n        name NATIVE\n        exit\n        interface GigabitEthernet0/1\n        switchport trunk native vlan 999"
+ }
+}

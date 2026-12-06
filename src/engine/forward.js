@@ -10,6 +10,7 @@ import { trace, traceSend } from './trace.js'; // [sim]
 import { cryptoMapOut, tunnelUnderlay } from './ipsec.js'; // [ipsec]
 import { zpfFilter } from './zpf.js'; // [zpf]
 import { asaPacket, asaProxyArp, asaService } from '../asa/engine.js'; // [asa]
+import { CAM_LIMIT, rogueDhcp, arpClaimFor, threatForwards, camFloodSeen, capture } from './threat.js'; // [threat]
 
 export function hostIface(d) {
   const w = d.cfg.interfaces.get('Wireless0'); // [wifi] the wireless NIC is used while the wired port has no link
@@ -82,7 +83,7 @@ function portSecurity(net, d, phys, mac) {
 }
 
 // learn src MAC along a path; returns false if port security dropped the frame
-function learnPath(net, path, mac) {
+export function learnPath(net, path, mac) { // [threat] export: test host floods (src/host/threat-sim.js)
   for (const h of path) {
     if (h.in == null || h.vlan == null || !h.inPhys) continue; // [sim] fix: an SVI hand-off is not a port (MAC stays on the physical ingress)
     const d = net.devices.get(h.dev);
@@ -91,7 +92,9 @@ function learnPath(net, path, mac) {
       const phys = d.iface(h.inPhys);
       if (phys && !portSecurity(net, d, phys, mac)) return false;
     }
-    d.rt.mac.set(`${h.vlan}|${mac}`, { vlan: h.vlan, mac, port: h.in, type: 'DYNAMIC' });
+    const k = `${h.vlan}|${mac}`;
+    if (!d.rt.mac.has(k) && d.rt.mac.size >= CAM_LIMIT) continue; // [threat] a full CAM table learns nothing new
+    d.rt.mac.set(k, { vlan: h.vlan, mac, port: h.in, type: 'DYNAMIC' });
   }
   return true;
 }
@@ -142,6 +145,8 @@ function resolveL2(net, d, iface, nh) {
     d.rt.arp.delete(key);
     return null;
   }
+  const spoof = arpClaimFor(net, d, iface, nh, dom); // [threat] a test host's forged ARP answer got through
+  if (spoof) tmac = spoof.iface.mac; // [threat]
   const cached = d.rt.arp.get(key);
   const miss = !cached || cached.mac !== tmac;
   // ARP request is a broadcast, the reply a unicast back: learn both MACs
@@ -150,12 +155,15 @@ function resolveL2(net, d, iface, nh) {
   // with the entry cached only the unicast frames on the path to the target are seen
   if (miss) { for (const e of dom) if (!learnPath(net, e.path, iface.mac)) return { drop: true }; }
   else if (!learnPath(net, target.path, iface.mac)) return { drop: true };
-  const back = floodFrom(net, target.dev, target.iface).find((e) => e.dev === d && e.iface === iface);
-  if (back && !arpInspect(net, back.path, nh, tmac)) return { drop: true }; // [l2sec] same for the ARP reply
+  const back = spoof ? spoof.back : floodFrom(net, target.dev, target.iface).find((e) => e.dev === d && e.iface === iface); // [threat] the forged reply comes from the test host
+  if (back && !spoof && !arpInspect(net, back.path, nh, tmac)) return { drop: true }; // [l2sec] same for the ARP reply
   if (back && !learnPath(net, back.path, tmac)) return { drop: true };
-  d.rt.arp.set(key, { ip: nh, mac: tmac, ifname: iface.name, dev: target.dev.id, peerIf: target.iface.name });
-  if (myAddr) target.dev.rt.arp.set(`${target.iface.name}|${myAddr.addr}`, { ip: myAddr.addr, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name });
-  return { dev: target.dev, iface: target.iface, path: target.path, miss };
+  d.rt.arp.set(key, { ip: nh, mac: tmac, ifname: iface.name, dev: spoof ? spoof.dev.id : target.dev.id, peerIf: spoof ? spoof.iface.name : target.iface.name });
+  if (myAddr) {
+    const sp2 = arpClaimFor(net, target.dev, target.iface, myAddr.addr, floodFrom(net, target.dev, target.iface)); // [threat] the forged answer keeps winning
+    target.dev.rt.arp.set(`${target.iface.name}|${myAddr.addr}`, sp2 ? { ip: myAddr.addr, mac: sp2.iface.mac, ifname: target.iface.name, dev: sp2.dev.id, peerIf: sp2.iface.name } : { ip: myAddr.addr, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name });
+  }
+  return { dev: target.dev, iface: target.iface, path: target.path, miss, ...(spoof ? { via: spoof.dev } : {}) }; // [threat] via: frames pass the test host
 }
 
 function natGlobalOwned(d, ip) {
@@ -230,7 +238,9 @@ export function sendPacket(net, origin, pkt, opts = {}) {
       if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf]
       res.delivered = { dev, iface: local, ingress, pkt: p, vrf }; return res;
     }
-    if (!isOrigin && !routed) return { ...res, fail: 'notforme', at: dev, pkt: p };
+    const relay = !isOrigin && !routed && threatForwards(dev); // [threat] rogue gateway relays (and records) what it gets
+    if (relay) capture(dev, { kind: 'gateway', src: p.src, dst: p.dst, proto: p.proto }); // [threat]
+    if (!isOrigin && !routed && !relay) return { ...res, fail: 'notforme', at: dev, pkt: p };
     if (!isOrigin) {
       p.ttl -= 1;
       if (p.ttl <= 0) return { ...res, fail: 'ttl', at: dev, from: addrOf(dev, ingress)?.addr, pkt: p };
@@ -268,7 +278,9 @@ export function sendPacket(net, origin, pkt, opts = {}) {
     const l2 = resolveL2(net, dev, eg.iface, eg.nh);
     if (!l2) return { ...res, fail: 'arp', at: dev, pkt: p, origin: isOrigin };
     if (l2.drop) return { ...res, fail: 'l2drop', at: dev, pkt: p };
-    res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
+    res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path, ...(l2.via ? { via: l2.via.id } : {}) });
+    if (l2.via) capture(l2.via, { kind: 'arp', src: p.src, dst: p.dst, proto: p.proto, victim: dev.id }); // [threat] frames sent to the forged MAC
+    camFloodSeen(net, l2.path, p, dev); // [threat]
     net.tracer && trace(net, { k: 'hop', dev, eg, l2, p, pending: l2.miss && !dev.isHost && !opts.ignoreArpMiss }); // [sim]
     if (l2.miss && !dev.isHost && !opts.ignoreArpMiss) return { ...res, fail: 'arp-pending', at: dev, pkt: p };
     dev = l2.dev;
@@ -512,6 +524,8 @@ export function dhcpAcquire(net, d, iface) {
   // [labs-b] the DISCOVER broadcast is learnt on every switch it crosses and checked by port
   // security on the access port (a sticky port learns the PC's MAC from DHCP, as on real switches)
   for (const e of dom) if (!learnPath(net, e.path, mac)) return null;
+  const rg = rogueDhcp(net, d, mac, dom); // [threat] a test host acting as a second DHCP server answers first
+  if (rg) return dhcpSnoopBind(net, rg.sn, mac, rg.b); // [threat]
   for (const e of dom) {
     const ed = e.dev;
     // [l2sec] DHCP snooping between client and this endpoint: untrusted server side drops

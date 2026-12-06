@@ -10,6 +10,7 @@ import { hostV6 } from '../engine/l3v6.js';
 import { ping6, traceroute6 } from '../engine/forward6.js';
 import { curl } from './web.js'; // [sim]
 import { netsh, ipconfigOthers } from '../wireless/hostcmd.js'; // [wifi]
+import { threatCommand, THREAT_HELP } from './threat-sim.js'; // [threat] test host "sim ..." commands
 
 const HELP = `Available Commands
 ?          Display the list of available commands
@@ -44,7 +45,8 @@ export class HostSession {
 
   isSecret() { return this.remote ? this.remote.isSecret() : false; }
 
-  help(line) { return this.remote ? this.remote.help(line) : HELP; }
+  get helpText() { return this.dev.type === 'testhost' ? HELP + THREAT_HELP : HELP; } // [threat]
+  help(line) { return this.remote ? this.remote.help(line) : this.helpText; }
   complete(line) { return this.remote ? this.remote.complete(line) : null; }
 
   input(raw) {
@@ -62,7 +64,8 @@ export class HostSession {
     this.history.push(line);
     const [cmd, ...args] = line.split(/\s+/);
     switch (cmd.toLowerCase()) {
-      case '?': case 'help': return HELP;
+      case '?': case 'help': return this.helpText;
+      case 'sim': if (this.dev.type === 'testhost') return threatCommand(this.net, this.dev, args); return 'Invalid Command.'; // [threat]
       case 'ipconfig': return this.ipconfig(args);
       case 'ipv6config': return this.ipv6config(args);
       case 'ping': return this.ping(args);
