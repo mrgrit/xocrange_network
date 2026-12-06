@@ -6,6 +6,7 @@ import { pbrDecision } from './policy.js';
 import { floodFrom, endpointUp, isSwitching } from './l2.js';
 import { aclMatch, getAcl, natOut, natIn } from './acl.js';
 import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoopBind } from './l2sec.js'; // [l2sec]
+import { trace, traceSend } from './trace.js'; // [sim]
 
 export function hostIface(d) {
   return d.cfg.interfaces.get(d.ports[0]);
@@ -78,7 +79,7 @@ function portSecurity(net, d, phys, mac) {
 // learn src MAC along a path; returns false if port security dropped the frame
 function learnPath(net, path, mac) {
   for (const h of path) {
-    if (h.in == null || h.vlan == null) continue;
+    if (h.in == null || h.vlan == null || !h.inPhys) continue; // [sim] fix: an SVI hand-off is not a port (MAC stays on the physical ingress)
     const d = net.devices.get(h.dev);
     if (!d || !isSwitching(d)) continue;
     if (h.inPhys) {
@@ -130,6 +131,7 @@ function resolveL2(net, d, iface, nh) {
       break;
     }
   }
+  net.tracer && trace(net, { k: 'arp', dev: d, iface, nh, target, tmac }); // [sim]
   if (!target) {
     d.rt.arp.delete(key);
     return null;
@@ -179,6 +181,7 @@ function resolveTunnel(net, d, tun, nh) {
 let flowSeq = 1;
 
 export function sendPacket(net, origin, pkt, opts = {}) {
+  if (net.tracer && !opts.traced) return traceSend(net, origin, pkt, opts, sendPacket); // [sim]
   const res = { hops: [] };
   let dev = origin;
   let ingress = null;
@@ -223,6 +226,7 @@ export function sendPacket(net, origin, pkt, opts = {}) {
     if (!l2) return { ...res, fail: 'arp', at: dev, pkt: p, origin: isOrigin };
     if (l2.drop) return { ...res, fail: 'l2drop', at: dev, pkt: p };
     res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
+    net.tracer && trace(net, { k: 'hop', dev, eg, l2, p, pending: l2.miss && !dev.isHost && !opts.ignoreArpMiss }); // [sim]
     if (l2.miss && !dev.isHost && !opts.ignoreArpMiss) return { ...res, fail: 'arp-pending', at: dev, pkt: p };
     dev = l2.dev;
     ingress = l2.iface;

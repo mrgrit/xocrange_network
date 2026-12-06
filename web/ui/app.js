@@ -6,12 +6,15 @@ import { iconSvg } from './icons.js';
 import { createCanvas } from './canvas.js';
 import { createWindows } from './windows.js';
 import { renderNotes } from './notes.js';
+import { createSim } from './sim.js'; // [sim]
+import { untraced } from '../../src/sim.js'; // [sim]
 
 const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server'];
 
 /**
  * @param {HTMLElement} root container (should have a height)
- * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, theme?:'light'|'dark'|'auto', toolbar?:boolean, tools?:Node[], onChange?:(net)=>void}} opts
+ * @param {{lab?:object|string, readonly?:boolean, assistant?:boolean, theme?:'light'|'dark'|'auto', toolbar?:boolean, tools?:Node[], onChange?:(net)=>void, sim?:boolean, onSim?:(s:{on:boolean, events:object[]})=>void}} opts
+ *   sim: start in simulation mode; onSim: recorded packet events (debounced)  // [sim]
  *   tools: extra controls of the host page, placed in the top bar after "저장" (toolbar mode only)
  */
 export function createEditor(root, opts = {}) {
@@ -70,6 +73,8 @@ export function createEditor(root, opts = {}) {
 
   const canvas = createCanvas(ed);
   const wins = createWindows(ed);
+  const sim = createSim(ed, canvas, opts); // [sim]
+  cleanups.push(() => sim.destroy()); // [sim]
   const zb = (label, title, fn) => h('button', { type: 'button', title, 'aria-label': title, onclick: fn }, label);
   zoomBar.append(zb('+', '확대', () => canvas.zoom(1.2)), zb('−', '축소', () => canvas.zoom(1 / 1.2)), zb('⤢', '전체 보기', () => canvas.fit()));
   stage.append(canvas.el, emptyEl, zoomBar, hintEl, toastEl, wins.el, popEl);
@@ -133,7 +138,7 @@ export function createEditor(root, opts = {}) {
   async function runGrade() {
     if (!checks?.length) return;
     try { grader ||= await import('../../src/grader/index.js'); } catch { gradeBtn.hidden = true; ed.toast('채점 모듈이 없는 환경입니다'); return; }
-    const r = grader.grade(net, checks);
+    const r = untraced(net, () => grader.grade(net, checks)); // [sim] grading pings are not recorded
     showModal(`채점 결과 ${r.score} / ${r.total}점 (${r.percent}%)`, [
       h('div', { class: 'ns-grade-bar' }, h('span', { style: `width:${r.percent}%` })),
       ...r.results.map((x) => h('div', { class: `ns-grade-row ${x.ok ? 'ok' : 'no'}` },
@@ -163,17 +168,20 @@ export function createEditor(root, opts = {}) {
       btn('저장', () => download(), 'JSON 파일로 저장'),
       btn('실습', () => openCatalog(), '실습 목록에서 랩 열기'),
       gradeBtn,
+      sim.button, // [sim]
       nameInput, file, ...(opts.tools || []),
       h('span', { class: 'ns-spacer' }),
       notesTab, aiTab));
   } else {
     stage.append(notesTab, aiTab);
+    stage.append(sim.button); sim.button.classList.add('float'); // [sim]
     notesTab.classList.add('float');
     aiTab.classList.add('float');
   }
 
   if (!readonly) main.append(palette);
   main.append(stage, notesPanel, aiPanel);
+  main.append(sim.panel); // [sim]
   el.append(modal);
 
   function toggleNotes(open) {
@@ -235,6 +243,7 @@ export function createEditor(root, opts = {}) {
     wins.closeAll();
     canvas.cancel();
     net.load(data || {});
+    sim.clear(); // [sim] a newly opened lab starts with an empty record
     checks = Array.isArray(data?.checks) && data.checks.length ? data.checks : null;
     gradeBtn.hidden = !checks || opts.grading === false;
     if (nameInput) nameInput.value = net.meta.name;
@@ -257,6 +266,7 @@ export function createEditor(root, opts = {}) {
   return {
     net, el, load,
     setTheme(t) { if (['light', 'dark', 'auto'].includes(t)) el.dataset.theme = t; },
+    sim: sim.api, // [sim] {on, enable(v), events(), clear(), pdu(from, to)}
     export: exportLab,
     download,
     destroy() { cleanups.forEach((f) => f()); notify.cancel(); canvas.destroy(); wins.closeAll(); el.remove(); },

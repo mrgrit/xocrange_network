@@ -60,6 +60,8 @@ iframe:
 
 메시지: 보내기 `netsim:load {lab}`, `netsim:export`, `netsim:run {device, commands}` / 받기 `netsim:ready`, `netsim:change`, `netsim:exported {lab}`, `netsim:result {output}`.
 
+시뮬레이션 모드(패킷 흐름 기록·재생, [docs/sim-mode.md](docs/sim-mode.md)): `?sim=1` 또는 `mount(el, { sim: true, onSim })`, 보내기 `netsim:sim {on, clear, pdu: {from, to}}`·`netsim:sim-events` / 받기 `netsim:sim-events {on, events}`.
+
 JS API(코어만, 화면 없이):
 
 ```js

@@ -5,6 +5,7 @@ import { floodFrom, endpointUp, isSwitching } from './l2.js';
 import { l3Ifaces } from './l3.js';
 import { hostNic, hostV6, v6On, v6Addrs, v6Globals, v6LinkLocal, ownsV6, lookup6, routingV6, isLinkLocal } from './l3v6.js';
 import { acl6Match } from './acl6.js';
+import { trace, traceSend } from './trace.js'; // [sim]
 
 export function ndCache(d) {
   if (!d.rt.nd) d.rt.nd = new Map();
@@ -50,7 +51,7 @@ function findOnSegment(net, d, iface, nh) {
 
 function learnMacs(net, path, mac) {
   for (const h of path) {
-    if (h.in == null || h.vlan == null) continue;
+    if (h.in == null || h.vlan == null || !h.inPhys) continue; // [sim] fix: learn on the physical ingress, not the SVI
     const sw = net.devices.get(h.dev);
     if (sw && isSwitching(sw)) sw.rt.mac.set(`${h.vlan}|${mac}`, { vlan: h.vlan, mac, port: h.in, type: 'DYNAMIC' });
   }
@@ -69,6 +70,7 @@ function resolveNd(net, d, iface, nh, src) {
   const key = `${iface.name}|${nh}`;
   const nd = ndCache(d);
   const target = findOnSegment(net, d, iface, nh);
+  net.tracer && trace(net, { k: 'arp', v6: true, dev: d, iface, nh, target }); // [sim]
   if (!target) { nd.delete(key); return null; }
   const tmac = target.iface.mac;
   const cached = nd.get(key);
@@ -85,6 +87,7 @@ function resolveNd(net, d, iface, nh, src) {
 }
 
 export function sendPacket6(net, origin, pkt, opt = {}) {
+  if (net.tracer && !opt.traced) return traceSend(net, origin, pkt, opt, sendPacket6, true); // [sim]
   const res = { hops: [] };
   let dev = origin;
   let ingress = null;
@@ -114,6 +117,7 @@ export function sendPacket6(net, origin, pkt, opt = {}) {
     const l2 = resolveNd(net, dev, eg.iface, eg.nh, p.src);
     if (!l2) return { ...res, fail: 'nd', at: dev, pkt: p, origin: isOrigin };
     res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
+    net.tracer && trace(net, { k: 'hop', v6: true, dev, eg, l2, p, pending: l2.miss && !dev.isHost && !opt.ignoreNdMiss }); // [sim]
     if (l2.miss && !dev.isHost && !opt.ignoreNdMiss) return { ...res, fail: 'nd-pending', at: dev, pkt: p };
     dev = l2.dev;
     ingress = l2.iface;

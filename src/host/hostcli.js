@@ -7,10 +7,12 @@ import { checkSecret } from '../ios/secrets.js';
 import { parseIPv6 } from '../util/ip.js';
 import { hostV6 } from '../engine/l3v6.js';
 import { ping6, traceroute6 } from '../engine/forward6.js';
+import { curl } from './web.js'; // [sim]
 
 const HELP = `Available Commands
 ?          Display the list of available commands
 arp        Display the arp table
+curl       Request a web page (HTTP)
 dir        Display the list of files in the current directory
 help       Display the list of available commands
 ipconfig   Display network configuration
@@ -66,6 +68,7 @@ export class HostSession {
       case 'nslookup': return this.nslookup(args);
       case 'telnet': return this.telnet(args);
       case 'ssh': return this.ssh(args);
+      case 'curl': return curl(this.net, this.dev, args); // [sim] web request
       case 'dir': return ' Volume in drive C has no label.\n Directory of C:\\\n\n0 File(s)';
       case 'cls': return '\x0c';
       default: return 'Invalid Command.';
