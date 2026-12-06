@@ -123,7 +123,7 @@ export default {
 5. DHCPv4 (R1)
    - 풀 SALES-POOL: 10.20.10.0/24, 풀 DEV-POOL: 10.20.20.0/24.
    - 기본 게이트웨이는 각 VLAN 게이트웨이, DNS 서버 10.20.100.10, 도메인 이름 hq.nurimarket.example.
-   - 각 서브넷의 .1 ~ .99은 임대하지 않는다.
+   - 각 서브넷의 .1 ~ .50은 임대하지 않는다.
 6. 포트 보안: S2와 S3의 Fa0/5-15에 포트 보안을 켠다. 최대 MAC 주소 2개, sticky 학습, 위반 시 restrict.
 7. STP
    - S1, S2, S3 모두 Rapid PVST+를 쓴다.

@@ -481,7 +481,8 @@ const MUTATIONS = [
   }, ['s10']],
   ['nd-01a-addressing', 'EDGE without the block route', (s) => dropLine(s, 'EDGE', 'ip route 10.80.200.0 255.255.254.0 10.80.201.178'), ['r-edge', 'r-core2']],
   ['nd-01a-addressing', 'ACC3 without default gateway', (s) => dropLine(s, 'ACC3', 'ip default-gateway 10.80.201.161'), ['m-acc3']],
-  ['nd-01a-addressing', 'ADMIN with the OFFICE gateway', (s) => { s.hosts.ADMIN.gw = '10.80.201.1'; return s; }, ['h-admin', 'p-admin-web', 'p-st2-admin', 'r-edge']],
+  // the router proxy-ARPs for the off-subnet gateway address (IOS default), so traffic flows; the host check still fails
+  ['nd-01a-addressing', 'ADMIN with the OFFICE gateway', (s) => { s.hosts.ADMIN.gw = '10.80.201.1'; return s; }, ['h-admin']],
   // nd-03b
   ['nd-03b-failover', 'CORE1 Vlan10 decrement 10', (s) => sub(s, 'CORE1', 'standby 10 track GigabitEthernet0/1 20', 'standby 10 track GigabitEthernet0/1 10'), ['tr-c1-10', 'fo1-hsrp', 'fo1-path']],
   ['nd-03b-failover', 'CORE1 Vlan99 not tracked', (s) => dropLine(s, 'CORE1', 'standby 99 track GigabitEthernet0/1 20'), ['tr-c1-99', 'fo1-hsrp']],

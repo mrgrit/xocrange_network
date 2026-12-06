@@ -165,7 +165,7 @@ const TRUNK = `switchport mode trunk
     { name: 'OFF as /27 (60 hosts do not fit)', steps: edit(hostSet(hostSet(alt, 'PC-OFF1', { ip: '10.20.200.200/27', gw: '10.20.200.193' }), 'PC-OFF2', { ip: '10.20.200.201/27', gw: '10.20.200.193' }), 'R1', '10.20.200.193 255.255.255.192', '10.20.200.193 255.255.255.224'), fails: ['sub-off'] },
     { name: 'OUT router on the last usable address', steps: edit(hostSet(hostSet(alt, 'PC-OUT1', { ip: '10.20.200.2/26', gw: '10.20.200.62' }), 'PC-OUT2', { ip: '10.20.200.3/26', gw: '10.20.200.62' }), 'R1', '10.20.200.1 255.255.255.192', '10.20.200.62 255.255.255.192'), fails: ['sub-out'] },
     { name: 'IN outside the block', steps: edit(hostSet(hostSet(alt, 'PC-IN1', { ip: '10.20.201.2/26', gw: '10.20.201.1' }), 'PC-IN2', { ip: '10.20.201.3/26', gw: '10.20.201.1' }), 'R1', '10.20.200.129 255.255.255.192', '10.20.201.1 255.255.255.192'), fails: ['sub-in'] },
-    { name: 'PC-OUT2 with the wrong gateway', steps: hostSet(alt, 'PC-OUT2', { ip: '10.20.200.62/26', gw: '10.20.200.129' }), fails: ['ip-pc-out2', 'p-out-off'] },
+    { name: 'PC-OUT2 with the wrong gateway', steps: hostSet(alt, 'PC-OUT2', { ip: '10.20.200.62/26', gw: '10.20.200.129' }), fails: ['ip-pc-out2'] }, // R1 proxy-ARPs for its own off-subnet address: pings work, the gateway check fails
   ]);
 }
 

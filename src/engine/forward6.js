@@ -72,7 +72,10 @@ function resolveNd(net, d, iface, nh, src) {
   const key = `${iface.name}|${nh}`;
   const nd = ndCache(d);
   const target = findOnSegment(net, d, iface, nh);
-  net.tracer && trace(net, { k: 'arp', v6: true, dev: d, iface, nh, target }); // [sim]
+  // RFC 4861 7.2.2: the NS carries the source address of the packet that prompted it when that
+  // address is assigned to the outgoing interface, otherwise one of the interface's addresses (link-local)
+  const nsSrc = src != null && v6Addrs(d, iface).some((a) => a.addr === src) ? src : v6LinkLocal(d, iface);
+  net.tracer && trace(net, { k: 'arp', v6: true, dev: d, iface, nh, target, nsSrc }); // [sim]
   if (!target) { nd.delete(key); return null; }
   const tmac = target.iface.mac;
   const cached = nd.get(key);
@@ -129,8 +132,9 @@ export function sendPacket6(net, origin, pkt, opt = {}) {
     const l2 = resolveNd(net, dev, eg.iface, eg.nh, p.src);
     if (!l2) return { ...res, fail: 'nd', at: dev, pkt: p, origin: isOrigin };
     res.hops.push({ from: dev.id, out: eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
-    net.tracer && trace(net, { k: 'hop', v6: true, dev, eg, l2, p, pending: l2.miss && !dev.isHost && !opt.ignoreNdMiss }); // [sim]
-    if (l2.miss && !dev.isHost && !opt.ignoreNdMiss) return { ...res, fail: 'nd-pending', at: dev, pkt: p };
+    // RFC 4861 7.2.2: a node queues packets while address resolution runs (IOS: "ipv6 nd resolution data limit"),
+    // so a router does not drop the packet that started neighbor discovery
+    net.tracer && trace(net, { k: 'hop', v6: true, dev, eg, l2, p, pending: false }); // [sim]
     dev = l2.dev;
     ingress = l2.iface;
   }

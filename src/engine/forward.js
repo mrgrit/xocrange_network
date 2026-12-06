@@ -140,7 +140,9 @@ function resolveL2(net, d, iface, nh) {
     }
   }
   if (!target) for (const e of dom) if (e.dev.type === 'asa' && asaProxyArp(e.dev, e.iface, nh)) { target = e; tmac = e.iface.mac; break; } // [asa] proxy ARP for NAT mapped addresses
-  net.tracer && trace(net, { k: 'arp', dev: d, iface, nh, target, tmac }); // [sim]
+  let proxy = false;
+  if (!target) for (const e of dom) if (iosProxyArp(e.dev, e.iface, nh)) { target = e; tmac = e.iface.mac; proxy = true; break; } // IOS proxy ARP (RFC 1027)
+  net.tracer && trace(net, { k: 'arp', dev: d, iface, nh, target, tmac, proxy }); // [sim]
   if (!target) {
     d.rt.arp.delete(key);
     return null;
@@ -164,6 +166,21 @@ function resolveL2(net, d, iface, nh) {
     target.dev.rt.arp.set(`${target.iface.name}|${myAddr.addr}`, sp2 ? { ip: myAddr.addr, mac: sp2.iface.mac, ifname: target.iface.name, dev: sp2.dev.id, peerIf: sp2.iface.name } : { ip: myAddr.addr, mac: iface.mac, ifname: target.iface.name, dev: d.id, peerIf: iface.name });
   }
   return { dev: target.dev, iface: target.iface, path: target.path, miss, ...(spoof ? { via: spoof.dev } : {}) }; // [threat] via: frames pass the test host
+}
+
+// IOS proxy ARP, on by default on every routed interface ("no ip proxy-arp" turns it off): the router
+// answers an ARP request for an address outside the receiving interface's subnet with its own MAC
+// when its routing table reaches that address through another interface (not the default route)
+function iosProxyArp(d, i, ip) {
+  if (d.isHost || d.wl || d.type === 'asa' || !(d.type === 'router' || d.type === 'l3switch')) return false;
+  if (i.proxyArp === false || !endpointUp(i) || !routingEnabled(d)) return false;
+  const a = addrOf(d, i);
+  if (!a || inSubnet(ip, a.addr, a.prefix)) return false;
+  const r = lookup(d, ip, ribFor(d, vrfOf(i)));
+  if (!r || r.len === 0) return false;
+  const h = r.nh[0];
+  if (!h || h.ifname === 'Null0' || h.ifname === i.name) return false;
+  return true;
 }
 
 function natGlobalOwned(d, ip) {

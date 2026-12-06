@@ -12,7 +12,7 @@
 //   result: 'create' | 'forward' | 'flood' | 'deliver' | 'drop'
 // `last` -> `at` is one link crossing (an animation step); `last: null` is an event inside one device.
 import { fmtIPv4, fmtIPv6 } from '../util/ip.js';
-import { floodFrom, isSwitching } from './l2.js';
+import { floodFrom, floodWalk, isSwitching } from './l2.js';
 import { addrOf, lookup, ribFor } from './l3.js';
 import { aclMatch, getAcl, fmtAclEntry } from './acl.js';
 import { acl6Match, fmtAcl6Entry } from './acl6.js';
@@ -210,7 +210,7 @@ export function traceSend(net, origin, pkt, opts, send, v6 = false) {
 }
 
 // resolveL2 / resolveNd: remember the neighbour lookup before MAC tables learn from it
-function onArp(t, net, ctx, { dev, iface, nh, target, tmac, v6 }) {
+function onArp(t, net, ctx, { dev, iface, nh, target, tmac, v6, proxy, nsSrc }) {
   if (target && tmac == null) tmac = target.iface.mac;
   const key = `${iface.name}|${nh}`;
   const cached = v6 ? dev.rt.nd?.get(key) : dev.rt.arp.get(key);
@@ -224,7 +224,7 @@ function onArp(t, net, ctx, { dev, iface, nh, target, tmac, v6 }) {
     const k = `${h.dev}|${h.vlan}`;
     if (!snap.has(k)) snap.set(k, { src: sw.rt.mac.get(`${h.vlan}|${iface.mac}`)?.port ?? null, dst: tmac ? sw.rt.mac.get(`${h.vlan}|${tmac}`)?.port ?? null : null });
   }
-  ctx.arp = { dev, iface, nh, target, tmac, miss, back, snap, v6 };
+  ctx.arp = { dev, iface, nh, target, tmac, miss, back, snap, v6, proxy, nsSrc };
 }
 
 function onHop(t, net, ctx, { dev, eg, l2, p, pending, v6 }) {
@@ -242,7 +242,9 @@ function onHop(t, net, ctx, { dev, eg, l2, p, pending, v6 }) {
     if (arp.miss) neighbourExchange(t, net, ctx, arp);
   }
   if (pending) {
-    t.add(mkEv(ctx, ctx.proto, { time: t.time, at: { dev: dev.id, if: eg.iface.name }, decisions: [`${v6 ? '이웃 탐색' : 'ARP 해석'} 전이라 이 패킷은 버림 (다음 패킷부터 전달)`], result: 'drop', info: summary(p, v6) }));
+    // the packet that started address resolution is dropped here (IOS); the ARP/ND exchange follows
+    dec.push(`${v6 ? '이웃 탐색' : 'ARP 해석'} 전이라 이 패킷은 버림 (다음 패킷부터 전달)`);
+    cur.result = 'drop';
     ctx.done = true;
     return;
   }
@@ -287,40 +289,70 @@ function unicastFrames(t, net, ctx, o) {
       return;
     }
     const nx = cs[j + 1].a;
-    if (o.known(k)) ev.decisions.push(`MAC 표에서 ${o.dstMac} → ${shortIf(nx.out)} (VLAN ${c.b.vlan})`);
-    else {
-      ev.decisions.push(`MAC 표에 ${o.dstMac} 없음 → VLAN ${c.b.vlan}에 플러딩`);
-      if (o.floodFrom) floodCopies(t, net, ctx, o, c.b.dev, j + 1, nx.outPhys, frame, ev.time + 1);
+    if (o.known(k) || !o.floodFrom) {
+      if (o.known(k)) ev.decisions.push(`MAC 표에서 ${o.dstMac} → ${shortIf(nx.out)} (VLAN ${c.b.vlan})`);
+      else ev.decisions.push(`MAC 표에 ${o.dstMac} 없음 → VLAN ${c.b.vlan}에 플러딩`);
+      ev.decisions.push(nx.tag != null ? `트렁크 ${shortIf(nx.out)}로 802.1Q 태그(VLAN ${nx.tag})를 붙여 보냄` : `${shortIf(nx.out)}로 태그 없이 보냄`);
+      ev.out = frame(nx.tag);
+      ev.result = 'forward';
+      return;
     }
-    ev.decisions.push(nx.tag != null ? `트렁크 ${shortIf(nx.out)}로 802.1Q 태그(VLAN ${nx.tag})를 붙여 보냄` : `${shortIf(nx.out)}로 태그 없이 보냄`);
+    // unknown unicast: one copy out of every other forwarding port of the VLAN
+    const ports = floodCopies(t, net, ctx, o, c.b.dev, j + 1, nx, frame, ev.time + 1);
+    ev.decisions.push(`MAC 표에 ${o.dstMac} 없음 → VLAN ${c.b.vlan}의 다른 포트로 플러딩 (${ports.map((x) => shortIf(x.out)).join(', ')})`);
+    const plain = ports.filter((x) => x.tag == null), tagged = ports.filter((x) => x.tag != null);
+    if (plain.length) ev.decisions.push(`${plain.map((x) => shortIf(x.out)).join(', ')}로 태그 없이 보냄`);
+    for (const x of tagged) ev.decisions.push(`트렁크 ${shortIf(x.out)}로 802.1Q 태그(VLAN ${x.tag})를 붙여 보냄`);
     ev.out = frame(nx.tag);
-    ev.result = 'forward';
+    ev.result = 'flood';
   });
   if (!cs.length && o.endDev) ev = t.add(mkEv(ctx, ctx.proto, { time: ++t.time, at: { dev: o.endDev.id, if: o.endIf.name }, in: frame(null), info: o.info }));
   return ev;
 }
 
-// unknown unicast: the copies a switch sends out of its other ports in the VLAN
-function floodCopies(t, net, ctx, o, sw, idx, realOut, frame, time) {
+// unknown unicast: the copies a switch sends out of its other ports in the VLAN; returns every
+// port the frame leaves by ({out, tag}, the real next hop included) in port order
+function floodCopies(t, net, ctx, o, sw, idx, real, frame, time) {
   const [dev, iface] = o.floodFrom;
-  const seen = new Set([realOut]);
-  for (const e of floodFrom(net, dev, iface)) {
-    const c = crossings(e.path)[idx];
+  const seen = new Set([real.outPhys]);
+  const ports = [{ out: real.out, tag: real.tag }];
+  const mine = crossings(o.path);
+  for (const e of floodWalk(net, dev, iface)) {
+    const cs = crossings(e.path);
+    const c = cs[idx];
     if (!c || c.a.dev !== sw || seen.has(c.a.outPhys)) continue;
+    if (cs.slice(0, idx).some((x, k) => x.a.outPhys !== mine[k]?.a.outPhys)) continue; // reached this switch another way
     seen.add(c.a.outPhys);
+    ports.push({ out: c.a.out, tag: c.a.tag });
     t.add(mkEv(ctx, ctx.proto, { time, last: { dev: sw, if: c.a.outPhys }, at: { dev: c.b.dev, if: c.b.in }, link: linkId(net, sw, c.a.outPhys), in: frame(c.a.tag), info: o.info, result: 'drop',
       decisions: [c.b.vlan != null ? '플러딩된 복사본 (이 장비 이후는 생략)' : '목적지 MAC이 자기 MAC이 아님 → 버림'] }));
   }
+  return ports.sort((a, b) => portOrder(a.out, b.out));
+}
+
+// FastEthernet0/2 before FastEthernet0/10, FastEthernet before GigabitEthernet before Port-channel
+function portOrder(a, b) {
+  const rank = (n) => (/^Fa/i.test(n) ? 0 : /^Gi/i.test(n) ? 1 : /^Te/i.test(n) ? 2 : /^Po/i.test(n) ? 3 : 4);
+  const nums = (n) => (n.match(/\d+/g) || []).map(Number);
+  if (rank(a) !== rank(b)) return rank(a) - rank(b);
+  const x = nums(a), y = nums(b);
+  for (let k = 0; k < Math.max(x.length, y.length); k++) if ((x[k] ?? -1) !== (y[k] ?? -1)) return (x[k] ?? -1) - (y[k] ?? -1);
+  return 0;
 }
 
 // broadcast / multicast frame over the whole broadcast domain; returns Map(endpoint -> arrival event)
-function flood(t, net, ctx, { dom, frame, proto, info, learnedSrc, endpoint, what = '브로드캐스트' }) {
+function flood(t, net, ctx, { from, frame, proto, info, learnedSrc, endpoint, what = '브로드캐스트' }) {
   const mark = t.events.length, base = t.time;
   const seen = new Map(); // `${dev}|${outPhys}` -> event
   const meta = new Map(); // switch event -> {vlan, inPort, out: Map(port -> tag)}
   const ends = new Map();
+  const endEvs = new Set();
   let depth = 0;
-  for (const e of dom) {
+  const dom = floodFrom(net, from[0], from[1]);
+  // every branch of the broadcast, also those that end on a switch or a port without an L3 endpoint;
+  // an endpoint branch is replaced by its floodFrom entry (callers compare against those)
+  const branches = floodWalk(net, from[0], from[1]).map((b) => (b.iface ? dom.find((x) => x.dev === b.dev && x.iface === b.iface) || b : b));
+  for (const e of branches) {
     const cs = crossings(e.path);
     let prev = null;
     cs.forEach((c, j) => {
@@ -335,11 +367,16 @@ function flood(t, net, ctx, { dom, frame, proto, info, learnedSrc, endpoint, wha
       if (prev && meta.has(prev)) meta.get(prev).out.set(c.a.out, c.a.tag);
       prev = ev;
     });
-    if (prev && cs[cs.length - 1].b.dev === e.dev.id) {
+    if (prev && e.iface && cs[cs.length - 1].b.dev === e.dev.id) {
       const r = endpoint(e);
       prev.decisions.push(r.text);
       if (!meta.has(prev) || r.result !== 'drop') prev.result = r.result;
       ends.set(e, prev);
+      endEvs.add(prev);
+    } else if (prev && !e.iface && e.dead !== 'switch' && !prev.decisions.length) {
+      prev.decisions.push(e.dead === 'blk' ? `수신 포트가 VLAN ${e.vlan}에서 차단(BLK) 상태 → 버림` : e.dead === 'vlan' ? '수신 포트가 이 VLAN을 전달하지 않음 → 버림' : '이 프레임을 받는 L3 인터페이스가 없음 → 버림');
+      prev.result = 'drop';
+      endEvs.add(prev);
     }
   }
   for (const [ev, m] of meta) {
@@ -347,9 +384,12 @@ function flood(t, net, ctx, { dom, frame, proto, info, learnedSrc, endpoint, wha
     const pre = [];
     if (learnedSrc?.(k, m.inPort)) pre.push(learnedSrc.text(m.inPort, m.vlan));
     if (m.out.size) {
-      pre.push(`${what} → VLAN ${m.vlan}의 다른 포트로 플러딩 (${[...m.out.keys()].map(shortIf).join(', ')})`);
+      pre.push(`${what} → VLAN ${m.vlan}의 다른 포트로 플러딩 (${[...m.out.keys()].sort(portOrder).map(shortIf).join(', ')})`);
       ev.out = frame([...m.out.values()][0]);
       if (!ev.result) ev.result = 'flood';
+    } else if (!endEvs.has(ev)) {
+      pre.push(`VLAN ${m.vlan}에 내보낼 다른 포트가 없음 → 버림`);
+      ev.result = 'drop';
     }
     ev.decisions.unshift(...pre);
   }
@@ -360,9 +400,9 @@ function flood(t, net, ctx, { dom, frame, proto, info, learnedSrc, endpoint, wha
 
 // ARP request + reply (or IPv6 NS + NA) before the data frame
 function neighbourExchange(t, net, ctx, arp) {
-  const { dev, iface, nh, target, tmac, back, snap, v6 } = arp;
+  const { dev, iface, nh, target, tmac, back, snap, v6, proxy, nsSrc } = arp;
   const proto = v6 ? 'ND' : 'ARP';
-  const myIp = v6 ? v6LinkLocal(dev, iface) : addrOf(dev, iface)?.addr;
+  const myIp = v6 ? nsSrc ?? v6LinkLocal(dev, iface) : addrOf(dev, iface)?.addr;
   let reqUpper, repUpper, reqDst = BCAST, etype = 'ARP';
   if (v6) {
     const low = nh & 0xffffffn;
@@ -380,10 +420,10 @@ function neighbourExchange(t, net, ctx, arp) {
   }
   const learnedSrc = Object.assign((k, port) => snap.has(k) && snap.get(k).src !== port, { text: (port, v) => `출발지 MAC ${iface.mac} 학습 → ${shortIf(port)} (VLAN ${v})` });
   const ends = flood(t, net, ctx, {
-    dom: floodFrom(net, dev, iface), proto, learnedSrc, what: v6 ? '멀티캐스트' : '브로드캐스트', info: v6 ? `NS ${ip(nh, true)}의 MAC 주소?` : `ARP 요청 ${ip(nh)}의 MAC 주소?`,
+    from: [dev, iface], proto, learnedSrc, what: v6 ? '멀티캐스트' : '브로드캐스트', info: v6 ? `NS ${ip(nh, true)}의 MAC 주소?` : `ARP 요청 ${ip(nh)}의 MAC 주소?`,
     frame: (tag) => [eth(iface.mac, reqDst, tag, etype), ...reqUpper],
     endpoint: (e) => (e === target
-      ? { text: v6 ? `대상 주소가 자기 주소 → 이웃 광고(NA)로 응답` : `대상 IP가 자기 주소 → ARP 표에 ${ip(myIp)} 기록 후 ARP 응답`, result: 'forward' }
+      ? { text: v6 ? `대상 주소가 자기 주소 → 이웃 광고(NA)로 응답` : proxy ? `대상 IP ${ip(nh)}는 다른 네트워크이고 라우팅 표에 경로 있음 → proxy ARP: 자기 MAC으로 ARP 응답` : `대상 IP가 자기 주소 → ARP 표에 ${ip(myIp)} 기록 후 ARP 응답`, result: 'forward' }
       : { text: v6 ? '대상 주소가 자기 주소가 아님 → 버림' : `대상 IP가 자기 주소가 아님 (${ip(nh)}) → 버림`, result: 'drop' }),
   });
   if (!target || !back) return;
@@ -554,7 +594,7 @@ function dhcpEvents(t, net, d, iface, b, mark, t0) {
     t.add(mkEv(ctx, 'DHCP', { time: ++t.time, at: { dev: d.id, if: iface.name }, decisions: [name === 'DISCOVER' ? 'DHCP DISCOVER 브로드캐스트 (주소 요청)' : `DHCP REQUEST 브로드캐스트 (${extra})`], result: 'create', info: `DHCP ${name}`,
       out: [eth(iface.mac, BCAST, null, 'IPv4'), ...msg(name, '0.0.0.0', '255.255.255.255', 68, 67, extra)] }));
     lastEnds = flood(t, net, ctx, {
-      dom, proto: 'DHCP', info: `DHCP ${name}`,
+      from: [d, iface], proto: 'DHCP', info: `DHCP ${name}`,
       frame: (tag) => [eth(iface.mac, BCAST, tag, 'IPv4'), ...msg(name, '0.0.0.0', '255.255.255.255', 68, 67, extra)],
       endpoint: (e) => {
         if (e !== resp) return { text: 'DHCP 서버가 아님 → 버림', result: 'drop' };

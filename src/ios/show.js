@@ -89,7 +89,10 @@ export function showIfStatus(d) {
     const st = i.rt.err ? 'err-disabled' : i.shutdown ? 'disabled' : i.rt.proto === 'up' ? 'connected' : 'notconnect';
     const vlan = !i.switchport ? 'routed' : i.rt.op === 'trunk' || i.mode === 'trunk' ? 'trunk' : i.accessVlan;
     const speed = i.name.startsWith('Gig') && !(i.rt.proto === 'up' && /^Fa/i.test(i.rt.peer?.if || '')) ? 'a-1000' : 'a-100'; // [labs-b] negotiated speed
-    L.push(`${pad(shortIf(i.name), 10)}${pad(i.description.slice(0, 18), 19)}${pad(st, 13)}${pad(vlan, 11)}${pad('auto', 8)}${pad(speed, 7)}${i.name.startsWith('Gig') ? '10/100/1000BaseTX' : '10/100BaseTX'}`);
+    // a fixed "speed"/"duplex" shows as set; auto keeps the existing columns
+    const dup = i.duplex && i.duplex !== 'auto' ? i.duplex : 'auto';
+    const spd = i.speed && i.speed !== 'auto' ? i.speed : speed;
+    L.push(`${pad(shortIf(i.name), 10)}${pad(i.description.slice(0, 18), 19)}${pad(st, 13)}${pad(vlan, 11)}${pad(dup, 8)}${pad(spd, 7)}${i.name.startsWith('Gig') ? '10/100/1000BaseTX' : '10/100BaseTX'}`);
   }
   return L.join('\n');
 }
@@ -100,6 +103,7 @@ export function showVlan(d, brief) {
   const ids = [...d.cfg.vlans.keys()].sort((a, b) => a - b);
   for (const v of ids) {
     const e = d.cfg.vlans.get(v);
+    // an access port is listed under its access VLAN and under its voice VLAN, as IOS does
     const ports = d.physicalPorts().filter((i) => i.switchport && i.rt.op !== 'trunk' && i.mode !== 'trunk' && !i.rt.bundled && i.accessVlan === v).map((i) => shortIf(i.name));
     for (const po of [...d.cfg.interfaces.values()].filter((i) => i.kind === 'po' && i.switchport && i.rt.op !== 'trunk' && i.mode !== 'trunk' && i.accessVlan === v)) ports.push(shortIf(po.name));
     const st = e.reserved ? 'act/unsup' : e.suspended ? 'suspended' : 'active';
@@ -145,7 +149,9 @@ export function showSwitchport(d, only) {
       L.push(`Administrative Mode: ${adm}`, `Operational Mode: ${op}`);
       L.push(`Administrative Trunking Encapsulation: ${d.type === 'l3switch' ? (i.trunkEncap === 'dot1q' ? 'dot1q' : 'negotiate') : 'dot1q'}`);
       if (i.rt.op === 'trunk') L.push('Operational Trunking Encapsulation: dot1q');
-      L.push(`Negotiation of Trunking: ${i.nonegotiate ? 'Off' : 'On'}`);
+      else if (op === 'static access') L.push('Operational Trunking Encapsulation: native');
+      // DTP is not sent on a static access port (switchport mode access), as with nonegotiate
+      L.push(`Negotiation of Trunking: ${i.nonegotiate || i.mode === 'access' ? 'Off' : 'On'}`);
       L.push(`Access Mode VLAN: ${i.accessVlan} (${d.cfg.vlans.get(i.accessVlan)?.name ?? 'Inactive'})`);
       L.push(`Trunking Native Mode VLAN: ${i.nativeVlan} (${d.cfg.vlans.get(i.nativeVlan)?.name ?? 'Inactive'})`);
       L.push(`Voice VLAN: ${i.voiceVlan != null ? `${i.voiceVlan} (${d.cfg.vlans.get(i.voiceVlan)?.name ?? 'Inactive'})` : 'none'}`); // [voip] with VLAN name
@@ -547,8 +553,11 @@ export function showDhcpPool(d) {
   for (const [n, p] of Object.entries(d.cfg.dhcp.pools)) {
     const used = d.rt.dhcpBindings.filter((b) => b.pool === n).length;
     const total = p.prefix != null ? Math.max(0, 2 ** (32 - p.prefix) - 2) : 0;
-    L.push('', `Pool ${n} :`, ' Utilization mark (high/low)    : 100 / 0', ` Subnet size (first/next)       : 0 / 0`, ` Total addresses                : ${total}`, ` Leased addresses               : ${used}`, ' Excluded addresses             : ' + d.cfg.dhcp.excluded.length, ' Pending event                  : none');
-    if (p.network != null) L.push(` 1 subnet is currently in the pool :`, ` Current index        IP address range                    Leased/Excluded/Total`, ` ${pad(ip(p.network + 1), 21)}${pad(`${ip(p.network + 1)}        - ${ip((p.network + total) >>> 0)}`, 36)}${used} / ${d.cfg.dhcp.excluded.length} / ${total}`);
+    // excluded addresses = addresses of this pool's range covered by "ip dhcp excluded-address" (not the number of lines)
+    let excl = 0;
+    if (p.network != null) for (let a = p.network + 1; a <= p.network + total; a++) if (d.cfg.dhcp.excluded.some(([x, y]) => a >= x && a <= (y ?? x))) excl++;
+    L.push('', `Pool ${n} :`, ' Utilization mark (high/low)    : 100 / 0', ` Subnet size (first/next)       : 0 / 0`, ` Total addresses                : ${total}`, ` Leased addresses               : ${used}`, ` Excluded addresses             : ${excl}`, ' Pending event                  : none');
+    if (p.network != null) L.push(` 1 subnet is currently in the pool :`, ` Current index        IP address range                    Leased/Excluded/Total`, ` ${pad(ip(p.network + 1), 21)}${pad(`${ip(p.network + 1)}        - ${ip((p.network + total) >>> 0)}`, 36)}${used} / ${excl} / ${total}`);
   }
   return L.join('\n');
 }

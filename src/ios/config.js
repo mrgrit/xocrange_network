@@ -251,9 +251,10 @@ export function registerConfig(G) {
   G.add(C, 'vtp domain <n:WORD>', (s, a) => {
     const v = s.dev.cfg.vtp;
     if (v.domain === a.n) return `Domain name already set to ${a.n}.`;
+    const old = v.domain || 'NULL'; // the previous name, NULL when none was set
     v.domain = a.n;
     v.revision = 0;
-    return `Changing VTP domain name from ${v.domain === a.n ? 'NULL' : 'NULL'} to ${a.n}`;
+    return `Changing VTP domain name from ${old} to ${a.n}`;
   });
   G.add(C, 'vtp password <p:WORD>', (s, a, neg) => { s.dev.cfg.vtp.password = neg ? null : a.p; return neg ? undefined : `Setting device VLAN database password to ${a.p}`; });
   G.add(C, 'vtp version <v:1-3>', (s, a) => { s.dev.cfg.vtp.version = a.v; });
@@ -267,7 +268,19 @@ export function registerConfig(G) {
   G.add(C, 'spanning-tree vlan <v:VLIST> root (primary|secondary)', (s, a, neg) => {
     const list = parseVlist(a.v);
     if (!list) return { invalidAt: 2 };
-    for (const v of list) { if (neg) delete s.dev.cfg.stp.priority[v]; else s.dev.cfg.stp.priority[v] = a.has('primary') ? 24576 : 28672; }
+    if (!neg && a.has('primary') && s.net.dirty) s.net.update(); // read the current root of each VLAN
+    for (const v of list) {
+      if (neg) { delete s.dev.cfg.stp.priority[v]; continue; }
+      if (!a.has('primary')) { s.dev.cfg.stp.priority[v] = 28672; continue; }
+      // Cisco: 24576, or 4096 less than the current root's priority when the root is already at 24576 or lower
+      let p = 24576;
+      const st = s.dev.rt.stp?.[v];
+      if (st && !st.isRoot && st.root) {
+        const rootBase = st.root.prio - v;
+        if (rootBase < 24576 || (rootBase === 24576 && st.root.mac < st.bid.mac)) p = Math.max(0, rootBase - 4096);
+      }
+      s.dev.cfg.stp.priority[v] = p;
+    }
   });
   G.add(C, 'spanning-tree vlan <v:VLIST>', (s, a, neg) => {
     const list = parseVlist(a.v);
@@ -436,7 +449,12 @@ export function registerConfig(G) {
   G.add(I, 'spanning-tree cost <c:1-200000000>', (s, a, neg) => { for (const i of ifs(s)) i.stp.cost = neg ? null : a.c; });
   G.add(I, 'spanning-tree port-priority <p:0-240>', (s, a, neg) => { for (const i of ifs(s)) i.stp.priority = neg ? 128 : a.p; });
   G.add(I, 'spanning-tree vlan <v:VLIST> cost <c:1-200000000>', (s, a, neg) => { const l = parseVlist(a.v) || []; for (const i of ifs(s)) for (const v of l) { if (neg) delete i.stp.vlanCost[v]; else i.stp.vlanCost[v] = a.c; } });
-  G.add(I, 'spanning-tree vlan <v:VLIST> port-priority <p:0-240>', (s, a, neg) => { for (const i of ifs(s)) i.stp.priority = neg ? 128 : a.p; });
+  // per-VLAN port priority (PVST+): only the listed VLANs change; the others keep "spanning-tree port-priority"
+  G.add(I, 'spanning-tree vlan <v:VLIST> port-priority <p:0-240>', (s, a, neg) => {
+    const l = parseVlist(a.v);
+    if (!l) return { invalidAt: 2 };
+    for (const i of ifs(s)) { i.stp.vlanPrio ||= {}; for (const v of l) { if (neg) delete i.stp.vlanPrio[v]; else i.stp.vlanPrio[v] = a.p; } }
+  });
   G.add(I, 'channel-group <g:1-64> mode (on|active|passive|desirable|auto)', (s, a, neg) => {
     const out = [];
     for (const i of ifs(s)) {

@@ -105,7 +105,42 @@ const CH_OK = {
   auto: ['desirable'],
 };
 
+// A member whose settings differ from its Port-channel (switchport, mode, access VLAN, native VLAN,
+// allowed VLANs) or from the other members (speed, duplex) is not bundled: Cisco suspends it (s).
+function sameSet(a, b) {
+  if (!a || !b) return !a && !b;
+  return a.size === b.size && [...a].every((v) => b.has(v));
+}
+export function channelMismatch(po, m, ref) {
+  if (po && m.switchport !== po.switchport) return 'switchport';
+  // a member left at every switchport default (older saved labs list only "channel-group" on members)
+  // is taken to follow its Port-channel and is not compared
+  const dflt = m.mode === 'dynamic auto' && m.accessVlan === 1 && m.nativeVlan === 1 && !m.allowed && !m.nonegotiate;
+  if (po && m.switchport && !dflt) {
+    const trunk = (x) => x.mode === 'trunk';
+    if (trunk(m) !== trunk(po) || m.mode !== po.mode) return 'mode';
+    if (!trunk(m) && m.accessVlan !== po.accessVlan) return 'access vlan';
+    if (trunk(m) && m.nativeVlan !== po.nativeVlan) return 'native vlan';
+    if (trunk(m) && !sameSet(m.allowed, po.allowed)) return 'allowed vlan';
+  }
+  if (ref && ref !== m && ((m.speed || 'auto') !== (ref.speed || 'auto') || (m.duplex || 'auto') !== (ref.duplex || 'auto'))) return 'speed/duplex';
+  return null;
+}
+
+function markIncompatible(net) {
+  for (const d of net.devices.values()) {
+    const groups = new Map();
+    for (const i of d.cfg.interfaces.values()) if (i.channel) { if (!groups.has(i.channel.group)) groups.set(i.channel.group, []); groups.get(i.channel.group).push(i); }
+    for (const [g, members] of groups) {
+      const po = d.iface(`Port-channel${g}`);
+      const ref = members.find((m) => m.rt.proto === 'up' && !channelMismatch(po, m, null)) || null; // speed/duplex reference
+      for (const m of members) m.rt.incompat = m.rt.proto === 'up' ? channelMismatch(po, m, ref) : null;
+    }
+  }
+}
+
 export function computeEtherChannel(net) {
+  markIncompatible(net);
   for (const d of net.devices.values()) {
     const groups = new Map();
     for (const i of d.cfg.interfaces.values()) {
@@ -125,7 +160,9 @@ export function computeEtherChannel(net) {
         const p = m.rt.peer;
         const pd = net.devices.get(p.dev);
         const pi = pd.iface(p.if);
-        const ok = pi.channel && CH_OK[m.channel.mode]?.includes(pi.channel.mode);
+        if (m.rt.incompat) { m.rt.chFlag = 's'; m.rt.proto = 'down'; m.rt.suspended = true; continue; }
+        // LACP/PAgP: a partner port that its own switch suspended is not aggregatable -> stand-alone (I)
+        const ok = pi.channel && CH_OK[m.channel.mode]?.includes(pi.channel.mode) && !(pi.rt.incompat && m.channel.mode !== 'on');
         if (!ok) {
           if (m.channel.mode === 'on') { m.rt.chFlag = 's'; m.rt.proto = 'down'; m.rt.suspended = true; }
           else m.rt.chFlag = 'I';
@@ -283,6 +320,11 @@ function portCost(p, v) {
   return base(p.cfg);
 }
 
+// port priority for one VLAN: "spanning-tree vlan N port-priority" overrides "spanning-tree port-priority"
+function portPrio(c, v) {
+  return c.stp.vlanPrio?.[v] ?? c.stp.priority ?? 128;
+}
+
 export function bridgePriority(d, v) {
   return (d.cfg.stp.priority[v] ?? 32768) + v;
 }
@@ -363,7 +405,7 @@ export function computeStp(net) {
         else if (rg || d !== root) {
           for (const e of edges.get(d)) {
             if (!e.peer || !dist.has(e.peer)) continue;
-            const key = [dist.get(e.peer) + portCost(e.p, v), bid(e.peer), (e.pp.cfg.stp.priority ?? 128) * 1000 + e.pp.num, (e.p.cfg.stp.priority ?? 128) * 1000 + e.p.num];
+            const key = [dist.get(e.peer) + portCost(e.p, v), bid(e.peer), portPrio(e.pp.cfg, v) * 1000 + e.pp.num, portPrio(e.p.cfg, v) * 1000 + e.p.num];
             if (!rpKey || tupleCmp(key, rpKey) < 0) { rp = e; rpKey = key; }
           }
         }
@@ -373,12 +415,12 @@ export function computeStp(net) {
           if (rp && e === rp) role = 'Root';
           else if (!e.peer) role = 'Desg';
           else {
-            const mine = [dist.get(d), bid(d), (e.p.cfg.stp.priority ?? 128) * 1000 + e.p.num];
-            const theirs = [dist.get(e.peer), bid(e.peer), (e.pp.cfg.stp.priority ?? 128) * 1000 + e.pp.num];
+            const mine = [dist.get(d), bid(d), portPrio(e.p.cfg, v) * 1000 + e.p.num];
+            const theirs = [dist.get(e.peer), bid(e.peer), portPrio(e.pp.cfg, v) * 1000 + e.pp.num];
             role = tupleCmp(mine, theirs) < 0 ? 'Desg' : 'Altn';
           }
           const rootInc = !e.peer && e.rootInc; // [threat] root guard
-          const st = { role, state: role === 'Altn' || rootInc ? 'BLK' : 'FWD', cost: portCost(e.p, v), prio: e.p.cfg.stp.priority ?? 128, num: e.p.num, edge: isPortfast(d, e.p) && !threatOf(e.p.peer.dev)?.stp, ...(rootInc ? { rootInc: true } : {}) };
+          const st = { role, state: role === 'Altn' || rootInc ? 'BLK' : 'FWD', cost: portCost(e.p, v), prio: portPrio(e.p.cfg, v), num: e.p.num, edge: isPortfast(d, e.p) && !threatOf(e.p.peer.dev)?.stp, ...(rootInc ? { rootInc: true } : {}) };
           e.p.cfg.rt.stp[v] = st;
           for (const m of e.p.members) m.rt.stp[v] = st;
         }
@@ -520,8 +562,11 @@ export function wireOut(net, d, portName, tag, out, ctx, path) { // [wifi] expor
       let v;
       if (lp.op === 'access') v = tag == null ? logical.accessVlan : tag === logical.voiceVlan ? tag : null; // [voip] tagged voice VLAN
       else v = tag == null ? lp.native : allowedHas(logical, tag) ? tag : null;
-      if (v == null || !vlanExists(pd, v)) return;
-      if (logical.rt.stp[v]?.state === 'BLK') return;
+      if (v == null || !vlanExists(pd, v) || logical.rt.stp[v]?.state === 'BLK') {
+        // [sim] the frame crosses the cable and the receiving port drops it
+        if (ctx.all) out.push({ dev: pd, iface: null, dead: v == null || !vlanExists(pd, v) ? 'vlan' : 'blk', vlan: v, path: [...path, hop, { dev: pd.id, in: logical.name, inPhys: pi.name }] });
+        return;
+      }
       inside(net, pd, v, logical.name, out, ctx, [...path, hop, { dev: pd.id, in: logical.name, inPhys: pi.name, vlan: v }]);
       return;
     }
@@ -533,6 +578,7 @@ export function wireOut(net, d, portName, tag, out, ctx, path) { // [wifi] expor
     else ep = findSub(pd, pi.name, null);
   } else ep = findSub(pd, pi.name, tag);
   if (ep && endpointUp(ep)) out.push({ dev: pd, iface: ep, path: [...path, hop, { dev: pd.id, in: ep.name, inPhys: pi.name }] });
+  else if (ctx.all) out.push({ dev: pd, iface: null, dead: 'l3', path: [...path, hop, { dev: pd.id, in: pi.name, inPhys: pi.name }] }); // [sim] arrives, nobody takes it
 }
 
 function hasNativeSub(d, phys) {
@@ -551,6 +597,7 @@ function inside(net, d, v, ingress, out, ctx, path) {
   const key = `${d.id}|${v}`;
   if (ctx.seen.has(key)) return;
   ctx.seen.add(key);
+  if (ctx.all && ingress != null) out.push({ dev: d, iface: null, dead: 'switch', vlan: v, path }); // [sim] the frame reached this switch
   for (const p of d.rt.l2) {
     if (p.name === ingress) continue;
     if (protectedBlock(d, ingress, p)) continue; // [l2sec] switchport protected
@@ -561,6 +608,22 @@ function inside(net, d, v, ingress, out, ctx, path) {
   }
   const svi = d.iface(`Vlan${v}`);
   if (svi && endpointUp(svi) && ctx.start !== svi) out.push({ dev: d, iface: svi, path: [...path, { dev: d.id, in: svi.name, vlan: v }] });
+}
+
+// [sim] Every cable a broadcast from endpoint (d, i) crosses: the L3 endpoints of floodFrom plus
+// branches that end without one ({iface: null, dead: 'switch' | 'vlan' | 'blk' | 'l3'}), so simulation
+// mode can show frames that reach a switch with no other port in the VLAN. Not cached; tracing only.
+export function floodWalk(net, d, i) {
+  const out = [];
+  const ctx = { seen: new Set(), start: i, all: true };
+  if (endpointUp(i)) {
+    if (d.type === 'phone' || d.wl) return floodFrom(net, d, i); // [voip] [wifi] not walked here
+    if (i.kind === 'svi') inside(net, d, Number(i.name.slice(4)), null, out, ctx, [{ dev: d.id, out: i.name }]);
+    else if (i.sub) {
+      if (i.dot1q) wireOut(net, d, i.name.split('.')[0], i.dot1q.native ? null : i.dot1q.vlan, out, ctx, []);
+    } else if (i.kind === 'eth' || i.kind === 'serial' || i.kind === 'po') wireOut(net, d, i.name, null, out, ctx, []);
+  }
+  return out.filter((e) => !(e.dev === d && e.iface === i));
 }
 
 // All L3 endpoints in the same broadcast domain as endpoint (d, i).

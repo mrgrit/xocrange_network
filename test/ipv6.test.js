@@ -112,7 +112,8 @@ test('OSPFv3 needs a router-id', () => {
 test('dual-stack end-to-end ping, traceroute and PC prompt', () => {
   const net = build();
   const pc1 = net.devices.get('PC1');
-  assert.match(marks(ping6(net, pc1, v6('2001:db8:3::30'))), /^\.+!+$/);
+  // RFC 4861 7.2.2: routers queue the packet while neighbor discovery runs, so even the first ping succeeds
+  assert.equal(marks(ping6(net, pc1, v6('2001:db8:3::30'))), '!!!!');
   assert.equal(marks(ping6(net, pc1, v6('2001:db8:3::30'))), '!!!!');
   const tr = traceroute6(net, pc1, v6('2001:db8:3::30'));
   assert.deepEqual(tr.map((h) => fmtIPv6(h.from)), ['2001:DB8:1::1', '2001:DB8:12::2', fmtIPv6(eui64(v6('2001:db8:3::'), net.devices.get('R3').iface('GigabitEthernet0/0').mac)), '2001:DB8:3::30']);

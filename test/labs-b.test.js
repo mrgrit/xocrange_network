@@ -48,7 +48,8 @@ const MUTATIONS = [
   ['na-10a-basics-assessment', 'S2 without default gateway', (s) => drop(s, 'S2', 'ip default-gateway 10.20.200.65'), ['p-s2-pca', 's2-gw']],
   ['na-10a-basics-assessment', 'R1 vty still allows telnet', (s) => drop(s, 'R1', 'transport input ssh'), ['telnet-r1']],
   ['na-10a-basics-assessment', 'S1 not saved', (s) => drop(s, 'S1', 'do write memory'), ['s1-saved']],
-  ['na-10a-basics-assessment', 'PC-B wrong mask', (s) => { s.hosts['PC-B'].ip = '10.20.200.126/24'; return s; }, ['p-ab-v4', 'p-s1-pcb', 'pcb-v4']],
+  // IOS proxy ARP (on by default) answers PC-B's ARP for the other subnets, so its pings still work; only the address check fails
+  ['na-10a-basics-assessment', 'PC-B wrong mask', (s) => { s.hosts['PC-B'].ip = '10.20.200.126/24'; return s; }, ['pcb-v4']],
   ['na-10b-switching-assessment', 'S1 not root', (s) => drop(s, 'S1', 'spanning-tree vlan 10,20,99 root primary'), ['root10', 'root20', 'root99', 's3-altn']],
   ['na-10b-switching-assessment', 'no DHCP domain name', (s) => drop(s, 'R1', 'domain-name hq.nurimarket.example'), ['dhcp-domain']],
   ['na-10b-switching-assessment', 'S3 trunks negotiate', (s) => drop(s, 'S3', 'switchport nonegotiate'), ['nonego-s3']],

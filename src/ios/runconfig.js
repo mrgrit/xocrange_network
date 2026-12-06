@@ -139,6 +139,7 @@ export function renderInterface(d, i) {
   if (st.cost != null) L.push(` spanning-tree cost ${st.cost}`);
   if (st.priority !== 128) L.push(` spanning-tree port-priority ${st.priority}`);
   for (const [v, c] of Object.entries(st.vlanCost || {})) L.push(` spanning-tree vlan ${v} cost ${c}`);
+  for (const [v, p] of Object.entries(st.vlanPrio || {})) L.push(` spanning-tree vlan ${v} port-priority ${p}`);
   if (i.speed !== 'auto') L.push(` speed ${i.speed}`);
   if (i.duplex !== 'auto') L.push(` duplex ${i.duplex}`);
   if (i.cdp === false) L.push(' no cdp enable');

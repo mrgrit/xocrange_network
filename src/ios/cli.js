@@ -157,6 +157,11 @@ sh('(mac address-table|mac-address-table) [(dynamic|static)] [<x:LINE>]', (s) =>
 sh('spanning-tree [vlan <v:1-4094>]', (s, a) => S.showSpanningTree(s.dev, a.v));
 sh('etherchannel [summary]', (s) => S.showEtherchannel(s.dev));
 sh('ip route [(connected|static|ospf|eigrp|rip|bgp|<addr:A.B.C.D>)]', (s, a) => {
+  // a switch with IP routing off has no routing table: IOS shows the default gateway (ip default-gateway) instead
+  if ((s.dev.type === 'switch' || s.dev.type === 'l3switch') && !s.dev.cfg.ipRouting) {
+    const gw = s.dev.cfg.defaultGateway;
+    return `Default gateway is ${gw != null ? fmtIPv4(gw) : 'not set'}\n\nHost               Gateway           Last Use    Total Uses  Interface\nICMP redirect cache is empty`;
+  }
   if (a.addr != null) return S.showIpRoute(s.dev, { addr: a.addr });
   const map = { connected: ['C', 'L'], static: ['S', 'S*'], ospf: ['O', 'O IA', 'O E1', 'O E2', 'O*E2', 'O*IA', 'O*E1'], eigrp: ['D', 'D EX', 'D*', 'D*EX'], rip: ['R', 'R*'], bgp: ['B'] };
   const k = Object.keys(map).find((x) => a.has(x));
@@ -303,7 +308,11 @@ export class CliSession {
     if (this.remote) return this.remote.prompt();
     const op = opsPrompt(this); if (op != null) return op; // [ops] rommon / switch: prompt
     if (this.pending) return this.pending.prompt;
-    return `${this.dev.cfg.hostname}${PROMPT[this.mode] || '#'}`;
+    let p = PROMPT[this.mode] || '#';
+    // IOS: "interface range" -> (config-if-range)#, a subinterface (Gi0/1.20) -> (config-subif)#
+    if (this.mode === 'if' && this.ctx.range) p = '(config-if-range)#';
+    else if (this.mode === 'if' && this.ctx.ifaces?.length === 1 && /^[A-Za-z-]+[\d/]+\.\d+$/.test(this.ctx.ifaces[0])) p = '(config-subif)#';
+    return `${this.dev.cfg.hostname}${p}`;
   }
 
   isSecret() {
@@ -596,8 +605,9 @@ export class CliSession {
   }
 }
 
+// IOS output filters are case-sensitive regular expressions ("| include Root" does not match "root")
 function safeRe(s) {
-  try { return new RegExp(s, 'i'); } catch { return new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'); }
+  try { return new RegExp(s); } catch { return new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
 }
 
 function applyPipe(out, pipe) {

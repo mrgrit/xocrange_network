@@ -200,7 +200,7 @@ function checkLab(id, alt, broken) {
     { name: 'LAN-E router not on the first usable address', steps: edit(alt.map((s) => (s.host === 'PC-E' ? { host: 'PC-E', o: { ip: '10.20.200.230/28', gw: '10.20.200.226' } } : s)), 'R-WEST', '10.20.200.225 255.255.255.240', '10.20.200.226 255.255.255.240'), fails: ['sub-e'] },
     { name: 'LAN-D placed outside the block', steps: edit(edit(alt.map((s) => (s.host === 'PC-D' ? { host: 'PC-D', o: { ip: '10.20.202.20/27', gw: '10.20.202.1' } } : s)), 'R-EAST', 'ip address 10.20.200.193 255.255.255.224', 'ip address 10.20.202.1 255.255.255.224'), 'R-EAST', 'network 10.20.200.192 0.0.0.31 area 0', 'network 10.20.202.0 0.0.0.31 area 0'), fails: ['sub-d'] },
     { name: 'LAN-E overlapping LAN-D', steps: edit(edit(alt.map((s) => (s.host === 'PC-E' ? { host: 'PC-E', o: { ip: '10.20.200.210/28', gw: '10.20.200.209' } } : s)), 'R-WEST', '10.20.200.225 255.255.255.240', '10.20.200.209 255.255.255.240'), 'R-WEST', 'network 10.20.200.224 0.0.0.15', 'network 10.20.200.208 0.0.0.15'), fails: ['overlap', 'ping-d-e'] },
-    { name: 'PC-B with the wrong mask', steps: alt.map((s) => (s.host === 'PC-B' ? { host: 'PC-B', o: { ip: '10.20.200.50/24', gw: '10.20.200.1' } } : s)), fails: ['pc-b', 'ping-c-b'] },
+    { name: 'PC-B with the wrong mask', steps: alt.map((s) => (s.host === 'PC-B' ? { host: 'PC-B', o: { ip: '10.20.200.50/24', gw: '10.20.200.1' } } : s)), fails: ['pc-b'] }, // IOS proxy ARP answers for PC-C, so the ping works; only the address check fails
     { name: 'R-WEST without OSPF', steps: drop(alt, 'R-WEST', '\n      router ospf 1\n      network 10.20.200.224 0.0.0.15 area 0\n      network 10.20.200.252 0.0.0.3 area 0'), fails: ['ospf', 'ping-a-e', 'ping-d-e'] },
   ]);
 }

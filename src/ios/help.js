@@ -103,4 +103,17 @@ export const HELP = {
   vlan: 'VLAN commands',
   vtp: 'Configure global VTP state',
   write: 'Write running configuration to memory, network, or terminal',
+  // keyword descriptions that depend on the command they follow ("<keywords before> <keyword>")
+  'channel-group mode': 'Etherchannel Mode of the interface',
+  'channel-group mode active': 'Enable LACP unconditionally',
+  'channel-group mode auto': 'Enable PAgP only if a PAgP device is detected',
+  'channel-group mode desirable': 'Enable PAgP unconditionally',
+  'channel-group mode on': 'Enable Etherchannel only',
+  'channel-group mode passive': 'Enable LACP only if a LACP device is detected',
+  'option ascii': 'Data is an NVT ASCII string',
+  'option hex': 'Data is in hexadecimal',
+  'option ip': 'Data is one or more IP addresses',
+  'switchport mode access': 'Set trunking mode to ACCESS unconditionally',
+  'switchport mode dynamic': 'Set trunking mode to dynamically negotiate access or trunk mode',
+  'switchport mode trunk': 'Set trunking mode to TRUNK unconditionally',
 };

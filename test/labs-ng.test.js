@@ -83,7 +83,7 @@ checkDrill('ng-d03-native-vlan', {
   fails: ['p-mgmt', 'native-b'],
   alt: [['SW-B', 'interface range g0/2\n switchport mode trunk\n switchport trunk native vlan 99']],
   wrong: [
-    { name: 'native VLAN 30 on SW-B', steps: [['SW-B', 'interface g0/2\n switchport trunk native vlan 30']], fails: ['p-mgmt', 'p-same', 'native-b'] },
+    { name: 'native VLAN 30 on SW-B', steps: [['SW-B', 'interface g0/2\n switchport trunk native vlan 30']], fails: ['p-mgmt', 'native-b'] }, // frames leaking into VLAN 30 reach the router, which proxy-ARPs and routes them (IOS default)
     { name: 'SW-A side changed to native 1 to match', steps: [['SW-A', 'interface g0/2\n no switchport trunk native vlan 99']], fails: ['native-a2', 'native-b'] },
   ],
 });
@@ -113,7 +113,7 @@ checkDrill('ng-d06-default-gateway', {
   fails: ['p-inter', 'p-out', 'gw-sales'],
   alt: [{ host: 'PC-SALES', o: { ip: '10.20.10.20/24', gw: '10.20.10.1', dns: '10.20.100.53' } }],
   wrong: [
-    { name: 'gateway of another VLAN (10.20.20.1)', steps: [{ host: 'PC-SALES', o: { ip: '10.20.10.20/24', gw: '10.20.20.1' } }], fails: ['p-inter', 'p-out', 'gw-sales'] },
+    { name: 'gateway of another VLAN (10.20.20.1)', steps: [{ host: 'PC-SALES', o: { ip: '10.20.10.20/24', gw: '10.20.20.1' } }], fails: ['gw-sales'] }, // the router proxy-ARPs for 10.20.20.1 (IOS default): traffic flows, the gateway check fails
     { name: 'CORE1 Vlan10 moved to .254 to match the PC', steps: [['CORE1', 'interface vlan 10\n ip address 10.20.10.254 255.255.255.0']], fails: ['gw-sales'] },
   ],
 });

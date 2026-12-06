@@ -115,7 +115,9 @@ test('switch floods a broadcast and an unknown unicast, forwards a known one', (
   runCommands(net, 'SW1', ['clear mac address-table dynamic']);
   sendPdu(net, 'PC1', 'PC2');
   const sw = t.events.find((e) => e.at.dev === 'SW1' && e.proto === 'ICMP');
-  assert.ok(has(sw, /MAC 표에 .* 없음 → VLAN 1에 플러딩/));
+  // an unknown unicast is flooded: the event says so and names every port the copies leave by
+  assert.ok(has(sw, /MAC 표에 .* 없음 → VLAN 1의 다른 포트로 플러딩 \(Fa0\/2, Gi0\/1\)/), sw.decisions.join(' / '));
+  assert.equal(sw.result, 'flood');
   const copy = t.events.find((e) => e.proto === 'ICMP' && where(e) === 'SW1>R1');
   assert.ok(copy && copy.result === 'drop' && has(copy, /자기 MAC이 아님/));
   t.clear();
