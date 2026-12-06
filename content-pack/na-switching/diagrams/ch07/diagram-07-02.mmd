@@ -1,0 +1,11 @@
+flowchart TB
+  subgraph B1["묶기 전: STP가 보는 포트 2개"]
+    direction TB
+    H1["HUB"] -- "Fa0/21 Root FWD" --- L1["LIB-SW"]
+    H1 -. "Fa0/22 Altn BLK" .- L1
+  end
+  subgraph B2["묶은 뒤: STP가 보는 포트 1개"]
+    direction TB
+    H2["HUB"] == "Po1 = Fa0/21 + Fa0/22" === L2["LIB-SW"]
+  end
+  B1 ~~~ B2

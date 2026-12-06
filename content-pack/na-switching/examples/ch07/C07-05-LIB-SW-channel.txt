@@ -1,0 +1,8 @@
+! 실행 위치: na-07a LIB-SW 콘솔, 특권 EXEC(LIB-SW#). 원고 7.3 실습 7-1(C7-05·C7-12)
+configure terminal
+interface range FastEthernet0/21 - 22
+ channel-group 1 mode passive
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end

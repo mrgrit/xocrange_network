@@ -1,0 +1,4 @@
+flowchart TB
+  PO["interface Port-channel1<br/>switchport mode trunk · allowed vlan 10,20"]
+  PO --- M1["FastEthernet0/21<br/>channel-group 1 mode active"]
+  PO --- M2["FastEthernet0/22<br/>channel-group 1 mode active"]

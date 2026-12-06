@@ -1,0 +1,11 @@
+[
+ {"id": "07-01", "lab": "na-07a-etherchannel", "device": "LIB-SW", "hidden": ["enable"], "lines": ["show spanning-tree vlan 1"], "size": [860, 460]},
+ {"id": "07-02", "lab": "na-07a-etherchannel", "device": "HUB", "hidden": ["enable"], "lines": ["configure terminal", "interface range FastEthernet0/21 - 22", "channel-group 1 mode active", "end"], "size": [860, 300]},
+ {"id": "07-04", "lab": "na-07a-etherchannel", "solution": true, "device": "HUB", "hidden": ["enable"], "lines": ["show etherchannel summary"], "size": [860, 460]},
+ {"id": "07-03", "lab": "na-07a-etherchannel", "solution": true, "device": "HUB", "hidden": ["enable"], "lines": ["show interfaces trunk"], "size": [860, 400]},
+ {"id": "07-05", "lab": "na-07b-channel-mismatch", "device": "HQ-D1", "hidden": ["enable"], "lines": ["show etherchannel summary"], "size": [860, 460]},
+ {"id": "07-06", "lab": "na-07b-channel-mismatch", "device": "HQ-D2", "hidden": ["enable"], "lines": ["show etherchannel summary"], "size": [860, 460]},
+ {"id": "07-07", "lab": "na-07b-channel-mismatch", "device": "HQ-D2", "apply": {"config": {"HQ-D1": "interface range FastEthernet0/23 - 24\nchannel-group 1 mode active"}}, "hidden": ["enable"], "lines": ["show spanning-tree vlan 10"], "size": [860, 520]},
+ {"id": "07-08", "lab": "na-07b-channel-mismatch", "solution": true, "sim": true, "device": "PC10-2", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.99.3"], "simWait": 1500, "closeWindow": true, "simSelect": 4, "target": "sim", "pre": [{"device": "PC10-2", "lines": ["ping -n 1 10.20.99.3"]}]},
+ {"id": "07-09", "lab": "na-07b-channel-mismatch", "solution": true, "click": "채점", "target": "modal"}
+]

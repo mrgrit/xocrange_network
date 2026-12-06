@@ -1,0 +1,5 @@
+! 실행 위치: na-07b HQ-D2 콘솔, 특권 EXEC(HQ-D2#). 원고 7.5 실습 7-3(C7-29)
+configure terminal
+interface port-channel 1
+ spanning-tree cost 4
+end

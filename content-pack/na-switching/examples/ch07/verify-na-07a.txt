@@ -1,0 +1,91 @@
+# na-07a-etherchannel  (7장 7.1 직접 확인, 실습 7-1, 7.4 정상 출력. run_lab.mjs 형식)
+# C7-01
+@HUB
+enable
+show cdp neighbors
+# C7-02
+@LIB-SW
+enable
+show spanning-tree vlan 1
+# C7-03
+@HUB
+enable
+configure terminal
+interface range FastEthernet0/21 - 22
+channel-group 1 mode active
+end
+# C7-04
+show etherchannel summary
+# C7-05
+@LIB-SW
+enable
+configure terminal
+interface range FastEthernet0/21 - 22
+channel-group 1 mode passive
+end
+show etherchannel summary
+# C7-06
+show spanning-tree vlan 1
+# C7-07
+@HUB
+enable
+configure terminal
+interface range FastEthernet0/23 - 24
+channel-group 2 mode desirable
+end
+show etherchannel summary
+# C7-08
+@GYM-SW
+enable
+configure terminal
+interface range FastEthernet0/23 - 24
+channel-group 2 mode auto
+end
+show etherchannel summary
+# C7-09
+@HUB
+enable
+show interfaces port-channel 1 switchport
+# C7-10
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+interface port-channel 2
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+end
+show interfaces trunk
+# C7-11
+show running-config interface port-channel 1
+show running-config interface FastEthernet0/21
+# C7-12
+@LIB-SW
+enable
+configure terminal
+interface port-channel 1
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+end
+show interfaces trunk
+# C7-13
+@GYM-SW
+enable
+configure terminal
+interface port-channel 2
+switchport mode trunk
+switchport trunk allowed vlan 10,20
+end
+show spanning-tree vlan 10
+# C7-14
+@LIB-T
+ping 10.20.10.12
+ping 10.20.20.12
+# C7-15
+@LIB-S
+ping 10.20.20.12
+# C7-16
+@HUB
+enable
+show etherchannel summary
+@grade

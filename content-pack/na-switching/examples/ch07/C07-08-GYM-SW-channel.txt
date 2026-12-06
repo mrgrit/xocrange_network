@@ -1,0 +1,8 @@
+! 실행 위치: na-07a GYM-SW 콘솔, 특권 EXEC(GYM-SW#). 원고 7.3 실습 7-1(C7-08·C7-13)
+configure terminal
+interface range FastEthernet0/23 - 24
+ channel-group 2 mode auto
+interface port-channel 2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end

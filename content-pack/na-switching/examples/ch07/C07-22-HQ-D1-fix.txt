@@ -1,0 +1,7 @@
+! 실행 위치: na-07b HQ-D1 콘솔, 특권 EXEC(HQ-D1#). 원고 7.4 실습 7-2(C7-22), 7.5 실습 7-3(C7-30)
+configure terminal
+interface range FastEthernet0/23 - 24
+ channel-group 1 mode active
+interface port-channel 1
+ spanning-tree cost 4
+end

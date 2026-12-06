@@ -1,0 +1,13 @@
+! 실행 위치: na-07a HUB 콘솔, 특권 EXEC(HUB#). 원고 7.3 실습 7-1(C7-03·C7-07·C7-10)
+configure terminal
+interface range FastEthernet0/21 - 22
+ channel-group 1 mode active
+interface range FastEthernet0/23 - 24
+ channel-group 2 mode desirable
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+interface port-channel 2
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+end
