@@ -28,6 +28,8 @@ export function setHost(net, id, o) {
     const [a, len] = o.ip.split('/');
     Object.assign(h, { ipMode: 'static', ip: v4(a), prefix: Number(len || 24), gateway: v4(o.gw), dns: v4(o.dns), lease: null });
   }
+  if (o.phone) h.services.phone = { ...(h.services.phone || {}), ...o.phone }; // [voip] { adapter, tftp }
+  if (o.cipc) h.services.cipc = { enabled: true, ...(typeof o.cipc === 'object' ? o.cipc : {}) }; // [voip] PC soft phone
   if (o.ipv6 === 'auto') h.ipv6Mode = 'auto';
   else if (o.ipv6) {
     const [a, len] = o.ipv6.split('/');

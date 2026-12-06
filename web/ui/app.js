@@ -7,7 +7,7 @@ import { createCanvas } from './canvas.js';
 import { createWindows } from './windows.js';
 import { renderNotes } from './notes.js';
 
-const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server'];
+const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', 'phone']; // [voip] phone
 
 /**
  * @param {HTMLElement} root container (should have a height)

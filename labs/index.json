@@ -358,6 +358,25 @@
   "points": 37
  },
  {
+  "id": "ccna-24-voip-cucme",
+  "title": "CCNA 24 — 음성 VLAN과 CUCME 전화기 등록",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "switchport voice vlan",
+   "mls qos trust device cisco-phone",
+   "DHCP 옵션 150",
+   "telephony-service",
+   "ephone-dn",
+   "auto assign",
+   "IP 전화기"
+  ],
+  "file": "ccna-24-voip-cucme.json",
+  "checks": 18,
+  "points": 26
+ },
+ {
   "id": "ccnp-01-ospf-multiarea",
   "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
   "track": "CCNP",
@@ -597,6 +616,25 @@
   "file": "ccnp-13-ipv6-ospfv3.json",
   "checks": 14,
   "points": 23
+ },
+ {
+  "id": "ccnp-16-voip-two-sites",
+  "title": "CCNP 16 — 두 사이트 CUCME 와 VoIP dial-peer",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 55,
+  "topics": [
+   "telephony-service",
+   "DHCP 옵션 150",
+   "dial-peer voice voip",
+   "destination-pattern",
+   "session target",
+   "codec",
+   "OSPF"
+  ],
+  "file": "ccnp-16-voip-two-sites.json",
+  "checks": 15,
+  "points": 21
  },
  {
   "id": "skills-2026-campus",

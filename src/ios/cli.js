@@ -7,6 +7,7 @@ import { normalizeIfName } from '../model.js';
 import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
 import { registerIpv6 } from './config6.js';
 import { registerMgmt, aaaStart, aaaCheck, applyLinePriv, trackVty } from './config-mgmt.js';
+import { registerVoice } from './config-voice.js'; // [voip] CUCME, dial-peer, PoE / QoS trust
 import * as S from './show.js';
 import { runningConfig } from './runconfig.js';
 import { pwMatch, checkSecret } from './secrets.js';
@@ -33,6 +34,7 @@ Object.assign(PROMPT, ROUTING_PROMPTS);
 // a getter so modes registered later (other modules) are included
 const CONFIG_MODES = { includes: (m) => m in PROMPT && m !== 'user' && m !== 'exec' };
 Object.assign(PROMPT, L2SEC_PROMPTS); // [l2sec] mst and arp-nacl submodes
+Object.assign(PROMPT, registerVoice(G)); // [voip] telephony-service, ephone-dn, ephone, dial-peer submodes
 
 // ---------------- exec commands ----------------
 G.add(EXEC, 'enable', (s) => s.enable());

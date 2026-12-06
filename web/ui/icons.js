@@ -24,6 +24,11 @@ export const ICONS = {
   server: `<rect x="-12" y="-19" width="24" height="38" rx="3" style="fill:var(--ns-dev-server,#9b4c8a)"/>
     ${[-13, -5, 3].map((y) => `<rect x="-8" y="${y}" width="16" height="5" rx="1" fill="#fff" opacity=".85"/>`).join('')}
     <circle cx="-5" cy="13" r="1.8" fill="#4ce5e1"/><circle cx="1" cy="13" r="1.8" fill="#ffd36b"/>`,
+  // [voip] desk phone: sloped base with a small screen and key rows, handset resting on the left
+  phone: `<path d="M-19 16 L-15 -6 H17 L20 16 Z" style="fill:var(--ns-dev-phone,#2f7f8f)"/>
+    <rect x="-5" y="-2" width="18" height="7" rx="1.2" style="fill:var(--ns-dev-screen,#c6f4f2)"/>
+    ${[8, 12].map((y) => [-4, 1, 6, 11].map((x) => `<rect x="${x}" y="${y}" width="3.4" height="2.4" rx=".6" fill="#fff" opacity=".85"/>`).join('')).join('')}
+    <path d="M-18 -10 c0 -5 3 -7 6 -7 h2 c2 0 3 1 3 3 v1 h-4 c-1 0 -2 1 -2 2 v14 c0 1 1 2 2 2 h4 v1 c0 2 -1 3 -3 3 h-2 c-3 0 -6 -2 -6 -7 z" style="fill:var(--ns-dev-host,#4a4460)"/>`,
 };
 
 // Small standalone <svg> string for palette buttons.
