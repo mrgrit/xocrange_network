@@ -89,7 +89,7 @@ placeCall(net, 'Phone1', '1002');        // [voip] { result: connected|busy|notf
 
 ## 실습
 
-`labs/`에 실습 168개가 있다(콘텐츠팩 기준 NA 24, NB 24, NC 28, ND 8, NE 12, NF 16, NG 26, NH 18, NI 12, 학습 시간 합계 약 158시간). 랩 id는 `<팩>-<장><실습 순서>-<요약>`(예: `na-04c-vtp` = NA 4장 실습 3)이고, 주소는 가상 회사 누리마켓의 주소 계획(`content-pack/SERIES.md` 5절)을 따른다. 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 팩별 `test/labs-<팩>.test.js`는 실습마다 다르게 쓴 정답이 100%인지, 핵심 설정 하나를 바꾼 오답이 지정한 검사에서 실패하는지 본다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`, 팩·장 시놉시스(9개 팩, 62장 + 기능경기 과제 12 + 장애 드릴 20)는 `content-pack/`.
+`labs/`에 실습 169개가 있다(콘텐츠팩 기준 NA 24, NB 24, NC 28, ND 8, NE 12, NF 16, NG 26, NH 19, NI 12, 학습 시간 합계 약 158시간). 랩 id는 `<팩>-<장><실습 순서>-<요약>`(예: `na-04c-vtp` = NA 4장 실습 3)이고, 주소는 가상 회사 누리마켓의 주소 계획(`content-pack/SERIES.md` 5절)을 따른다. 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 팩별 `test/labs-<팩>.test.js`는 실습마다 다르게 쓴 정답이 100%인지, 핵심 설정 하나를 바꾼 오답이 지정한 검사에서 실패하는지 본다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`, 팩·장 시놉시스(9개 팩, 62장 + 기능경기 과제 12 + 장애 드릴 20)는 `content-pack/`.
 
 ## 랩 파일
 

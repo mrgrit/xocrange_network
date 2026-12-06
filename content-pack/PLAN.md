@@ -13,9 +13,9 @@
 | NE 기능경기 4과제 실전 | 과제 12 | 12 / 12 | 16 (과제 12 + 해설 3 + 소개 1) |
 | NF 네트워크 일상 운영 | 8 | 16 / 16 | 17 |
 | NG 장애 처리 드릴 | 방법론 3 + 드릴 20 | 26 / 26 | 24 (방법론 6 + 드릴 묶음 17 + 소개 1) |
-| NH 네트워크 보안 | 8 | 18 / 18 | 17 |
+| NH 네트워크 보안 | 8 | 19 / 18 | 17 |
 | NI AI 에이전트로 네트워크 운영 | 6 | 12 / 12 | 13 |
-| 합계 | 62 + 과제 12 + 드릴 20 | 168 / 168 | 165 |
+| 합계 | 62 + 과제 12 + 드릴 20 | 169 / 168 | 165 |
 
 ## 2. 장 목록
 
@@ -68,6 +68,7 @@
 | 11 | `11-ipv6-routing` | IPv6 라우팅: OSPFv3 | nc-11a-ipv6-ospfv3, nc-11b-ipv6-exit |
 | 12 | `12-voip-multisite` | 사이트 간 IP 전화 | nc-12a-voip-two-sites, nc-12b-three-site-voice |
 | 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
+| 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
 
 ### ND 캠퍼스망 설계·구축 (`nd-campus`) — 물류 캠퍼스 신축
 
@@ -119,26 +120,26 @@
 
 | 드릴 | 파일 | 주입하는 고장 | 랩 |
 |---|---|---|---|
-| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 | ng-d01-access-vlan |
-| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 | ng-d02-trunk-allowed |
-| D-03 | `D-03-native-vlan` | native VLAN 불일치 | ng-d03-native-vlan |
-| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 | ng-d04-etherchannel-mode |
-| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 | ng-d05-stp-root |
-| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 | ng-d06-default-gateway |
-| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 | ng-d07-static-next-hop |
-| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 | ng-d08-ospf-area |
-| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 | ng-d09-ospf-timers |
-| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface | ng-d10-ospf-passive |
-| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 | ng-d11-hsrp-preempt |
-| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 | ng-d12-dhcp-relay |
-| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 | ng-d13-dhcp-excluded |
-| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 | ng-d14-nat-inside-outside |
-| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 | ng-d15-dns-server |
-| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 | ng-d16-gre-tunnel |
-| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 | ng-d17-acl-order |
-| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 | ng-d18-acl-direction |
-| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled | ng-d19-port-security |
-| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 | ng-d20-dhcp-snooping-trust |
+| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 | ng-d01-access-vlan | ng-d01-access-vlan |
+| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 | ng-d02-trunk-allowed | ng-d02-trunk-allowed |
+| D-03 | `D-03-native-vlan` | native VLAN 불일치 | ng-d03-native-vlan | ng-d03-native-vlan |
+| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode |
+| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 | ng-d05-stp-root | ng-d05-stp-root |
+| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 | ng-d06-default-gateway | ng-d06-default-gateway |
+| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 | ng-d07-static-next-hop | ng-d07-static-next-hop |
+| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 | ng-d08-ospf-area | ng-d08-ospf-area |
+| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 | ng-d09-ospf-timers | ng-d09-ospf-timers |
+| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface | ng-d10-ospf-passive | ng-d10-ospf-passive |
+| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt |
+| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 | ng-d12-dhcp-relay | ng-d12-dhcp-relay |
+| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded |
+| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside |
+| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 | ng-d15-dns-server | ng-d15-dns-server |
+| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 | ng-d16-gre-tunnel | ng-d16-gre-tunnel |
+| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 | ng-d17-acl-order | ng-d17-acl-order |
+| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 | ng-d18-acl-direction | ng-d18-acl-direction |
+| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled | ng-d19-port-security | ng-d19-port-security |
+| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust |
 
 ### NH 네트워크 보안 (`nh-security`) — n2 보안 감사
 
@@ -147,7 +148,7 @@
 | 1 | `01-device-access` | 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access |
 | 2 | `02-port-security` | 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening |
 | 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay |
-| 4 | `04-acl-advanced` | ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth |
+| 4 | `04-acl-advanced` | ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall |
 | 5 | `05-aaa` | AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback |
 | 6 | `06-ipsec-vpn` | IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot |
 | 7 | `07-wireless-security` | 무선 보안 | nh-07a-wlan-enterprise, nh-07b-guest-isolation |
@@ -248,7 +249,8 @@
 |---|---|---|
 | 완료 | 장애 전환 채점: `failover` 검사(망을 복제해 고장을 넣고 하위 검사 실행). NB·NC·ND·NE·NH·NI 랩이 쓴다 | NB, NC, ND, NE |
 | 완료 | 고장 주입: `tools/lab-kit.mjs`의 `drill()`. NG 드릴 20개, NE E-12, NB 9-2가 쓴다 | NG, NE E-12, NI |
-| 1 | 방화벽(ZPF 또는 ASA)과 공격 단말 | NH |
+| 완료 | 영역 기반 방화벽(ZPF): `src/engine/zpf.js`, 랩 nh-04c-zone-firewall | NH |
+| 1 | 공격 단말(위장 DHCP·ARP 등을 학습자가 직접 일으키는 장비), ASA | NH |
 | 2 | 시간 흐름: 수렴이 즉시 일어나고 제어 평면 메시지가 시뮬레이션 모드에 기록되지 않는다. STP 상태 전이, 라우팅 수렴, 무한대까지 세기를 보일 수 없다 | NA, NB, NC |
 | 2 | `debug`가 OSPF 인접 실패만 내용을 낸다. 고정값 출력(인터페이스 카운터, 타이머, `show flash`·`show clock`) | NA, NB, NF, NG |
 | 2 | 받기만 하고 동작하지 않는 명령: `login block-for`, `exec-timeout`, `privilege`, ACL `log`, `archive`, `maximum-paths`, NAT timeout, HSRP timers | NB, NF, NH |
@@ -256,22 +258,20 @@
 | 2 | 저장되지 않는 실행 상태: err-disabled, HSRP 역할, 스누핑 바인딩, MAC·ARP 표 | NG, NH |
 | 3 | DHCP 충돌 검사·임대 만료, SNMP 조회·트랩, DHCPv6, IPv6 HSRP, 웹 페이지 편집, 유선 802.1X, time-range·object-group | NB, NE, NF, NH |
 | 3 | EtherChannel 부하 분산·멤버 일치 검사, 브로드캐스트 폭주, 허브, 스위치 Gi 포트 수 | NA |
-| 3 | BGP 이웃 상태 세분, community 효과, ORIGINATOR_ID·CLUSTER_LIST, stub 영역 ASBR 경로 누출(버그) | NC |
+| 3 | BGP 이웃 상태 세분, community 효과, ORIGINATOR_ID·CLUSTER_LIST, stub 영역 ASBR 경로 누출(버그, 완료) | NC |
 | 3 | 채점 보완: 관찰·문답형 항목, `iface`의 administratively down 판정, `hostIp` IPv6, HSRP 가상 주소 기준 `gwIface`, 랩 검사 정규식 끝 묶기(nb-04a a1-dns, 완료) | 전 팩 |
 | 3 | AI 에이전트: 변경 전 승인 단계, 대화 기록 내보내기, 랩 지문 읽기 도구, run_cli가 로그인·AAA를 거치지 않음 | NI |
 
-랩 168개를 쓰며 새로 드러난 것(2026-12-06, 자세한 근거는 각 팩 OUTLINE.md 6·7절):
+랩 168개를 쓰며 새로 드러난 것(2026-12-06)은 같은 날 모두 처리했다. 엔진 시험은 `test/engine-forward.test.js`, `test/engine-ios.test.js`, `test/engine-routing.test.js`, `test/engine-zpf.test.js`.
 
-| 우선 | 항목 | 영향 팩 |
-|---|---|---|
-| 2 | 서버 DHCP가 같은 MAC에 옛 임대를 풀과 상관없이 다시 준다(`src/engine/forward.js` 446행 부근). 풀을 고쳐도 받은 임대가 갱신되지 않는다 | NB, NE |
-| 2 | DHCP 요청이 인터페이스 ACL을 거치지 않는다(`forward.js` dhcpAcquire). ARP 브로드캐스트는 목적지 경로의 스위치에서만 MAC을 배운다 | NA, NH |
-| 2 | 병합(`copy tftp: running-config`, 0x2142 뒤 `copy startup-config running-config`)이 꺼진 인터페이스를 켠다(`src/ios/cli.js` 632행 부근) | NE, NF |
-| 2 | `lab-kit` `setServer`에 DHCP 옵션 43(wlc)·HTTPS 칸이 없다(엔진은 지원) | ND, NE |
-| 3 | 원격 접속 판정이 첫 `line vty` 블록만 본다. 상대 장비 CDP 표가 이쪽 `no cdp enable`을 반영하지 않는다 | NF, NH |
-| 3 | Port-channel 생성 때 멤버의 `switchport nonegotiate`가 복사되지 않는다. 재시작 사유가 저장되지 않는다 | NA, NF |
-| 3 | BGP `neighbor password` 저장 안 함, 한쪽만 update-source일 때 Established로 보임, network 경로 MED에 IGP 메트릭이 붙음, EIGRP 마스크 불일치에도 이웃 성립 | NC |
-| 3 | HSRP 추적 decrement·track 객체 없음, `show standby` 인자는 brief만, call 검사로 통화 중 busy 채점 불가 | NB, NE, NF |
-| 3 | 표시 차이: `show ip route <주소>` 기본 경로, 인터페이스 모드 OSPF의 Routing for Networks, ACL remark·wildcard bits, `show ip ospf interface` 인증 줄, NTP 키 형식 | NB, NH |
+| 결과 | 항목 |
+|---|---|
+| 고침 | 서버·IOS DHCP가 같은 MAC에 다른 풀의 옛 임대를 다시 주던 것. DHCP 요청이 받는 인터페이스의 들어오는 ACL을 거침(nh-07b에 bootps 채점 추가). 새 ARP 요청 때 VLAN 안 모든 스위치가 출발지 MAC을 배움. 열린 원격 세션이 vty 줄을 차지함 |
+| 고침 | `lab-kit` `setServer`와 서버 설정 화면에 옵션 43(wlc)·HTTPS. call 검사 `busyWith`로 통화 중 busy 채점(ne-e04) |
+| 고침 | 설정 병합이 꺼진 인터페이스를 켜지 않음(ne-e06·nf-01b·nf-03a가 `no shutdown`을 요구). Port-channel이 첫 멤버의 nonegotiate를 물려받음. 재시작 사유 저장(na-01b `reloaded`) |
+| 고침 | HSRP `track … decrement`·track 객체, `show standby` 인자. 표시: `show ip route <주소>`의 % Network not in table, Routing on Interfaces, ACL wildcard bits·remark·적중 수, `show ip ospf interface` 인증 줄, 점대점 Pri 0, Known via "eigrp 100", BGP 긴 접두사 줄바꿈, 상대 `no cdp enable` 반영. `default-information originate` 키워드 순서, DHCP 풀 `/24` |
+| 고침 | OSPF stub 영역 ASBR 경로 누출. BGP `neighbor password`(맞지 않으면 Active, nc-05c 고장으로 다시 넣음). 상대 shutdown·한쪽 ebgp-multihop 때 한쪽만 Established로 보이던 것. EIGRP 이웃이 공통 서브넷을 검사 |
+| 실제 IOS와 같음 | network 경로 MED = IGP 메트릭, 한쪽만 update-source여도 iBGP 세션 성립, NTP 키 type 7 표기, LLDP `no lldp transmit` 반영, vty 줄별 판정 |
+| 남음 | 두 지점 상호 재분배 되먹임의 진동(라우터별 순차 계산이 필요, nc-04b가 루프 상태를 씀). ZPF 세션 시간 만료·응용 계층 검사·parameter-map·IPv6 |
 
 코드는 있으나 시험이 없는 기능(EIGRP VRF, IP SLA `vrf`, OSPF 조건부 기본 경로 전파, MED, RR 비클라이언트 규칙, L3 스위치 SVI IPv6, L3 EtherChannel)은 랩을 쓰기 전에 시험부터 더한다.
