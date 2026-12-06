@@ -1,0 +1,4 @@
+flowchart TB
+  PC1["PC1"] -- "태그 없음" --- P1["Phone1<br/>PC 포트 · Switch 포트"]
+  P1 -- "PC1 프레임: 태그 없음<br/>Phone1 프레임: 태그 50" --- SW1["SW1 Fa0/1<br/>access VLAN 10 · voice VLAN 50"]
+  SW1 -- "트렁크: 태그 10 · 태그 50" --- CME["CME<br/>Gi0/0.10 · Gi0/0.50"]

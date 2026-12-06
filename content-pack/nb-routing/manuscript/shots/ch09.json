@@ -1,0 +1,15 @@
+[
+ {"id": "09-01", "lab": "nb-09a-voip-cucme", "device": "Phone1", "size": [860, 460]},
+ {"id": "09-02", "lab": "nb-09a-voip-cucme", "device": "SW1", "hidden": ["enable"], "lines": ["show power inline"], "size": [860, 640]},
+ {"id": "09-03", "lab": "nb-09a-voip-cucme", "device": "SW1", "hidden": ["enable"], "lines": ["show cdp neighbors"], "size": [860, 300]},
+ {"id": "09-04", "lab": "nb-09a-voip-cucme", "apply": {"config": {"SW1": "vlan 10\nname SALES\nvlan 50\nname VOICE\ninterface GigabitEthernet0/1\nswitchport mode trunk\ninterface range FastEthernet0/1 - 3\nswitchport mode access\nswitchport access vlan 10\nswitchport voice vlan 50", "CME": "ip dhcp excluded-address 10.20.10.1 10.20.10.9\nip dhcp excluded-address 10.20.50.1 10.20.50.9\nip dhcp pool DATA\ndefault-router 10.20.10.1\nnetwork 10.20.10.0 255.255.255.0\nip dhcp pool VOICE\ndefault-router 10.20.50.1\noption 150 ip 10.20.50.1\nnetwork 10.20.50.0 255.255.255.0"}}, "device": "Phone1", "size": [860, 460]},
+ {"id": "09-05", "lab": "nb-09a-voip-cucme", "solution": true, "device": "CME", "hidden": ["enable"], "lines": ["show ephone registered"], "size": [1100, 560]},
+ {"id": "09-06", "lab": "nb-09a-voip-cucme", "solution": true, "device": "Phone1", "dial": "1002", "size": [860, 460]},
+ {"id": "09-07", "lab": "nb-09a-voip-cucme", "solution": true, "calls": [{"from": "Phone1", "number": "1002"}], "device": "Phone3", "dial": "1002", "size": [860, 460]},
+ {"id": "09-08", "lab": "nb-09a-voip-cucme", "solution": true, "pre": [{"device": "SW1", "lines": ["enable", "clear mac address-table dynamic"]}, {"device": "PC1", "lines": ["ping 10.20.10.1"]}], "calls": [{"from": "Phone1", "number": "1002"}], "device": "SW1", "hidden": ["enable"], "lines": ["show mac address-table"], "size": [860, 340], "preQuiet": true},
+ {"id": "09-09", "lab": "nb-09a-voip-cucme", "solution": true, "sim": true, "device": "PC2", "tab": "명령 프롬프트", "lines": ["ipconfig /release", "ipconfig /renew"], "closeWindow": true, "simSelect": 2, "target": "simdetail"},
+ {"id": "09-10", "lab": "nb-09a-voip-cucme", "solution": true, "sim": true, "device": "PC2", "tab": "명령 프롬프트", "lines": ["ipconfig /release", "ipconfig /renew"], "closeWindow": true, "simSelect": 26, "target": "simdetail"},
+ {"id": "09-11", "lab": "nb-09a-voip-cucme", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "09-12", "lab": "nb-09b-phone-registration-ts", "device": "Phone2", "size": [860, 460]},
+ {"id": "09-13", "lab": "nb-09b-phone-registration-ts", "solution": true, "click": "채점", "target": "modal"}
+]

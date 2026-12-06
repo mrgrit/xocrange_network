@@ -1,0 +1,8 @@
+! 실행 위치: nb-09b SW1 콘솔, 특권 EXEC(SW1#). 원고 9.7 실습 9-2(C9-39·C9-43)
+configure terminal
+interface FastEthernet0/1
+ power inline auto
+exit
+interface FastEthernet0/2
+ cdp enable
+end

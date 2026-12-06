@@ -1,0 +1,31 @@
+! 실행 위치: nb-09a CME 콘솔, 특권 EXEC(CME#). 원고 9.4~9.5 실습 9-1(C9-15·C9-23·C9-25)
+configure terminal
+ip dhcp excluded-address 10.20.10.1 10.20.10.9
+ip dhcp excluded-address 10.20.50.1 10.20.50.9
+ip dhcp pool DATA
+ default-router 10.20.10.1
+ network 10.20.10.0 255.255.255.0
+exit
+ip dhcp pool VOICE
+ default-router 10.20.50.1
+ option 150 ip 10.20.50.1
+ network 10.20.50.0 255.255.255.0
+exit
+telephony-service
+ max-ephones 3
+ max-dn 3
+ auto assign 1 to 3
+exit
+ephone-dn 1
+ number 1001
+exit
+ephone-dn 2
+ number 1002
+exit
+ephone-dn 3
+ number 1003
+exit
+telephony-service
+ ip source-address 10.20.50.1 port 2000
+ create cnf-files
+end

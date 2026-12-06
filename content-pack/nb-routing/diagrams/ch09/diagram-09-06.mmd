@@ -1,0 +1,4 @@
+flowchart TB
+  A["1 전원: show power inline<br/>고칠 곳: power inline, 케이블"] -- "정상" --> B["2 음성 VLAN: 전화기 주소 대역, show cdp neighbors<br/>고칠 곳: voice vlan, CDP, 트렁크"]
+  B -- "정상" --> C["3 TFTP 주소: 전화기 창, 풀의 option 150<br/>고칠 곳: option 150"]
+  C -- "정상" --> D["4·5 설정 파일과 등록: show ephone registered<br/>고칠 곳: ip source-address, max-ephones"]

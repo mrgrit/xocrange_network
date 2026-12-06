@@ -1,0 +1,5 @@
+! 실행 위치: nb-09b CME 콘솔, 특권 EXEC(CME#). 원고 9.7 실습 9-2(C9-46)
+configure terminal
+ip dhcp pool VOICE
+ option 150 ip 10.20.50.1
+end

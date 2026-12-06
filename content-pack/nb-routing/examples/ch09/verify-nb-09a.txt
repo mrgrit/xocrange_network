@@ -1,0 +1,216 @@
+# nb-09a-voip-cucme  (9장 9.1~9.6, 실습 9-1. run_lab.mjs 형식. 시작 상태 = 랩 시작 상태)
+# C9-01
+@phone Phone1
+@PC1
+ipconfig
+# C9-02
+@SW1
+enable
+show interfaces FastEthernet0/1 switchport
+# C9-03
+@SW1
+enable
+show power inline
+# C9-04
+@SW1
+enable
+show cdp neighbors
+# C9-05
+@SW1
+enable
+show cdp neighbors detail
+# C9-06
+@SW1
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 50
+name VOICE
+exit
+interface GigabitEthernet0/1
+switchport mode trunk
+end
+# C9-07
+@SW1
+enable
+show interfaces trunk
+# C9-08
+@SW1
+enable
+configure terminal
+interface range FastEthernet0/1 - 3
+switchport mode access
+switchport access vlan 10
+switchport voice vlan 50
+end
+# C9-09
+@SW1
+enable
+show interfaces FastEthernet0/1 switchport
+# C9-10
+@SW1
+enable
+show vlan brief
+# C9-11
+@SW1
+enable
+show cdp neighbors detail
+@phone Phone1
+# C9-12
+@SW1
+enable
+show mls qos
+show mls qos interface FastEthernet0/1
+# C9-13
+@SW1
+enable
+configure terminal
+mls qos
+interface range FastEthernet0/1 - 3
+mls qos trust cos
+mls qos trust device cisco-phone
+end
+# C9-14
+@SW1
+enable
+show mls qos
+show mls qos interface FastEthernet0/1
+show mls qos interface FastEthernet0/4
+# C9-15
+@CME
+enable
+configure terminal
+ip dhcp excluded-address 10.20.10.1 10.20.10.9
+ip dhcp excluded-address 10.20.50.1 10.20.50.9
+ip dhcp pool DATA
+default-router 10.20.10.1
+network 10.20.10.0 255.255.255.0
+exit
+ip dhcp pool VOICE
+default-router 10.20.50.1
+option 150 ip 10.20.50.1
+network 10.20.50.0 255.255.255.0
+end
+# C9-16
+@CME
+enable
+show ip dhcp binding
+# C9-17
+@CME
+enable
+show running-config | section dhcp
+# C9-18
+@PC1
+ipconfig
+ping 10.20.10.1
+@phone Phone1
+# C9-19
+@SW1
+enable
+configure terminal
+interface FastEthernet0/3
+no cdp enable
+end
+# C9-20
+@SW1
+enable
+show cdp neighbors
+show mls qos interface FastEthernet0/3
+@phone Phone3
+# C9-21
+@CME
+enable
+show ip dhcp binding
+# C9-22
+@SW1
+enable
+configure terminal
+interface FastEthernet0/3
+cdp enable
+end
+show mls qos interface FastEthernet0/3
+@phone Phone3
+# C9-23
+@CME
+enable
+configure terminal
+telephony-service
+max-ephones 3
+max-dn 3
+auto assign 1 to 3
+exit
+ephone-dn 1
+number 1001
+exit
+ephone-dn 2
+number 1002
+exit
+ephone-dn 3
+number 1003
+end
+# C9-24
+@CME
+enable
+show ephone-dn summary
+@phone Phone1
+# C9-25
+@CME
+enable
+configure terminal
+telephony-service
+ip source-address 10.20.50.1 port 2000
+create cnf-files
+end
+# C9-26
+@CME
+enable
+show ephone registered
+# C9-27
+@CME
+enable
+show running-config | section ephone
+# C9-28
+@CME
+enable
+show telephony-service
+# C9-29
+@CME
+enable
+show logging | include IPPHONE
+@phone Phone1
+@call Phone1 1002
+# C9-30
+@CME
+enable
+show ephone registered | include number
+show call active voice brief
+@call Phone3 1002
+@call Phone3 1099
+@call Phone3 1003
+@hangup Phone1
+# C9-31
+@SW1
+enable
+clear mac address-table dynamic
+show mac address-table
+# C9-32
+@PC1
+ping 10.20.10.1
+@call Phone1 1002
+@hangup Phone1
+# C9-33
+@SW1
+enable
+show mac address-table
+# C9-34
+@sim on
+@PC2
+ipconfig /release
+ipconfig /renew
+@sim list
+@sim show 2
+@sim show 26
+@sim off
+# C9-99
+@grade

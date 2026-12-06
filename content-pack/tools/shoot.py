@@ -34,6 +34,11 @@
    "target": "simdetail"                 # 이벤트 상세만(스크롤 없이 전체가 보이게 상세 칸의 높이 제한을 풀고 찍음)
   채점 대화 상자에서 더 쓰는 키(없으면 예전과 같이 동작):
    "modalScroll": "fail"                 # click 뒤 대화 상자 본문을 스크롤해 첫 실패(✗) 줄이 보이게 함(target "modal"과 함께)
+  전화기 창에서 더 쓰는 키(없으면 예전과 같이 동작):
+   "calls": [{"from": "Phone1", "number": "1002"}]
+                                         # 장비 창을 열기 전에 그 전화기 창에서 번호를 걸어 둔 것과 같게 통화를 만듦(pre 다음)
+   "dial": "1002"                        # 연 전화기 창의 번호 칸에 번호를 넣고 「통화」를 누름(결과 줄이 보이게)
+   "preQuiet": true                      # pre 뒤에 망 전체를 다시 계산하지 않음(콘솔에 친 것과 같게. MAC 표를 지운 직후 상태를 찍을 때)
 뷰포트 1280×800, 배율 2(MANUSCRIPT-STYLE 5절).
 """
 import argparse
@@ -65,14 +70,21 @@ LOAD_JS = """async ([lab, solution, apply]) => {
 }"""
 
 
-PRE_JS = """async (steps) => {
+PRE_JS = """async ([steps, quiet]) => {
   const { openTerminal } = await import('/src/index.js');
   for (const st of steps) {
     const s = openTerminal(window.netsim.net, st.device);
     s.start?.();
     for (const ln of st.lines || []) s.input(ln);
   }
-  window.netsim.net.changed();
+  if (!quiet) window.netsim.net.changed();
+  return true;
+}"""
+
+
+CALLS_JS = """async (calls) => {
+  const { placeCall } = await import('/src/index.js');
+  for (const c of calls) placeCall(window.netsim.net, c.from, c.number);
   return true;
 }"""
 
@@ -100,7 +112,10 @@ def shoot(page, base, spec, out):
         page.locator(".ns-notes-tab").first.click()
     page.wait_for_timeout(400)
     if spec.get("pre"):
-        page.evaluate(PRE_JS, spec["pre"])
+        page.evaluate(PRE_JS, [spec["pre"], spec.get("preQuiet", False)])
+        page.wait_for_timeout(300)
+    if spec.get("calls"):
+        page.evaluate(CALLS_JS, spec["calls"])
         page.wait_for_timeout(300)
     if spec.get("sim"):
         page.locator(".ns-sim-btn").first.click()
@@ -124,6 +139,11 @@ def shoot(page, base, spec, out):
             for k, val in enumerate(spec["form"]):
                 boxes.nth(k).fill(val)
             pane.locator("button.ns-primary").first.click()
+            page.wait_for_timeout(300)
+        if spec.get("dial"):
+            num = win.locator(".ns-phone-num:visible").first
+            num.fill(spec["dial"])
+            win.locator(".ns-phone-call:visible").first.click()
             page.wait_for_timeout(300)
         inp = win.locator(".ns-term-in:visible")
         if inp.count():

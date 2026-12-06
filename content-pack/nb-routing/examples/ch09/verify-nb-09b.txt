@@ -1,0 +1,83 @@
+# nb-09b-phone-registration-ts  (9장 9.7, 실습 9-2. run_lab.mjs 형식. 시작 상태 = 랩 시작 상태)
+# C9-35
+@PC1
+ipconfig
+ping 10.20.10.1
+# C9-36
+@CME
+enable
+show ephone summary
+show ip dhcp binding
+@phone Phone1
+@phone Phone2
+@phone Phone3
+# C9-37
+@SW1
+enable
+show power inline
+# C9-38
+@SW1
+enable
+show running-config interface FastEthernet0/1
+# C9-39
+@SW1
+enable
+configure terminal
+interface FastEthernet0/1
+power inline auto
+end
+show power inline FastEthernet0/1
+@phone Phone1
+# C9-40
+@PC1
+ipconfig
+# C9-41
+@SW1
+enable
+show interfaces FastEthernet0/2 switchport
+show cdp neighbors
+# C9-42
+@SW1
+enable
+show running-config interface FastEthernet0/2
+# C9-43
+@SW1
+enable
+configure terminal
+interface FastEthernet0/2
+cdp enable
+end
+show cdp neighbors
+@phone Phone2
+# C9-44
+@CME
+enable
+show ip dhcp binding
+# C9-45
+@CME
+enable
+show running-config | section pool VOICE
+# C9-46
+@CME
+enable
+configure terminal
+ip dhcp pool VOICE
+option 150 ip 10.20.50.1
+end
+show ephone summary
+# C9-47
+@CME
+enable
+show logging | include IPPHONE
+@phone Phone1
+@call Phone1 1002
+@hangup Phone1
+@call Phone2 1003
+@hangup Phone2
+@call Phone3 1001
+@hangup Phone3
+# C9-48
+@PC1
+ping 10.20.10.1
+# C9-99
+@grade

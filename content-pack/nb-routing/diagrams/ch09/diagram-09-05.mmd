@@ -1,0 +1,5 @@
+flowchart TB
+  S1["1 전원: PoE<br/>SW1 → 전화기"] --> S2["2 음성 VLAN 번호: CDP<br/>SW1 → 전화기"]
+  S2 --> S3["3 주소와 TFTP 주소: DHCP 옵션 150<br/>UDP 67·68, 음성 VLAN 태그"]
+  S3 --> S4["4 설정 파일: TFTP<br/>UDP 69 → 10.20.50.1"]
+  S4 --> S5["5 등록과 내선: SCCP<br/>TCP 2000 → 10.20.50.1"]

@@ -1,0 +1,7 @@
+flowchart TB
+  CME["CME<br/>Gi0/0.10 10.20.10.1<br/>Gi0/0.50 10.20.50.1"] -- "Gi0/0 — Gi0/1" --- SW1["SW1"]
+  SW1 -- "Fa0/1" --- P1["Phone1"]
+  SW1 -- "Fa0/2" --- P2["Phone2"]
+  SW1 -- "Fa0/3" --- P3["Phone3"]
+  P1 -- "PC 포트" --- PC1["PC1"]
+  P2 -- "PC 포트" --- PC2["PC2"]

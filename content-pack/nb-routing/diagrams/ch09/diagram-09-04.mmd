@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph FR["이더넷 프레임"]
+    direction LR
+    M["MAC 주소 두 개<br/>12바이트"] --- T["802.1Q 태그<br/>4바이트"] --- R["유형 · 데이터 · FCS"]
+  end
+  subgraph TAG["802.1Q 태그 32비트"]
+    direction LR
+    a["TPID 0x8100<br/>16비트"] --- b["PCP(CoS)<br/>3비트"] --- c["DEI<br/>1비트"] --- d["VID<br/>12비트"]
+  end
+  FR --> TAG
