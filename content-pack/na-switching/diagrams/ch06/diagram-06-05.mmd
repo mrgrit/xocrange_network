@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph V200["VLAN 200: 루트 DIST-N"]
+    direction TB
+    N1["DIST-N"] --- S1["DIST-S"]
+    N1 --- L1["LINE-1"]
+    S1 -. "LINE-1 Gi0/2 막힘" .- L1
+  end
+  subgraph V201["VLAN 201: 루트 DIST-S"]
+    direction TB
+    S2["DIST-S"] --- N2["DIST-N"]
+    S2 --- L2["LINE-1"]
+    N2 -. "LINE-1 Gi0/1 막힘" .- L2
+  end
+  V200 ~~~ V201

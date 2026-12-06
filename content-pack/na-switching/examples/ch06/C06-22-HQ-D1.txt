@@ -1,0 +1,9 @@
+! 실행 위치: na-06b HQ-D1 콘솔, 특권 EXEC(HQ-D1#, 먼저 enable). 원고 6.6 실습 6-5(C6-22·C6-29)
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,99 root primary
+spanning-tree vlan 30,40 root secondary
+interface FastEthernet0/23
+ spanning-tree cost 4
+end
+show spanning-tree vlan 30

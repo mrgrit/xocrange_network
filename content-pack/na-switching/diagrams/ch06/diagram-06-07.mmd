@@ -1,0 +1,18 @@
+flowchart LR
+  subgraph V10["VLAN 10·20·99: 루트 HQ-D1"]
+    direction TB
+    a["HQ-D1"] --- b["HQ-D2"]
+    a --- c["HQ-A1"]
+    a --- d["HQ-A2"]
+    b -. "막힘" .- c
+    b -. "막힘" .- d
+  end
+  subgraph V30["VLAN 30·40: 루트 HQ-D2"]
+    direction TB
+    e["HQ-D2"] --- f["HQ-D1"]
+    e --- g["HQ-A1"]
+    e --- h["HQ-A2"]
+    f -. "막힘" .- g
+    f -. "막힘" .- h
+  end
+  V10 ~~~ V30

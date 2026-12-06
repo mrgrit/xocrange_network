@@ -1,0 +1,93 @@
+# na-06a-stp-tuning  (6장 실습 6-1~6-4. run_lab.mjs 형식)
+# C6-01
+@LINE-1
+enable
+show spanning-tree vlan 200
+# C6-02
+@DIST-N
+enable
+show spanning-tree vlan 200
+# C6-03
+@DIST-S
+enable
+show spanning-tree vlan 200 | include Address
+# C6-04
+@DIST-N
+enable
+configure terminal
+spanning-tree vlan 200 priority 1000
+# C6-05
+spanning-tree vlan 200 priority 24576
+end
+show spanning-tree vlan 200 | include Priority|This bridge
+# C6-06
+configure terminal
+no spanning-tree vlan 200 priority
+spanning-tree vlan 200 root primary
+end
+show spanning-tree vlan 200 | include Priority|This bridge
+show running-config | include spanning-tree
+# C6-07
+@LINE-1
+enable
+show spanning-tree vlan 200
+# C6-08
+@DIST-S
+enable
+show spanning-tree vlan 200 | begin Interface
+# C6-09
+configure terminal
+spanning-tree vlan 200 root secondary
+end
+show spanning-tree vlan 200 | begin Interface
+# C6-10
+@LINE-1
+enable
+show spanning-tree vlan 200 | begin Interface
+# C6-11
+@DIST-N
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 201 root secondary
+end
+# C6-12
+@DIST-S
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 201 root primary
+end
+# C6-13
+@LINE-1
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+end
+show spanning-tree vlan 200
+# C6-14
+show spanning-tree vlan 201
+# C6-15
+@DIST-N
+enable
+show spanning-tree vlan 201 | include Priority
+# C6-16
+@LINE-1
+enable
+configure terminal
+interface range FastEthernet0/1 - 2
+spanning-tree portfast
+spanning-tree bpduguard enable
+end
+# C6-17
+show spanning-tree vlan 200 | begin Interface
+show spanning-tree vlan 201 | begin Interface
+show running-config interface FastEthernet0/1
+# C6-18
+@HMI-1
+ping 10.30.200.10
+# C6-19
+@QC-PC
+ping 10.30.201.10
+# C6-99
+@grade

@@ -1,0 +1,7 @@
+! 실행 위치: na-06a DIST-N 콘솔, 특권 EXEC(DIST-N#, 먼저 enable). 원고 6.2~6.4 실습 6-1·6-3(C6-06·C6-11)
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 200 root primary
+spanning-tree vlan 201 root secondary
+end
+show spanning-tree vlan 201 | include Priority

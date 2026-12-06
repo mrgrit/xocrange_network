@@ -30,6 +30,7 @@
    "simFilter": ["ARP"]                  # 이 프로토콜만 남기고 필터 확인란을 끔
    "simSelect": 2                        # 이벤트 목록에서 이 순번 줄을 눌러 상세를 엶(재생 멈춤)
    "simCloseDetail": true                # simSelect 뒤 상세를 닫음(멈춘 단계의 줄 강조와 캔버스 표시만 남김)
+   "fit": true                           # 찍기 전에 캔버스 오른쪽 아래 「전체 보기」(⤢)를 눌러 장비가 캔버스에 꽉 차게 함
    "target": "simdetail"                 # 이벤트 상세만(스크롤 없이 전체가 보이게 상세 칸의 높이 제한을 풀고 찍음)
 뷰포트 1280×800, 배율 2(MANUSCRIPT-STYLE 5절).
 """
@@ -111,8 +112,10 @@ def shoot(page, base, spec, out):
             el.style.width = w + 'px'; el.style.height = h + 'px'; el.style.left = '16px'; el.style.top = '12px'; }""", [w, h])
         win = page.locator(".ns-win").last
         if spec.get("tab"):
-            win.locator(".ns-tabs button", has_text=spec["tab"]).first.click()
-            page.wait_for_timeout(300)
+            tb = win.locator(".ns-tabs button", has_text=spec["tab"]).first
+            if tb.is_visible():   # 창에 탭이 하나뿐이면(경량 AP 「설정」 등) 탭 줄이 숨어 있어 누를 필요가 없다
+                tb.click()
+                page.wait_for_timeout(300)
         if spec.get("form"):
             pane = win.locator(".ns-pane.ns-form:visible").first
             boxes = pane.locator("input:not([type])")
@@ -150,6 +153,9 @@ def shoot(page, base, spec, out):
     if spec.get("sim_row"):
         page.locator(".ns-sim-table tbody tr").nth(int(spec["sim_row"]) - 1).click()
         page.wait_for_timeout(400)
+    if spec.get("fit"):
+        page.locator(".ns-zoom button[title='전체 보기']").first.click()
+        page.wait_for_timeout(300)
     if spec.get("click"):
         page.locator(".ns-top button", has_text=spec["click"]).first.click()
         page.wait_for_timeout(700)

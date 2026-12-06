@@ -1,0 +1,8 @@
+! 실행 위치: na-06b HQ-A2 콘솔, 특권 EXEC(HQ-A2#, 먼저 enable). 원고 6.6 실습 6-5(C6-25·C6-35)
+configure terminal
+spanning-tree mode rapid-pvst
+interface range FastEthernet0/1 - 18
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+end
+show spanning-tree vlan 30 | begin Interface

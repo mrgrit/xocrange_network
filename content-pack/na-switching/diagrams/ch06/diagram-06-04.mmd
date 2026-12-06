@@ -1,0 +1,5 @@
+flowchart LR
+  subgraph BID["브리지 ID 8바이트"]
+    P["우선순위 4비트<br/>4096 단위"] --- X["sys-id-ext 12비트<br/>VLAN 번호"] --- M["MAC 주소 48비트"]
+  end
+  BID --> E["예: VLAN 10 기본값<br/>32768 + 10 = 32778"]
