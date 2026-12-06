@@ -19,17 +19,17 @@ export default {
 [과제]
 1. CLASS-SW에서 DHCP 스누핑을 전역으로 켜고 VLAN 80에 적용한다.
 2. 정상 DHCP 서버로 가는 업링크 Gi0/1만 신뢰 포트로 지정한다.
-3. 스누핑을 켜면 스위치가 DHCP 요청에 옵션 82를 넣는다. EDU-GW(IOS DHCP 서버)는 giaddr 가 0인 옵션 82 요청을 버리므로 PC가 주소를 못 받는다.
-   show logging 으로 원인을 확인하고, 다음 둘 중 하나로 해결한다.
+3. 스누핑을 켜면 스위치가 DHCP 요청에 옵션 82를 넣는다. EDU-GW(IOS DHCP 서버)는 giaddr가 0인 옵션 82 요청을 버리므로 PC가 주소를 못 받는다.
+   show logging으로 원인을 확인하고, 다음 둘 중 하나로 해결한다.
    (가) EDU-GW Gi0/0에서 릴레이 정보를 신뢰한다.  (나) CLASS-SW가 옵션 82를 넣지 않게 한다.
-4. 세 PC에서 ipconfig /renew 로 주소를 다시 받고, show ip dhcp snooping binding 에 세 개가 올라왔는지 확인한다.
+4. 세 PC에서 ipconfig /renew로 주소를 다시 받고, show ip dhcp snooping binding에 세 개가 올라왔는지 확인한다.
 5. VLAN 80에 DAI를 켠다. 라우터는 고정 주소라 바인딩이 없으므로 업링크 Gi0/1을 DAI 신뢰 포트로 둔다.
 6. NVR도 고정 주소라 DAI에 막힌다. 포트를 신뢰하지 말고 ARP ACL "NVR-STATIC" 으로 NVR의 IP·MAC 쌍만 허용해 VLAN 80에 적용한다.
 
 [확인]
-- PC-01~03 이 10.80.0.0/24 주소를 받고 EDU-GW(10.80.0.1)로 ping 성공
+- PC-01~03이 10.80.0.0/24 주소를 받고 EDU-GW(10.80.0.1)로 ping 성공
 - NVR → EDU-GW ping 성공
-- show ip arp inspection vlan 80 에서 ACL 적용 확인`,
+- show ip arp inspection vlan 80에서 ACL 적용 확인`,
   build(L) {
     L.dev('router', 'EDU-GW', 480, 80);
     L.dev('switch', 'CLASS-SW', 480, 260);

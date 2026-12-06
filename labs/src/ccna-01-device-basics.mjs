@@ -15,13 +15,13 @@ export default {
 
 [과제]
 1. 호스트 이름을 R1, SW1로 설정한다.
-2. 두 장비 모두 enable secret 을 class 로 설정하고, 콘솔에 암호 cisco 와 로그인을 건다.
-3. 모든 평문 암호가 running-config 에 그대로 보이지 않게 한다.
+2. 두 장비 모두 enable secret을 class로 설정하고, 콘솔에 암호 cisco와 로그인을 건다.
+3. 모든 평문 암호가 running-config에 그대로 보이지 않게 한다.
 4. 로그인 배너 "Authorized access only" 를 넣는다.
-5. 두 장비 모두 도메인 ccna.lab, 사용자 admin / 암호 Adm1nPass(secret), RSA 키 1024비트, SSH 버전 2 를 설정한다.
-6. VTY 는 로컬 사용자로 로그인하고 SSH 만 허용한다(텔넷 차단).
-7. SW1 은 VLAN 1 SVI 로 관리하며 기본 게이트웨이를 설정한다.
-8. ADMIN PC 에서 R1, SW1 에 SSH 로 접속되는지 확인한다.`,
+5. 두 장비 모두 도메인 ccna.lab, 사용자 admin / 암호 Adm1nPass(secret), RSA 키 1024비트, SSH 버전 2를 설정한다.
+6. VTY는 로컬 사용자로 로그인하고 SSH만 허용한다(텔넷 차단).
+7. SW1은 VLAN 1 SVI로 관리하며 기본 게이트웨이를 설정한다.
+8. ADMIN PC에서 R1, SW1에 SSH로 접속되는지 확인한다.`,
   build(L) {
     L.dev('router', 'R1', 400, 120);
     L.dev('switch', 'SW1', 400, 280);

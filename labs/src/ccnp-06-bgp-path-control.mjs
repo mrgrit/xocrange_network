@@ -6,8 +6,8 @@ export default {
   level: 3,
   minutes: 50,
   topics: ['멀티홈', 'local-preference', 'weight', 'AS-path prepend', 'route-map', 'BGP 최적 경로 선택'],
-  task: `[상황] 온라인 쇼핑몰 "다온몰"(AS 65020)은 두 사업자에 이중으로 연결되어 있다. R1 은 ISP-A(XA, AS 64510), R2 는 ISP-B(XB, AS 64520)에 붙어 있다.
-BGP 이웃과 network 광고는 이미 되어 있어 통신은 되지만, 경로가 정책과 다르다. ISP 라우터 XA, XB 는 수정하지 않는다.
+  task: `[상황] 온라인 쇼핑몰 "다온몰"(AS 65020)은 두 사업자에 이중으로 연결되어 있다. R1은 ISP-A(XA, AS 64510), R2는 ISP-B(XB, AS 64520)에 붙어 있다.
+BGP 이웃과 network 광고는 이미 되어 있어 통신은 되지만, 경로가 정책과 다르다. ISP 라우터 XA, XB는 수정하지 않는다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 |
@@ -20,18 +20,18 @@ BGP 이웃과 network 광고는 이미 되어 있어 통신은 되지만, 경로
 | XB (AS 64520) | Gi0/0 (R2) / Gi0/1 (XA) / Gi0/2 (WEB) | 172.31.2.1/30, 172.31.12.2/30, 100.52.0.1/24 |
 | PC-HQ | 본사 PC | 192.0.2.10/25, GW 192.0.2.1 |
 | PC-LAB | 연구소 PC | 192.0.2.140/25, GW 192.0.2.129 |
-| WEB | XB 의 웹 서버 | 100.52.0.80/24, GW 100.52.0.1 |
+| WEB | XB의 웹 서버 | 100.52.0.80/24, GW 100.52.0.1 |
 
 [정책]
-1. 나가는 트래픽(outbound): 회사 전체가 ISP-A 를 우선 쓴다. R1 에서 XA 로부터 받는 모든 경로의 local-preference 를 200 으로 올린다(route-map 이름 FROM-ISPA).
-2. 예외: 연구소 LAN 을 가진 R2 는 자신이 직접 받은 ISP-B 경로를 우선한다. R2 에서 XB 이웃에 weight 300 을 준다.
-3. 들어오는 트래픽(inbound): 외부에서 다온몰로 들어올 때 ISP-A 를 우선 타게 한다. R2 가 XB 로 광고하는 경로에 자기 AS 를 두 번 더 붙인다(route-map 이름 PREPEND-ISPB).
-4. 정책을 넣은 뒤 필요하면 clear ip bgp * 로 다시 계산한다.
+1. 나가는 트래픽(outbound): 회사 전체가 ISP-A를 우선 쓴다. R1에서 XA 로부터 받는 모든 경로의 local-preference를 200으로 올린다(route-map 이름 FROM-ISPA).
+2. 예외: 연구소 LAN을 가진 R2는 자신이 직접 받은 ISP-B 경로를 우선한다. R2에서 XB 이웃에 weight 300을 준다.
+3. 들어오는 트래픽(inbound): 외부에서 다온몰로 들어올 때 ISP-A를 우선 타게 한다. R2가 XB로 광고하는 경로에 자기 AS를 두 번 더 붙인다(route-map 이름 PREPEND-ISPB).
+4. 정책을 넣은 뒤 필요하면 clear ip bgp *로 다시 계산한다.
 
 [확인]
-- R1·R2 의 show ip bgp 에서 최적 경로(>)와 LocPrf·Weight·Path
-- XB 의 show ip bgp 에서 다온몰 대역의 최적 경로가 XA 경유(64510 65020)인지, 직접 경로에 65020 이 세 번 보이는지
-- PC-HQ·PC-LAB 에서 WEB 으로 tracert`,
+- R1·R2의 show ip bgp에서 최적 경로(>)와 LocPrf·Weight·Path
+- XB의 show ip bgp에서 다온몰 대역의 최적 경로가 XA 경유(64510 65020)인지, 직접 경로에 65020이 세 번 보이는지
+- PC-HQ·PC-LAB에서 WEB으로 tracert`,
   build(L) {
     L.dev('router', 'XA', 250, 90);
     L.dev('router', 'XB', 650, 90);
@@ -115,13 +115,13 @@ BGP 이웃과 network 광고는 이미 되어 있어 통신은 되지만, 경로
   checks: [
     { id: 'lp-r1', title: 'R1: 100.52.0.0/24 최적 경로가 XA(LocPrf 200)', points: 3, type: 'show', device: 'R1', command: 'show ip bgp', match: String.raw`\*>\s+100\.52\.0\.0/24\s+172\.31\.1\.1\s+(200\s+)?0 64510 64520 i` },
     { id: 'lp-r1-alt', title: 'R1: R2 경유 경로는 예비(*i)로 남음', points: 1, type: 'show', device: 'R1', command: 'show ip bgp', match: String.raw`^\s+\*\s?i\s+10\.20\.12\.2\s+0\s+100\s+0 64520 i` },
-    { id: 'lp-r2', title: 'R2: iBGP 로 받은 XA 경로의 LocPrf 200', points: 2, type: 'show', device: 'R2', command: 'show ip bgp', match: String.raw`\*>?\s?i\s+(100\.51\.0\.0/24\s+)?10\.20\.12\.1\s+0\s+200\s+0 64510 i$` },
-    { id: 'weight-r2', title: 'R2: weight 300 으로 XB 경로가 최적', points: 3, type: 'show', device: 'R2', command: 'show ip bgp', match: String.raw`\*>\s+100\.51\.0\.0/24\s+172\.31\.2\.1\s+300 64520 64510 i` },
+    { id: 'lp-r2', title: 'R2: iBGP로 받은 XA 경로의 LocPrf 200', points: 2, type: 'show', device: 'R2', command: 'show ip bgp', match: String.raw`\*>?\s?i\s+(100\.51\.0\.0/24\s+)?10\.20\.12\.1\s+0\s+200\s+0 64510 i$` },
+    { id: 'weight-r2', title: 'R2: weight 300으로 XB 경로가 최적', points: 3, type: 'show', device: 'R2', command: 'show ip bgp', match: String.raw`\*>\s+100\.51\.0\.0/24\s+172\.31\.2\.1\s+300 64520 64510 i` },
     { id: 'weight-cfg', title: 'R2 neighbor weight 설정', points: 1, type: 'config', device: 'R2', match: String.raw`^ neighbor 172\.31\.2\.1 weight 300$` },
     { id: 'prepend-xb', title: 'XB: 연구소 대역 최적 경로가 XA 경유, 직접 경로는 prepend', points: 3, type: 'show', device: 'XB', command: 'show ip bgp', match: String.raw`\*>\s+192\.0\.2\.128/25\s+172\.31\.12\.1\s+0 64510 65020 i\n\s+\*\s+172\.31\.2\.2\s+0\s+0 65020 65020 65020 i` },
-    { id: 'xb-route', title: 'XB 가 다온몰 본사 대역도 XA 로 보냄', points: 2, type: 'show', device: 'XB', command: 'show ip route 192.0.2.0', match: String.raw`\* 172\.31\.12\.1, via GigabitEthernet0/1` },
-    { id: 'trace-hq', title: 'PC-HQ → WEB 가 XA 경유', points: 2, type: 'show', device: 'PC-HQ', command: 'tracert 100.52.0.80', match: String.raw`^\s*2\s.*172\.31\.1\.1\s*\n\s*3\s.*172\.31\.12\.2` },
-    { id: 'trace-lab', title: 'PC-LAB → WEB 가 XB 직접', points: 2, type: 'show', device: 'PC-LAB', command: 'tracert 100.52.0.80', match: String.raw`^\s*2\s.*172\.31\.2\.1\s*\n\s*3\s.*100\.52\.0\.80` },
+    { id: 'xb-route', title: 'XB가 다온몰 본사 대역도 XA로 보냄', points: 2, type: 'show', device: 'XB', command: 'show ip route 192.0.2.0', match: String.raw`\* 172\.31\.12\.1, via GigabitEthernet0/1` },
+    { id: 'trace-hq', title: 'PC-HQ → WEB가 XA 경유', points: 2, type: 'show', device: 'PC-HQ', command: 'tracert 100.52.0.80', match: String.raw`^\s*2\s.*172\.31\.1\.1\s*\n\s*3\s.*172\.31\.12\.2` },
+    { id: 'trace-lab', title: 'PC-LAB → WEB가 XB 직접', points: 2, type: 'show', device: 'PC-LAB', command: 'tracert 100.52.0.80', match: String.raw`^\s*2\s.*172\.31\.2\.1\s*\n\s*3\s.*100\.52\.0\.80` },
     { id: 'ping-hq', title: 'PC-HQ → WEB', points: 1, type: 'ping', from: 'PC-HQ', to: '100.52.0.80' },
     { id: 'ping-lab', title: 'PC-LAB → WEB', points: 1, type: 'ping', from: 'PC-LAB', to: '100.52.0.80' },
   ],

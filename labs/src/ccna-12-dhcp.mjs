@@ -6,7 +6,7 @@ export default {
   level: 1,
   minutes: 35,
   topics: ['DHCP 서버(IOS)', 'excluded-address', 'DHCP 풀', 'ip helper-address', '서버 DHCP', 'DNS 옵션'],
-  task: `[상황] 3층짜리 사무실 건물. 1층 LAN(LAN-A)은 라우터 GW 가 직접 주소를 나눠 주고, 2층 LAN(LAN-B)은 서버실의 SRV 서버가 주소를 나눠 준다. SRV 는 사내 DNS 도 맡는다. 모든 PC 는 DHCP 로 주소를 받아야 한다. GW 의 인터페이스 주소와 SRV 의 주소는 이미 설정되어 있다.
+  task: `[상황] 3층짜리 사무실 건물. 1층 LAN(LAN-A)은 라우터 GW가 직접 주소를 나눠 주고, 2층 LAN(LAN-B)은 서버실의 SRV 서버가 주소를 나눠 준다. SRV는 사내 DNS도 맡는다. 모든 PC는 DHCP로 주소를 받아야 한다. GW의 인터페이스 주소와 SRV의 주소는 이미 설정되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 비고 |
@@ -19,17 +19,17 @@ export default {
 | PC-B1, PC-B2 | | DHCP | LAN-B |
 
 [과제]
-1. GW 에서 LAN-A 의 10.30.1.1 ~ 10.30.1.20 은 장비용으로 남겨 두고 나눠 주지 않는다.
-2. GW 에 풀 FLOOR1 을 만든다: 네트워크 10.30.1.0/24, 기본 게이트웨이 10.30.1.1, DNS 서버 10.30.9.5.
-3. SRV 에 DHCP 풀 FLOOR2 를 만든다: 게이트웨이 10.30.2.1, DNS 10.30.9.5, 시작 주소 10.30.2.100, 마스크 255.255.255.0, 최대 50개.
-4. SRV 의 DNS 에 intra.mulberry.lab → 10.30.9.5 레코드를 넣는다.
-5. LAN-B 의 DHCP 요청이 SRV 까지 가도록 GW 의 LAN-B 인터페이스에 DHCP 릴레이를 설정한다.
-6. 풀과 릴레이 설정을 모두 마친 뒤 네 PC 의 IP 설정을 DHCP 로 바꾼다. (풀을 다 만들기 전에 주소를 받은 PC 는 게이트웨이·DNS 가 빠진 임대를 받을 수 있다.)
+1. GW에서 LAN-A의 10.30.1.1 ~ 10.30.1.20은 장비용으로 남겨 두고 나눠 주지 않는다.
+2. GW에 풀 FLOOR1을 만든다: 네트워크 10.30.1.0/24, 기본 게이트웨이 10.30.1.1, DNS 서버 10.30.9.5.
+3. SRV에 DHCP 풀 FLOOR2를 만든다: 게이트웨이 10.30.2.1, DNS 10.30.9.5, 시작 주소 10.30.2.100, 마스크 255.255.255.0, 최대 50개.
+4. SRV의 DNS에 intra.mulberry.lab → 10.30.9.5 레코드를 넣는다.
+5. LAN-B의 DHCP 요청이 SRV까지 가도록 GW의 LAN-B 인터페이스에 DHCP 릴레이를 설정한다.
+6. 풀과 릴레이 설정을 모두 마친 뒤 네 PC의 IP 설정을 DHCP로 바꾼다. (풀을 다 만들기 전에 주소를 받은 PC는 게이트웨이·DNS가 빠진 임대를 받을 수 있다.)
 
 [확인]
-- 각 PC 의 ipconfig /all 에서 주소·게이트웨이·DNS 를 확인한다.
-- GW 의 show ip dhcp binding 에서 첫 임대 주소가 10.30.1.21 인지 본다.
-- PC-B1 에서 ping intra.mulberry.lab 이 되는지 확인한다.`,
+- 각 PC의 ipconfig /all에서 주소·게이트웨이·DNS를 확인한다.
+- GW의 show ip dhcp binding에서 첫 임대 주소가 10.30.1.21 인지 본다.
+- PC-B1에서 ping intra.mulberry.lab이 되는지 확인한다.`,
   build(L) {
     L.dev('router', 'GW', 500, 120);
     L.dev('server', 'SRV', 800, 120);
@@ -68,7 +68,7 @@ export default {
     { id: 'b1', title: 'PC-B1 DHCP 주소(LAN-B)', points: 2, type: 'hostIp', device: 'PC-B1', dhcp: true, subnet: '10.30.2.0/24' },
     { id: 'b2', title: 'PC-B2 DHCP 주소(LAN-B)', points: 2, type: 'hostIp', device: 'PC-B2', dhcp: true, subnet: '10.30.2.0/24' },
     { id: 'b1-range', title: 'PC-B1 주소가 SRV 풀(10.30.2.100~)에서 옴', points: 1, type: 'show', device: 'PC-B1', command: 'ipconfig /all', match: 'IPv4 Address[. ]*: 10\\.30\\.2\\.1[0-4]\\d' },
-    { id: 'a1-dns', title: 'PC-A1 이 DNS 10.30.9.5 를 받음', points: 1, type: 'show', device: 'PC-A1', command: 'ipconfig /all', match: 'DNS Servers[. ]*:[^\\n]*\\n?\\s*10\\.30\\.9\\.5' },
+    { id: 'a1-dns', title: 'PC-A1이 DNS 10.30.9.5를 받음', points: 1, type: 'show', device: 'PC-A1', command: 'ipconfig /all', match: 'DNS Servers[. ]*:[^\\n]*\\n?\\s*10\\.30\\.9\\.5' },
     { id: 'dns', title: 'PC-B1 → intra.mulberry.lab', points: 2, type: 'show', device: 'PC-B1', command: 'ping intra.mulberry.lab', match: 'Reply from 10\\.30\\.9\\.5' },
     { id: 'ping-a2', title: 'PC-A2 → SRV', points: 1, type: 'ping', from: 'PC-A2', to: '10.30.9.5' },
   ],

@@ -6,7 +6,7 @@ export default {
   level: 2,
   minutes: 45,
   topics: ['switchport voice vlan', 'mls qos trust device cisco-phone', 'DHCP 옵션 150', 'telephony-service', 'ephone-dn', 'auto assign', 'IP 전화기'],
-  task: `[상황] 사무실에 IP 전화기 3대(Phone1~3)를 들인다. 라우터 CME 가 통화 서버(Cisco Unified CME)와 DHCP 서버를 함께 맡는다. Phone1·Phone2 의 PC 포트에는 PC1·PC2 가 연결되어 있다. 전화기는 음성 VLAN, PC 는 데이터 VLAN 에 들어가야 한다. CME 의 서브인터페이스는 이미 설정되어 있고, PC 는 DHCP 로 설정되어 있다. 전화기는 PoE 로 전원을 받는다.
+  task: `[상황] 사무실에 IP 전화기 3대(Phone1~3)를 들인다. 라우터 CME가 통화 서버(Cisco Unified CME)와 DHCP 서버를 함께 맡는다. Phone1·Phone2의 PC 포트에는 PC1·PC2가 연결되어 있다. 전화기는 음성 VLAN, PC는 데이터 VLAN에 들어가야 한다. CME의 서브인터페이스는 이미 설정되어 있고, PC는 DHCP로 설정되어 있다. 전화기는 PoE로 전원을 받는다.
 
 [주소]
 | VLAN | 이름 | 대역 | 게이트웨이 (CME) |
@@ -22,18 +22,18 @@ export default {
 | SW1 | Fa0/3 | Phone3 Switch 포트 |
 
 [과제]
-1. SW1 에 VLAN 10(이름 DATA), VLAN 100(이름 VOICE)을 만든다.
-2. SW1 Gi0/1 을 트렁크로 고정한다.
-3. SW1 Fa0/1~Fa0/3 을 액세스 포트로 두고 데이터 VLAN 10, 음성 VLAN 100 을 지정한다. 전화기가 붙은 포트는 전화기를 감지했을 때만 CoS 를 신뢰하도록 설정한다.
-4. CME 에서 두 대역의 .1 ~ .9 는 나눠 주지 않는다. DHCP 풀을 두 개 만든다: 데이터 대역(기본 게이트웨이 10.24.10.1), 음성 대역(기본 게이트웨이 10.24.100.1, TFTP 서버 옵션 150 = 10.24.100.1).
-5. CME 에 telephony-service 를 켠다: 전화기 3대, 내선 3개를 받을 수 있게 하고, SCCP 주소는 10.24.100.1 포트 2000 으로 한다. 등록하는 전화기에 내선 1~3 을 자동으로 붙이고, 설정 파일을 만든다.
-6. 내선(ephone-dn) 1, 2, 3 에 번호 1001, 1002, 1003 을 준다.
+1. SW1에 VLAN 10(이름 DATA), VLAN 100(이름 VOICE)을 만든다.
+2. SW1 Gi0/1을 트렁크로 고정한다.
+3. SW1 Fa0/1~Fa0/3을 액세스 포트로 두고 데이터 VLAN 10, 음성 VLAN 100을 지정한다. 전화기가 붙은 포트는 전화기를 감지했을 때만 CoS를 신뢰하도록 설정한다.
+4. CME에서 두 대역의 .1 ~ .9는 나눠 주지 않는다. DHCP 풀을 두 개 만든다: 데이터 대역(기본 게이트웨이 10.24.10.1), 음성 대역(기본 게이트웨이 10.24.100.1, TFTP 서버 옵션 150 = 10.24.100.1).
+5. CME에 telephony-service를 켠다: 전화기 3대, 내선 3개를 받을 수 있게 하고, SCCP 주소는 10.24.100.1 포트 2000으로 한다. 등록하는 전화기에 내선 1~3을 자동으로 붙이고, 설정 파일을 만든다.
+6. 내선(ephone-dn) 1, 2, 3에 번호 1001, 1002, 1003을 준다.
 
 [확인]
 - CME: show ephone registered, show telephony-service, show ip dhcp binding
 - SW1: show interfaces fa0/1 switchport (Voice VLAN), show cdp neighbors (전화기), show power inline
 - 전화기 창에서 다른 전화기 번호로 전화를 걸어 "연결됨"이 나오는지 본다.
-- PC1 의 ipconfig 에서 주소가 10.24.10.0/24 대역인지 본다.`,
+- PC1의 ipconfig에서 주소가 10.24.10.0/24 대역인지 본다.`,
   build(L) {
     L.dev('router', 'CME', 500, 80);
     L.dev('switch', 'SW1', 500, 260);
@@ -62,8 +62,8 @@ export default {
     L.host('PC2', { dhcp: true });
   },
   checks: [
-    { id: 'vlan-data', title: 'SW1 VLAN 10 DATA', points: 1, type: 'vlan', device: 'SW1', id: 10, name: 'DATA' },
-    { id: 'vlan-voice', title: 'SW1 VLAN 100 VOICE', points: 1, type: 'vlan', device: 'SW1', id: 100, name: 'VOICE' },
+    { id: 'vlan-data', title: 'SW1 VLAN 10 DATA', points: 1, type: 'vlan', device: 'SW1', vlan: 10, name: 'DATA' },
+    { id: 'vlan-voice', title: 'SW1 VLAN 100 VOICE', points: 1, type: 'vlan', device: 'SW1', vlan: 100, name: 'VOICE' },
     { id: 'trunk', title: 'SW1 Gi0/1 트렁크', points: 1, type: 'trunk', device: 'SW1', port: 'Gi0/1' },
     { id: 'voice-vlan', title: 'SW1 Fa0/3 음성 VLAN 100', points: 1, type: 'show', device: 'SW1', command: 'show interfaces fa0/3 switchport', match: '^Voice VLAN: 100\\b' },
     { id: 'qos-trust', title: 'SW1 Fa0/1 전화기 감지 시 신뢰', points: 1, type: 'config', device: 'SW1', match: '^interface FastEthernet0/1\\n(?: .*\\n)*? (mls qos trust device cisco-phone|auto qos voip cisco-phone)$' },

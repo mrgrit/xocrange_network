@@ -77,26 +77,26 @@ export default {
   minutes: 70,
   topics: ['VLAN', 'VTP transparent', '트렁크', 'native VLAN', 'EtherChannel LACP', 'Rapid PVST+', '루트 브리지 배치', 'PortFast', '관리 SVI'],
   task: `[상황] 코어 L3 스위치 2대와 액세스 스위치 3대로 된 캠퍼스망을 네 단계로 구축한다. 이 실습은 1단계로, L2 구성을 한다. 각 단계의 정답 상태가 다음 단계의 시작 상태가 된다.
-[시작 상태] 케이블이 연결되어 있고 스위치에는 호스트 이름만 있다. 단말 주소는 설정되어 있다. EDGE 는 다음 단계에서 구성하므로 이 단계에서는 건드리지 않는다.
+[시작 상태] 케이블이 연결되어 있고 스위치에는 호스트 이름만 있다. 단말 주소는 설정되어 있다. EDGE는 다음 단계에서 구성하므로 이 단계에서는 건드리지 않는다.
 
 ${TOPOLOGY_TEXT}
 
 [요구사항]
 1. VLAN·VTP
-   - 다섯 스위치 모두 VTP transparent 모드로 두고, 위 표의 VLAN 10, 20, 30, 99, 999 를 이름과 함께 각 스위치에 만든다.
-   - access 포트: ACC1·ACC2 Fa0/1-10 은 VLAN 10, Fa0/11-20 은 VLAN 20. ACC3 Fa0/1-10 은 VLAN 30, Fa0/24 는 VLAN 99.
-2. 트렁크: 액세스–코어 링크(코어 Fa0/1-3, 액세스 Gi0/1-2)를 802.1Q 트렁크로 고정한다. native VLAN 999, 허용 VLAN 은 10,20,30,99,999 만. 코어는 L3 스위치이므로 캡슐화를 먼저 지정한다.
-3. EtherChannel: CORE1–CORE2 의 Fa0/23-24 를 LACP(양쪽 active)로 묶어 Port-channel 1 을 만들고 2번과 같은 조건의 트렁크로 쓴다.
+   - 다섯 스위치 모두 VTP transparent 모드로 두고, 위 표의 VLAN 10, 20, 30, 99, 999를 이름과 함께 각 스위치에 만든다.
+   - access 포트: ACC1·ACC2 Fa0/1-10은 VLAN 10, Fa0/11-20은 VLAN 20. ACC3 Fa0/1-10은 VLAN 30, Fa0/24는 VLAN 99.
+2. 트렁크: 액세스–코어 링크(코어 Fa0/1-3, 액세스 Gi0/1-2)를 802.1Q 트렁크로 고정한다. native VLAN 999, 허용 VLAN은 10,20,30,99,999만. 코어는 L3 스위치이므로 캡슐화를 먼저 지정한다.
+3. EtherChannel: CORE1–CORE2의 Fa0/23-24를 LACP(양쪽 active)로 묶어 Port-channel 1을 만들고 2번과 같은 조건의 트렁크로 쓴다.
 4. STP
-   - 다섯 스위치 모두 Rapid PVST+ 를 쓴다.
-   - CORE1 은 VLAN 10·99 의 루트(root primary), VLAN 20·30 의 보조 루트(root secondary).
-   - CORE2 는 VLAN 20·30 의 루트(root primary), VLAN 10·99 의 보조 루트(root secondary).
-   - 액세스 스위치의 access 포트(ACC1·ACC2 Fa0/1-20, ACC3 Fa0/1-10·Fa0/24)는 PortFast 를 켠다.
-5. 관리: ACC1~3 에 VLAN 99 관리 주소를 넣고 기본 게이트웨이를 172.16.99.1 로 둔다(게이트웨이는 2단계에서 생긴다).
+   - 다섯 스위치 모두 Rapid PVST+를 쓴다.
+   - CORE1은 VLAN 10·99의 루트(root primary), VLAN 20·30의 보조 루트(root secondary).
+   - CORE2는 VLAN 20·30의 루트(root primary), VLAN 10·99의 보조 루트(root secondary).
+   - 액세스 스위치의 access 포트(ACC1·ACC2 Fa0/1-20, ACC3 Fa0/1-10·Fa0/24)는 PortFast를 켠다.
+5. 관리: ACC1~3에 VLAN 99 관리 주소를 넣고 기본 게이트웨이를 172.16.99.1로 둔다(게이트웨이는 2단계에서 생긴다).
 
 [확인]
-- 같은 VLAN 의 PC 끼리(PC-ST1 ↔ PC-ST2, PC-SU1 ↔ PC-SU2) ping 이 되고, ADMIN 에서 ACC1~3 관리 주소로 ping 이 된다.
-- ACC1 에서 VLAN 10 은 Gi0/1, VLAN 20 은 Gi0/2 가 루트 포트이고 나머지 업링크는 대체(Alternate) 포트로 차단된다.
+- 같은 VLAN의 PC 끼리(PC-ST1 ↔ PC-ST2, PC-SU1 ↔ PC-SU2) ping이 되고, ADMIN에서 ACC1~3 관리 주소로 ping이 된다.
+- ACC1에서 VLAN 10은 Gi0/1, VLAN 20은 Gi0/2가 루트 포트이고 나머지 업링크는 대체(Alternate) 포트로 차단된다.
 
 [배점]
 ${scoreTable(PARTS, checks)}`,

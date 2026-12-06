@@ -7,8 +7,8 @@ export default {
   minutes: 50,
   topics: ['OSPF NSSA', 'Type-7 LSA', 'N2/E2', 'virtual-link', 'redistribute static'],
   task: `[상황] 식품 제조사 "늘봄식품"의 OSPF 망이다. 기본 OSPF(프로세스 1)와 주소는 이미 설정되어 있다.
-- 공장 영역 1 에는 R3 뒤에 OSPF 를 쓰지 않는 설비 라우터 R6 이 있다. R3 은 정적 경로로 R6 의 설비 대역을 알고 있어야 하고, 영역 1 은 외부 경로를 들일 수 있지만 다른 외부 경로(Type-5)는 받지 않는 NSSA 여야 한다.
-- 새로 인수한 물류 센터(R5)는 영역 4 로 들어왔는데, 영역 0 에 직접 붙지 않고 영역 3(R1–R4) 뒤에 있어 지금은 본사와 통신이 안 된다.
+- 공장 영역 1에는 R3 뒤에 OSPF를 쓰지 않는 설비 라우터 R6이 있다. R3은 정적 경로로 R6의 설비 대역을 알고 있어야 하고, 영역 1은 외부 경로를 들일 수 있지만 다른 외부 경로(Type-5)는 받지 않는 NSSA 여야 한다.
+- 새로 인수한 물류 센터(R5)는 영역 4로 들어왔는데, 영역 0에 직접 붙지 않고 영역 3(R1–R4) 뒤에 있어 지금은 본사와 통신이 안 된다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 영역 |
@@ -32,11 +32,11 @@ export default {
 라우터 ID: R1 1.1.1.1, R2 2.2.2.2, R3 3.3.3.3, R4 4.4.4.4, R5 5.5.5.5
 
 [과제]
-1. R2 와 R3 에서 영역 1 을 NSSA 로 바꾼다.
-2. R3 에 설비 대역 172.20.8.0/24, 172.20.9.0/24 로 가는 정적 경로(다음 홉 10.51.36.2)를 넣고, OSPF 로 재분배한다(subnets 포함).
-3. 영역 1 안에서는 이 경로가 O N2 로, ABR 변환 뒤 백본과 다른 영역에서는 O E2 로 보이는지 확인한다.
-4. R1 과 R4 사이에 영역 3 을 통과하는 virtual-link 를 만들어 영역 4 를 백본에 잇는다.
-5. PC5 에서 본사 서버와 설비 대역(172.20.8.1)까지 ping 이 되는지 확인한다.
+1. R2와 R3에서 영역 1을 NSSA로 바꾼다.
+2. R3에 설비 대역 172.20.8.0/24, 172.20.9.0/24로 가는 정적 경로(다음 홉 10.51.36.2)를 넣고, OSPF로 재분배한다(subnets 포함).
+3. 영역 1 안에서는 이 경로가 O N2로, ABR 변환 뒤 백본과 다른 영역에서는 O E2로 보이는지 확인한다.
+4. R1과 R4 사이에 영역 3을 통과하는 virtual-link를 만들어 영역 4를 백본에 잇는다.
+5. PC5에서 본사 서버와 설비 대역(172.20.8.1)까지 ping이 되는지 확인한다.
 
 [확인]
 - show ip ospf virtual-links, show ip ospf database nssa-external
@@ -131,15 +131,15 @@ export default {
   },
   checks: [
     { id: 'nssa-r3', title: 'R3 영역 1 NSSA', points: 1, type: 'config', device: 'R3', match: String.raw`^ area 1 nssa` },
-    { id: 'n2-r2', title: 'R2 에 O N2 172.20.8.0/24', points: 3, type: 'route', device: 'R2', prefix: '172.20.8.0/24', code: 'O N2' },
-    { id: 'n2-r2b', title: 'R2 에 O N2 172.20.9.0/24', points: 1, type: 'route', device: 'R2', prefix: '172.20.9.0/24', code: 'O N2' },
-    { id: 'type7', title: 'R2 LSDB 의 Type-7 LSA(광고 라우터 R3)', points: 2, type: 'show', device: 'R2', command: 'show ip ospf database nssa-external', match: String.raw`Type-7 AS External Link States \(Area 1\)[\s\S]*172\.20\.8\.0\s+3\.3\.3\.3` },
-    { id: 'e2-r1', title: 'R1 에 변환된 O E2 172.20.8.0/24', points: 3, type: 'route', device: 'R1', prefix: '172.20.8.0/24', code: 'O E2' },
+    { id: 'n2-r2', title: 'R2에 O N2 172.20.8.0/24', points: 3, type: 'route', device: 'R2', prefix: '172.20.8.0/24', code: 'O N2' },
+    { id: 'n2-r2b', title: 'R2에 O N2 172.20.9.0/24', points: 1, type: 'route', device: 'R2', prefix: '172.20.9.0/24', code: 'O N2' },
+    { id: 'type7', title: 'R2 LSDB의 Type-7 LSA(광고 라우터 R3)', points: 2, type: 'show', device: 'R2', command: 'show ip ospf database nssa-external', match: String.raw`Type-7 AS External Link States \(Area 1\)[\s\S]*172\.20\.8\.0\s+3\.3\.3\.3` },
+    { id: 'e2-r1', title: 'R1에 변환된 O E2 172.20.8.0/24', points: 3, type: 'route', device: 'R1', prefix: '172.20.8.0/24', code: 'O E2' },
     { id: 'vl-r1', title: 'R1 virtual-link 4.4.4.4 up', points: 3, type: 'show', device: 'R1', command: 'show ip ospf virtual-links', match: String.raw`Virtual Link OSPF_VL\d+ to router 4\.4\.4\.4 is up` },
     { id: 'vl-r4', title: 'R4 virtual-link 1.1.1.1 up', points: 2, type: 'show', device: 'R4', command: 'show ip ospf virtual-links', match: String.raw`Virtual Link OSPF_VL\d+ to router 1\.1\.1\.1 is up` },
-    { id: 'ia-r5', title: 'R5 에 본사 LAN(O IA 10.50.0.0/24)', points: 3, type: 'route', device: 'R5', prefix: '10.50.0.0/24', code: 'O IA' },
-    { id: 'ia-r1', title: 'R1 에 물류 LAN(O IA 10.54.5.0/24)', points: 2, type: 'route', device: 'R1', prefix: '10.54.5.0/24', code: 'O IA' },
-    { id: 'e2-r5', title: 'R5 에 O E2 172.20.9.0/24', points: 2, type: 'route', device: 'R5', prefix: '172.20.9.0/24', code: 'O E2' },
+    { id: 'ia-r5', title: 'R5에 본사 LAN(O IA 10.50.0.0/24)', points: 3, type: 'route', device: 'R5', prefix: '10.50.0.0/24', code: 'O IA' },
+    { id: 'ia-r1', title: 'R1에 물류 LAN(O IA 10.54.5.0/24)', points: 2, type: 'route', device: 'R1', prefix: '10.54.5.0/24', code: 'O IA' },
+    { id: 'e2-r5', title: 'R5에 O E2 172.20.9.0/24', points: 2, type: 'route', device: 'R5', prefix: '172.20.9.0/24', code: 'O E2' },
     { id: 'ping-srv', title: 'PC5 → 본사 서버', points: 2, type: 'ping', from: 'PC5', to: '10.50.0.20' },
     { id: 'ping-fac', title: 'PC5 → 설비 대역 172.20.8.1', points: 3, type: 'ping', from: 'PC5', to: '172.20.8.1' },
     { id: 'ping-srv-fac', title: 'SRV → 설비 대역 172.20.9.1', points: 2, type: 'ping', from: 'SRV', to: '172.20.9.1' },

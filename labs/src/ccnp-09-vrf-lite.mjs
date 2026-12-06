@@ -7,8 +7,8 @@ export default {
   minutes: 50,
   topics: ['VRF-lite', 'vrf definition', 'rd', 'vrf forwarding', 'ip route vrf', 'router ospf vrf', 'ping vrf', '서브인터페이스'],
   task: `[상황] 지역 IDC "누리센터"는 한 대의 PE 라우터로 두 입주 고객을 연결한다. 두 고객은 모두 10.10.0.0/16 대역을 쓰고 있어 주소가 겹친다.
-고객 ALPHA 는 정적 경로로, 고객 BRAVO 는 OSPF 로 PE 와 경로를 주고받는다. 각 고객의 두 번째 거점은 PE 의 Gi0/2 트렁크(SW1)에 VLAN 으로 붙어 있다.
-CE 라우터, SW1, PC 는 이미 설정되어 있다. PE 만 구성한다.
+고객 ALPHA는 정적 경로로, 고객 BRAVO는 OSPF로 PE와 경로를 주고받는다. 각 고객의 두 번째 거점은 PE의 Gi0/2 트렁크(SW1)에 VLAN으로 붙어 있다.
+CE 라우터, SW1, PC는 이미 설정되어 있다. PE만 구성한다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | VRF |
@@ -23,10 +23,10 @@ CE 라우터, SW1, PC 는 이미 설정되어 있다. PE 만 구성한다.
 | PC-A2 / PC-B2 | 2거점 PC | 10.10.2.10/24, GW 10.10.2.1 | |
 
 [과제]
-1. PE 에 VRF ALPHA(rd 65100:1)와 BRAVO(rd 65100:2)를 vrf definition 방식으로 만들고 IPv4 주소 계열을 켠다.
-2. 위 표대로 인터페이스를 VRF 에 넣고 주소를 준다(VRF 를 먼저 지정한 뒤 주소를 넣는다). Gi0/2 는 802.1Q 서브인터페이스를 쓴다.
-3. ALPHA : 1거점 LAN(10.10.1.0/24)으로 가는 정적 경로를 VRF ALPHA 안에 넣는다. CE-A 는 PE 로 기본 경로를 이미 가지고 있다.
-4. BRAVO : OSPF 프로세스 20 을 VRF BRAVO 로 만들고 Gi0/1 과 Gi0/2.120 을 영역 0 에 넣는다(Gi0/2.120 은 passive). CE-B 는 OSPF 를 이미 돌리고 있다.
+1. PE에 VRF ALPHA(rd 65100:1)와 BRAVO(rd 65100:2)를 vrf definition 방식으로 만들고 IPv4 주소 계열을 켠다.
+2. 위 표대로 인터페이스를 VRF에 넣고 주소를 준다(VRF를 먼저 지정한 뒤 주소를 넣는다). Gi0/2는 802.1Q 서브인터페이스를 쓴다.
+3. ALPHA : 1거점 LAN(10.10.1.0/24)으로 가는 정적 경로를 VRF ALPHA 안에 넣는다. CE-A는 PE로 기본 경로를 이미 가지고 있다.
+4. BRAVO : OSPF 프로세스 20을 VRF BRAVO로 만들고 Gi0/1과 Gi0/2.120을 영역 0에 넣는다(Gi0/2.120은 passive). CE-B는 OSPF를 이미 돌리고 있다.
 5. 전역 라우팅 표에는 고객 경로가 하나도 없어야 하고, 두 고객은 서로 통신할 수 없어야 한다.
 
 [확인]
@@ -95,13 +95,13 @@ CE 라우터, SW1, PC 는 이미 설정되어 있다. PE 만 구성한다.
     { id: 'vrf-b', title: 'VRF BRAVO(rd 65100:2)에 Gi0/1, Gi0/2.120', points: 2, type: 'show', device: 'PE', command: 'show vrf', match: String.raw`BRAVO\s+65100:2\s+ipv4\s+Gi0/1\n\s+Gi0/2\.120` },
     { id: 'static-a', title: 'VRF ALPHA 정적 경로', points: 2, type: 'show', device: 'PE', command: 'show ip route vrf ALPHA', match: String.raw`Routing Table: ALPHA[\s\S]*S\s+10\.10\.1\.0/24 \[1/0\] via 192\.168\.100\.2` },
     { id: 'ospf-b', title: 'VRF BRAVO OSPF 경로(O 10.10.1.0/24)', points: 2, type: 'show', device: 'PE', command: 'show ip route vrf BRAVO', match: String.raw`Routing Table: BRAVO[\s\S]*O\s+10\.10\.1\.0/24 \[110/\d+\] via 192\.168\.100\.2` },
-    { id: 'ospf-b-lo', title: 'VRF BRAVO 에 CE-B 루프백(172.20.0.0/24)', points: 1, type: 'show', device: 'PE', command: 'show ip route vrf BRAVO', match: String.raw`O\s+172\.20\.0\.0/24 \[110/\d+\] via 192\.168\.100\.2` },
-    { id: 'ce-b', title: 'CE-B 가 2거점 대역을 OSPF 로 받음', points: 2, type: 'route', device: 'CE-B', prefix: '10.10.2.0/24', code: 'O' },
+    { id: 'ospf-b-lo', title: 'VRF BRAVO에 CE-B 루프백(172.20.0.0/24)', points: 1, type: 'show', device: 'PE', command: 'show ip route vrf BRAVO', match: String.raw`O\s+172\.20\.0\.0/24 \[110/\d+\] via 192\.168\.100\.2` },
+    { id: 'ce-b', title: 'CE-B가 2거점 대역을 OSPF로 받음', points: 2, type: 'route', device: 'CE-B', prefix: '10.10.2.0/24', code: 'O' },
     { id: 'ping-vrf-a', title: 'ping vrf ALPHA 10.10.1.10', points: 2, type: 'show', device: 'PE', command: 'ping vrf ALPHA 10.10.1.10', match: String.raw`Success rate is [1-9]\d* percent` },
     { id: 'ping-vrf-b', title: 'ping vrf BRAVO 172.20.0.1', points: 2, type: 'show', device: 'PE', command: 'ping vrf BRAVO 172.20.0.1', match: String.raw`Success rate is [1-9]\d* percent` },
     { id: 'pc-a', title: 'PC-A1 → PC-A2', points: 3, type: 'ping', from: 'PC-A1', to: '10.10.2.10' },
     { id: 'pc-b', title: 'PC-B1 → PC-B2', points: 3, type: 'ping', from: 'PC-B1', to: '10.10.2.10' },
-    { id: 'iso-a', title: 'ALPHA 에서 BRAVO 대역(172.20.0.1) 접근 불가', points: 2, type: 'ping', from: 'PC-A2', to: '172.20.0.1', expect: false },
+    { id: 'iso-a', title: 'ALPHA에서 BRAVO 대역(172.20.0.1) 접근 불가', points: 2, type: 'ping', from: 'PC-A2', to: '172.20.0.1', expect: false },
     { id: 'iso-vrf', title: 'VRF ALPHA 표에 BRAVO 경로 없음', points: 1, type: 'show', device: 'PE', command: 'show ip route vrf ALPHA', match: String.raw`(?<!172\.20[\s\S]*)S\s+10\.10\.1\.0/24(?![\s\S]*172\.20)` },
     { id: 'global', title: '전역 표에 고객 경로 없음', points: 2, type: 'show', device: 'PE', command: 'show ip route', match: String.raw`(10\.10\.|192\.168\.100|172\.20)`, absent: true },
   ],

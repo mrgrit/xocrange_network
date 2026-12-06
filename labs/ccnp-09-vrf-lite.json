@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNP 09 — VRF-lite로 겹치는 고객망 분리",
-  "notes": "[상황] 지역 IDC \"누리센터\"는 한 대의 PE 라우터로 두 입주 고객을 연결한다. 두 고객은 모두 10.10.0.0/16 대역을 쓰고 있어 주소가 겹친다.\n고객 ALPHA 는 정적 경로로, 고객 BRAVO 는 OSPF 로 PE 와 경로를 주고받는다. 각 고객의 두 번째 거점은 PE 의 Gi0/2 트렁크(SW1)에 VLAN 으로 붙어 있다.\nCE 라우터, SW1, PC 는 이미 설정되어 있다. PE 만 구성한다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | VRF |\n|---|---|---|---|\n| PE | Gi0/0 (CE-A) | 192.168.100.1/30 | ALPHA |\n| PE | Gi0/1 (CE-B) | 192.168.100.1/30 | BRAVO |\n| PE | Gi0/2.110 (VLAN 110, ALPHA 2거점) | 10.10.2.1/24 | ALPHA |\n| PE | Gi0/2.120 (VLAN 120, BRAVO 2거점) | 10.10.2.1/24 | BRAVO |\n| CE-A | Gi0/0 / Gi0/1 (LAN) | 192.168.100.2/30, 10.10.1.1/24 | |\n| CE-B | Gi0/0 / Gi0/1 (LAN) / Lo0 | 192.168.100.2/30, 10.10.1.1/24, 172.20.0.1/24 | |\n| PC-A1 / PC-B1 | 1거점 PC | 10.10.1.10/24, GW 10.10.1.1 | |\n| PC-A2 / PC-B2 | 2거점 PC | 10.10.2.10/24, GW 10.10.2.1 | |\n\n[과제]\n1. PE 에 VRF ALPHA(rd 65100:1)와 BRAVO(rd 65100:2)를 vrf definition 방식으로 만들고 IPv4 주소 계열을 켠다.\n2. 위 표대로 인터페이스를 VRF 에 넣고 주소를 준다(VRF 를 먼저 지정한 뒤 주소를 넣는다). Gi0/2 는 802.1Q 서브인터페이스를 쓴다.\n3. ALPHA : 1거점 LAN(10.10.1.0/24)으로 가는 정적 경로를 VRF ALPHA 안에 넣는다. CE-A 는 PE 로 기본 경로를 이미 가지고 있다.\n4. BRAVO : OSPF 프로세스 20 을 VRF BRAVO 로 만들고 Gi0/1 과 Gi0/2.120 을 영역 0 에 넣는다(Gi0/2.120 은 passive). CE-B 는 OSPF 를 이미 돌리고 있다.\n5. 전역 라우팅 표에는 고객 경로가 하나도 없어야 하고, 두 고객은 서로 통신할 수 없어야 한다.\n\n[확인]\n- show vrf, show ip route vrf ALPHA, show ip route vrf BRAVO\n- ping vrf ALPHA 10.10.1.10, ping vrf BRAVO 172.20.0.1\n- 같은 고객의 두 거점 PC 끼리 ping",
+  "notes": "[상황] 지역 IDC \"누리센터\"는 한 대의 PE 라우터로 두 입주 고객을 연결한다. 두 고객은 모두 10.10.0.0/16 대역을 쓰고 있어 주소가 겹친다.\n고객 ALPHA는 정적 경로로, 고객 BRAVO는 OSPF로 PE와 경로를 주고받는다. 각 고객의 두 번째 거점은 PE의 Gi0/2 트렁크(SW1)에 VLAN으로 붙어 있다.\nCE 라우터, SW1, PC는 이미 설정되어 있다. PE만 구성한다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | VRF |\n|---|---|---|---|\n| PE | Gi0/0 (CE-A) | 192.168.100.1/30 | ALPHA |\n| PE | Gi0/1 (CE-B) | 192.168.100.1/30 | BRAVO |\n| PE | Gi0/2.110 (VLAN 110, ALPHA 2거점) | 10.10.2.1/24 | ALPHA |\n| PE | Gi0/2.120 (VLAN 120, BRAVO 2거점) | 10.10.2.1/24 | BRAVO |\n| CE-A | Gi0/0 / Gi0/1 (LAN) | 192.168.100.2/30, 10.10.1.1/24 | |\n| CE-B | Gi0/0 / Gi0/1 (LAN) / Lo0 | 192.168.100.2/30, 10.10.1.1/24, 172.20.0.1/24 | |\n| PC-A1 / PC-B1 | 1거점 PC | 10.10.1.10/24, GW 10.10.1.1 | |\n| PC-A2 / PC-B2 | 2거점 PC | 10.10.2.10/24, GW 10.10.2.1 | |\n\n[과제]\n1. PE에 VRF ALPHA(rd 65100:1)와 BRAVO(rd 65100:2)를 vrf definition 방식으로 만들고 IPv4 주소 계열을 켠다.\n2. 위 표대로 인터페이스를 VRF에 넣고 주소를 준다(VRF를 먼저 지정한 뒤 주소를 넣는다). Gi0/2는 802.1Q 서브인터페이스를 쓴다.\n3. ALPHA : 1거점 LAN(10.10.1.0/24)으로 가는 정적 경로를 VRF ALPHA 안에 넣는다. CE-A는 PE로 기본 경로를 이미 가지고 있다.\n4. BRAVO : OSPF 프로세스 20을 VRF BRAVO로 만들고 Gi0/1과 Gi0/2.120을 영역 0에 넣는다(Gi0/2.120은 passive). CE-B는 OSPF를 이미 돌리고 있다.\n5. 전역 라우팅 표에는 고객 경로가 하나도 없어야 하고, 두 고객은 서로 통신할 수 없어야 한다.\n\n[확인]\n- show vrf, show ip route vrf ALPHA, show ip route vrf BRAVO\n- ping vrf ALPHA 10.10.1.10, ping vrf BRAVO 172.20.0.1\n- 같은 고객의 두 거점 PC 끼리 ping",
   "id": "ccnp-09-vrf-lite",
   "track": "CCNP",
   "level": 3,
@@ -240,7 +240,7 @@
   },
   {
    "id": "ospf-b-lo",
-   "title": "VRF BRAVO 에 CE-B 루프백(172.20.0.0/24)",
+   "title": "VRF BRAVO에 CE-B 루프백(172.20.0.0/24)",
    "points": 1,
    "type": "show",
    "device": "PE",
@@ -249,7 +249,7 @@
   },
   {
    "id": "ce-b",
-   "title": "CE-B 가 2거점 대역을 OSPF 로 받음",
+   "title": "CE-B가 2거점 대역을 OSPF로 받음",
    "points": 2,
    "type": "route",
    "device": "CE-B",
@@ -292,7 +292,7 @@
   },
   {
    "id": "iso-a",
-   "title": "ALPHA 에서 BRAVO 대역(172.20.0.1) 접근 불가",
+   "title": "ALPHA에서 BRAVO 대역(172.20.0.1) 접근 불가",
    "points": 2,
    "type": "ping",
    "from": "PC-A2",

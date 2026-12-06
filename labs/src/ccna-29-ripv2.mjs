@@ -1,12 +1,12 @@
 // CCNA 29: RIPv2 — 불연속 네트워크와 no auto-summary, passive-interface, 기본 경로 전파
 export default {
   id: 'ccna-29-ripv2',
-  title: 'CCNA 29 — RIPv2 와 불연속 네트워크',
+  title: 'CCNA 29 — RIPv2와 불연속 네트워크',
   track: 'CCNA',
   level: 2,
   minutes: 40,
-  topics: ['RIPv2', 'classful network 명령', 'auto-summary 와 불연속 네트워크', 'passive-interface', 'default-information originate', 'show ip protocols'],
-  task: `[상황] 물류센터 "가람물류"의 라우터 네 대를 RIPv2 로 묶는다. 두 지점 LAN 은 같은 클래스 B 주소(172.16.0.0)를 나누어 쓰는데, 그 사이를 10.29.0.0 대역의 직렬 링크가 가르고 있다(불연속 네트워크). 인터넷 연결은 R-EDGE 가 맡고, INET 은 인터넷을 흉내 낸 라우터다(수정하지 않는다. 사내 대역으로 가는 경로는 이미 있다). 인터페이스 주소는 모두 설정되어 있다.
+  topics: ['RIPv2', 'classful network 명령', 'auto-summary와 불연속 네트워크', 'passive-interface', 'default-information originate', 'show ip protocols'],
+  task: `[상황] 물류센터 "가람물류"의 라우터 네 대를 RIPv2로 묶는다. 두 지점 LAN은 같은 클래스 B 주소(172.16.0.0)를 나누어 쓰는데, 그 사이를 10.29.0.0 대역의 직렬 링크가 가르고 있다(불연속 네트워크). 인터넷 연결은 R-EDGE가 맡고, INET은 인터넷을 흉내 낸 라우터다(수정하지 않는다. 사내 대역으로 가는 경로는 이미 있다). 인터페이스 주소는 모두 설정되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 비고 |
@@ -26,15 +26,15 @@ export default {
 | INET | Lo0 | 198.51.100.1/32 | 인터넷 시험 주소 |
 
 [과제]
-1. R-EDGE, R-CORE, R-A, R-B 에 RIP 버전 2 를 켠다. network 명령은 각 라우터에 붙은 사내 클래스 단위 네트워크(10.0.0.0, 172.16.0.0, 192.168.29.0)로 쓴다. R-EDGE 의 INET 쪽 대역(203.0.113.0)은 RIP 에 넣지 않는다.
-2. 네 라우터 모두 자동 요약을 끈다. 자동 요약이 켜져 있으면 R-A 와 R-B 가 172.16.0.0/16 하나로 요약해 보내므로, R-CORE 는 어느 지점 LAN 이 어디에 있는지 구분하지 못한다.
-3. 라우터가 없는 LAN 인터페이스(R-CORE Gi0/0, R-A Gi0/0·Gi0/1, R-B Gi0/0)로는 RIP 업데이트를 보내지 않는다. 그 LAN 의 네트워크는 계속 광고되어야 한다.
-4. R-EDGE 에 INET(203.0.113.1)으로 가는 정적 기본 경로를 넣고 RIP 로 기본 경로를 광고한다.
+1. R-EDGE, R-CORE, R-A, R-B에 RIP 버전 2를 켠다. network 명령은 각 라우터에 붙은 사내 클래스 단위 네트워크(10.0.0.0, 172.16.0.0, 192.168.29.0)로 쓴다. R-EDGE의 INET 쪽 대역(203.0.113.0)은 RIP에 넣지 않는다.
+2. 네 라우터 모두 자동 요약을 끈다. 자동 요약이 켜져 있으면 R-A와 R-B가 172.16.0.0/16 하나로 요약해 보내므로, R-CORE는 어느 지점 LAN이 어디에 있는지 구분하지 못한다.
+3. 라우터가 없는 LAN 인터페이스(R-CORE Gi0/0, R-A Gi0/0·Gi0/1, R-B Gi0/0)로는 RIP 업데이트를 보내지 않는다. 그 LAN의 네트워크는 계속 광고되어야 한다.
+4. R-EDGE에 INET(203.0.113.1)으로 가는 정적 기본 경로를 넣고 RIP로 기본 경로를 광고한다.
 
 [확인]
-- R-CORE 의 show ip route rip 에 172.16.1.0/24, 172.16.2.0/25, 172.16.3.0/24 가 각각 따로 보인다.
-- R-A 의 라우팅 테이블에 R* 0.0.0.0/0 이 있다.
-- show ip protocols 에서 버전 2, 자동 요약 꺼짐, passive 인터페이스를 확인한다.
+- R-CORE의 show ip route rip에 172.16.1.0/24, 172.16.2.0/25, 172.16.3.0/24가 각각 따로 보인다.
+- R-A의 라우팅 테이블에 R* 0.0.0.0/0이 있다.
+- show ip protocols에서 버전 2, 자동 요약 꺼짐, passive 인터페이스를 확인한다.
 - PC-A1 ↔ PC-B, PC-A2 → SRV, PC-B → 198.51.100.1 ping 성공`,
   build(L) {
     L.dev('router', 'INET', 120, 90);
@@ -114,12 +114,12 @@ export default {
     { id: 'core-a1', title: 'R-CORE: 172.16.1.0/24 via R-A', points: 2, type: 'show', device: 'R-CORE', command: 'show ip route rip', match: '^R\\s+172\\.16\\.1\\.0/24 \\[120/1\\] via 10\\.29\\.0\\.6' },
     { id: 'core-a2', title: 'R-CORE: 172.16.2.0/25 via R-A', points: 1, type: 'show', device: 'R-CORE', command: 'show ip route rip', match: '^R\\s+172\\.16\\.2\\.0/25 \\[120/1\\] via 10\\.29\\.0\\.6' },
     { id: 'core-b', title: 'R-CORE: 172.16.3.0/24 via R-B', points: 2, type: 'show', device: 'R-CORE', command: 'show ip route rip', match: '^R\\s+172\\.16\\.3\\.0/24 \\[120/1\\] via 10\\.29\\.0\\.10' },
-    { id: 'no-summary-route', title: 'R-CORE 에 172.16.0.0/16 요약 경로 없음', points: 1, type: 'route', device: 'R-CORE', prefix: '172.16.0.0/16', expect: false },
+    { id: 'no-summary-route', title: 'R-CORE에 172.16.0.0/16 요약 경로 없음', points: 1, type: 'route', device: 'R-CORE', prefix: '172.16.0.0/16', expect: false },
     { id: 'passive-a', title: 'R-A LAN 인터페이스 두 개 passive', points: 1, type: 'show', device: 'R-A', command: 'show ip protocols', match: 'Passive Interface\\(s\\):\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/0\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/1\\n|Passive Interface\\(s\\):\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/1\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/0\\n' },
     { id: 'passive-core', title: 'R-CORE 서버 LAN passive', points: 1, type: 'show', device: 'R-CORE', command: 'show ip protocols', match: 'Passive Interface\\(s\\):\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/0\\n' },
     { id: 'passive-b', title: 'R-B LAN passive', points: 1, type: 'show', device: 'R-B', command: 'show ip protocols', match: 'Passive Interface\\(s\\):\\n(?:\\s+\\S+\\n)*?\\s+GigabitEthernet0/0\\n' },
     { id: 'core-srv', title: 'R-A: 서버 LAN 192.168.29.0/24 (RIP, 홉 1)', points: 1, type: 'show', device: 'R-A', command: 'show ip route rip', match: '^R\\s+192\\.168\\.29\\.0/24 \\[120/1\\] via 10\\.29\\.0\\.5' },
-    { id: 'no-public', title: 'INET 쪽 203.0.113.0/30 은 광고하지 않음', points: 1, type: 'route', device: 'R-CORE', prefix: '203.0.113.0/30', expect: false },
+    { id: 'no-public', title: 'INET 쪽 203.0.113.0/30은 광고하지 않음', points: 1, type: 'route', device: 'R-CORE', prefix: '203.0.113.0/30', expect: false },
     { id: 'edge-static', title: 'R-EDGE 정적 기본 경로', points: 1, type: 'route', device: 'R-EDGE', prefix: '0.0.0.0/0', code: 'S*' },
     { id: 'default-a', title: 'R-A 기본 경로 R*', points: 2, type: 'route', device: 'R-A', prefix: '0.0.0.0/0', code: 'R*' },
     { id: 'ping-a1-b', title: 'PC-A1 → PC-B', points: 2, type: 'ping', from: 'PC-A1', to: '172.16.3.10' },

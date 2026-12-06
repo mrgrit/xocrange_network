@@ -2,8 +2,8 @@
  "format": "xoc-netsim",
  "version": 1,
  "meta": {
-  "name": "CCNA 22 — 무선 공유기(SOHO) WPA2-PSK 와 DHCP",
-  "notes": "[상황] 재택 사무실에 무선 공유기 WR1 을 새로 들였다. WR1 의 인터넷(WAN) 포트는 ISP 라우터에 연결되어 있고, ISP 가 DHCP 로 공인 주소를 준다. 사무실 LAN 은 사설 주소를 쓰고 WR1 이 주소 변환(NAT)을 한다. 노트북 두 대(Laptop1, Laptop2)는 무선으로, 데스크톱 PC1 은 WR1 의 LAN 포트(Ethernet1)에 케이블로 연결된다. 인터넷 쪽에는 웹·DNS 서버 WEB 이 있다. ISP, WEB 과 옆집 노트북 NEIGHBOR 는 수정하지 않는다.\n\nWR1·노트북은 장비를 더블클릭해 여는 설정 창에서 구성한다. WR1 은 공장 초기값(SSID Default, 보안 없음, LAN 192.168.0.1/24)인 상태다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| ISP | Gi0/0 | 203.0.113.1/29 | WR1 WAN 쪽, DHCP 풀 SUBSCRIBER 운영 |\n| ISP | Gi0/1 | 198.18.0.1/24 | 인터넷 쪽 |\n| WEB | Fa0 | 198.18.0.80/24, GW 198.18.0.1 | 웹, DNS(www.example.lab) |\n| WR1 | 인터넷(WAN) | DHCP | ISP 가 할당 |\n| WR1 | LAN | 192.168.50.1/24 | 노트북·PC 의 기본 게이트웨이 |\n| Laptop1, Laptop2, PC1 | | DHCP | 192.168.50.100 부터 |\n\n[과제]\n1. WR1 의 인터넷 연결 방식은 DHCP 로 둔다.\n2. WR1 의 LAN 주소를 192.168.50.1/24 로 바꾼다.\n3. WR1 의 DHCP 서버를 켜고, 시작 주소 192.168.50.100, 사용자 수 20 이상(값은 자유), DNS 서버 198.18.0.80 으로 설정한다.\n4. WR1 의 NAT 를 켠다(WAN 주소 하나로 PAT).\n5. WR1 무선을 다음과 같이 설정한다: SSID MULBERRY-HOME, 보안 WPA2-PSK, 암호 Mulberry2026!, 채널 11.\n6. Laptop1, Laptop2 의 무선 설정에서 SSID MULBERRY-HOME 에 WPA2-PSK 암호로 연결하고, IP 설정을 DHCP 로 바꾼다.\n7. PC1 의 IP 설정을 DHCP 로 바꾼다.\n\n[확인]\n- 노트북 명령 프롬프트에서 netsh wlan show interfaces 로 State connected, SSID, Authentication WPA2-Personal, Channel 11 을 확인한다.\n- ipconfig /all 에서 주소가 192.168.50.100 이후이고 DNS 가 198.18.0.80 인지 본다.\n- 노트북에서 ping www.example.lab 이 되는지 확인한다.\n- NEIGHBOR(보안 없음으로 같은 SSID 를 찾는 노트북)는 연결되지 않아야 한다. WR1 설정 창의 \"클라이언트\" 탭에서 연결된 장비를 확인한다.",
+  "name": "CCNA 22 — 무선 공유기(SOHO) WPA2-PSK와 DHCP",
+  "notes": "[상황] 재택 사무실에 무선 공유기 WR1을 새로 들였다. WR1의 인터넷(WAN) 포트는 ISP 라우터에 연결되어 있고, ISP가 DHCP로 공인 주소를 준다. 사무실 LAN은 사설 주소를 쓰고 WR1이 주소 변환(NAT)을 한다. 노트북 두 대(Laptop1, Laptop2)는 무선으로, 데스크톱 PC1은 WR1의 LAN 포트(Ethernet1)에 케이블로 연결된다. 인터넷 쪽에는 웹·DNS 서버 WEB이 있다. ISP, WEB과 옆집 노트북 NEIGHBOR는 수정하지 않는다.\n\nWR1·노트북은 장비를 더블클릭해 여는 설정 창에서 구성한다. WR1은 공장 초기값(SSID Default, 보안 없음, LAN 192.168.0.1/24)인 상태다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| ISP | Gi0/0 | 203.0.113.1/29 | WR1 WAN 쪽, DHCP 풀 SUBSCRIBER 운영 |\n| ISP | Gi0/1 | 198.18.0.1/24 | 인터넷 쪽 |\n| WEB | Fa0 | 198.18.0.80/24, GW 198.18.0.1 | 웹, DNS(www.example.lab) |\n| WR1 | 인터넷(WAN) | DHCP | ISP가 할당 |\n| WR1 | LAN | 192.168.50.1/24 | 노트북·PC의 기본 게이트웨이 |\n| Laptop1, Laptop2, PC1 | | DHCP | 192.168.50.100부터 |\n\n[과제]\n1. WR1의 인터넷 연결 방식은 DHCP로 둔다.\n2. WR1의 LAN 주소를 192.168.50.1/24로 바꾼다.\n3. WR1의 DHCP 서버를 켜고, 시작 주소 192.168.50.100, 사용자 수 20 이상(값은 자유), DNS 서버 198.18.0.80으로 설정한다.\n4. WR1의 NAT를 켠다(WAN 주소 하나로 PAT).\n5. WR1 무선을 다음과 같이 설정한다: SSID MULBERRY-HOME, 보안 WPA2-PSK, 암호 Mulberry2026!, 채널 11.\n6. Laptop1, Laptop2의 무선 설정에서 SSID MULBERRY-HOME에 WPA2-PSK 암호로 연결하고, IP 설정을 DHCP로 바꾼다.\n7. PC1의 IP 설정을 DHCP로 바꾼다.\n\n[확인]\n- 노트북 명령 프롬프트에서 netsh wlan show interfaces로 State connected, SSID, Authentication WPA2-Personal, Channel 11을 확인한다.\n- ipconfig /all에서 주소가 192.168.50.100 이후이고 DNS가 198.18.0.80 인지 본다.\n- 노트북에서 ping www.example.lab이 되는지 확인한다.\n- NEIGHBOR(보안 없음으로 같은 SSID를 찾는 노트북)는 연결되지 않아야 한다. WR1 설정 창의 \"클라이언트\" 탭에서 연결된 장비를 확인한다.",
   "id": "ccna-22-wireless-soho",
   "track": "CCNA",
   "level": 1,
@@ -259,7 +259,7 @@
   },
   {
    "id": "l1-assoc",
-   "title": "Laptop1 이 WR1 의 MULBERRY-HOME 에 WPA2-PSK 로 연결",
+   "title": "Laptop1이 WR1의 MULBERRY-HOME에 WPA2-PSK로 연결",
    "points": 2,
    "type": "wireless",
    "device": "Laptop1",
@@ -269,7 +269,7 @@
   },
   {
    "id": "l2-assoc",
-   "title": "Laptop2 가 MULBERRY-HOME 에 연결",
+   "title": "Laptop2가 MULBERRY-HOME에 연결",
    "points": 2,
    "type": "wireless",
    "device": "Laptop2",
@@ -315,7 +315,7 @@
   },
   {
    "id": "dns",
-   "title": "Laptop1 → www.example.lab (DHCP 로 받은 DNS)",
+   "title": "Laptop1 → www.example.lab (DHCP로 받은 DNS)",
    "points": 2,
    "type": "show",
    "device": "Laptop1",
@@ -340,7 +340,7 @@
   },
   {
    "id": "neighbor",
-   "title": "보안 없는 NEIGHBOR 는 연결되지 않음",
+   "title": "보안 없는 NEIGHBOR는 연결되지 않음",
    "points": 1,
    "type": "wireless",
    "device": "NEIGHBOR",

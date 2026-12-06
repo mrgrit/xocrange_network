@@ -2,8 +2,8 @@
  "format": "xoc-netsim",
  "version": 1,
  "meta": {
-  "name": "CCNA 14 — 표준·확장·이름 ACL 과 VTY 접근 제한",
-  "notes": "[상황] 사내망에 보안 정책을 적용한다. 서버 대역은 웹과 DNS 만 열고, 인사팀 LAN 은 게스트가 들어갈 수 없게 막고, 라우터 원격 접속은 관리자 PC 한 대로만 제한한다. 주소와 정적 경로는 모두 설정되어 있어 지금은 모든 PC 가 서로 통신된다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| CORE | Gi0/0 | 10.14.10.1/24 | 직원 LAN |\n| CORE | Gi0/1 | 10.14.20.1/24 | 게스트 LAN |\n| CORE | Gi0/2 | 10.14.0.1/30 | SRVGW 쪽 |\n| SRVGW | Gi0/2 | 10.14.0.2/30 | CORE 쪽 |\n| SRVGW | Gi0/0 | 10.14.50.1/24 | 서버 대역 |\n| SRVGW | Gi0/1 | 10.14.60.1/24 | 인사팀 LAN |\n| PC-STAFF | | 10.14.10.10/24 | 직원 |\n| PC-ADMIN | | 10.14.10.100/24 | 관리자 |\n| PC-GUEST | | 10.14.20.10/24 | 게스트 |\n| PC-HR | | 10.14.60.10/24 | 인사팀 |\n| WEB | | 10.14.50.80/24 | 웹 서버 |\n| DNS | | 10.14.50.53/24 | portal.gaon.lab → 10.14.50.80 |\n\n[과제]\n1. (표준 ACL, 목적지 가까이) SRVGW 에 번호 ACL 15 를 만든다: 게스트 LAN 10.14.20.0/24 를 거부하고 나머지는 모두 허용. 인사팀 LAN 으로 나가는 인터페이스에 적용한다.\n2. (이름 확장 ACL, 출발지 가까이) CORE 에 SRV-POLICY 를 다음 순서로 만든다.\n   - 서버 대역 10.14.50.0/24 로 가는 TCP www(80) 허용\n   - 서버 대역으로 가는 TCP 443 허용\n   - DNS 서버 10.14.50.53 으로 가는 UDP domain(53) 허용\n   - 서버 대역으로 가는 나머지 IP 거부\n   - 그 밖의 모든 IP 허용\n   직원 LAN 과 게스트 LAN 인터페이스의 들어오는 방향에 적용한다.\n3. (VTY) CORE 의 vty 0 4 에 암호 Gaon!vty 와 로그인을 걸고 텔넷만 허용한다. 이름 표준 ACL MGMT-HOSTS 로 PC-ADMIN(10.14.10.100)만 허용하고 access-class 로 vty 에 건다.\n\n[확인]\n- PC-STAFF → PC-HR 은 되고, PC-GUEST → PC-HR 은 막힌다.\n- PC-STAFF·PC-GUEST 에서 서버로 ping 은 막히지만 nslookup portal.gaon.lab 은 답이 온다. PC-HR → WEB ping 은 된다(정책 대상 아님).\n- PC-STAFF → PC-GUEST 통신은 그대로 된다.\n- PC-ADMIN 에서 telnet 10.14.10.1 은 열리고, PC-STAFF·PC-GUEST 에서는 거부된다.\n- show access-lists 로 적중 수를 본다.",
+  "name": "CCNA 14 — 표준·확장·이름 ACL과 VTY 접근 제한",
+  "notes": "[상황] 사내망에 보안 정책을 적용한다. 서버 대역은 웹과 DNS만 열고, 인사팀 LAN은 게스트가 들어갈 수 없게 막고, 라우터 원격 접속은 관리자 PC 한 대로만 제한한다. 주소와 정적 경로는 모두 설정되어 있어 지금은 모든 PC가 서로 통신된다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| CORE | Gi0/0 | 10.14.10.1/24 | 직원 LAN |\n| CORE | Gi0/1 | 10.14.20.1/24 | 게스트 LAN |\n| CORE | Gi0/2 | 10.14.0.1/30 | SRVGW 쪽 |\n| SRVGW | Gi0/2 | 10.14.0.2/30 | CORE 쪽 |\n| SRVGW | Gi0/0 | 10.14.50.1/24 | 서버 대역 |\n| SRVGW | Gi0/1 | 10.14.60.1/24 | 인사팀 LAN |\n| PC-STAFF | | 10.14.10.10/24 | 직원 |\n| PC-ADMIN | | 10.14.10.100/24 | 관리자 |\n| PC-GUEST | | 10.14.20.10/24 | 게스트 |\n| PC-HR | | 10.14.60.10/24 | 인사팀 |\n| WEB | | 10.14.50.80/24 | 웹 서버 |\n| DNS | | 10.14.50.53/24 | portal.gaon.lab → 10.14.50.80 |\n\n[과제]\n1. (표준 ACL, 목적지 가까이) SRVGW에 번호 ACL 15를 만든다: 게스트 LAN 10.14.20.0/24를 거부하고 나머지는 모두 허용. 인사팀 LAN으로 나가는 인터페이스에 적용한다.\n2. (이름 확장 ACL, 출발지 가까이) CORE에 SRV-POLICY를 다음 순서로 만든다.\n   - 서버 대역 10.14.50.0/24로 가는 TCP www(80) 허용\n   - 서버 대역으로 가는 TCP 443 허용\n   - DNS 서버 10.14.50.53으로 가는 UDP domain(53) 허용\n   - 서버 대역으로 가는 나머지 IP 거부\n   - 그 밖의 모든 IP 허용\n   직원 LAN과 게스트 LAN 인터페이스의 들어오는 방향에 적용한다.\n3. (VTY) CORE의 vty 0 4에 암호 Gaon!vty와 로그인을 걸고 텔넷만 허용한다. 이름 표준 ACL MGMT-HOSTS로 PC-ADMIN(10.14.10.100)만 허용하고 access-class로 vty에 건다.\n\n[확인]\n- PC-STAFF → PC-HR은 되고, PC-GUEST → PC-HR은 막힌다.\n- PC-STAFF·PC-GUEST에서 서버로 ping은 막히지만 nslookup portal.gaon.lab은 답이 온다. PC-HR → WEB ping은 된다(정책 대상 아님).\n- PC-STAFF → PC-GUEST 통신은 그대로 된다.\n- PC-ADMIN에서 telnet 10.14.10.1은 열리고, PC-STAFF·PC-GUEST에서는 거부된다.\n- show access-lists로 적중 수를 본다.",
   "id": "ccna-14-acl",
   "track": "CCNA",
   "level": 2,
@@ -275,7 +275,7 @@
  "checks": [
   {
    "id": "std-applied",
-   "title": "ACL 15 를 SRVGW Gi0/1 out 에 적용",
+   "title": "ACL 15를 SRVGW Gi0/1 out에 적용",
    "points": 1,
    "type": "config",
    "device": "SRVGW",
@@ -308,7 +308,7 @@
   },
   {
    "id": "ext-applied",
-   "title": "SRV-POLICY 를 Gi0/0·Gi0/1 in 에 적용",
+   "title": "SRV-POLICY를 Gi0/0·Gi0/1 in에 적용",
    "points": 2,
    "type": "config",
    "device": "CORE",
@@ -343,7 +343,7 @@
   },
   {
    "id": "hr-web",
-   "title": "PC-HR → WEB 는 영향 없음",
+   "title": "PC-HR → WEB는 영향 없음",
    "points": 1,
    "type": "ping",
    "from": "PC-HR",
@@ -388,7 +388,7 @@
   },
   {
    "id": "vty-acl",
-   "title": "vty 에 access-class MGMT-HOSTS",
+   "title": "vty에 access-class MGMT-HOSTS",
    "points": 1,
    "type": "config",
    "device": "CORE",

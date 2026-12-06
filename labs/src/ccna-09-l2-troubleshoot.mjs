@@ -27,10 +27,10 @@ export default {
 | 세 스위치 | VLAN 41 OPS, 42 DEV, 499 NATIVE 모두 존재 |
 
 [신고된 증상]
-- 2층: OPS-21, DEV-21 모두 게이트웨이 ping 이 안 된다. 2층 스위치 자체는 켜져 있고 PC 링크 표시등도 켜져 있다.
-- 3층: OPS-31은 링크 표시등이 켜져 있는데 게이트웨이로 ping 이 안 된다. FL3-SW 에서 show interfaces status 를 보면 포트는 connected 다.
+- 2층: OPS-21, DEV-21 모두 게이트웨이 ping이 안 된다. 2층 스위치 자체는 켜져 있고 PC 링크 표시등도 켜져 있다.
+- 3층: OPS-31은 링크 표시등이 켜져 있는데 게이트웨이로 ping이 안 된다. FL3-SW에서 show interfaces status를 보면 포트는 connected 다.
 - 3층: DEV-31은 링크 표시등이 꺼져 있다. 케이블은 새것으로 바꿔 봤다.
-- 1층 TOP-SW에서 show vlan brief 를 본 직원이 "뭔가 하나 빠진 것 같다"고 했다.
+- 1층 TOP-SW에서 show vlan brief를 본 직원이 "뭔가 하나 빠진 것 같다"고 했다.
 
 [과제]
 장애를 모두 찾아 설계 문서대로 고친다. 증상 하나에 원인이 둘 이상 겹쳐 있을 수 있다.
@@ -40,7 +40,7 @@ PC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설
 [확인]
 - 네 PC 모두 자기 게이트웨이로 ping 성공
 - 다른 층·다른 VLAN 사이(예: DEV-21 → OPS-31) ping 성공
-- show interfaces trunk 에서 모든 트렁크의 native VLAN이 499`,
+- show interfaces trunk에서 모든 트렁크의 native VLAN이 499`,
   build(L) {
     L.dev('router', 'GW', 500, 70);
     L.dev('switch', 'TOP-SW', 500, 220);
@@ -66,8 +66,8 @@ PC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설
       interface GigabitEthernet0/0.42
       encapsulation dot1Q 42
       ip address 10.42.0.1 255.255.255.0`);
-    // 장애 1: VLAN 42 가 TOP-SW 에 없음
-    // 장애 2: TOP-SW Gi0/1 이 access 모드로 남음
+    // 장애 1: VLAN 42가 TOP-SW에 없음
+    // 장애 2: TOP-SW Gi0/1이 access 모드로 남음
     L.cfg('TOP-SW', `hostname TOP-SW
       vlan 41
       name OPS
@@ -81,7 +81,7 @@ PC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설
       interface g0/2
       switchport mode trunk
       switchport trunk native vlan 499`);
-    // 장애 3: DEV-21 포트가 VLAN 41 에 들어감
+    // 장애 3: DEV-21 포트가 VLAN 41에 들어감
     L.cfg('FL2-SW', `hostname FL2-SW
       vlan 41
       name OPS
@@ -98,7 +98,7 @@ PC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설
       interface g0/1
       switchport mode trunk
       switchport trunk native vlan 499`);
-    // 장애 4: 트렁크 native VLAN 이 41 로 잘못 들어감(TOP-SW 쪽은 499)
+    // 장애 4: 트렁크 native VLAN이 41로 잘못 들어감(TOP-SW 쪽은 499)
     // 장애 5: DEV-31 포트 shutdown
     L.cfg('FL3-SW', `hostname FL3-SW
       vlan 41
@@ -132,8 +132,8 @@ PC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설
     { id: 'trunk-top', title: 'TOP-SW Gi0/1 트렁크', points: 2, type: 'trunk', device: 'TOP-SW', port: 'Gi0/1' },
     { id: 'native-top', title: 'TOP-SW 트렁크 native 499 유지', points: 1, type: 'show', device: 'TOP-SW', command: 'show interfaces trunk', match: '^Gi0/1\\s+on\\s+802\\.1q\\s+trunking\\s+499\\n[\\s\\S]*^Gi0/2\\s+on\\s+802\\.1q\\s+trunking\\s+499\\n' },
     { id: 'native-fl3', title: 'FL3-SW 트렁크 native 499', points: 2, type: 'show', device: 'FL3-SW', command: 'show interfaces trunk', match: '^Gi0/1\\s+on\\s+802\\.1q\\s+trunking\\s+499\\n' },
-    { id: 'vlan-top', title: 'TOP-SW VLAN 42 DEV', points: 1, type: 'vlan', device: 'TOP-SW', id: 42, name: 'DEV' },
-    { id: 'vlan-fl2', title: 'FL2-SW Fa0/2 → VLAN 42', points: 1, type: 'vlan', device: 'FL2-SW', id: 42, ports: ['Fa0/2'] },
+    { id: 'vlan-top', title: 'TOP-SW VLAN 42 DEV', points: 1, type: 'vlan', device: 'TOP-SW', vlan: 42, name: 'DEV' },
+    { id: 'vlan-fl2', title: 'FL2-SW Fa0/2 → VLAN 42', points: 1, type: 'vlan', device: 'FL2-SW', vlan: 42, ports: ['Fa0/2'] },
     { id: 'up-fl3', title: 'FL3-SW Fa0/2 up', points: 1, type: 'iface', device: 'FL3-SW', port: 'FastEthernet0/2', status: 'up' },
     { id: 'host-ip', title: 'PC 주소는 설계 그대로', points: 1, type: 'hostIp', device: 'DEV-21', subnet: '10.42.0.0/24' },
   ],

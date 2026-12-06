@@ -26,18 +26,18 @@ export default {
 
 [과제]
 1. HQ와 BRANCH에서 securityk9 기술 패키지를 켠다(license boot module c2900 technology-package securityk9).
-2. 1단계(ISAKMP) 정책: 암호화 AES 256, 해시 SHA-256, 인증 사전 공유 키, DH 그룹 14, 수명은 기본값. 정책 번호는 자유. 사전 공유 키는 XocVpn2026 이고, 상대 라우터의 바깥 주소에 대해 지정한다.
-3. 2단계: transform-set 은 esp-aes 256 과 esp-sha256-hmac, 터널 모드. 이름은 자유.
+2. 1단계(ISAKMP) 정책: 암호화 AES 256, 해시 SHA-256, 인증 사전 공유 키, DH 그룹 14, 수명은 기본값. 정책 번호는 자유. 사전 공유 키는 XocVpn2026이고, 상대 라우터의 바깥 주소에 대해 지정한다.
+3. 2단계: transform-set은 esp-aes 256과 esp-sha256-hmac, 터널 모드. 이름은 자유.
 4. 보호할 트래픽: 192.168.10.0/24 ↔ 192.168.20.0/24 (확장 ACL, 양쪽이 서로 대칭이 되게).
-5. crypto map(이름·순번 자유)에 상대 피어, transform-set, 4의 ACL을 넣고 각 라우터의 Gi0/1 에 적용한다.
+5. crypto map(이름·순번 자유)에 상대 피어, transform-set, 4의 ACL을 넣고 각 라우터의 Gi0/1에 적용한다.
 6. NAT 예외: 4의 트래픽은 주소 변환하지 않는다. 기존 표준 ACL 1 대신 확장 ACL을 써서 VPN 트래픽은 deny, 나머지 LAN 트래픽은 permit 하고, 그 ACL로 PAT 한다. 인터넷(WEB) 접속은 계속 되어야 한다.
-7. BRANCH의 ACL OUTSIDE-IN 은 지우지 말고, HQ(203.0.113.2)에서 오는 ISAKMP(UDP 500)와 ESP를 허용하는 항목을 추가한다.
+7. BRANCH의 ACL OUTSIDE-IN은 지우지 말고, HQ(203.0.113.2)에서 오는 ISAKMP(UDP 500)와 ESP를 허용하는 항목을 추가한다.
 
 [확인]
-- PC-HQ 에서 PC-BR(192.168.20.10)로 ping 한다. 첫 패킷은 협상 중 버려질 수 있다.
-- show crypto isakmp sa 에서 QM_IDLE, show crypto ipsec sa 에서 #pkts encaps/decaps 증가를 확인한다.
-- show ip nat translations 에 192.168.20.x 항목이 새로 생기지 않는지 확인한다(이전 시험으로 남은 항목은 clear ip nat translation * 로 지운다).
-- PC-HQ, PC-BR 에서 WEB(209.165.200.230)로 ping 이 되는지 확인한다.`,
+- PC-HQ에서 PC-BR(192.168.20.10)로 ping 한다. 첫 패킷은 협상 중 버려질 수 있다.
+- show crypto isakmp sa에서 QM_IDLE, show crypto ipsec sa에서 #pkts encaps/decaps 증가를 확인한다.
+- show ip nat translations에 192.168.20.x 항목이 새로 생기지 않는지 확인한다(이전 시험으로 남은 항목은 clear ip nat translation *로 지운다).
+- PC-HQ, PC-BR에서 WEB(209.165.200.230)로 ping이 되는지 확인한다.`,
   build(L) {
     L.dev('pc', 'PC-HQ', 100, 420);
     L.dev('router', 'HQ', 220, 260);
@@ -104,8 +104,8 @@ export default {
     { id: 'p1-hq', title: 'HQ 1단계 정책(AES 256, SHA-256, PSK, 그룹 14)', points: 1, type: 'show', device: 'HQ', command: 'show crypto isakmp policy', match: 'priority \\d+\\n\\tencryption algorithm:\\tAES - Advanced Encryption Standard \\(256 bit keys\\)\\.\\n\\thash algorithm:\\t\\tSecure Hash Standard 2 \\(256 bit\\)\\n\\tauthentication method:\\tPre-Shared Key\\n\\tDiffie-Hellman group:\\t#14 ' },
     { id: 'p1-br', title: 'BRANCH 1단계 정책(AES 256, SHA-256, PSK, 그룹 14)', points: 1, type: 'show', device: 'BRANCH', command: 'show crypto isakmp policy', match: 'priority \\d+\\n\\tencryption algorithm:\\tAES - Advanced Encryption Standard \\(256 bit keys\\)\\.\\n\\thash algorithm:\\t\\tSecure Hash Standard 2 \\(256 bit\\)\\n\\tauthentication method:\\tPre-Shared Key\\n\\tDiffie-Hellman group:\\t#14 ' },
     { id: 'p2', title: '2단계 esp-aes 256 + esp-sha256-hmac, 터널 모드', points: 1, type: 'show', device: 'HQ', command: 'show crypto ipsec sa', match: 'transform: (esp-aes 256 esp-sha256-hmac|esp-sha256-hmac esp-aes 256) ,\\n\\s+in use settings =\\{Tunnel, \\}' },
-    { id: 'map-hq', title: 'HQ Gi0/1 에 crypto map', points: 1, type: 'config', device: 'HQ', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? crypto map \\S+$' },
-    { id: 'map-br', title: 'BRANCH Gi0/1 에 crypto map', points: 1, type: 'config', device: 'BRANCH', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? crypto map \\S+$' },
+    { id: 'map-hq', title: 'HQ Gi0/1에 crypto map', points: 1, type: 'config', device: 'HQ', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? crypto map \\S+$' },
+    { id: 'map-br', title: 'BRANCH Gi0/1에 crypto map', points: 1, type: 'config', device: 'BRANCH', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? crypto map \\S+$' },
     { id: 'acl-kept', title: 'BRANCH OUTSIDE-IN 유지', points: 1, type: 'config', device: 'BRANCH', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? ip access-group OUTSIDE-IN in$' },
     { id: 'lic-hq', title: 'HQ securityk9', points: 1, type: 'show', device: 'HQ', command: 'show version', match: '^security\\s+securityk9' },
     { id: 'lic-br', title: 'BRANCH securityk9', points: 1, type: 'show', device: 'BRANCH', command: 'show version', match: '^security\\s+securityk9' },

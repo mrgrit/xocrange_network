@@ -28,9 +28,9 @@ export default {
 5. LINE-1의 작업자 포트 Fa0/1, Fa0/2에 PortFast와 BPDU Guard를 켠다. (스위치를 꽂으면 err-disabled 되어야 한다)
 
 [확인]
-- show spanning-tree vlan 60 / vlan 70 에서 루트와 포트 역할(Root, Desg, Altn)·상태(FWD, BLK)
-- Fa0/1, Fa0/2 가 Edge 포트로 표시되는지
-- HMI-1 → MES-SRV, QC-PC → QC-SRV ping 이 계속 되는지`,
+- show spanning-tree vlan 60 / vlan 70에서 루트와 포트 역할(Root, Desg, Altn)·상태(FWD, BLK)
+- Fa0/1, Fa0/2가 Edge 포트로 표시되는지
+- HMI-1 → MES-SRV, QC-PC → QC-SRV ping이 계속 되는지`,
   build(L) {
     L.dev('switch', 'DIST-N', 300, 140);
     L.dev('switch', 'DIST-S', 700, 140);

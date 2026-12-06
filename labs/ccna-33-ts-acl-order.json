@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNA 33 — ACL 장애 처리(순서·방향·위치·암묵적 deny)",
-  "notes": "[상황] 도서관 \"한울도서관\"의 라우터 R-GW 에 보안 정책을 ACL 로 넣었는데, 막아야 할 것은 열려 있고 열어야 할 것은 막혀 있다. 아래 정책과 증상을 보고 ACL 을 고친다. 주소, 라우팅, 서버 설정은 올바르다. ACL 이름·번호는 그대로 쓴다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| R-GW | Gi0/0 | 10.33.10.1/24 | 직원 LAN (SW-STAFF) |\n| R-GW | Gi0/1 | 10.33.20.1/24 | 열람실 게스트 LAN |\n| R-GW | Gi0/2 | 10.33.50.1/24 | 서버 LAN (SW-SRV) |\n| PC-STAFF | | 10.33.10.10/24 | 직원 |\n| PC-ADMIN | | 10.33.10.5/24 | 관리자 |\n| PC-QUAR | | 10.33.10.66/24 | 악성코드 검사 중인 격리 대상 PC |\n| PC-GUEST | | 10.33.20.10/24 | 게스트 |\n| WEB | | 10.33.50.80/24 | 도서 검색 웹(HTTP) |\n| DNS | | 10.33.50.53/24 | portal.hanul.lab → 10.33.50.80 |\n\n[정책]\n1. 이름 확장 ACL GUEST-IN 을 게스트 LAN 인터페이스의 들어오는 방향에 적용한다. 순서대로\n   - 게스트 LAN 에서 WEB(10.33.50.80)으로 가는 TCP www 허용\n   - 게스트 LAN 에서 DNS(10.33.50.53)로 가는 UDP domain 허용\n   - 게스트 LAN 에서 사내 대역 10.33.0.0/16 으로 가는 나머지 IP 거부\n   - 그 밖의 IP 허용\n2. 번호 표준 ACL 20 을 서버 LAN 인터페이스의 나가는 방향에 적용한다. PC-QUAR(10.33.10.66)만 서버 LAN 에 닿지 못하게 하고, 나머지는 모두 허용한다.\n3. R-GW 텔넷(vty 0 4)은 표준 ACL 5(PC-ADMIN 만 허용)로 R-GW 에 들어오는 연결을 제한한다. vty 암호는 Hanul#33 이다.\n4. 정책에 없는 인터페이스·방향에는 ACL 을 걸지 않는다.\n\n[신고된 증상]\n1. PC-GUEST 에서 직원 PC(10.33.10.10)로 ping 이 된다.\n2. 직원 PC 에서 서버 LAN 의 어떤 서버에도 닿지 않는다.\n3. PC-GUEST 에서 웹 포털(portal.hanul.lab)이 열리지 않는다.\n4. 보안 점검에서 PC-STAFF 로도 R-GW 텔넷 로그인 화면이 열린다고 지적되었다.\n\n[과제]\n- 원인을 모두 찾아 정책대로 고친다. 증상 하나에 원인이 둘 이상일 수 있고, 하나를 고쳐야 다음 원인이 드러나기도 한다.\n- show access-lists 의 적중 수, show ip interface, show running-config 로 ACL 의 내용·위치·방향을 확인한다.\n- 이름 ACL 의 줄 순서는 시퀀스 번호로 고치거나 ACL 을 지우고 다시 만들어 고친다.\n\n[확인]\n- PC-GUEST: 웹(TCP 80)과 nslookup portal.hanul.lab 은 되고, 직원 PC·서버로 ping 은 안 된다.\n- PC-STAFF: 웹 접속과 서버 ping 이 된다. PC-QUAR 는 서버 LAN 에 닿지 않는다.\n- PC-ADMIN 에서만 telnet 10.33.10.1 로그인 화면이 열린다.",
+  "notes": "[상황] 도서관 \"한울도서관\"의 라우터 R-GW에 보안 정책을 ACL로 넣었는데, 막아야 할 것은 열려 있고 열어야 할 것은 막혀 있다. 아래 정책과 증상을 보고 ACL을 고친다. 주소, 라우팅, 서버 설정은 올바르다. ACL 이름·번호는 그대로 쓴다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| R-GW | Gi0/0 | 10.33.10.1/24 | 직원 LAN (SW-STAFF) |\n| R-GW | Gi0/1 | 10.33.20.1/24 | 열람실 게스트 LAN |\n| R-GW | Gi0/2 | 10.33.50.1/24 | 서버 LAN (SW-SRV) |\n| PC-STAFF | | 10.33.10.10/24 | 직원 |\n| PC-ADMIN | | 10.33.10.5/24 | 관리자 |\n| PC-QUAR | | 10.33.10.66/24 | 악성코드 검사 중인 격리 대상 PC |\n| PC-GUEST | | 10.33.20.10/24 | 게스트 |\n| WEB | | 10.33.50.80/24 | 도서 검색 웹(HTTP) |\n| DNS | | 10.33.50.53/24 | portal.hanul.lab → 10.33.50.80 |\n\n[정책]\n1. 이름 확장 ACL GUEST-IN을 게스트 LAN 인터페이스의 들어오는 방향에 적용한다. 순서대로\n   - 게스트 LAN에서 WEB(10.33.50.80)으로 가는 TCP www 허용\n   - 게스트 LAN에서 DNS(10.33.50.53)로 가는 UDP domain 허용\n   - 게스트 LAN에서 사내 대역 10.33.0.0/16으로 가는 나머지 IP 거부\n   - 그 밖의 IP 허용\n2. 번호 표준 ACL 20을 서버 LAN 인터페이스의 나가는 방향에 적용한다. PC-QUAR(10.33.10.66)만 서버 LAN에 닿지 못하게 하고, 나머지는 모두 허용한다.\n3. R-GW 텔넷(vty 0 4)은 표준 ACL 5(PC-ADMIN만 허용)로 R-GW에 들어오는 연결을 제한한다. vty 암호는 Hanul#33이다.\n4. 정책에 없는 인터페이스·방향에는 ACL을 걸지 않는다.\n\n[신고된 증상]\n1. PC-GUEST에서 직원 PC(10.33.10.10)로 ping이 된다.\n2. 직원 PC에서 서버 LAN의 어떤 서버에도 닿지 않는다.\n3. PC-GUEST에서 웹 포털(portal.hanul.lab)이 열리지 않는다.\n4. 보안 점검에서 PC-STAFF 로도 R-GW 텔넷 로그인 화면이 열린다고 지적되었다.\n\n[과제]\n- 원인을 모두 찾아 정책대로 고친다. 증상 하나에 원인이 둘 이상일 수 있고, 하나를 고쳐야 다음 원인이 드러나기도 한다.\n- show access-lists의 적중 수, show ip interface, show running-config로 ACL의 내용·위치·방향을 확인한다.\n- 이름 ACL의 줄 순서는 시퀀스 번호로 고치거나 ACL을 지우고 다시 만들어 고친다.\n\n[확인]\n- PC-GUEST: 웹(TCP 80)과 nslookup portal.hanul.lab은 되고, 직원 PC·서버로 ping은 안 된다.\n- PC-STAFF: 웹 접속과 서버 ping이 된다. PC-QUAR는 서버 LAN에 닿지 않는다.\n- PC-ADMIN 에서만 telnet 10.33.10.1 로그인 화면이 열린다.",
   "id": "ccna-33-ts-acl-order",
   "track": "CCNA",
   "level": 3,
@@ -301,7 +301,7 @@
   },
   {
    "id": "guest-on-gi01",
-   "title": "GUEST-IN 을 Gi0/1 in 에 적용",
+   "title": "GUEST-IN을 Gi0/1 in에 적용",
    "points": 1,
    "type": "config",
    "device": "R-GW",
@@ -344,7 +344,7 @@
   },
   {
    "id": "quar-web",
-   "title": "PC-QUAR → WEB TCP 80 도 차단",
+   "title": "PC-QUAR → WEB TCP 80도 차단",
    "points": 1,
    "type": "tcp",
    "from": "PC-QUAR",

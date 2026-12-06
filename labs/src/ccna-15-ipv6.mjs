@@ -6,7 +6,7 @@ export default {
   level: 2,
   minutes: 40,
   topics: ['IPv6 주소', 'EUI-64', '링크 로컬', 'SLAAC', 'ipv6 unicast-routing', 'IPv6 정적 경로', 'IPv6 기본 경로', '듀얼 스택'],
-  task: `[상황] 본점(WEST)과 지점(EAST)은 IPv4 로 이미 통신하고 있다. 여기에 IPv6 를 함께 올려 듀얼 스택으로 만든다. 사이트 프리픽스는 2001:db8:15::/48 이고, 서브넷 ID 를 아래처럼 나눠 쓴다. IPv4 설정은 건드리지 않는다.
+  task: `[상황] 본점(WEST)과 지점(EAST)은 IPv4로 이미 통신하고 있다. 여기에 IPv6를 함께 올려 듀얼 스택으로 만든다. 사이트 프리픽스는 2001:db8:15::/48이고, 서브넷 ID를 아래처럼 나눠 쓴다. IPv4 설정은 건드리지 않는다.
 
 [IPv6 주소]
 | 장비 | 인터페이스 | IPv6 주소 | 링크 로컬 |
@@ -25,15 +25,15 @@ export default {
 
 [과제]
 1. 두 라우터에서 IPv6 라우팅을 켠다.
-2. 표대로 IPv6 주소를 넣는다. EAST Gi0/0 은 EUI-64 로 인터페이스 ID 를 만들고, 두 LAN 인터페이스의 링크 로컬은 fe80::1 로 직접 지정한다.
-3. WEST 에 지점 LAN(2001:db8:15:b::/64)으로 가는 IPv6 정적 경로를 넣는다(다음 홉 2001:db8:15:ff::2).
-4. EAST 에는 WEST(2001:db8:15:ff::1)로 가는 IPv6 기본 경로(::/0)를 넣는다.
-5. PC-W1·PC-E1 은 IPv6 를 자동 구성(SLAAC)으로, PC-W2·PC-E2 는 표의 고정 주소로 설정한다.
+2. 표대로 IPv6 주소를 넣는다. EAST Gi0/0은 EUI-64로 인터페이스 ID를 만들고, 두 LAN 인터페이스의 링크 로컬은 fe80::1로 직접 지정한다.
+3. WEST에 지점 LAN(2001:db8:15:b::/64)으로 가는 IPv6 정적 경로를 넣는다(다음 홉 2001:db8:15:ff::2).
+4. EAST에는 WEST(2001:db8:15:ff::1)로 가는 IPv6 기본 경로(::/0)를 넣는다.
+5. PC-W1·PC-E1은 IPv6를 자동 구성(SLAAC)으로, PC-W2·PC-E2는 표의 고정 주소로 설정한다.
 
 [확인]
-- show ipv6 interface brief 로 EUI-64 주소(중간에 FF:FE)가 만들어졌는지 본다.
-- PC-W1·PC-E1 에서 ipv6config 로 프리픽스를 받았는지 본다.
-- PC-W2 ↔ PC-E2, PC-E1 → PC-W2, PC-E2 → 2001:db8:15:100::1 ping 이 되는지, IPv4 통신도 여전히 되는지 확인한다.`,
+- show ipv6 interface brief로 EUI-64 주소(중간에 FF:FE)가 만들어졌는지 본다.
+- PC-W1·PC-E1에서 ipv6config로 프리픽스를 받았는지 본다.
+- PC-W2 ↔ PC-E2, PC-E1 → PC-W2, PC-E2 → 2001:db8:15:100::1 ping이 되는지, IPv4 통신도 여전히 되는지 확인한다.`,
   build(L) {
     L.dev('router', 'WEST', 280, 220);
     L.dev('router', 'EAST', 720, 220);
@@ -73,7 +73,7 @@ export default {
   },
   checks: [
     { id: 'routing', title: 'WEST ipv6 unicast-routing', points: 1, type: 'config', device: 'WEST', match: '^ipv6 unicast-routing$' },
-    { id: 'west-lan', title: 'WEST Gi0/0 링크 로컬 fe80::1 과 전역 주소', points: 1, type: 'show', device: 'WEST', command: 'show ipv6 interface brief', match: 'GigabitEthernet0/0\\s+\\[up/up\\]\\n\\s+FE80::1\\n\\s+2001:DB8:15:A::1\\n' },
+    { id: 'west-lan', title: 'WEST Gi0/0 링크 로컬 fe80::1과 전역 주소', points: 1, type: 'show', device: 'WEST', command: 'show ipv6 interface brief', match: 'GigabitEthernet0/0\\s+\\[up/up\\]\\n\\s+FE80::1\\n\\s+2001:DB8:15:A::1\\n' },
     { id: 'east-eui', title: 'EAST Gi0/0 EUI-64 주소', points: 2, type: 'show', device: 'EAST', command: 'show ipv6 interface brief', match: 'GigabitEthernet0/0\\s+\\[up/up\\]\\n\\s+FE80::1\\n\\s+2001:DB8:15:B:[0-9A-F]{1,4}:[0-9A-F]{0,2}FF:FE[0-9A-F]{2}:[0-9A-F]{1,4}\\n' },
     { id: 'west-static', title: 'WEST → 지점 LAN 정적 경로', points: 2, type: 'show', device: 'WEST', command: 'show ipv6 route static', match: 'S   2001:DB8:15:B::/64 \\[1/0\\]\\n\\s+via 2001:DB8:15:FF::2' },
     { id: 'east-default', title: 'EAST IPv6 기본 경로', points: 2, type: 'show', device: 'EAST', command: 'show ipv6 route static', match: 'S   ::/0 \\[1/0\\]\\n\\s+via 2001:DB8:15:FF::1' },

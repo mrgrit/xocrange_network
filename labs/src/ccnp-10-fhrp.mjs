@@ -6,8 +6,8 @@ export default {
   level: 2,
   minutes: 45,
   topics: ['VRRP', 'GLBP', 'AVG/AVF', 'preempt', 'track interface', 'decrement', '라우터 온 어 스틱'],
-  task: `[상황] 의류 공장 "솔빛어패럴"의 분배 라우터 DR1, DR2 는 접근 스위치 ASW 와 802.1Q 트렁크로 연결되어 있고, 각자 업링크(Gi0/1)로 코어 라우터에 붙어 있다.
-사무망(VLAN 10)은 VRRP 로, 생산망(VLAN 20)은 GLBP 로 게이트웨이를 이중화한다. 주소, 서브인터페이스, OSPF 는 이미 설정되어 있다.
+  task: `[상황] 의류 공장 "솔빛어패럴"의 분배 라우터 DR1, DR2는 접근 스위치 ASW와 802.1Q 트렁크로 연결되어 있고, 각자 업링크(Gi0/1)로 코어 라우터에 붙어 있다.
+사무망(VLAN 10)은 VRRP로, 생산망(VLAN 20)은 GLBP로 게이트웨이를 이중화한다. 주소, 서브인터페이스, OSPF는 이미 설정되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 |
@@ -23,15 +23,15 @@ export default {
 | SRV | 서버 | 10.90.100.10/24, GW 10.90.100.1 |
 
 [과제]
-1. VLAN 10 : VRRP 그룹 10, 가상 IP 10.90.10.1. DR1 우선순위 120 으로 Master, DR2 는 기본값(100)으로 Backup.
-2. DR1 에 track 1 을 만들어 업링크 Gi0/1 의 line-protocol 을 추적하고, 업링크가 끊기면 VRRP 우선순위를 30 낮춘다(120 → 90 이 되어 DR2 가 Master).
-3. VLAN 20 : GLBP 그룹 20, 가상 IP 10.90.20.1. DR1 우선순위 150 과 preempt 로 AVG 가 된다. DR2 는 기본값.
-4. GLBP 기본 부하 분산(round-robin)으로 PC-LINE1 과 PC-LINE2 가 서로 다른 가상 MAC 을 게이트웨이로 받는지 확인한다.
-5. 연습: DR1 Gi0/1 을 shutdown 하면 DR2 가 VRRP Master 가 되는지 확인하고 다시 no shutdown 한다.
+1. VLAN 10 : VRRP 그룹 10, 가상 IP 10.90.10.1. DR1 우선순위 120으로 Master, DR2는 기본값(100)으로 Backup.
+2. DR1에 track 1을 만들어 업링크 Gi0/1의 line-protocol을 추적하고, 업링크가 끊기면 VRRP 우선순위를 30 낮춘다(120 → 90이 되어 DR2가 Master).
+3. VLAN 20 : GLBP 그룹 20, 가상 IP 10.90.20.1. DR1 우선순위 150과 preempt로 AVG가 된다. DR2는 기본값.
+4. GLBP 기본 부하 분산(round-robin)으로 PC-LINE1과 PC-LINE2가 서로 다른 가상 MAC을 게이트웨이로 받는지 확인한다.
+5. 연습: DR1 Gi0/1을 shutdown 하면 DR2가 VRRP Master가 되는지 확인하고 다시 no shutdown 한다.
 
 [확인]
 - show vrrp brief, show vrrp, show glbp brief, show track 1
-- PC 에서 arp -a 로 게이트웨이 MAC 확인, SRV 로 ping`,
+- PC에서 arp -a로 게이트웨이 MAC 확인, SRV로 ping`,
   build(L) {
     L.dev('router', 'CORE', 450, 80);
     L.dev('server', 'SRV', 720, 80);
@@ -103,15 +103,15 @@ export default {
   checks: [
     { id: 'vrrp-m', title: 'DR1 VRRP 10 Master(우선순위 120)', points: 3, type: 'show', device: 'DR1', command: 'show vrrp brief', match: String.raw`Gi0/0\.10\s+10\s+120\s+\d+\s+Y\s+Master\s+10\.90\.10\.2\s+10\.90\.10\.1` },
     { id: 'vrrp-b', title: 'DR2 VRRP 10 Backup', points: 2, type: 'show', device: 'DR2', command: 'show vrrp brief', match: String.raw`Gi0/0\.10\s+10\s+100\s+\d+\s+Y\s+Backup\s+10\.90\.10\.2\s+10\.90\.10\.1` },
-    { id: 'track-cfg', title: 'track 1 이 Gi0/1 line-protocol 추적', points: 1, type: 'config', device: 'DR1', match: String.raw`^track 1 interface GigabitEthernet0/1 line-protocol` },
+    { id: 'track-cfg', title: 'track 1이 Gi0/1 line-protocol 추적', points: 1, type: 'config', device: 'DR1', match: String.raw`^track 1 interface GigabitEthernet0/1 line-protocol` },
     { id: 'track-up', title: 'track 1 Up', points: 1, type: 'show', device: 'DR1', command: 'show track 1', match: String.raw`Line protocol is Up` },
-    { id: 'vrrp-track', title: 'VRRP 10 에 track 1 decrement 30', points: 2, type: 'config', device: 'DR1', match: String.raw`^ vrrp 10 track 1 decrement 30$` },
+    { id: 'vrrp-track', title: 'VRRP 10에 track 1 decrement 30', points: 2, type: 'config', device: 'DR1', match: String.raw`^ vrrp 10 track 1 decrement 30$` },
     { id: 'glbp-avg', title: 'DR1 GLBP 20 AVG(Active, 우선순위 150)', points: 3, type: 'show', device: 'DR1', command: 'show glbp brief', match: String.raw`Gi0/0\.20\s+20\s+-\s+150 Active\s+10\.90\.20\.1\s+local` },
     { id: 'glbp-stby', title: 'DR2 GLBP 20 Standby', points: 2, type: 'show', device: 'DR2', command: 'show glbp brief', match: String.raw`Gi0/0\.20\s+20\s+-\s+100 Standby\s+10\.90\.20\.1` },
     { id: 'ping-office', title: 'PC-OFFICE → SRV', points: 2, type: 'ping', from: 'PC-OFFICE', to: '10.90.100.10' },
     { id: 'ping-line1', title: 'PC-LINE1 → SRV', points: 2, type: 'ping', from: 'PC-LINE1', to: '10.90.100.10' },
     { id: 'ping-line2', title: 'PC-LINE2 → SRV', points: 2, type: 'ping', from: 'PC-LINE2', to: '10.90.100.10' },
-    { id: 'avf-dr2', title: 'DR2 도 GLBP 포워더(AVF)로 동작', points: 2, type: 'show', device: 'DR2', command: 'show glbp brief', match: String.raw`Gi0/0\.20\s+20\s+[12]\s+-\s+Active\s+0007\.b400\.140[12]\s+local` },
+    { id: 'avf-dr2', title: 'DR2도 GLBP 포워더(AVF)로 동작', points: 2, type: 'show', device: 'DR2', command: 'show glbp brief', match: String.raw`Gi0/0\.20\s+20\s+[12]\s+-\s+Active\s+0007\.b400\.140[12]\s+local` },
     { id: 'avf1', title: 'PC-LINE1 게이트웨이가 GLBP 가상 MAC', points: 1, type: 'show', device: 'PC-LINE1', command: 'arp -a', match: String.raw`10\.90\.20\.1\s+0007\.b400\.140[12]` },
     { id: 'avf2', title: 'PC-LINE2 게이트웨이가 GLBP 가상 MAC', points: 1, type: 'show', device: 'PC-LINE2', command: 'arp -a', match: String.raw`10\.90\.20\.1\s+0007\.b400\.140[12]` },
   ],

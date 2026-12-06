@@ -63,8 +63,8 @@ export default {
     L.host('PC-GUEST1', { ip: '10.50.33.31/24', gw: '10.50.33.254' });
   },
   checks: [
-    { id: 'vlan-a', title: 'SW-A VLAN 22 LAB, Fa0/7', points: 1, type: 'vlan', device: 'SW-A', id: 22, name: 'LAB', ports: ['Fa0/7'] },
-    { id: 'vlan-b', title: 'SW-B VLAN 33 GUEST, Fa0/9', points: 1, type: 'vlan', device: 'SW-B', id: 33, name: 'GUEST', ports: ['Fa0/9'] },
+    { id: 'vlan-a', title: 'SW-A VLAN 22 LAB, Fa0/7', points: 1, type: 'vlan', device: 'SW-A', vlan: 22, name: 'LAB', ports: ['Fa0/7'] },
+    { id: 'vlan-b', title: 'SW-B VLAN 33 GUEST, Fa0/9', points: 1, type: 'vlan', device: 'SW-B', vlan: 33, name: 'GUEST', ports: ['Fa0/9'] },
     { id: 'trunk-a', title: 'SW-A Gi0/1 트렁크', points: 2, type: 'trunk', device: 'SW-A', port: 'Gi0/1' },
     { id: 'trunk-b', title: 'SW-B Gi0/2 트렁크', points: 1, type: 'trunk', device: 'SW-B', port: 'Gi0/2' },
     { id: 'native-sw', title: 'SW-A 트렁크 native VLAN 88', points: 1, type: 'show', device: 'SW-A', command: 'show interfaces trunk', match: 'Gi0/1\\s+on\\s+802\\.1q\\s+trunking\\s+88\\n' },

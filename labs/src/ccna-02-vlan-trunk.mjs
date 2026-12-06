@@ -35,14 +35,14 @@ export default {
 3. AS1 Fa0/18은 데이터 VLAN 40, voice VLAN 50으로 설정한다(전화기는 나중에 연결).
 4. 스위치 사이 링크 네 끝을 모두 802.1Q 트렁크로 고정(switchport mode trunk)한다.
 5. 모든 트렁크의 native VLAN을 777로 바꾼다. 양쪽 끝이 같아야 한다.
-6. 트렁크에는 VLAN 30,40,50,99 만 허용한다.
+6. 트렁크에는 VLAN 30,40,50,99만 허용한다.
 7. 세 스위치의 Vlan99 SVI에 관리 주소를 준다.
 
 [확인]
 - PC-W1 ↔ PC-E1, PC-W2 ↔ PC-E2 ping 성공
-- PC-W1 → PC-E2 는 실패(다른 VLAN)
+- PC-W1 → PC-E2는 실패(다른 VLAN)
 - AS1에서 AS2 관리 주소(172.20.99.12)로 ping 성공
-- show interfaces trunk 에서 native VLAN과 허용 VLAN 확인`,
+- show interfaces trunk에서 native VLAN과 허용 VLAN 확인`,
   build(L) {
     L.dev('switch', 'DS1', 500, 140);
     L.dev('switch', 'AS1', 280, 340);
@@ -64,10 +64,10 @@ export default {
     L.host('PC-E2', { ip: '172.20.40.31/24' });
   },
   checks: [
-    { id: 'vlan-ds1', title: 'DS1 VLAN 30 DESIGN', points: 1, type: 'vlan', device: 'DS1', id: 30, name: 'DESIGN' },
-    { id: 'vlan-native', title: 'DS1 VLAN 777 NATIVE_DUMMY', points: 1, type: 'vlan', device: 'DS1', id: 777, name: 'NATIVE_DUMMY' },
-    { id: 'vlan-as1', title: 'AS1 Fa0/5 → VLAN 30', points: 2, type: 'vlan', device: 'AS1', id: 30, name: 'DESIGN', ports: ['Fa0/5'] },
-    { id: 'vlan-as2', title: 'AS2 Fa0/12 → VLAN 40', points: 2, type: 'vlan', device: 'AS2', id: 40, name: 'ACCOUNT', ports: ['Fa0/12'] },
+    { id: 'vlan-ds1', title: 'DS1 VLAN 30 DESIGN', points: 1, type: 'vlan', device: 'DS1', vlan: 30, name: 'DESIGN' },
+    { id: 'vlan-native', title: 'DS1 VLAN 777 NATIVE_DUMMY', points: 1, type: 'vlan', device: 'DS1', vlan: 777, name: 'NATIVE_DUMMY' },
+    { id: 'vlan-as1', title: 'AS1 Fa0/5 → VLAN 30', points: 2, type: 'vlan', device: 'AS1', vlan: 30, name: 'DESIGN', ports: ['Fa0/5'] },
+    { id: 'vlan-as2', title: 'AS2 Fa0/12 → VLAN 40', points: 2, type: 'vlan', device: 'AS2', vlan: 40, name: 'ACCOUNT', ports: ['Fa0/12'] },
     { id: 'voice', title: 'AS1 Fa0/18 데이터 40 + voice 50', points: 2, type: 'config', device: 'AS1', match: 'interface FastEthernet0/18\\n(?: .*\\n)*? switchport access vlan 40\\n(?: .*\\n)*? switchport voice vlan 50\\n' },
     { id: 'trunk-ds1', title: 'DS1 Gi0/1 트렁크', points: 2, type: 'trunk', device: 'DS1', port: 'Gi0/1' },
     { id: 'trunk-as2', title: 'AS2 Gi0/1 트렁크', points: 2, type: 'trunk', device: 'AS2', port: 'Gi0/1' },

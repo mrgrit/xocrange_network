@@ -29,7 +29,7 @@ export default {
 
 [확인]
 - HUB에서 show etherchannel summary: Po1(SU) LACP, Po2(SU) PAgP, 멤버 (P)
-- show interfaces trunk 에 Po1, Po2 가 trunking
+- show interfaces trunk에 Po1, Po2가 trunking
 - LIB-T ↔ GYM-T, LIB-S ↔ GYM-S ping 성공`,
   build(L) {
     L.dev('switch', 'HUB', 500, 140);

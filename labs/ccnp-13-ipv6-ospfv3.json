@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNP 13 — 이중 스택과 OSPFv3 다중 영역, SLAAC",
-  "notes": "[상황] 연구 재단 \"이음연구원\"은 IPv4(OSPFv2)로 이미 운영 중인 망에 IPv6 를 더한다. IPv4 주소와 OSPFv2 는 설정되어 있다.\nIPv6 라우팅은 OSPFv3 프로세스 1 로 하고, 연구동 LAN 은 영역 1, 나머지는 영역 0 이다. 연구동 PC 는 SLAAC 로 주소를 받고, 서버는 고정 주소를 이미 가지고 있다.\n\n[IPv6 주소]\n| 장비 | 인터페이스 | IPv6 주소 | 링크 로컬 | OSPFv3 영역 |\n|---|---|---|---|---|\n| R1 | Gi0/0 (연구동 LAN) | 2001:db8:31:a::1/64 | fe80::1 | 1 (passive) |\n| R1 | Gi0/1 (R2) | 2001:db8:31:12::1/64 | 자동 | 1 |\n| R2 | Gi0/0 (R1) | 2001:db8:31:12::2/64 | 자동 | 1 |\n| R2 | Gi0/1 (R3) | 2001:db8:31:23::2/64 | 자동 | 0 |\n| R2 | Lo0 | 2001:db8:31:ff::2/128 | | 0 |\n| R3 | Gi0/0 (R2) | 2001:db8:31:23::3/64 | 자동 | 0 |\n| R3 | Gi0/1 (서버 LAN) | 2001:db8:31:c::1/64 | fe80::3 | 0 (passive) |\n| SRV | 서버 | 2001:db8:31:c::100/64, GW fe80::3 (설정됨) | | |\n| PC-A1, PC-A2 | 연구동 PC | SLAAC (설정됨) | | |\n\n라우터 ID: R1 1.1.1.1, R2 2.2.2.2, R3 3.3.3.3\n\n[과제]\n1. 세 라우터에서 ipv6 unicast-routing 을 켠다.\n2. 표대로 IPv6 주소와 링크 로컬 주소를 넣는다(IPv4 주소는 그대로 둔다).\n3. ipv6 router ospf 1 에 라우터 ID 를 넣고, 인터페이스에서 ipv6 ospf 1 area 명령으로 영역에 넣는다. LAN 인터페이스는 passive 로 둔다.\n4. 연구동 PC 가 R1 의 RA 로 2001:db8:31:a::/64 주소와 게이트웨이(fe80::1)를 받는지 확인한다.\n5. 연구동 PC 에서 서버(2001:db8:31:c::100)로 IPv6 ping 이 되고, IPv4 통신도 그대로 되는지 확인한다.\n\n[확인]\n- show ipv6 interface brief, show ipv6 ospf neighbor, show ipv6 route ospf, show ipv6 protocols\n- PC 에서 ipv6config, ping 2001:db8:31:c::100",
+  "notes": "[상황] 연구 재단 \"이음연구원\"은 IPv4(OSPFv2)로 이미 운영 중인 망에 IPv6를 더한다. IPv4 주소와 OSPFv2는 설정되어 있다.\nIPv6 라우팅은 OSPFv3 프로세스 1로 하고, 연구동 LAN은 영역 1, 나머지는 영역 0이다. 연구동 PC는 SLAAC로 주소를 받고, 서버는 고정 주소를 이미 가지고 있다.\n\n[IPv6 주소]\n| 장비 | 인터페이스 | IPv6 주소 | 링크 로컬 | OSPFv3 영역 |\n|---|---|---|---|---|\n| R1 | Gi0/0 (연구동 LAN) | 2001:db8:31:a::1/64 | fe80::1 | 1 (passive) |\n| R1 | Gi0/1 (R2) | 2001:db8:31:12::1/64 | 자동 | 1 |\n| R2 | Gi0/0 (R1) | 2001:db8:31:12::2/64 | 자동 | 1 |\n| R2 | Gi0/1 (R3) | 2001:db8:31:23::2/64 | 자동 | 0 |\n| R2 | Lo0 | 2001:db8:31:ff::2/128 | | 0 |\n| R3 | Gi0/0 (R2) | 2001:db8:31:23::3/64 | 자동 | 0 |\n| R3 | Gi0/1 (서버 LAN) | 2001:db8:31:c::1/64 | fe80::3 | 0 (passive) |\n| SRV | 서버 | 2001:db8:31:c::100/64, GW fe80::3 (설정됨) | | |\n| PC-A1, PC-A2 | 연구동 PC | SLAAC (설정됨) | | |\n\n라우터 ID: R1 1.1.1.1, R2 2.2.2.2, R3 3.3.3.3\n\n[과제]\n1. 세 라우터에서 ipv6 unicast-routing을 켠다.\n2. 표대로 IPv6 주소와 링크 로컬 주소를 넣는다(IPv4 주소는 그대로 둔다).\n3. ipv6 router ospf 1에 라우터 ID를 넣고, 인터페이스에서 ipv6 ospf 1 area 명령으로 영역에 넣는다. LAN 인터페이스는 passive로 둔다.\n4. 연구동 PC가 R1의 RA로 2001:db8:31:a::/64 주소와 게이트웨이(fe80::1)를 받는지 확인한다.\n5. 연구동 PC에서 서버(2001:db8:31:c::100)로 IPv6 ping이 되고, IPv4 통신도 그대로 되는지 확인한다.\n\n[확인]\n- show ipv6 interface brief, show ipv6 ospf neighbor, show ipv6 route ospf, show ipv6 protocols\n- PC에서 ipv6config, ping 2001:db8:31:c::100",
   "id": "ccnp-13-ipv6-ospfv3",
   "track": "CCNP",
   "level": 2,
@@ -208,7 +208,7 @@
   },
   {
    "id": "abr",
-   "title": "R2 가 ABR",
+   "title": "R2가 ABR",
    "points": 1,
    "type": "show",
    "device": "R2",
@@ -217,7 +217,7 @@
   },
   {
    "id": "oi-r1",
-   "title": "R1 에 서버 LAN OI 경로",
+   "title": "R1에 서버 LAN OI 경로",
    "points": 3,
    "type": "show",
    "device": "R1",
@@ -226,7 +226,7 @@
   },
   {
    "id": "oi-r3",
-   "title": "R3 에 연구동 LAN OI 경로",
+   "title": "R3에 연구동 LAN OI 경로",
    "points": 2,
    "type": "show",
    "device": "R3",
@@ -235,7 +235,7 @@
   },
   {
    "id": "o-r3",
-   "title": "R3 에 R2 루프백(영역 0, O)",
+   "title": "R3에 R2 루프백(영역 0, O)",
    "points": 1,
    "type": "show",
    "device": "R3",
@@ -244,7 +244,7 @@
   },
   {
    "id": "passive",
-   "title": "R3 서버 LAN 은 passive(이웃 없음)",
+   "title": "R3 서버 LAN은 passive(이웃 없음)",
    "points": 1,
    "type": "show",
    "device": "R3",

@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNA 11 — 단일 영역 OSPF와 DR/BDR 제어",
-  "notes": "[상황] 캠퍼스 백본 스위치(SW-BB)에 라우터 세 대가 함께 물려 있다. 세 라우터를 OSPF 영역 0 으로 묶고, 백본 구간의 DR/BDR 을 계획한 대로 정한다. 인터넷 쪽 기본 경로는 EDGE 라우터가 OSPF 로 퍼뜨린다. 인터페이스 주소는 모두 설정되어 있고, ISP 라우터는 수정하지 않는다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| NORTH | Gi0/0 | 10.50.0.1/28 | 백본(SW-BB) |\n| NORTH | Gi0/1 | 192.168.40.1/26 | 북관 LAN |\n| SOUTH | Gi0/0 | 10.50.0.2/28 | 백본(SW-BB) |\n| SOUTH | Gi0/1 | 192.168.40.65/26 | 남관 LAN |\n| EDGE | Gi0/0 | 10.50.0.3/28 | 백본(SW-BB) |\n| EDGE | Gi0/1 | 100.70.1.2/30 | ISP 쪽 |\n| ISP | Gi0/0 | 100.70.1.1/30 | |\n| ISP | Lo0 | 203.0.113.99/32 | 외부 시험 주소 |\n| PC-N | | 192.168.40.10/26, GW .1 | |\n| PC-S | | 192.168.40.70/26, GW .65 | |\n\n[과제]\n1. OSPF 프로세스 번호는 20 으로 하고, router-id 를 NORTH 10.255.0.1, SOUTH 10.255.0.2, EDGE 10.255.0.3 으로 직접 지정한다.\n2. network 명령은 각 인터페이스의 서브넷과 정확히 맞는 와일드카드 마스크로 쓴다(백본 /28, LAN /26). 모두 영역 0.\n3. NORTH·SOUTH 의 LAN 인터페이스는 passive 로 두어 Hello 를 보내지 않게 한다.\n4. 백본 구간 DR 은 NORTH, BDR 은 SOUTH 가 되게 한다. NORTH 우선순위 200, SOUTH 100, EDGE 는 0(DR/BDR 선출에서 빠짐). DR 선출은 선점하지 않으므로, 이웃이 이미 맺어진 뒤에 우선순위를 바꿨다면 clear ip ospf process 로 다시 선출시킨다.\n5. 세 라우터 모두 참조 대역폭을 10000 Mbps 로 맞춘다(기가비트 링크 비용 10).\n6. EDGE 에 ISP(100.70.1.1)로 가는 정적 기본 경로를 넣고, OSPF 로 기본 경로를 광고한다. ISP 구간은 OSPF 에 넣지 않는다.\n\n[확인]\n- show ip ospf neighbor 에서 NORTH 가 이웃 2개와 FULL 상태인지, EDGE 에서 본 NORTH 가 DR 인지.\n- NORTH 의 라우팅 테이블에 남관 LAN 이 비용 20 으로, 기본 경로가 O*E2 로 들어왔는지.\n- PC-N ↔ PC-S, PC-S → 203.0.113.99 ping.",
+  "notes": "[상황] 캠퍼스 백본 스위치(SW-BB)에 라우터 세 대가 함께 물려 있다. 세 라우터를 OSPF 영역 0으로 묶고, 백본 구간의 DR/BDR을 계획한 대로 정한다. 인터넷 쪽 기본 경로는 EDGE 라우터가 OSPF로 퍼뜨린다. 인터페이스 주소는 모두 설정되어 있고, ISP 라우터는 수정하지 않는다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| NORTH | Gi0/0 | 10.50.0.1/28 | 백본(SW-BB) |\n| NORTH | Gi0/1 | 192.168.40.1/26 | 북관 LAN |\n| SOUTH | Gi0/0 | 10.50.0.2/28 | 백본(SW-BB) |\n| SOUTH | Gi0/1 | 192.168.40.65/26 | 남관 LAN |\n| EDGE | Gi0/0 | 10.50.0.3/28 | 백본(SW-BB) |\n| EDGE | Gi0/1 | 100.70.1.2/30 | ISP 쪽 |\n| ISP | Gi0/0 | 100.70.1.1/30 | |\n| ISP | Lo0 | 203.0.113.99/32 | 외부 시험 주소 |\n| PC-N | | 192.168.40.10/26, GW .1 | |\n| PC-S | | 192.168.40.70/26, GW .65 | |\n\n[과제]\n1. OSPF 프로세스 번호는 20으로 하고, router-id를 NORTH 10.255.0.1, SOUTH 10.255.0.2, EDGE 10.255.0.3으로 직접 지정한다.\n2. network 명령은 각 인터페이스의 서브넷과 정확히 맞는 와일드카드 마스크로 쓴다(백본 /28, LAN /26). 모두 영역 0.\n3. NORTH·SOUTH의 LAN 인터페이스는 passive로 두어 Hello를 보내지 않게 한다.\n4. 백본 구간 DR은 NORTH, BDR은 SOUTH가 되게 한다. NORTH 우선순위 200, SOUTH 100, EDGE는 0(DR/BDR 선출에서 빠짐). DR 선출은 선점하지 않으므로, 이웃이 이미 맺어진 뒤에 우선순위를 바꿨다면 clear ip ospf process로 다시 선출시킨다.\n5. 세 라우터 모두 참조 대역폭을 10000 Mbps로 맞춘다(기가비트 링크 비용 10).\n6. EDGE에 ISP(100.70.1.1)로 가는 정적 기본 경로를 넣고, OSPF로 기본 경로를 광고한다. ISP 구간은 OSPF에 넣지 않는다.\n\n[확인]\n- show ip ospf neighbor에서 NORTH가 이웃 2개와 FULL 상태인지, EDGE에서 본 NORTH가 DR 인지.\n- NORTH의 라우팅 테이블에 남관 LAN이 비용 20으로, 기본 경로가 O*E2로 들어왔는지.\n- PC-N ↔ PC-S, PC-S → 203.0.113.99 ping.",
   "id": "ccna-11-ospf-single-area",
   "track": "CCNA",
   "level": 2,
@@ -168,7 +168,7 @@
   },
   {
    "id": "dr",
-   "title": "EDGE 에서 본 NORTH = DR(우선순위 200)",
+   "title": "EDGE에서 본 NORTH = DR(우선순위 200)",
    "points": 2,
    "type": "show",
    "device": "EDGE",
@@ -177,7 +177,7 @@
   },
   {
    "id": "bdr",
-   "title": "EDGE 에서 본 SOUTH = BDR(우선순위 100)",
+   "title": "EDGE에서 본 SOUTH = BDR(우선순위 100)",
    "points": 2,
    "type": "show",
    "device": "EDGE",

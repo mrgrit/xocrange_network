@@ -1,12 +1,12 @@
-// CCNP 16: 두 사이트 CUCME 를 VoIP dial-peer 로 잇기
+// CCNP 16: 두 사이트 CUCME를 VoIP dial-peer로 잇기
 export default {
   id: 'ccnp-16-voip-two-sites',
-  title: 'CCNP 16 — 두 사이트 CUCME 와 VoIP dial-peer',
+  title: 'CCNP 16 — 두 사이트 CUCME와 VoIP dial-peer',
   track: 'CCNP',
   level: 3,
   minutes: 55,
   topics: ['telephony-service', 'DHCP 옵션 150', 'dial-peer voice voip', 'destination-pattern', 'session target', 'codec', 'OSPF'],
-  task: `[상황] 본사(HQ)와 지사(BR)가 각자 라우터에서 CUCME 를 돌린다. 본사 내선은 1xxx, 지사 내선은 2xxx 이다. 두 라우터는 WAN 회선(Gi0/1)으로 직접 연결되어 있다. 스위치(음성 VLAN·트렁크)와 라우터 인터페이스 주소는 이미 설정되어 있다. 전화기는 PoE 로 전원을 받는다.
+  task: `[상황] 본사(HQ)와 지사(BR)가 각자 라우터에서 CUCME를 돌린다. 본사 내선은 1xxx, 지사 내선은 2xxx이다. 두 라우터는 WAN 회선(Gi0/1)으로 직접 연결되어 있다. 스위치(음성 VLAN·트렁크)와 라우터 인터페이스 주소는 이미 설정되어 있다. 전화기는 PoE로 전원을 받는다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 용도 |
@@ -26,16 +26,16 @@ export default {
 | BR | Phone-B1, Phone-B2 | SW-BR Fa0/1, Fa0/2 | 2001, 2002 |
 
 [과제]
-1. 각 라우터에 음성 대역 DHCP 풀을 만든다. 게이트웨이는 음성 서브인터페이스 주소, TFTP 서버(옵션 150)도 같은 주소로 한다. 음성 대역의 .1 ~ .9 는 나눠 주지 않는다.
-2. 각 라우터에 telephony-service 를 켠다: 전화기 5대, 내선 5개까지 받고, SCCP 주소는 음성 서브인터페이스 주소(포트 2000)로 한다. 내선 1~5 를 자동으로 붙인다.
+1. 각 라우터에 음성 대역 DHCP 풀을 만든다. 게이트웨이는 음성 서브인터페이스 주소, TFTP 서버(옵션 150)도 같은 주소로 한다. 음성 대역의 .1 ~ .9는 나눠 주지 않는다.
+2. 각 라우터에 telephony-service를 켠다: 전화기 5대, 내선 5개까지 받고, SCCP 주소는 음성 서브인터페이스 주소(포트 2000)로 한다. 내선 1~5를 자동으로 붙인다.
 3. 내선을 만든다. HQ: ephone-dn 1 = 1001, ephone-dn 2 = 1002. BR: ephone-dn 1 = 2001, ephone-dn 2 = 2002.
-4. 두 사이트의 음성 대역과 Lo0 이 서로 통하게 라우팅한다. OSPF(프로세스 1, 영역 0) 또는 정적 경로 중 하나를 쓴다.
-5. HQ 에 VoIP dial-peer 를 만들어 2 로 시작하는 네 자리 번호를 BR 의 Lo0(10.255.0.2)으로 보낸다. BR 에도 1 로 시작하는 네 자리 번호를 HQ 의 Lo0(10.255.0.1)으로 보내는 dial-peer 를 만든다. 두 dial-peer 모두 코덱은 G.711 μ-law(g711ulaw)로 한다.
+4. 두 사이트의 음성 대역과 Lo0이 서로 통하게 라우팅한다. OSPF(프로세스 1, 영역 0) 또는 정적 경로 중 하나를 쓴다.
+5. HQ에 VoIP dial-peer를 만들어 2로 시작하는 네 자리 번호를 BR의 Lo0(10.255.0.2)으로 보낸다. BR에도 1로 시작하는 네 자리 번호를 HQ의 Lo0(10.255.0.1)으로 보내는 dial-peer를 만든다. 두 dial-peer 모두 코덱은 G.711 μ-law(g711ulaw)로 한다.
 
 [확인]
 - show ephone registered, show dial-peer voice summary, show ip route
-- Phone-H1 에서 2001 로, Phone-B2 에서 1002 로 전화를 걸어 "연결됨"이 나오는지 본다.
-- 한쪽 dial-peer 의 코덱을 지우면(기본값 g729r8) 통화가 어떻게 되는지 확인해 본다.`,
+- Phone-H1에서 2001로, Phone-B2에서 1002로 전화를 걸어 "연결됨"이 나오는지 본다.
+- 한쪽 dial-peer의 코덱을 지우면(기본값 g729r8) 통화가 어떻게 되는지 확인해 본다.`,
   build(L) {
     L.dev('router', 'HQ', 300, 100);
     L.dev('router', 'BR', 700, 100);
@@ -90,7 +90,7 @@ export default {
     { id: 'b1', title: 'Phone-B1 BR 등록(2001/2002)', points: 1, type: 'phone', device: 'Phone-B1', cme: 'BR', number: ['2001', '2002'] },
     { id: 'b2', title: 'Phone-B2 BR 등록(2001/2002)', points: 1, type: 'phone', device: 'Phone-B2', cme: 'BR', number: ['2001', '2002'] },
     { id: 'lo', title: 'HQ → BR Lo0 도달', points: 1, type: 'ping', from: 'HQ', to: '10.255.0.2' },
-    { id: 'voice-route', title: 'HQ 에 BR 음성 대역 경로', points: 1, type: 'route', device: 'HQ', prefix: '172.16.120.0/24' },
+    { id: 'voice-route', title: 'HQ에 BR 음성 대역 경로', points: 1, type: 'route', device: 'HQ', prefix: '172.16.120.0/24' },
     { id: 'hq-dp', title: 'HQ dial-peer → 10.255.0.2', points: 2, type: 'config', device: 'HQ', match: '^dial-peer voice \\d+ voip\\n(?: .*\\n)*? session target ipv4:10\\.255\\.0\\.2$' },
     { id: 'br-dp', title: 'BR dial-peer → 10.255.0.1', points: 2, type: 'config', device: 'BR', match: '^dial-peer voice \\d+ voip\\n(?: .*\\n)*? session target ipv4:10\\.255\\.0\\.1$' },
     { id: 'hq-codec', title: 'HQ dial-peer 코덱 g711ulaw', points: 1, type: 'config', device: 'HQ', match: '^dial-peer voice \\d+ voip\\n(?: .*\\n)*? codec g711ulaw' },

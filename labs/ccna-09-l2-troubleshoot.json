@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNA 09 — 스위치망 장애 처리",
-  "notes": "[상황] 소프트웨어 회사 \"솔내음소프트\"는 주말에 외주 업체가 스위치 작업을 했다. 월요일 아침부터 장애 신고가 들어온다. 설계 문서는 아래와 같고, 게이트웨이 라우터 GW는 설계대로 정상 구성되어 있다(수정하지 말 것). PC 주소도 설계대로 들어가 있다.\n\n[설계 문서]\n| VLAN | 이름 | 서브넷 | 게이트웨이(GW 서브인터페이스) |\n|---|---|---|---|\n| 41 | OPS | 10.41.0.0/24 | 10.41.0.1 |\n| 42 | DEV | 10.42.0.0/24 | 10.42.0.1 |\n| 499 | NATIVE | 사용 안 함. 모든 트렁크의 native VLAN | - |\n\n| 링크·포트 | 설계 |\n|---|---|\n| GW Gi0/0 ↔ TOP-SW Fa0/24 | 트렁크 (native 499) |\n| TOP-SW Gi0/1 ↔ FL2-SW Gi0/1 | 트렁크 (native 499) |\n| TOP-SW Gi0/2 ↔ FL3-SW Gi0/1 | 트렁크 (native 499) |\n| FL2-SW Fa0/1 OPS-21 10.41.0.21 | access VLAN 41 |\n| FL2-SW Fa0/2 DEV-21 10.42.0.21 | access VLAN 42 |\n| FL3-SW Fa0/1 OPS-31 10.41.0.31 | access VLAN 41 |\n| FL3-SW Fa0/2 DEV-31 10.42.0.31 | access VLAN 42 |\n| 세 스위치 | VLAN 41 OPS, 42 DEV, 499 NATIVE 모두 존재 |\n\n[신고된 증상]\n- 2층: OPS-21, DEV-21 모두 게이트웨이 ping 이 안 된다. 2층 스위치 자체는 켜져 있고 PC 링크 표시등도 켜져 있다.\n- 3층: OPS-31은 링크 표시등이 켜져 있는데 게이트웨이로 ping 이 안 된다. FL3-SW 에서 show interfaces status 를 보면 포트는 connected 다.\n- 3층: DEV-31은 링크 표시등이 꺼져 있다. 케이블은 새것으로 바꿔 봤다.\n- 1층 TOP-SW에서 show vlan brief 를 본 직원이 \"뭔가 하나 빠진 것 같다\"고 했다.\n\n[과제]\n장애를 모두 찾아 설계 문서대로 고친다. 증상 하나에 원인이 둘 이상 겹쳐 있을 수 있다.\nPC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설계에 맞춘다.\n고친 내용(장비, 원인, 조치 명령)을 정리해 둔다.\n\n[확인]\n- 네 PC 모두 자기 게이트웨이로 ping 성공\n- 다른 층·다른 VLAN 사이(예: DEV-21 → OPS-31) ping 성공\n- show interfaces trunk 에서 모든 트렁크의 native VLAN이 499",
+  "notes": "[상황] 소프트웨어 회사 \"솔내음소프트\"는 주말에 외주 업체가 스위치 작업을 했다. 월요일 아침부터 장애 신고가 들어온다. 설계 문서는 아래와 같고, 게이트웨이 라우터 GW는 설계대로 정상 구성되어 있다(수정하지 말 것). PC 주소도 설계대로 들어가 있다.\n\n[설계 문서]\n| VLAN | 이름 | 서브넷 | 게이트웨이(GW 서브인터페이스) |\n|---|---|---|---|\n| 41 | OPS | 10.41.0.0/24 | 10.41.0.1 |\n| 42 | DEV | 10.42.0.0/24 | 10.42.0.1 |\n| 499 | NATIVE | 사용 안 함. 모든 트렁크의 native VLAN | - |\n\n| 링크·포트 | 설계 |\n|---|---|\n| GW Gi0/0 ↔ TOP-SW Fa0/24 | 트렁크 (native 499) |\n| TOP-SW Gi0/1 ↔ FL2-SW Gi0/1 | 트렁크 (native 499) |\n| TOP-SW Gi0/2 ↔ FL3-SW Gi0/1 | 트렁크 (native 499) |\n| FL2-SW Fa0/1 OPS-21 10.41.0.21 | access VLAN 41 |\n| FL2-SW Fa0/2 DEV-21 10.42.0.21 | access VLAN 42 |\n| FL3-SW Fa0/1 OPS-31 10.41.0.31 | access VLAN 41 |\n| FL3-SW Fa0/2 DEV-31 10.42.0.31 | access VLAN 42 |\n| 세 스위치 | VLAN 41 OPS, 42 DEV, 499 NATIVE 모두 존재 |\n\n[신고된 증상]\n- 2층: OPS-21, DEV-21 모두 게이트웨이 ping이 안 된다. 2층 스위치 자체는 켜져 있고 PC 링크 표시등도 켜져 있다.\n- 3층: OPS-31은 링크 표시등이 켜져 있는데 게이트웨이로 ping이 안 된다. FL3-SW에서 show interfaces status를 보면 포트는 connected 다.\n- 3층: DEV-31은 링크 표시등이 꺼져 있다. 케이블은 새것으로 바꿔 봤다.\n- 1층 TOP-SW에서 show vlan brief를 본 직원이 \"뭔가 하나 빠진 것 같다\"고 했다.\n\n[과제]\n장애를 모두 찾아 설계 문서대로 고친다. 증상 하나에 원인이 둘 이상 겹쳐 있을 수 있다.\nPC 주소나 GW 설정을 바꿔서 우회하지 말고, 스위치 설정을 설계에 맞춘다.\n고친 내용(장비, 원인, 조치 명령)을 정리해 둔다.\n\n[확인]\n- 네 PC 모두 자기 게이트웨이로 ping 성공\n- 다른 층·다른 VLAN 사이(예: DEV-21 → OPS-31) ping 성공\n- show interfaces trunk에서 모든 트렁크의 native VLAN이 499",
   "id": "ccna-09-l2-troubleshoot",
   "track": "CCNA",
   "level": 3,
@@ -307,19 +307,21 @@
    "match": "^Gi0/1\\s+on\\s+802\\.1q\\s+trunking\\s+499\\n"
   },
   {
-   "id": 42,
+   "id": "vlan-top",
    "title": "TOP-SW VLAN 42 DEV",
    "points": 1,
    "type": "vlan",
    "device": "TOP-SW",
+   "vlan": 42,
    "name": "DEV"
   },
   {
-   "id": 42,
+   "id": "vlan-fl2",
    "title": "FL2-SW Fa0/2 → VLAN 42",
    "points": 1,
    "type": "vlan",
    "device": "FL2-SW",
+   "vlan": 42,
    "ports": [
     "Fa0/2"
    ]

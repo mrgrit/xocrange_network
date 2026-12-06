@@ -1,4 +1,4 @@
-// CCNP 15: GRE over IPsec (GRE 터널 위 OSPF, ipsec profile 로 보호)
+// CCNP 15: GRE over IPsec (GRE 터널 위 OSPF, ipsec profile로 보호)
 export default {
   id: 'ccnp-15-gre-over-ipsec',
   title: 'CCNP 15 — GRE over IPsec: 터널 위 OSPF와 IPsec 프로파일',
@@ -6,7 +6,7 @@ export default {
   level: 3,
   minutes: 45,
   topics: ['GRE 터널', '터널 위 OSPF', '재귀 라우팅 방지', 'crypto ipsec profile', 'tunnel protection', 'transport 모드', 'show crypto ipsec sa'],
-  task: `[상황] 본사(HQ)와 지사(BRANCH)는 ISP 를 거쳐서만 연결된다. ISP 는 두 회사의 사설 대역을 모르고, 라우팅 프로토콜도 주고받지 않는다. 두 라우터 사이에 GRE 터널을 만들고 그 위로 OSPF 를 돌려 사설 대역을 서로 배우게 한 뒤, 터널 트래픽을 IPsec 프로파일로 보호한다. ISP 라우터와 PC 는 수정하지 않는다.
+  task: `[상황] 본사(HQ)와 지사(BRANCH)는 ISP를 거쳐서만 연결된다. ISP는 두 회사의 사설 대역을 모르고, 라우팅 프로토콜도 주고받지 않는다. 두 라우터 사이에 GRE 터널을 만들고 그 위로 OSPF를 돌려 사설 대역을 서로 배우게 한 뒤, 터널 트래픽을 IPsec 프로파일로 보호한다. ISP 라우터와 PC는 수정하지 않는다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 비고 |
@@ -25,16 +25,16 @@ export default {
 물리 인터페이스 주소와 ISP 쪽 기본 경로는 이미 설정되어 있다.
 
 [과제]
-1. HQ 와 BRANCH 에 Tunnel0 을 만든다. 출발지는 각자의 Gi0/1, 목적지는 상대 라우터의 Gi0/1 주소, 터널 주소는 주소표를 따른다(GRE 모드).
-2. 두 라우터에서 OSPF 프로세스 1, 영역 0 으로 Tunnel0 과 LAN(Gi0/0) 을 광고한다. 물리 ISP 구간(203.0.113.0/30, 198.51.100.0/30)은 OSPF 에 넣지 않는다(터널 목적지를 터널로 배우는 재귀 라우팅 방지).
-3. 1단계(ISAKMP) 정책: AES 256, 해시 SHA(기본값), 사전 공유 키, DH 그룹 14. 정책 번호는 자유. 키는 Gre0verIpsec 이고 상대 라우터의 Gi0/1 주소에 대해 지정한다.
-4. transform-set: esp-aes 256 과 esp-sha-hmac, transport 모드(GRE 가 이미 바깥 헤더를 붙이므로). 이름은 자유.
-5. IPsec 프로파일(이름 자유)에 4의 transform-set 을 넣고 Tunnel0 에 tunnel protection ipsec profile 로 적용한다.
+1. HQ와 BRANCH에 Tunnel0을 만든다. 출발지는 각자의 Gi0/1, 목적지는 상대 라우터의 Gi0/1 주소, 터널 주소는 주소표를 따른다(GRE 모드).
+2. 두 라우터에서 OSPF 프로세스 1, 영역 0으로 Tunnel0과 LAN(Gi0/0)을 광고한다. 물리 ISP 구간(203.0.113.0/30, 198.51.100.0/30)은 OSPF에 넣지 않는다(터널 목적지를 터널로 배우는 재귀 라우팅 방지).
+3. 1단계(ISAKMP) 정책: AES 256, 해시 SHA(기본값), 사전 공유 키, DH 그룹 14. 정책 번호는 자유. 키는 Gre0verIpsec이고 상대 라우터의 Gi0/1 주소에 대해 지정한다.
+4. transform-set: esp-aes 256과 esp-sha-hmac, transport 모드(GRE가 이미 바깥 헤더를 붙이므로). 이름은 자유.
+5. IPsec 프로파일(이름 자유)에 4의 transform-set을 넣고 Tunnel0에 tunnel protection ipsec profile로 적용한다.
 
 [확인]
-- show ip ospf neighbor 에서 Tunnel0 너머 이웃이 FULL 인지, show ip route ospf 에 상대 LAN 이 O 로 보이는지 확인한다.
-- PC-HQ 에서 PC-BR(10.1.20.10)로 ping 한다.
-- show crypto isakmp sa 에서 QM_IDLE, show crypto ipsec sa 에서 interface: Tunnel0, local ident 가 GRE(프로토콜 47) 호스트 주소인지, in use settings 가 Transport 인지 확인한다.`,
+- show ip ospf neighbor에서 Tunnel0 너머 이웃이 FULL 인지, show ip route ospf에 상대 LAN이 O로 보이는지 확인한다.
+- PC-HQ에서 PC-BR(10.1.20.10)로 ping 한다.
+- show crypto isakmp sa에서 QM_IDLE, show crypto ipsec sa에서 interface: Tunnel0, local ident가 GRE(프로토콜 47) 호스트 주소인지, in use settings가 Transport 인지 확인한다.`,
   build(L) {
     L.dev('pc', 'PC-HQ', 100, 400);
     L.dev('router', 'HQ', 220, 240);
@@ -75,9 +75,9 @@ export default {
     { id: 'ping', title: 'PC-HQ → PC-BR', points: 3, type: 'ping', from: 'PC-HQ', to: '10.1.20.10' },
     { id: 'ping-back', title: 'PC-BR → PC-HQ', points: 1, type: 'ping', from: 'PC-BR', to: '10.1.10.10' },
     { id: 'ospf-hq', title: 'HQ OSPF 이웃(Tunnel0)', points: 2, type: 'show', device: 'HQ', command: 'show ip ospf neighbor', match: '^\\d+\\.\\d+\\.\\d+\\.\\d+\\s+\\d+\\s+FULL/\\s*-\\s+\\S+\\s+172\\.16\\.12\\.2\\s+Tunnel0' },
-    { id: 'route-hq', title: 'HQ 에 10.1.20.0/24 (O)', points: 1, type: 'route', device: 'HQ', prefix: '10.1.20.0/24', code: 'O' },
-    { id: 'route-br', title: 'BRANCH 에 10.1.10.0/24 (O)', points: 1, type: 'route', device: 'BRANCH', prefix: '10.1.10.0/24', code: 'O' },
-    { id: 'no-recursion', title: 'ISP 구간을 OSPF 로 배우지 않음', points: 1, type: 'route', device: 'HQ', prefix: '198.51.100.0/30', code: 'O', expect: false },
+    { id: 'route-hq', title: 'HQ에 10.1.20.0/24 (O)', points: 1, type: 'route', device: 'HQ', prefix: '10.1.20.0/24', code: 'O' },
+    { id: 'route-br', title: 'BRANCH에 10.1.10.0/24 (O)', points: 1, type: 'route', device: 'BRANCH', prefix: '10.1.10.0/24', code: 'O' },
+    { id: 'no-recursion', title: 'ISP 구간을 OSPF로 배우지 않음', points: 1, type: 'route', device: 'HQ', prefix: '198.51.100.0/30', code: 'O', expect: false },
     { id: 'ike', title: 'HQ ISAKMP SA QM_IDLE', points: 1, type: 'show', device: 'HQ', command: 'show crypto isakmp sa', match: '(198\\.51\\.100\\.2\\s+203\\.0\\.113\\.2|203\\.0\\.113\\.2\\s+198\\.51\\.100\\.2)\\s+QM_IDLE' },
     { id: 'gre-ident', title: 'Tunnel0 보호, GRE 호스트 간 프록시', points: 1, type: 'show', device: 'HQ', command: 'show crypto ipsec sa', match: '^interface: Tunnel0\\n(?:.*\\n)*?\\s+local  ident \\(addr/mask/prot/port\\): \\(203\\.0\\.113\\.2/255\\.255\\.255\\.255/47/0\\)' },
     { id: 'sa', title: 'HQ IPsec SA 암호화·복호화 패킷', points: 2, type: 'ipsecSa', device: 'HQ', peer: '198.51.100.2', minEncaps: 1, minDecaps: 1 },

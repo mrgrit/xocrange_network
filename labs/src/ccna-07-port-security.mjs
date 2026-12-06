@@ -19,17 +19,17 @@ export default {
 | MEET-1, MEET-2, MEET-3 | MEET-HUB Fa0/2~4 | 10.30.1.31~33 |
 
 [과제]
-1. 장애 재현: PC-NEW에서 NAS로 ping 하고, OFFICE-SW에서 show interfaces status, show port-security interface fa0/5 로 err-disabled와 위반 횟수를 확인한다.
-2. Fa0/5 복구: 예전 PC의 sticky MAC을 지우고, 포트를 shutdown → no shutdown 으로 다시 살린다. 다시 ping 하면 PC-NEW의 MAC이 sticky로 학습되어야 한다.
+1. 장애 재현: PC-NEW에서 NAS로 ping 하고, OFFICE-SW에서 show interfaces status, show port-security interface fa0/5로 err-disabled와 위반 횟수를 확인한다.
+2. Fa0/5 복구: 예전 PC의 sticky MAC을 지우고, 포트를 shutdown → no shutdown으로 다시 살린다. 다시 ping 하면 PC-NEW의 MAC이 sticky로 학습되어야 한다.
 3. Fa0/1, Fa0/2: access 포트, 포트 보안 켜기, 최대 1개, sticky 학습, 위반 시 shutdown.
 4. Fa0/10(회의실): access 포트, 포트 보안 켜기, 최대 2개, 위반 시 restrict.
-   MEET-1과 MEET-2의 MAC만 고정 보안 주소로 등록한다(sticky 아님). MAC은 각 PC에서 ipconfig /all 로 확인한다.
+   MEET-1과 MEET-2의 MAC만 고정 보안 주소로 등록한다(sticky 아님). MAC은 각 PC에서 ipconfig /all로 확인한다.
 5. psecure-violation 원인의 err-disabled는 120초 뒤 자동 복구되게 한다.
 
 [확인]
 - PC-ACC1, PC-NEW, MEET-1, MEET-2 → NAS ping 성공
-- MEET-3 → NAS ping 실패, 그래도 Fa0/10은 up(restrict) 이고 위반 횟수가 올라감
-- show port-security, show running-config 의 sticky 주소`,
+- MEET-3 → NAS ping 실패, 그래도 Fa0/10은 up(restrict)이고 위반 횟수가 올라감
+- show port-security, show running-config의 sticky 주소`,
   build(L) {
     L.dev('switch', 'OFFICE-SW', 480, 180);
     L.dev('server', 'NAS', 800, 120);

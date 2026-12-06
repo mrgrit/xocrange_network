@@ -23,8 +23,8 @@ export default {
 | AS1 Gi0/2 ↔ DS2 Gi0/1 | 802.1Q 트렁크(switchport mode trunk) |
 | AS2 Gi0/1 ↔ DS1 Gi0/2 | 802.1Q 트렁크(switchport mode trunk) |
 | AS2 Gi0/2 ↔ DS2 Gi0/2 | 802.1Q 트렁크(switchport mode trunk) |
-- 모든 트렁크(Po1 포함)의 허용 VLAN 은 10,20,99, native VLAN 은 기본값(1).
-- STP 모드 rapid-pvst. VLAN 10·20·99 의 루트 브리지는 DS1(우선순위 24576), 예비 루트는 DS2(28672). AS1·AS2 는 우선순위를 바꾸지 않는다(기본값 32768).
+- 모든 트렁크(Po1 포함)의 허용 VLAN은 10,20,99, native VLAN은 기본값(1).
+- STP 모드 rapid-pvst. VLAN 10·20·99의 루트 브리지는 DS1(우선순위 24576), 예비 루트는 DS2(28672). AS1·AS2는 우선순위를 바꾸지 않는다(기본값 32768).
 
 | 장치 | 포트 | VLAN | 주소 |
 |---|---|---|---|
@@ -35,10 +35,10 @@ export default {
 | DS1·DS2·AS1·AS2 | Vlan99 | 99 | 10.30.99.1 / .2 / .11 / .12 (/24) |
 
 [신고된 증상]
-1. PC-S2 는 다른 어떤 PC 와도 통신되지 않는다. 같은 스위치(AS2)의 PC-E2 는 PC-E1 과 정상 통신한다.
-2. 망 관리자가 show spanning-tree vlan 10 을 보니 DS1 의 루트 포트가 Gi0/1(AS1 쪽)이었고, DS2 에서는 DS1 과 직접 연결된 포트가 차단(BLK)되어 DS2 의 트래픽이 AS2 를 거쳐 DS1 으로 가고 있었다.
-3. DS1 과 DS2 사이 두 링크가 하나의 논리 링크로 동작하지 않는다. show etherchannel summary 에서 Po1 이 사용 중(U) 상태가 아니다.
-4. 점검 중 AS1 의 Gi0/1 을 잠시 내려 보았더니 AS1 의 PC 가 모두 끊겼다(지금은 다시 올려 두었다). AS1 의 다른 업링크가 예비 경로 역할을 하지 못하고 있다.
+1. PC-S2는 다른 어떤 PC 와도 통신되지 않는다. 같은 스위치(AS2)의 PC-E2는 PC-E1과 정상 통신한다.
+2. 망 관리자가 show spanning-tree vlan 10을 보니 DS1의 루트 포트가 Gi0/1(AS1 쪽)이었고, DS2에서는 DS1과 직접 연결된 포트가 차단(BLK)되어 DS2의 트래픽이 AS2를 거쳐 DS1으로 가고 있었다.
+3. DS1과 DS2 사이 두 링크가 하나의 논리 링크로 동작하지 않는다. show etherchannel summary에서 Po1이 사용 중(U) 상태가 아니다.
+4. 점검 중 AS1의 Gi0/1을 잠시 내려 보았더니 AS1의 PC가 모두 끊겼다(지금은 다시 올려 두었다). AS1의 다른 업링크가 예비 경로 역할을 하지 못하고 있다.
 
 [과제]
 - 원인을 모두 찾아 설계대로 고친다. 증상 하나에 원인이 둘 이상일 수 있다.
@@ -46,10 +46,10 @@ export default {
 - 고친 내용(장비, 원인, 조치 명령)을 정리해 둔다.
 
 [확인]
-- 모든 PC 가 같은 VLAN 의 PC 와 통신되고, 네 스위치의 관리 주소끼리 ping 된다.
-- show spanning-tree vlan 10, 20 에서 DS1 이 루트이고 AS1 의 루트 포트가 Gi0/1 이다.
-- show etherchannel summary 에서 Po1(SU), 두 멤버가 (P).
-- show interfaces trunk 에서 다섯 트렁크 모두 trunking, 허용 VLAN 10,20,99.`,
+- 모든 PC가 같은 VLAN의 PC와 통신되고, 네 스위치의 관리 주소끼리 ping 된다.
+- show spanning-tree vlan 10, 20에서 DS1이 루트이고 AS1의 루트 포트가 Gi0/1이다.
+- show etherchannel summary에서 Po1(SU), 두 멤버가 (P).
+- show interfaces trunk에서 다섯 트렁크 모두 trunking, 허용 VLAN 10,20,99.`,
   build(L) {
     L.dev('switch', 'DS1', 300, 120);
     L.dev('switch', 'DS2', 700, 120);
@@ -93,7 +93,7 @@ export default {
       switchport mode trunk
       switchport trunk allowed vlan 10,20,99
       ${mgmt(1)}`);
-    // 장애: Po1 멤버를 PAgP(desirable)로 묶음 — DS1 은 LACP
+    // 장애: Po1 멤버를 PAgP(desirable)로 묶음 — DS1은 LACP
     // 장애: AS1 쪽 포트가 dynamic auto
     L.cfg('DS2', `hostname DS2
       ${VLANS}
@@ -113,7 +113,7 @@ export default {
       switchport mode trunk
       switchport trunk allowed vlan 10,20,99
       ${mgmt(2)}`);
-    // 장애: AS1 이 우선순위 4096 으로 루트가 됨
+    // 장애: AS1이 우선순위 4096으로 루트가 됨
     // 장애: DS2 쪽 업링크가 dynamic auto (양쪽 auto 라 트렁크가 안 됨)
     L.cfg('AS1', `hostname AS1
       ${VLANS}
@@ -127,7 +127,7 @@ export default {
       switchport trunk allowed vlan 10,20,99
       ${access}
       ${mgmt(11)}`);
-    // 장애: 두 업링크 허용 VLAN 에서 20 이 빠짐
+    // 장애: 두 업링크 허용 VLAN에서 20이 빠짐
     L.cfg('AS2', `hostname AS2
       ${VLANS}
       spanning-tree mode rapid-pvst

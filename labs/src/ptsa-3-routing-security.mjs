@@ -50,16 +50,16 @@ const checks = [
   // 5. ACL
   { id: 'vty-ok', part: 'acl', title: 'PC-11 → R2 텔넷 허용', points: 4, type: 'remote', from: 'PC-11', to: '10.73.0.2', proto: 'telnet' },
   { id: 'vty-deny', part: 'acl', title: 'PC-12 → R2 텔넷 거부', points: 3, type: 'remote', from: 'PC-12', to: '10.73.0.2', proto: 'telnet', expect: false },
-  { id: 'vty-acl', part: 'acl', title: 'VTY-ADMIN 을 vty 에 적용', points: 2, type: 'config', device: 'R2', match: lineBlock('vty 0 4', 'access-class VTY-ADMIN in') },
+  { id: 'vty-acl', part: 'acl', title: 'VTY-ADMIN을 vty에 적용', points: 2, type: 'config', device: 'R2', match: lineBlock('vty 0 4', 'access-class VTY-ADMIN in') },
   { id: 'vty-user', part: 'acl', title: 'R2 사용자 netops(secret)', points: 1, type: 'config', device: 'R2', match: `^username netops secret ${secretRe('Ops2026')}$` },
   { id: 'std-deny', part: 'acl', title: 'PC-12 → WEB 차단', points: 3, type: 'ping', from: 'PC-12', to: '10.73.20.10', expect: false },
   { id: 'std-ok', part: 'acl', title: 'PC-11 → WEB 허용', points: 3, type: 'ping', from: 'PC-11', to: '10.73.20.10' },
   { id: 'std-inet', part: 'acl', title: 'PC-12 → INET 허용', points: 2, type: 'ping', from: 'PC-12', to: '198.51.100.10' },
-  { id: 'std-where', part: 'acl', title: 'ACL 10 을 R2 Gi0/0 out 에 적용', points: 2, type: 'config', device: 'R2', match: ifLine('GigabitEthernet0/0', 'ip access-group 10 out') },
+  { id: 'std-where', part: 'acl', title: 'ACL 10을 R2 Gi0/0 out에 적용', points: 2, type: 'config', device: 'R2', match: ifLine('GigabitEthernet0/0', 'ip access-group 10 out') },
   { id: 'ext-http', part: 'acl', title: 'PC-31 → WEB HTTP 허용', points: 3, type: 'tcp', from: 'PC-31', to: '10.73.20.10', port: 80 },
   { id: 'ext-icmp', part: 'acl', title: 'PC-31 → WEB ping 차단', points: 3, type: 'ping', from: 'PC-31', to: '10.73.20.10', expect: false },
   { id: 'ext-other', part: 'acl', title: 'PC-31 → PC-11 허용', points: 2, type: 'ping', from: 'PC-31', to: '10.73.10.11' },
-  { id: 'ext-where', part: 'acl', title: 'LAN30-IN 을 R3 Gi0/0 in 에 적용', points: 2, type: 'config', device: 'R3', match: ifLine('GigabitEthernet0/0', 'ip access-group LAN30-IN in') },
+  { id: 'ext-where', part: 'acl', title: 'LAN30-IN을 R3 Gi0/0 in에 적용', points: 2, type: 'config', device: 'R3', match: ifLine('GigabitEthernet0/0', 'ip access-group LAN30-IN in') },
 ];
 
 export default {
@@ -69,7 +69,7 @@ export default {
   level: 3,
   minutes: 90,
   topics: ['OSPFv2 단일 영역', 'router-id', 'passive-interface', 'auto-cost reference-bandwidth', 'OSPF 점대점', 'default-information originate', '정적 NAT', 'NAT 풀 PAT', '표준 ACL', '확장 ACL', 'access-class'],
-  task: `[평가 안내] 제한 시간 90분. 호스트 이름, PC·서버 주소, 스위치, ISP 라우터는 설정되어 있다. ISP·INET 은 통신사 장비이므로 수정하지 않는다(ISP 는 10.73.0.0/16 경로를 갖고 있지 않다). 배점은 맨 아래 표와 같다.
+  task: `[평가 안내] 제한 시간 90분. 호스트 이름, PC·서버 주소, 스위치, ISP 라우터는 설정되어 있다. ISP·INET은 통신사 장비이므로 수정하지 않는다(ISP는 10.73.0.0/16 경로를 갖고 있지 않다). 배점은 맨 아래 표와 같다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 연결 |
@@ -90,28 +90,28 @@ export default {
 | INET | NIC | 198.51.100.10 | 인터넷 서버 |
 
 [요구사항]
-1. 인터페이스: R1, R2, R3 에 위 표의 주소를 넣고 켠다. DCE 쪽 직렬 인터페이스(R1 Se0/1/0, R2 Se0/1/1)에 clock rate 128000 을 넣는다.
+1. 인터페이스: R1, R2, R3에 위 표의 주소를 넣고 켠다. DCE 쪽 직렬 인터페이스(R1 Se0/1/0, R2 Se0/1/1)에 clock rate 128000을 넣는다.
 2. OSPFv2 (R1, R2, R3)
-   - 프로세스 10, 영역 0. router-id 는 R1 1.1.1.1, R2 2.2.2.2, R3 3.3.3.3.
-   - 10.73.0.0/16 안의 직접 연결 네트워크를 모두 광고한다. R2 Gi0/1(ISP 쪽)은 OSPF 에 넣지 않는다.
-   - LAN·DMZ 인터페이스(R1 Gi0/0, R2 Gi0/0, R3 Gi0/0)는 hello 를 보내지 않는다.
-   - 참조 대역폭을 1000 Mbps 로 바꾼다(세 라우터 모두).
+   - 프로세스 10, 영역 0. router-id는 R1 1.1.1.1, R2 2.2.2.2, R3 3.3.3.3.
+   - 10.73.0.0/16 안의 직접 연결 네트워크를 모두 광고한다. R2 Gi0/1(ISP 쪽)은 OSPF에 넣지 않는다.
+   - LAN·DMZ 인터페이스(R1 Gi0/0, R2 Gi0/0, R3 Gi0/0)는 hello를 보내지 않는다.
+   - 참조 대역폭을 1000 Mbps로 바꾼다(세 라우터 모두).
    - R1–R3 사이 Gi0/2 링크는 DR/BDR 선출이 없도록 점대점 네트워크 유형으로 바꾼다(양쪽 모두).
-3. 기본 경로: R2 에 ISP(203.0.113.1)로 가는 정적 기본 경로를 두고, OSPF 로 R1·R3 에 전파한다.
+3. 기본 경로: R2에 ISP(203.0.113.1)로 가는 정적 기본 경로를 두고, OSPF로 R1·R3에 전파한다.
 4. NAT/PAT (R2)
    - 내부: Gi0/0, Se0/1/0, Se0/1/1. 외부: Gi0/1.
-   - WEB(10.73.20.10)을 공인 주소 203.0.113.5 로 정적 변환한다.
-   - 공인 주소 풀 NAT-POOL(203.0.113.3 ~ 203.0.113.4, /29)을 만들고, 표준 ACL 1 로 10.73.0.0/16 을 지정해 풀 주소로 PAT(overload) 한다.
+   - WEB(10.73.20.10)을 공인 주소 203.0.113.5로 정적 변환한다.
+   - 공인 주소 풀 NAT-POOL(203.0.113.3 ~ 203.0.113.4, /29)을 만들고, 표준 ACL 1로 10.73.0.0/16을 지정해 풀 주소로 PAT(overload) 한다.
 5. ACL
-   - VTY 보호(R2): 로컬 사용자 netops / secret Ops2026 을 만들고 VTY 0-15 는 로컬 로그인을 쓰고 텔넷 접속을 허용한다. 표준 이름 ACL VTY-ADMIN 으로 PC-11(10.73.10.11)에서만 VTY 접속을 허용한다.
+   - VTY 보호(R2): 로컬 사용자 netops / secret Ops2026을 만들고 VTY 0-15는 로컬 로그인을 쓰고 텔넷 접속을 허용한다. 표준 이름 ACL VTY-ADMIN으로 PC-11(10.73.10.11)에서만 VTY 접속을 허용한다.
    - 표준 번호 ACL 10: PC-12(10.73.10.12)가 DMZ(10.73.20.0/24)에 닿지 못하게 하고 나머지는 허용한다. 표준 ACL 원칙대로 목적지에 가까운 인터페이스에 건다.
-   - 확장 이름 ACL LAN30-IN: LAN-R3(10.73.30.0/24)에서 DMZ 로는 WEB 의 HTTP(TCP 80)만 허용하고 DMZ 로 가는 나머지 IP 는 막는다. 그 밖의 트래픽은 모두 허용한다. 확장 ACL 원칙대로 출발지에 가까운 인터페이스에 건다.
+   - 확장 이름 ACL LAN30-IN: LAN-R3(10.73.30.0/24)에서 DMZ로는 WEB의 HTTP(TCP 80)만 허용하고 DMZ로 가는 나머지 IP는 막는다. 그 밖의 트래픽은 모두 허용한다. 확장 ACL 원칙대로 출발지에 가까운 인터페이스에 건다.
 
 [확인]
 - R1·R3 라우팅 표에 O*E2 기본 경로가 있고, PC 들이 INET(198.51.100.10)에 ping 된다.
-- INET 에서 203.0.113.5 로 ping 과 HTTP 가 된다(HTTP 는 명령 프롬프트에서 telnet 203.0.113.5 80 으로 연결되는지 본다).
-- PC-12 는 WEB 에 닿지 않고, PC-31 은 WEB 에 HTTP 만 된다.
-- PC-11 에서 telnet 10.73.0.2 로 R2 에 접속되고 PC-12 에서는 거부된다.
+- INET에서 203.0.113.5로 ping과 HTTP가 된다(HTTP는 명령 프롬프트에서 telnet 203.0.113.5 80으로 연결되는지 본다).
+- PC-12는 WEB에 닿지 않고, PC-31은 WEB에 HTTP만 된다.
+- PC-11에서 telnet 10.73.0.2로 R2에 접속되고 PC-12에서는 거부된다.
 
 [배점]
 ${scoreTable(PARTS, checks)}`,

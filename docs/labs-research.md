@@ -36,25 +36,27 @@
 | 주제 | 현재 실습 | 상태 |
 |---|---|---|
 | 기본 설정·암호·SSH | ccna-01 | 있음 |
-| VLAN·트렁크·VTP | ccna-02, skills | VTP 전용 실습 없음 |
+| VLAN·트렁크·VTP | ccna-02, ccna-26, skills | 있음 |
 | inter-VLAN (서브인터페이스, SVI) | ccna-03, ccna-04 | 있음 |
 | STP·EtherChannel | ccna-05, ccna-06, ccnp-11(MST) | 있음 |
 | 스위치 보안 | ccna-07, ccna-08 | 있음 |
 | 정적·OSPF·DHCP·NAT·ACL·IPv6·HSRP | ccna-10~16 | 있음 |
 | 관리(NTP·Syslog·SNMP·LLDP) | ccna-17 | SNMP는 설정만 |
-| 장애 처리 | ccna-09, ccna-18 | 2개뿐. 유튜브·NetAcad에서 비중이 큼 |
-| 종합 평가 | ccna-19, skills | NetAcad PTSA형(ITN·SRWE·ENSA) 따로 없음 |
+| 장애 처리 | ccna-09, ccna-18, ccna-30~33 | 6개 |
+| 종합 평가 | ccna-19, ptsa-1~3, campus-1~4, skills | 있음 |
 | CCNP 라우팅·BGP·VRF·FHRP·AAA | ccnp-01~13 | 있음 |
-| WAN: PPP CHAP, GRE | — | 시뮬레이터는 지원, 실습 없음 |
-| RIPv2 | — | 지원, 실습 없음(구형이라 우선순위 낮음) |
-| IOS·설정 백업(TFTP), IOS 업그레이드, 암호 복구 | — | **시뮬레이터 미지원**, 기능경기 범위 |
-| 무선(AP·WLC·WPA2·PEAP) | — | **시뮬레이터 미지원**, 기능경기·CCNA 범위 |
-| VoIP(CUCME·IP 전화) | — | **미지원**, 기능경기 범위 |
-| IPsec·L2TP·VPN | — | **미지원**, 기능경기·CCNP 범위 |
+| WAN: PPP CHAP, GRE | ccna-27 | 있음 |
+| RIPv2, VLSM | ccna-29, ccna-28 | 있음 |
+| IOS·설정 백업(TFTP·FTP), IOS 업그레이드, 암호 복구 | ccna-20, ccna-21 | 2026-12-06 시뮬레이터에 추가 |
+| 무선(공유기·AP·WLC·LAP, WPA2-PSK·Enterprise) | ccna-22, ccna-23 | 2026-12-06 추가(무선 장비는 GUI 설정만) |
+| VoIP(CUCME·IP 전화·CIPC·dial-peer) | ccna-24, ccnp-16 | 2026-12-06 추가 |
+| IPsec(crypto map, GRE over IPsec, VTI) | ccnp-14, ccnp-15 | 2026-12-06 추가, L2TP 없음 |
 | QoS | — | 설정만, 효과 없음 |
-| 패킷 흐름 관찰(시뮬레이션 모드) | — | **미지원**, 기능경기 범위 |
+| 패킷 흐름 관찰(시뮬레이션 모드) | — | 2026-12-06 추가(`docs/sim-mode.md`) |
 
 ## 4. 추가할 실습 후보
+
+2026-12-06 진행: 아래 1~7번 실습과 시뮬레이터 기능 1~6번을 만들었다(4번 암호 복구의 스위치 쪽, L2TP 제외). 남은 빈 곳은 `docs/content-pack-estimate.md` 4절.
 
 시뮬레이터 수정 없이 바로 만들 수 있는 것:
 1. VTP 서버·클라이언트·투명 모드와 리비전 함정 (VTP 폭탄 재현)

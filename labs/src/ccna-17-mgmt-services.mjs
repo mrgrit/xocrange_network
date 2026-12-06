@@ -6,7 +6,7 @@ export default {
   level: 2,
   minutes: 40,
   topics: ['NTP', 'Syslog', 'logging trap', 'service timestamps', 'SNMP community', 'CDP', 'LLDP', 'DNS'],
-  task: `[상황] 지사(OFFICE) 장비를 본사 관제 서버 NOC 에 붙인다. 시간은 NOC 의 NTP 로 맞추고, 로그는 NOC 로 보내며, 관제 시스템이 SNMP 로 읽을 수 있게 한다. 사용자 LAN 쪽으로는 장비 정보(CDP)를 내보내지 않는다. 주소와 경로는 모두 설정되어 있다. CENTER 라우터와 NOC 서버는 이미 준비되어 있다.
+  task: `[상황] 지사(OFFICE) 장비를 본사 관제 서버 NOC에 붙인다. 시간은 NOC의 NTP로 맞추고, 로그는 NOC로 보내며, 관제 시스템이 SNMP로 읽을 수 있게 한다. 사용자 LAN 쪽으로는 장비 정보(CDP)를 내보내지 않는다. 주소와 경로는 모두 설정되어 있다. CENTER 라우터와 NOC 서버는 이미 준비되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 비고 |
@@ -22,17 +22,17 @@ export default {
 NOC DNS 레코드: noc.dasan.lab → 10.17.9.20, office-gw.dasan.lab → 192.168.17.1
 
 [과제]
-1. NTP: OFFICE 와 SW-OFF 가 NOC(10.17.9.20)를 NTP 서버로 쓰게 한다.
-2. Syslog: OFFICE 의 로그 타임스탬프를 밀리초까지 찍고(datetime msec), NOC 로 로그를 보낸다. 서버로 보내는 수준은 warnings 이하로 제한한다.
-3. SNMP: OFFICE 에 읽기 전용 커뮤니티 NocRead 를 만들고, 위치 Dasan-Branch-2F, 담당자 noc-team 을 넣는다.
-4. CDP/LLDP: OFFICE 의 사용자 LAN 인터페이스(Gi0/1)에서만 CDP 를 끈다. OFFICE 와 CENTER 에서 LLDP 를 켠다.
-5. DNS: PC-OPS 의 DNS 서버를 NOC 로 지정하고, OFFICE 도 NOC 를 이름 서버로 쓰게 한다(ip domain-lookup, ip name-server).
+1. NTP: OFFICE와 SW-OFF가 NOC(10.17.9.20)를 NTP 서버로 쓰게 한다.
+2. Syslog: OFFICE의 로그 타임스탬프를 밀리초까지 찍고(datetime msec), NOC로 로그를 보낸다. 서버로 보내는 수준은 warnings 이하로 제한한다.
+3. SNMP: OFFICE에 읽기 전용 커뮤니티 NocRead를 만들고, 위치 Dasan-Branch-2F, 담당자 noc-team을 넣는다.
+4. CDP/LLDP: OFFICE의 사용자 LAN 인터페이스(Gi0/1)에서만 CDP를 끈다. OFFICE와 CENTER에서 LLDP를 켠다.
+5. DNS: PC-OPS의 DNS 서버를 NOC로 지정하고, OFFICE도 NOC를 이름 서버로 쓰게 한다(ip domain-lookup, ip name-server).
 
 [확인]
-- show ntp status 로 stratum 2, 기준 10.17.9.20 에 동기화되었는지 본다(OFFICE, SW-OFF).
-- show logging 에서 trap 수준과 로그 호스트를 확인한다.
-- show snmp community, show cdp neighbors, show lldp neighbors 를 본다.
-- PC-OPS 에서 ping noc.dasan.lab, OFFICE 에서 ping noc.dasan.lab 이 되는지 확인한다.`,
+- show ntp status로 stratum 2, 기준 10.17.9.20에 동기화되었는지 본다(OFFICE, SW-OFF).
+- show logging에서 trap 수준과 로그 호스트를 확인한다.
+- show snmp community, show cdp neighbors, show lldp neighbors를 본다.
+- PC-OPS에서 ping noc.dasan.lab, OFFICE에서 ping noc.dasan.lab이 되는지 확인한다.`,
   build(L) {
     L.dev('server', 'NOC', 160, 120);
     L.dev('switch', 'SW-NOC', 160, 300);
@@ -79,8 +79,8 @@ NOC DNS 레코드: noc.dasan.lab → 10.17.9.20, office-gw.dasan.lab → 192.168
     { id: 'snmp-ro', title: 'SNMP 읽기 전용 커뮤니티 NocRead', points: 2, type: 'show', device: 'OFFICE', command: 'show snmp community', match: 'Community name: NocRead[\\s\\S]*?access: read-only' },
     { id: 'snmp-loc', title: 'SNMP 위치·담당자', points: 1, type: 'show', device: 'OFFICE', command: 'show snmp', match: 'Contact: noc-team\\nLocation: Dasan-Branch-2F' },
     { id: 'cdp-lan-off', title: '사용자 LAN 쪽 CDP 끔(SW-OFF 안 보임)', points: 1, type: 'show', device: 'OFFICE', command: 'show cdp neighbors', match: '^SW-OFF', absent: true },
-    { id: 'cdp-wan-on', title: 'CENTER 쪽 CDP 는 유지', points: 1, type: 'show', device: 'OFFICE', command: 'show cdp neighbors', match: '^CENTER\\s+Gig?\\s?0/0' },
-    { id: 'lldp', title: 'LLDP 로 CENTER 확인', points: 2, type: 'show', device: 'OFFICE', command: 'show lldp neighbors', match: 'CENTER\\s+Gi0/0' },
+    { id: 'cdp-wan-on', title: 'CENTER 쪽 CDP는 유지', points: 1, type: 'show', device: 'OFFICE', command: 'show cdp neighbors', match: '^CENTER\\s+Gig?\\s?0/0' },
+    { id: 'lldp', title: 'LLDP로 CENTER 확인', points: 2, type: 'show', device: 'OFFICE', command: 'show lldp neighbors', match: 'CENTER\\s+Gi0/0' },
     { id: 'dns-pc', title: 'PC-OPS → noc.dasan.lab', points: 2, type: 'show', device: 'PC-OPS', command: 'ping noc.dasan.lab', match: 'Reply from 10\\.17\\.9\\.20' },
     { id: 'dns-router', title: 'OFFICE 이름 서버 사용', points: 1, type: 'show', device: 'OFFICE', command: 'ping noc.dasan.lab', match: 'Sending 5, 100-byte ICMP Echos to 10\\.17\\.9\\.20[\\s\\S]*Success rate is [1-9]' },
   ],

@@ -49,7 +49,7 @@ const checks = [
   { id: 'telnet-acc1', part: 'mgmt', title: 'ACC1 텔넷 거부', points: 3, type: 'remote', from: 'ADMIN', to: '172.16.99.11', proto: 'telnet', expect: false },
   { id: 'acl-core1', part: 'mgmt', title: 'PC-ST1 → CORE1(172.16.10.2) SSH 거부', points: 4, type: 'remote', from: 'PC-ST1', to: '172.16.10.2', proto: 'ssh', expect: false },
   { id: 'acl-acc2', part: 'mgmt', title: 'PC-ST2 → ACC2 SSH 거부', points: 2, type: 'remote', from: 'PC-ST2', to: '172.16.99.12', proto: 'ssh', expect: false },
-  { id: 'vty-core1', part: 'mgmt', title: 'CORE1 vty 에 MGMT-ONLY 적용', points: 2, type: 'config', device: 'CORE1', match: lineBlock('vty 0 4', 'access-class MGMT-ONLY in') },
+  { id: 'vty-core1', part: 'mgmt', title: 'CORE1 vty에 MGMT-ONLY 적용', points: 2, type: 'config', device: 'CORE1', match: lineBlock('vty 0 4', 'access-class MGMT-ONLY in') },
   { id: 'sshv2-acc3', part: 'mgmt', title: 'ACC3 SSH 버전 2', points: 2, type: 'config', device: 'ACC3', match: '^ip ssh version 2$' },
   // 5. 정책
   { id: 'pol-st', part: 'policy', title: 'PC-SU1 → PC-ST1 차단', points: 4, type: 'ping', from: 'PC-SU1', to: '172.16.10.101', expect: false },
@@ -57,8 +57,8 @@ const checks = [
   { id: 'pol-web', part: 'policy', title: 'PC-SU2 → WEB HTTP 허용', points: 3, type: 'tcp', from: 'PC-SU2', to: '172.16.30.20', port: 80 },
   { id: 'pol-inet', part: 'policy', title: 'PC-SU2 → INET 허용', points: 3, type: 'ping', from: 'PC-SU2', to: '203.0.113.10' },
   { id: 'pol-staff', part: 'policy', title: 'PC-ST1 → WEB 허용', points: 2, type: 'ping', from: 'PC-ST1', to: '172.16.30.20' },
-  { id: 'pol-core1', part: 'policy', title: 'CORE1 Vlan20 in 에 적용', points: 2, type: 'config', device: 'CORE1', match: ifLine('Vlan20', 'ip access-group STUDENT-POLICY in') },
-  { id: 'pol-core2', part: 'policy', title: 'CORE2 Vlan20 in 에 적용', points: 3, type: 'config', device: 'CORE2', match: ifLine('Vlan20', 'ip access-group STUDENT-POLICY in') },
+  { id: 'pol-core1', part: 'policy', title: 'CORE1 Vlan20 in에 적용', points: 2, type: 'config', device: 'CORE1', match: ifLine('Vlan20', 'ip access-group STUDENT-POLICY in') },
+  { id: 'pol-core2', part: 'policy', title: 'CORE2 Vlan20 in에 적용', points: 3, type: 'config', device: 'CORE2', match: ifLine('Vlan20', 'ip access-group STUDENT-POLICY in') },
 ];
 
 export default {
@@ -69,33 +69,33 @@ export default {
   minutes: 80,
   topics: ['포트 보안', 'BPDU Guard', 'DHCP snooping', '옵션 82', 'DAI', 'SSH', 'access-class', '확장 ACL', 'SVI ACL'],
   task: `[상황] 캠퍼스망 구축 4단계. 3단계(서비스) 구성이 끝난 상태에서 시작한다. 액세스 계층의 L2 보안, 장비 관리 접근 제한, 사용자 VLAN 간 정책을 구성한다.
-[시작 상태] 3단계 정답 구성. PC 네 대는 SRV1 에서 DHCP 주소를 받아 쓰고 있다(PC-ST1 172.16.10.101, PC-ST2 172.16.10.102, PC-SU1 172.16.20.101, PC-SU2 172.16.20.102).
+[시작 상태] 3단계 정답 구성. PC 네 대는 SRV1에서 DHCP 주소를 받아 쓰고 있다(PC-ST1 172.16.10.101, PC-ST2 172.16.10.102, PC-SU1 172.16.20.101, PC-SU2 172.16.20.102).
 
 ${TOPOLOGY_TEXT}
 
 [요구사항]
 1. 포트 보안·BPDU Guard
-   - ACC1·ACC2 의 Fa0/1-20 에 포트 보안을 켠다. 최대 MAC 주소 2개, sticky 학습, 위반 시 restrict.
-   - 세 액세스 스위치의 access 포트(ACC1·ACC2 Fa0/1-20, ACC3 Fa0/1-10·Fa0/24)에 BPDU Guard 를 켠다(인터페이스별 또는 PortFast 포트 전역 기본값).
+   - ACC1·ACC2의 Fa0/1-20에 포트 보안을 켠다. 최대 MAC 주소 2개, sticky 학습, 위반 시 restrict.
+   - 세 액세스 스위치의 access 포트(ACC1·ACC2 Fa0/1-20, ACC3 Fa0/1-10·Fa0/24)에 BPDU Guard를 켠다(인터페이스별 또는 PortFast 포트 전역 기본값).
 2. DHCP 스누핑 (ACC1, ACC2)
-   - 전역으로 켜고 VLAN 10, 20 에 적용한다. 업링크 Gi0/1, Gi0/2 만 신뢰 포트로 둔다.
+   - 전역으로 켜고 VLAN 10, 20에 적용한다. 업링크 Gi0/1, Gi0/2만 신뢰 포트로 둔다.
    - 스누핑 스위치가 넣는 옵션 82(giaddr 0) 때문에 릴레이를 하는 코어가 요청을 버리지 않게 한다. 방법은 둘 중 하나를 고른다.
-     (가) CORE1·CORE2 가 릴레이 정보를 신뢰하게 한다(전역 또는 SVI 10·20).  (나) ACC1·ACC2 가 옵션 82 를 넣지 않게 한다.
-   - 구성이 끝나면 PC 네 대에서 ipconfig /renew 로 주소를 다시 받아 스누핑 바인딩을 만든다.
-3. DAI (ACC1, ACC2): VLAN 10, 20 에 Dynamic ARP Inspection 을 켜고 업링크 Gi0/1, Gi0/2 를 DAI 신뢰 포트로 둔다.
+     (가) CORE1·CORE2가 릴레이 정보를 신뢰하게 한다(전역 또는 SVI 10·20).  (나) ACC1·ACC2가 옵션 82를 넣지 않게 한다.
+   - 구성이 끝나면 PC 네 대에서 ipconfig /renew로 주소를 다시 받아 스누핑 바인딩을 만든다.
+3. DAI (ACC1, ACC2): VLAN 10, 20에 Dynamic ARP Inspection을 켜고 업링크 Gi0/1, Gi0/2를 DAI 신뢰 포트로 둔다.
 4. 관리 접근 (CORE1, CORE2, ACC1, ACC2, ACC3)
    - 도메인 이름 campus.lab, 로컬 사용자 netadmin / secret Campus2026, RSA 키 1024비트, SSH 버전 2.
-   - VTY 0-15 는 로컬 사용자로 로그인하고 SSH 만 허용한다.
-   - 표준 이름 ACL MGMT-ONLY 로 관리 VLAN(172.16.99.0/24)에서 오는 VTY 접속만 허용한다.
-5. VLAN 간 정책: 확장 이름 ACL STUDENT-POLICY 를 만들어 두 코어의 SVI 20 에 들어오는 방향으로 건다.
-   - STUDENT(172.16.20.0/24)에서 STAFF(172.16.10.0/24)와 MGMT(172.16.99.0/24)로 가는 IP 는 막는다.
+   - VTY 0-15는 로컬 사용자로 로그인하고 SSH만 허용한다.
+   - 표준 이름 ACL MGMT-ONLY로 관리 VLAN(172.16.99.0/24)에서 오는 VTY 접속만 허용한다.
+5. VLAN 간 정책: 확장 이름 ACL STUDENT-POLICY를 만들어 두 코어의 SVI 20에 들어오는 방향으로 건다.
+   - STUDENT(172.16.20.0/24)에서 STAFF(172.16.10.0/24)와 MGMT(172.16.99.0/24)로 가는 IP는 막는다.
    - 그 밖의 트래픽(서버 VLAN, 인터넷, DHCP 등)은 모두 허용한다.
 
 [확인]
-- 주소를 다시 받은 뒤 show ip dhcp snooping binding 에 ACC1·ACC2 마다 두 개씩 올라온다.
-- PC-ST1 ↔ PC-ST2 ping, PC 의 인터넷·WEB 접속이 그대로 된다.
-- ADMIN 에서 다섯 스위치의 관리 주소(CORE1 172.16.99.2, CORE2 172.16.99.3, ACC1~3 172.16.99.11~13)로 SSH 가 되고, 사용자 VLAN 에서는 어느 주소로도 거부된다.
-- PC-SU1·PC-SU2 는 STAFF·MGMT 에 닿지 않는다.
+- 주소를 다시 받은 뒤 show ip dhcp snooping binding에 ACC1·ACC2마다 두 개씩 올라온다.
+- PC-ST1 ↔ PC-ST2 ping, PC의 인터넷·WEB 접속이 그대로 된다.
+- ADMIN에서 다섯 스위치의 관리 주소(CORE1 172.16.99.2, CORE2 172.16.99.3, ACC1~3 172.16.99.11~13)로 SSH가 되고, 사용자 VLAN에서는 어느 주소로도 거부된다.
+- PC-SU1·PC-SU2는 STAFF·MGMT에 닿지 않는다.
 
 [배점]
 ${scoreTable(PARTS, checks)}`,

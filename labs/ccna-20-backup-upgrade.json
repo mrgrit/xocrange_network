@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNA 20 — TFTP 설정 백업·복원과 IOS 업그레이드",
-  "notes": "[상황] 지사 라우터 BR1 의 IOS 를 15.1(4)M4 에서 15.5(3)M4a 로 올린다. 작업 전후의 설정은 본사 데이터센터의 TFTP 서버 SRV 에 보관한다. 본사 라우터 HQ 는 데이터센터로 들어가는 트래픽을 ACL DC-OUT 으로 제한하고 있어서, 지금은 지사에서 SRV 로 TFTP 전송이 되지 않는다. 주소와 경로는 모두 설정되어 있다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| BR1 | Gi0/0 | 10.20.1.1/30 | HQ 쪽 |\n| BR1 | Gi0/1 | 192.168.20.1/24 | 지사 LAN |\n| HQ | Gi0/0 | 10.20.1.2/30 | BR1 쪽 |\n| HQ | Gi0/1 | 10.20.10.1/24 | 데이터센터, DC-OUT(out) 적용 |\n| SW-BR | Vlan1 | 192.168.20.2/24, GW .1 | 지사 스위치 관리 주소 |\n| SRV | | 10.20.10.10/24, GW .1 | TFTP 서버 |\n\n[SRV 의 TFTP 파일]\n- c2900-universalk9-mz.SPA.155-3.M4a.bin (108,140,024 바이트): 새 IOS 이미지\n- BR1-update.cfg: 본사가 배포한 공통 설정(도메인 이름, NTP 서버, Syslog 서버)\n- 그 밖의 IOS 이미지\n\n[과제]\n1. HQ 의 DC-OUT 에 지사 대역(10.20.1.0/30, 192.168.20.0/24)에서 SRV(10.20.10.10)로 가는 UDP 를 허용하는 항목을 deny 항목 앞에 넣는다. TFTP 는 첫 요청만 UDP 69 로 보내고 파일 데이터는 양쪽이 고른 임시 포트로 주고받는다. 목적지 포트를 69 로 한정하면 전송이 끝나지 않는다.\n2. 작업 전 백업: BR1 의 running-config 를 SRV 에 BR1-confg 라는 이름으로 올린다. SW-BR 의 startup-config 를 SRV 에 SW-BR-confg 라는 이름으로 올린다.\n3. 새 IOS 이미지를 SRV 에서 BR1 의 flash 로 내려받는다. 기존 이미지는 지우지 않는다.\n4. BR1-update.cfg 를 BR1 의 running-config 에 합친다.\n5. BR1 이 새 이미지로 부팅하도록 boot system 을 설정한다. 새 이미지를 읽지 못할 때를 대비해 기존 이미지(c2900-universalk9-mz.SPA.151-4.M4.bin)를 두 번째 boot system 으로 둔다.\n6. 설정을 저장하고 BR1 을 재시작한다. 부팅할 때 읽는 boot system 은 startup-config 에 있는 것이다.\n7. 작업 후 백업: 재시작한 BR1 의 running-config 를 SRV 에 BR1-after.cfg 라는 이름으로 올린다.\n\n[확인]\n- show flash: 로 두 이미지와 남은 용량을 본다.\n- 재시작 후 show version 에서 Version 15.5(3)M4a 와 System image file 을 확인한다.\n- SRV 창의 TFTP 탭에서 올라온 파일과 내용을 확인한다.",
+  "notes": "[상황] 지사 라우터 BR1의 IOS를 15.1(4)M4에서 15.5(3)M4a로 올린다. 작업 전후의 설정은 본사 데이터센터의 TFTP 서버 SRV에 보관한다. 본사 라우터 HQ는 데이터센터로 들어가는 트래픽을 ACL DC-OUT으로 제한하고 있어서, 지금은 지사에서 SRV로 TFTP 전송이 되지 않는다. 주소와 경로는 모두 설정되어 있다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 | 비고 |\n|---|---|---|---|\n| BR1 | Gi0/0 | 10.20.1.1/30 | HQ 쪽 |\n| BR1 | Gi0/1 | 192.168.20.1/24 | 지사 LAN |\n| HQ | Gi0/0 | 10.20.1.2/30 | BR1 쪽 |\n| HQ | Gi0/1 | 10.20.10.1/24 | 데이터센터, DC-OUT(out) 적용 |\n| SW-BR | Vlan1 | 192.168.20.2/24, GW .1 | 지사 스위치 관리 주소 |\n| SRV | | 10.20.10.10/24, GW .1 | TFTP 서버 |\n\n[SRV의 TFTP 파일]\n- c2900-universalk9-mz.SPA.155-3.M4a.bin (108,140,024 바이트): 새 IOS 이미지\n- BR1-update.cfg: 본사가 배포한 공통 설정(도메인 이름, NTP 서버, Syslog 서버)\n- 그 밖의 IOS 이미지\n\n[과제]\n1. HQ의 DC-OUT에 지사 대역(10.20.1.0/30, 192.168.20.0/24)에서 SRV(10.20.10.10)로 가는 UDP를 허용하는 항목을 deny 항목 앞에 넣는다. TFTP는 첫 요청만 UDP 69로 보내고 파일 데이터는 양쪽이 고른 임시 포트로 주고받는다. 목적지 포트를 69로 한정하면 전송이 끝나지 않는다.\n2. 작업 전 백업: BR1의 running-config를 SRV에 BR1-confg 라는 이름으로 올린다. SW-BR의 startup-config를 SRV에 SW-BR-confg 라는 이름으로 올린다.\n3. 새 IOS 이미지를 SRV에서 BR1의 flash로 내려받는다. 기존 이미지는 지우지 않는다.\n4. BR1-update.cfg를 BR1의 running-config에 합친다.\n5. BR1이 새 이미지로 부팅하도록 boot system을 설정한다. 새 이미지를 읽지 못할 때를 대비해 기존 이미지(c2900-universalk9-mz.SPA.151-4.M4.bin)를 두 번째 boot system으로 둔다.\n6. 설정을 저장하고 BR1을 재시작한다. 부팅할 때 읽는 boot system은 startup-config에 있는 것이다.\n7. 작업 후 백업: 재시작한 BR1의 running-config를 SRV에 BR1-after.cfg 라는 이름으로 올린다.\n\n[확인]\n- show flash: 로 두 이미지와 남은 용량을 본다.\n- 재시작 후 show version에서 Version 15.5(3)M4a와 System image file을 확인한다.\n- SRV 창의 TFTP 탭에서 올라온 파일과 내용을 확인한다.",
   "id": "ccna-20-backup-upgrade",
   "track": "CCNA",
   "level": 2,
@@ -118,7 +118,7 @@
         "name": "BR1-update.cfg",
         "size": 80,
         "kind": "text",
-        "date": 1796519839554,
+        "date": 1796520657658,
         "content": "ip domain-name branch.dasan.lab\nntp server 10.20.10.10\nlogging host 10.20.10.10\n"
        }
       ]
@@ -160,7 +160,7 @@
  "checks": [
   {
    "id": "acl",
-   "title": "HQ DC-OUT 에 SRV 행 UDP 허용",
+   "title": "HQ DC-OUT에 SRV 행 UDP 허용",
    "points": 1,
    "type": "show",
    "device": "HQ",
@@ -187,7 +187,7 @@
   },
   {
    "id": "img-new",
-   "title": "BR1 flash 에 새 IOS 이미지",
+   "title": "BR1 flash에 새 IOS 이미지",
    "points": 2,
    "type": "flashFile",
    "device": "BR1",
@@ -227,7 +227,7 @@
   },
   {
    "id": "saved",
-   "title": "병합한 설정을 startup-config 에 저장",
+   "title": "병합한 설정을 startup-config에 저장",
    "points": 1,
    "type": "show",
    "device": "BR1",
@@ -236,7 +236,7 @@
   },
   {
    "id": "version",
-   "title": "재시작 후 15.5(3)M4a 로 동작",
+   "title": "재시작 후 15.5(3)M4a로 동작",
    "points": 3,
    "type": "show",
    "device": "BR1",

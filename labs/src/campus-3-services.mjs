@@ -47,10 +47,10 @@ const checks = [
   { id: 'ntp-acc1', part: 'mgmt', title: 'ACC1 NTP 동기화', points: 2, type: 'show', device: 'ACC1', command: 'show ntp status', match: ntpOk },
   { id: 'ntp-acc3', part: 'mgmt', title: 'ACC3 NTP 동기화', points: 2, type: 'show', device: 'ACC3', command: 'show ntp status', match: ntpOk },
   { id: 'ntp-edge', part: 'mgmt', title: 'EDGE NTP 동기화', points: 3, type: 'show', device: 'EDGE', command: 'show ntp status', match: ntpOk },
-  { id: 'log-core1', part: 'mgmt', title: 'CORE1 로그가 SRV1 에 도착', points: 3, type: 'syslog', device: 'CORE1', server: 'SRV1' },
-  { id: 'log-acc2', part: 'mgmt', title: 'ACC2 로그가 SRV1 에 도착', points: 3, type: 'syslog', device: 'ACC2', server: 'SRV1' },
-  { id: 'log-acc3', part: 'mgmt', title: 'ACC3 로그가 SRV1 에 도착', points: 2, type: 'syslog', device: 'ACC3', server: 'SRV1' },
-  { id: 'log-edge', part: 'mgmt', title: 'EDGE 로그가 SRV1 에 도착', points: 3, type: 'syslog', device: 'EDGE', server: 'SRV1' },
+  { id: 'log-core1', part: 'mgmt', title: 'CORE1 로그가 SRV1에 도착', points: 3, type: 'syslog', device: 'CORE1', server: 'SRV1' },
+  { id: 'log-acc2', part: 'mgmt', title: 'ACC2 로그가 SRV1에 도착', points: 3, type: 'syslog', device: 'ACC2', server: 'SRV1' },
+  { id: 'log-acc3', part: 'mgmt', title: 'ACC3 로그가 SRV1에 도착', points: 2, type: 'syslog', device: 'ACC3', server: 'SRV1' },
+  { id: 'log-edge', part: 'mgmt', title: 'EDGE 로그가 SRV1에 도착', points: 3, type: 'syslog', device: 'EDGE', server: 'SRV1' },
   { id: 'trap-core2', part: 'mgmt', title: 'CORE2 trap 수준 notifications', points: 2, type: 'show', device: 'CORE2', command: 'show logging', match: 'Trap logging: level notifications' },
   { id: 'trap-acc1', part: 'mgmt', title: 'ACC1 trap 수준 notifications', points: 2, type: 'show', device: 'ACC1', command: 'show logging', match: 'Trap logging: level notifications' },
   { id: 'ts-core1', part: 'mgmt', title: 'CORE1 로그 타임스탬프', points: 2, type: 'config', device: 'CORE1', match: '^service timestamps log datetime msec$' },
@@ -64,7 +64,7 @@ export default {
   level: 3,
   minutes: 70,
   topics: ['DHCP 서버', 'ip helper-address', 'DNS', '웹 서버', '정적 기본 경로', 'default-information originate', 'PAT', '포트 포워딩', 'NTP', 'Syslog'],
-  task: `[상황] 캠퍼스망 구축 3단계. 2단계(L3·HSRP·OSPF) 구성이 끝난 상태에서 시작한다. 서버 SRV1 에 DHCP·DNS·NTP·Syslog 서비스를 올리고, EDGE 에서 인터넷 연결과 NAT 를 구성한다.
+  task: `[상황] 캠퍼스망 구축 3단계. 2단계(L3·HSRP·OSPF) 구성이 끝난 상태에서 시작한다. 서버 SRV1에 DHCP·DNS·NTP·Syslog 서비스를 올리고, EDGE에서 인터넷 연결과 NAT를 구성한다.
 [시작 상태] 2단계 정답 구성. PC 네 대는 아직 고정 주소(172.16.10.51·52, 172.16.20.51·52)를 쓴다.
 
 ${TOPOLOGY_TEXT}
@@ -76,29 +76,29 @@ ${TOPOLOGY_TEXT}
 
 [요구사항]
 1. DHCP
-   - SRV1 의 DHCP 서비스에 풀 두 개를 만든다.
+   - SRV1의 DHCP 서비스에 풀 두 개를 만든다.
      | 풀 이름 | 기본 게이트웨이 | DNS 서버 | 시작 주소 | 서브넷 마스크 | 최대 사용자 수 |
      |---|---|---|---|---|---|
      | STAFF | 172.16.10.1 | 172.16.30.10 | 172.16.10.101 | 255.255.255.0 | 100 |
      | STUDENT | 172.16.20.1 | 172.16.30.10 | 172.16.20.101 | 255.255.255.0 | 100 |
-   - CORE1·CORE2 의 SVI 10, 20 에서 DHCP 요청을 SRV1 로 전달한다(어느 코어가 Active 가 되어도 동작하도록 두 코어 모두).
-   - PC-ST1, PC-ST2, PC-SU1, PC-SU2 를 DHCP 로 바꾼다.
+   - CORE1·CORE2의 SVI 10, 20에서 DHCP 요청을 SRV1로 전달한다(어느 코어가 Active가 되어도 동작하도록 두 코어 모두).
+   - PC-ST1, PC-ST2, PC-SU1, PC-SU2를 DHCP로 바꾼다.
 2. DNS·웹
-   - SRV1 의 DNS 서비스에 A 레코드 www.campus.lab → 172.16.30.20, srv1.campus.lab → 172.16.30.10 을 넣는다.
-   - WEB(172.16.30.20)의 HTTP 서비스는 켜져 있다. 인터넷에서 EDGE Gi0/2 주소의 TCP 80 으로 들어온 연결을 WEB 의 TCP 80 으로 전달한다(포트 포워딩).
+   - SRV1의 DNS 서비스에 A 레코드 www.campus.lab → 172.16.30.20, srv1.campus.lab → 172.16.30.10을 넣는다.
+   - WEB(172.16.30.20)의 HTTP 서비스는 켜져 있다. 인터넷에서 EDGE Gi0/2 주소의 TCP 80으로 들어온 연결을 WEB의 TCP 80으로 전달한다(포트 포워딩).
 3. 인터넷 연결·NAT (EDGE)
-   - Gi0/2 에 주소를 넣고, ISP(198.51.100.1)로 정적 기본 경로를 둔 뒤 OSPF 로 코어에 전파한다.
-   - Gi0/0, Gi0/1 은 NAT 내부, Gi0/2 는 NAT 외부. 표준 이름 ACL NAT-INSIDE 로 172.16.0.0/16 을 지정해 Gi0/2 주소로 PAT 한다.
+   - Gi0/2에 주소를 넣고, ISP(198.51.100.1)로 정적 기본 경로를 둔 뒤 OSPF로 코어에 전파한다.
+   - Gi0/0, Gi0/1은 NAT 내부, Gi0/2는 NAT 외부. 표준 이름 ACL NAT-INSIDE로 172.16.0.0/16을 지정해 Gi0/2 주소로 PAT 한다.
 4. NTP·Syslog (CORE1, CORE2, ACC1, ACC2, ACC3, EDGE 여섯 대 모두)
-   - SRV1 의 NTP·Syslog 서비스를 켠다.
-   - NTP 서버를 172.16.30.10 으로 지정한다.
-   - 로그 타임스탬프를 날짜·시간·밀리초 형식(datetime msec)으로 하고, Syslog 서버 172.16.30.10 으로 심각도 0~5(emergencies ~ notifications)의 로그를 보낸다.
+   - SRV1의 NTP·Syslog 서비스를 켠다.
+   - NTP 서버를 172.16.30.10으로 지정한다.
+   - 로그 타임스탬프를 날짜·시간·밀리초 형식(datetime msec)으로 하고, Syslog 서버 172.16.30.10으로 심각도 0~5(emergencies ~ notifications)의 로그를 보낸다.
 
 [확인]
-- PC 들이 .101 부터 주소를 받고, 기본 게이트웨이가 가상 게이트웨이(.1)이다.
-- PC 에서 www.campus.lab, INET(203.0.113.10)으로 ping 된다.
-- INET 에서 198.51.100.2 의 TCP 80 으로 접속하면 WEB 이 응답한다(INET 명령 프롬프트에서 telnet 198.51.100.2 80).
-- 여섯 장비의 show ntp status 가 172.16.30.10 에 동기화되어 있다.
+- PC 들이 .101부터 주소를 받고, 기본 게이트웨이가 가상 게이트웨이(.1)이다.
+- PC에서 www.campus.lab, INET(203.0.113.10)으로 ping 된다.
+- INET에서 198.51.100.2의 TCP 80으로 접속하면 WEB이 응답한다(INET 명령 프롬프트에서 telnet 198.51.100.2 80).
+- 여섯 장비의 show ntp status가 172.16.30.10에 동기화되어 있다.
 
 [배점]
 ${scoreTable(PARTS, checks)}`,

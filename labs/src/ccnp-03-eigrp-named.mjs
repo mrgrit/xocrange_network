@@ -6,8 +6,8 @@ export default {
   level: 2,
   minutes: 50,
   topics: ['EIGRP named mode', 'af-interface', 'summary-address', 'eigrp stub', 'variance', 'feasible successor', 'key chain', 'MD5 인증'],
-  task: `[상황] 가구 유통사 "미래가구"는 EIGRP 를 named mode 로 새로 구성한다. 모든 인터페이스 주소는 이미 설정되어 있다.
-R1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1 에 delay 30 이 이미 걸려 있다.
+  task: `[상황] 가구 유통사 "미래가구"는 EIGRP를 named mode로 새로 구성한다. 모든 인터페이스 주소는 이미 설정되어 있다.
+R1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1에 delay 30이 이미 걸려 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 |
@@ -27,17 +27,17 @@ R1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1 에 delay 30 이
 | PC-B | 지점 PC | 10.70.1.10/24, GW 10.70.1.1 |
 
 [과제]
-1. 모든 라우터에 EIGRP named mode 를 구성한다. 이름 MIRAE, 주소 계열 IPv4, AS 200. 172.16.0.0 과 10.70.0.0 대역을 network 로 넣는다(와일드카드 마스크 사용 권장).
-2. LAN 인터페이스(R1 Gi0/2, R5 Gi0/1)는 af-interface 에서 passive 로 둔다.
-3. R5 는 지점 라우터다. eigrp stub 으로 설정한다(연결·요약 경로만 광고).
-4. R5 의 지점 대역 세 개를 R4 쪽 인터페이스(Gi0/0)에서 10.70.0.0/22 로 요약해 광고한다.
+1. 모든 라우터에 EIGRP named mode를 구성한다. 이름 MIRAE, 주소 계열 IPv4, AS 200. 172.16.0.0과 10.70.0.0 대역을 network로 넣는다(와일드카드 마스크 사용 권장).
+2. LAN 인터페이스(R1 Gi0/2, R5 Gi0/1)는 af-interface에서 passive로 둔다.
+3. R5는 지점 라우터다. eigrp stub으로 설정한다(연결·요약 경로만 광고).
+4. R5의 지점 대역 세 개를 R4 쪽 인터페이스(Gi0/0)에서 10.70.0.0/22로 요약해 광고한다.
 5. R4–R5 회선에 MD5 인증을 건다. key chain 이름 BRANCH, key 1, key-string Mirae#200.
-6. R1 은 R4 쪽 대역(172.16.4.0/24 등)으로 가는 경로를 R2 와 R3 두 경로에 부등비용으로 나눠 쓰도록 topology base 에서 variance 를 설정한다. 필요한 최소 값을 show ip eigrp topology 로 계산해서 넣는다.
+6. R1은 R4 쪽 대역(172.16.4.0/24 등)으로 가는 경로를 R2와 R3 두 경로에 부등비용으로 나눠 쓰도록 topology base에서 variance를 설정한다. 필요한 최소 값을 show ip eigrp topology로 계산해서 넣는다.
 
 [확인]
 - show ip eigrp neighbors, show ip eigrp topology
-- R1 의 show ip route eigrp 에서 10.70.0.0/22 하나만 보이는지, 172.16.4.0/24 가 두 다음 홉을 가지는지
-- PC-B 에서 SRV 로 ping`,
+- R1의 show ip route eigrp에서 10.70.0.0/22 하나만 보이는지, 172.16.4.0/24가 두 다음 홉을 가지는지
+- PC-B에서 SRV로 ping`,
   build(L) {
     L.dev('router', 'R1', 450, 120);
     L.dev('router', 'R2', 270, 280);
@@ -110,8 +110,8 @@ R1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1 에 delay 30 이
     { id: 'nbr-r4', title: 'R4 EIGRP 이웃 3개(R5 인증 포함)', points: 3, type: 'eigrpNeighbors', device: 'R4', count: 3 },
     { id: 'auth-r4', title: 'R4 Gi0/2 MD5 인증(key chain BRANCH)', points: 2, type: 'config', device: 'R4', match: String.raw`af-interface GigabitEthernet0/2\n(?:   .*\n)*?   authentication mode md5\n(?:   .*\n)*?   authentication key-chain BRANCH` },
     { id: 'auth-r5', title: 'R5 Gi0/0 MD5 인증(key chain BRANCH)', points: 2, type: 'config', device: 'R5', match: String.raw`af-interface GigabitEthernet0/0\n(?:   .*\n)*?   authentication mode md5\n(?:   .*\n)*?   authentication key-chain BRANCH` },
-    { id: 'summary-r1', title: 'R1 에 요약 경로 D 10.70.0.0/22', points: 3, type: 'route', device: 'R1', prefix: '10.70.0.0/22', code: 'D' },
-    { id: 'summary-only', title: 'R1 에 지점 상세 경로 없음', points: 2, type: 'show', device: 'R1', command: 'show ip route eigrp', match: String.raw`(?<!10\.70\.[0-3]\.0/24[\s\S]*)D\s+10\.70\.0\.0/22(?![\s\S]*10\.70\.[0-3]\.0/24)` },
+    { id: 'summary-r1', title: 'R1에 요약 경로 D 10.70.0.0/22', points: 3, type: 'route', device: 'R1', prefix: '10.70.0.0/22', code: 'D' },
+    { id: 'summary-only', title: 'R1에 지점 상세 경로 없음', points: 2, type: 'show', device: 'R1', command: 'show ip route eigrp', match: String.raw`(?<!10\.70\.[0-3]\.0/24[\s\S]*)D\s+10\.70\.0\.0/22(?![\s\S]*10\.70\.[0-3]\.0/24)` },
     { id: 'null0', title: 'R5 요약용 Null0 경로', points: 1, type: 'show', device: 'R5', command: 'show ip route 10.70.0.0', match: String.raw`Routing entry for 10\.70\.0\.0/22[\s\S]*via Null0` },
     { id: 'stub', title: 'R5 eigrp stub', points: 2, type: 'config', device: 'R5', match: String.raw`^  eigrp stub$` },
     { id: 'fs', title: 'R1 토폴로지 표에 두 경로(successor+FS)', points: 2, type: 'show', device: 'R1', command: 'show ip eigrp topology', match: String.raw`P 172\.16\.4\.0/24, 1 successors, FD is \d+\s+via 172\.16\.12\.2 \(\d+/\d+\), GigabitEthernet0/0\s+via 172\.16\.13\.2` },

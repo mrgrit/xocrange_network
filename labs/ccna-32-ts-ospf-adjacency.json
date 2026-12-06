@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNA 32 — OSPF 인접 실패 원인 찾기",
-  "notes": "[상황] 통신망 운영사 \"온누리넷\"의 중앙 라우터 CORE 에 지점 라우터 다섯 대가 붙어 있다. 지점 라우터 설정을 새 담당자가 넣은 뒤로 CORE 의 show ip ospf neighbor 에 이웃이 하나도 보이지 않는다. CORE 는 설계대로 설정되어 있으므로 고치지 않는다. 지점마다 원인이 다르고, 한 지점은 원인이 두 가지다.\n\n[설계]\n- OSPF 프로세스 32, 모든 인터페이스 영역 0. 타이머는 기본값(hello 10초, dead 40초).\n- router-id: CORE 10.32.0.1, R1 10.32.0.11, R2 10.32.0.12, R3 10.32.0.13, R4 10.32.0.14, R5 10.32.0.15\n- CORE–R3 링크만 MD5 인증을 쓴다: 인터페이스에서 ip ospf authentication message-digest, 키 번호 1, 키 Os32Md5.\n- 지점 Loopback0(10.32.n.1/24, n 은 지점 번호)은 지점 LAN 을 대신한다. ip ospf network point-to-point 로 /24 그대로 광고한다.\n\n| 링크 | CORE 쪽 | 지점 쪽 |\n|---|---|---|\n| CORE–R1 | Gi0/0 10.32.101.1/30 | R1 Gi0/0 10.32.101.2/30 |\n| CORE–R2 | Gi0/1 10.32.102.1/30 | R2 Gi0/0 10.32.102.2/30 |\n| CORE–R3 | Gi0/2 10.32.103.1/30 | R3 Gi0/0 10.32.103.2/30 |\n| CORE–R4 | Se0/1/0 10.32.104.1/30 | R4 Se0/1/0 10.32.104.2/30 |\n| CORE–R5 | Se0/1/1 10.32.105.1/30 | R5 Se0/1/0 10.32.105.2/30 |\n\n[도구]\n- show ip ospf interface [brief], show ip protocols, show ip ospf, show running-config\n- debug ip ospf adj, debug ip ospf hello: 이웃이 되지 못한 이유가 메시지로 나온다. 영역 불일치와 router-id 중복은 %OSPF-4 로그로 보인다.\n- 이웃이 있는 프로세스에서 router-id 를 바꾸면 clear ip ospf process 를 해야 새 값이 쓰인다. 이웃이 하나도 없으면 바로 쓰인다. show ip ospf 의 \"with ID\" 로 확인한다.\n\n[과제]\n1. 지점 라우터 다섯 대의 설정을 설계와 맞추어 CORE 와 모두 FULL 상태가 되게 한다.\n2. 지점별로 찾은 원인과 고친 명령을 정리해 둔다.\n\n[확인]\n- CORE 의 show ip ospf neighbor 에 이웃 다섯이 FULL\n- CORE 의 라우팅 테이블에 10.32.1.0/24 ~ 10.32.5.0/24 가 O 로 들어옴\n- R1 에서 R5 의 Loopback0(10.32.5.1)으로 ping 성공",
+  "notes": "[상황] 통신망 운영사 \"온누리넷\"의 중앙 라우터 CORE에 지점 라우터 다섯 대가 붙어 있다. 지점 라우터 설정을 새 담당자가 넣은 뒤로 CORE의 show ip ospf neighbor에 이웃이 하나도 보이지 않는다. CORE는 설계대로 설정되어 있으므로 고치지 않는다. 지점마다 원인이 다르고, 한 지점은 원인이 두 가지다.\n\n[설계]\n- OSPF 프로세스 32, 모든 인터페이스 영역 0. 타이머는 기본값(hello 10초, dead 40초).\n- router-id: CORE 10.32.0.1, R1 10.32.0.11, R2 10.32.0.12, R3 10.32.0.13, R4 10.32.0.14, R5 10.32.0.15\n- CORE–R3 링크만 MD5 인증을 쓴다: 인터페이스에서 ip ospf authentication message-digest, 키 번호 1, 키 Os32Md5.\n- 지점 Loopback0(10.32.n.1/24, n은 지점 번호)은 지점 LAN을 대신한다. ip ospf network point-to-point로 /24 그대로 광고한다.\n\n| 링크 | CORE 쪽 | 지점 쪽 |\n|---|---|---|\n| CORE–R1 | Gi0/0 10.32.101.1/30 | R1 Gi0/0 10.32.101.2/30 |\n| CORE–R2 | Gi0/1 10.32.102.1/30 | R2 Gi0/0 10.32.102.2/30 |\n| CORE–R3 | Gi0/2 10.32.103.1/30 | R3 Gi0/0 10.32.103.2/30 |\n| CORE–R4 | Se0/1/0 10.32.104.1/30 | R4 Se0/1/0 10.32.104.2/30 |\n| CORE–R5 | Se0/1/1 10.32.105.1/30 | R5 Se0/1/0 10.32.105.2/30 |\n\n[도구]\n- show ip ospf interface [brief], show ip protocols, show ip ospf, show running-config\n- debug ip ospf adj, debug ip ospf hello: 이웃이 되지 못한 이유가 메시지로 나온다. 영역 불일치와 router-id 중복은 %OSPF-4 로그로 보인다.\n- 이웃이 있는 프로세스에서 router-id를 바꾸면 clear ip ospf process를 해야 새 값이 쓰인다. 이웃이 하나도 없으면 바로 쓰인다. show ip ospf의 \"with ID\" 로 확인한다.\n\n[과제]\n1. 지점 라우터 다섯 대의 설정을 설계와 맞추어 CORE와 모두 FULL 상태가 되게 한다.\n2. 지점별로 찾은 원인과 고친 명령을 정리해 둔다.\n\n[확인]\n- CORE의 show ip ospf neighbor에 이웃 다섯이 FULL\n- CORE의 라우팅 테이블에 10.32.1.0/24 ~ 10.32.5.0/24가 O로 들어옴\n- R1에서 R5의 Loopback0(10.32.5.1)으로 ping 성공",
   "id": "ccna-32-ts-ospf-adjacency",
   "track": "CCNA",
   "level": 3,
@@ -166,7 +166,7 @@
   },
   {
    "id": "r4-active",
-   "title": "R4 직렬 인터페이스가 Hello 를 보냄",
+   "title": "R4 직렬 인터페이스가 Hello를 보냄",
    "points": 1,
    "type": "show",
    "device": "R4",

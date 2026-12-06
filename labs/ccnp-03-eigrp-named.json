@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "CCNP 03 — EIGRP named mode: 요약·stub·variance·인증",
-  "notes": "[상황] 가구 유통사 \"미래가구\"는 EIGRP 를 named mode 로 새로 구성한다. 모든 인터페이스 주소는 이미 설정되어 있다.\nR1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1 에 delay 30 이 이미 걸려 있다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| R1 | Gi0/0 (R2) | 172.16.12.1/30 |\n| R1 | Gi0/1 (R3, delay 30) | 172.16.13.1/30 |\n| R1 | Gi0/2 (본사 LAN) | 172.16.1.1/24 |\n| R2 | Gi0/0 (R1) / Gi0/1 (R4) | 172.16.12.2/30, 172.16.24.2/30 |\n| R3 | Gi0/0 (R1) / Gi0/1 (R4) | 172.16.13.2/30, 172.16.34.2/30 |\n| R4 | Gi0/0 (R2) / Gi0/1 (R3) | 172.16.24.1/30, 172.16.34.1/30 |\n| R4 | Gi0/2 (R5) | 172.16.45.1/30 |\n| R4 | Lo0 (물류 거점) | 172.16.4.1/24 |\n| R5 | Gi0/0 (R4) | 172.16.45.2/30 |\n| R5 | Gi0/1 (지점 LAN) | 10.70.1.1/24 |\n| R5 | Lo1 / Lo2 | 10.70.2.1/24, 10.70.3.1/24 |\n| SRV | 본사 서버 | 172.16.1.100/24, GW 172.16.1.1 |\n| PC-B | 지점 PC | 10.70.1.10/24, GW 10.70.1.1 |\n\n[과제]\n1. 모든 라우터에 EIGRP named mode 를 구성한다. 이름 MIRAE, 주소 계열 IPv4, AS 200. 172.16.0.0 과 10.70.0.0 대역을 network 로 넣는다(와일드카드 마스크 사용 권장).\n2. LAN 인터페이스(R1 Gi0/2, R5 Gi0/1)는 af-interface 에서 passive 로 둔다.\n3. R5 는 지점 라우터다. eigrp stub 으로 설정한다(연결·요약 경로만 광고).\n4. R5 의 지점 대역 세 개를 R4 쪽 인터페이스(Gi0/0)에서 10.70.0.0/22 로 요약해 광고한다.\n5. R4–R5 회선에 MD5 인증을 건다. key chain 이름 BRANCH, key 1, key-string Mirae#200.\n6. R1 은 R4 쪽 대역(172.16.4.0/24 등)으로 가는 경로를 R2 와 R3 두 경로에 부등비용으로 나눠 쓰도록 topology base 에서 variance 를 설정한다. 필요한 최소 값을 show ip eigrp topology 로 계산해서 넣는다.\n\n[확인]\n- show ip eigrp neighbors, show ip eigrp topology\n- R1 의 show ip route eigrp 에서 10.70.0.0/22 하나만 보이는지, 172.16.4.0/24 가 두 다음 홉을 가지는지\n- PC-B 에서 SRV 로 ping",
+  "notes": "[상황] 가구 유통사 \"미래가구\"는 EIGRP를 named mode로 새로 구성한다. 모든 인터페이스 주소는 이미 설정되어 있다.\nR1–R3 회선은 속도가 느린 임대 회선이라 R1 Gi0/1에 delay 30이 이미 걸려 있다.\n\n[주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| R1 | Gi0/0 (R2) | 172.16.12.1/30 |\n| R1 | Gi0/1 (R3, delay 30) | 172.16.13.1/30 |\n| R1 | Gi0/2 (본사 LAN) | 172.16.1.1/24 |\n| R2 | Gi0/0 (R1) / Gi0/1 (R4) | 172.16.12.2/30, 172.16.24.2/30 |\n| R3 | Gi0/0 (R1) / Gi0/1 (R4) | 172.16.13.2/30, 172.16.34.2/30 |\n| R4 | Gi0/0 (R2) / Gi0/1 (R3) | 172.16.24.1/30, 172.16.34.1/30 |\n| R4 | Gi0/2 (R5) | 172.16.45.1/30 |\n| R4 | Lo0 (물류 거점) | 172.16.4.1/24 |\n| R5 | Gi0/0 (R4) | 172.16.45.2/30 |\n| R5 | Gi0/1 (지점 LAN) | 10.70.1.1/24 |\n| R5 | Lo1 / Lo2 | 10.70.2.1/24, 10.70.3.1/24 |\n| SRV | 본사 서버 | 172.16.1.100/24, GW 172.16.1.1 |\n| PC-B | 지점 PC | 10.70.1.10/24, GW 10.70.1.1 |\n\n[과제]\n1. 모든 라우터에 EIGRP named mode를 구성한다. 이름 MIRAE, 주소 계열 IPv4, AS 200. 172.16.0.0과 10.70.0.0 대역을 network로 넣는다(와일드카드 마스크 사용 권장).\n2. LAN 인터페이스(R1 Gi0/2, R5 Gi0/1)는 af-interface에서 passive로 둔다.\n3. R5는 지점 라우터다. eigrp stub으로 설정한다(연결·요약 경로만 광고).\n4. R5의 지점 대역 세 개를 R4 쪽 인터페이스(Gi0/0)에서 10.70.0.0/22로 요약해 광고한다.\n5. R4–R5 회선에 MD5 인증을 건다. key chain 이름 BRANCH, key 1, key-string Mirae#200.\n6. R1은 R4 쪽 대역(172.16.4.0/24 등)으로 가는 경로를 R2와 R3 두 경로에 부등비용으로 나눠 쓰도록 topology base에서 variance를 설정한다. 필요한 최소 값을 show ip eigrp topology로 계산해서 넣는다.\n\n[확인]\n- show ip eigrp neighbors, show ip eigrp topology\n- R1의 show ip route eigrp에서 10.70.0.0/22 하나만 보이는지, 172.16.4.0/24가 두 다음 홉을 가지는지\n- PC-B에서 SRV로 ping",
   "id": "ccnp-03-eigrp-named",
   "track": "CCNP",
   "level": 2,
@@ -196,7 +196,7 @@
   },
   {
    "id": "summary-r1",
-   "title": "R1 에 요약 경로 D 10.70.0.0/22",
+   "title": "R1에 요약 경로 D 10.70.0.0/22",
    "points": 3,
    "type": "route",
    "device": "R1",
@@ -205,7 +205,7 @@
   },
   {
    "id": "summary-only",
-   "title": "R1 에 지점 상세 경로 없음",
+   "title": "R1에 지점 상세 경로 없음",
    "points": 2,
    "type": "show",
    "device": "R1",

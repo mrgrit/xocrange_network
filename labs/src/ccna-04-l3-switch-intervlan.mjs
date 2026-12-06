@@ -6,7 +6,7 @@ export default {
   level: 2,
   minutes: 45,
   topics: ['ip routing', 'SVI', '라우티드 포트(no switchport)', 'trunk encapsulation dot1q', '기본 경로', 'VLAN 간 라우팅'],
-  task: `[상황] 물류회사 "바람길로지스" 본사는 router-on-a-stick 구성이 느려서 L3 스위치 CORE1로 VLAN 간 라우팅을 옮긴다. 외부망 라우터 EDGE는 통신사 담당이라 이미 설정되어 있다(10.70.0.0/16 을 CORE1 쪽으로 보내는 정적 경로 포함). 외부 시험 주소는 EDGE의 Loopback0 198.18.0.1 이다. PC·서버 주소는 이미 들어가 있다.
+  task: `[상황] 물류회사 "바람길로지스" 본사는 router-on-a-stick 구성이 느려서 L3 스위치 CORE1로 VLAN 간 라우팅을 옮긴다. 외부망 라우터 EDGE는 통신사 담당이라 이미 설정되어 있다(10.70.0.0/16을 CORE1 쪽으로 보내는 정적 경로 포함). 외부 시험 주소는 EDGE의 Loopback0 198.18.0.1이다. PC·서버 주소는 이미 들어가 있다.
 
 [주소 계획]
 | VLAN | 이름 | 서브넷 | CORE1 SVI |
@@ -35,7 +35,7 @@ export default {
 [확인]
 - PC-ENG → PC-SALES, PRN1 ping 성공
 - PC-SALES → 198.18.0.1 ping 성공
-- CORE1 show ip route 에 C(연결) 경로 4개와 S* 기본 경로`,
+- CORE1 show ip route에 C(연결) 경로 4개와 S* 기본 경로`,
   build(L) {
     L.dev('router', 'EDGE', 500, 80);
     L.dev('l3switch', 'CORE1', 500, 260);
@@ -63,8 +63,8 @@ export default {
   },
   checks: [
     { id: 'routing', title: 'CORE1 ip routing', points: 1, type: 'config', device: 'CORE1', match: '^ip routing$' },
-    { id: 'vlan-floor', title: 'FLOOR1 VLAN 120 SALES, Fa0/6', points: 1, type: 'vlan', device: 'FLOOR1', id: 120, name: 'SALES', ports: ['Fa0/6'] },
-    { id: 'vlan-core', title: 'CORE1 VLAN 130 PRINT, Fa0/10', points: 1, type: 'vlan', device: 'CORE1', id: 130, name: 'PRINT', ports: ['Fa0/10'] },
+    { id: 'vlan-floor', title: 'FLOOR1 VLAN 120 SALES, Fa0/6', points: 1, type: 'vlan', device: 'FLOOR1', vlan: 120, name: 'SALES', ports: ['Fa0/6'] },
+    { id: 'vlan-core', title: 'CORE1 VLAN 130 PRINT, Fa0/10', points: 1, type: 'vlan', device: 'CORE1', vlan: 130, name: 'PRINT', ports: ['Fa0/10'] },
     { id: 'trunk', title: 'CORE1 Gi0/2 트렁크', points: 2, type: 'trunk', device: 'CORE1', port: 'Gi0/2' },
     { id: 'svi', title: 'CORE1 Vlan110 SVI up', points: 2, type: 'show', device: 'CORE1', command: 'show ip interface brief', match: '^Vlan110\\s+10\\.70\\.110\\.1\\s+YES manual up\\s+up' },
     { id: 'routed', title: 'CORE1 Gi0/1 라우티드 포트', points: 2, type: 'config', device: 'CORE1', match: '^interface GigabitEthernet0/1\\n(?: .*\\n)*? no switchport\\n(?: .*\\n)*? ip address 10\\.70\\.255\\.2 255\\.255\\.255\\.252\\n' },

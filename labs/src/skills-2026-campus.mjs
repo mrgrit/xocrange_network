@@ -15,7 +15,7 @@ export default {
 2. 트렁크와 이더채널
    - SW1·SW2의 Gi0/1 ↔ MLS1 Fa0/1, Fa0/2 : 802.1Q 트렁크
    - SW1–SW2 Fa0/23-24 : LACP 이더채널 Port-channel 1, 트렁크
-   - MLS1이 VLAN 1,10,20,99 의 STP 루트 브리지가 되게 할 것
+   - MLS1이 VLAN 1,10,20,99의 STP 루트 브리지가 되게 할 것
 3. MLS1 (L3 스위치)
    - ip routing, SVI: VLAN10 192.168.10.1/24, VLAN20 192.168.20.1/24, VLAN99 192.168.99.1/24
    - Gi0/1 라우티드 포트 10.0.1.2/30 (R1 쪽)
@@ -31,7 +31,7 @@ export default {
    - 192.168.0.0/16 내부 대역 PAT(Se0/1/0 주소 사용)
 7. SRV1 : 192.168.99.100/24, GW 192.168.99.1, DNS 서비스에 www.skills.kr → 8.8.8.8
 8. SW1 Fa0/1-19 포트 보안: 최대 2개, sticky, 위반 시 shutdown
-9. 모든 PC는 DHCP로 주소를 받고, www.skills.kr 로 ping 이 되어야 함`,
+9. 모든 PC는 DHCP로 주소를 받고, www.skills.kr로 ping이 되어야 함`,
   build(L) {
     L.dev('router', 'ISP', 520, 40);
     L.dev('router', 'R2', 520, 150);
@@ -69,8 +69,8 @@ export default {
   },
   checks: [
   { id: 'vlan-sw1', title: 'SW1 VLAN 10/20/99', points: 3, type: 'show', device: 'SW1', command: 'show vlan brief', match: '10\\s+SALES[\\s\\S]*20\\s+ENG[\\s\\S]*99\\s+MGMT' },
-  { id: 'vtp-sw2', title: 'SW2가 VTP로 VLAN을 받음', points: 3, type: 'vlan', device: 'SW2', id: 20, name: 'ENG' },
-  { id: 'access', title: 'SW1 access 포트 할당', points: 2, type: 'vlan', device: 'SW1', id: 10, ports: ['Fa0/1'] },
+  { id: 'vtp-sw2', title: 'SW2가 VTP로 VLAN을 받음', points: 3, type: 'vlan', device: 'SW2', vlan: 20, name: 'ENG' },
+  { id: 'access', title: 'SW1 access 포트 할당', points: 2, type: 'vlan', device: 'SW1', vlan: 10, ports: ['Fa0/1'] },
   { id: 'trunk-sw1', title: 'SW1 Gi0/1 트렁크', points: 2, type: 'trunk', device: 'SW1', port: 'Gi0/1' },
   { id: 'po1', title: 'SW1-SW2 LACP Po1', points: 4, type: 'show', device: 'SW1', command: 'show etherchannel summary', match: 'Po1\\(SU\\)\\s+LACP\\s+Fa0/23\\(P\\) Fa0/24\\(P\\)' },
   { id: 'stp-root', title: 'MLS1 VLAN10 루트 브리지', points: 3, type: 'stpRoot', device: 'MLS1', vlan: 10 },

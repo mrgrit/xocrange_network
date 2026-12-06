@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "캠퍼스망 구축 2단계 — L3 (SVI, OSPF, HSRP 이중화)",
-  "notes": "[상황] 캠퍼스망 구축 2단계. 1단계(L2) 구성이 끝난 상태에서 시작한다. 코어 두 대가 VLAN 간 라우팅을 하고, HSRP 로 기본 게이트웨이를 이중화하며, EDGE 와 OSPF 로 경로를 주고받게 한다.\n[시작 상태] 1단계 정답 구성. 단말의 기본 게이트웨이는 가상 게이트웨이(.1)로 이미 설정되어 있다.\n\n[토폴로지]\n- 코어: CORE1, CORE2 (L3 스위치). CORE1 Fa0/23-24 ↔ CORE2 Fa0/23-24.\n- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1 은 CORE1, Gi0/2 는 CORE2 에 연결된다.\n  - ACC1 Gi0/1 ↔ CORE1 Fa0/1, ACC1 Gi0/2 ↔ CORE2 Fa0/1\n  - ACC2 Gi0/1 ↔ CORE1 Fa0/2, ACC2 Gi0/2 ↔ CORE2 Fa0/2\n  - ACC3 Gi0/1 ↔ CORE1 Fa0/3, ACC3 Gi0/2 ↔ CORE2 Fa0/3\n- 경계: CORE1 Gi0/1 ↔ EDGE Gi0/0, CORE2 Gi0/1 ↔ EDGE Gi0/1, EDGE Gi0/2 ↔ ISP Gi0/0, ISP Gi0/1 ↔ INET\n- 단말: PC-ST1 (ACC1 Fa0/1), PC-SU1 (ACC1 Fa0/11), PC-ST2 (ACC2 Fa0/2), PC-SU2 (ACC2 Fa0/12),\n  SRV1 (ACC3 Fa0/1), WEB (ACC3 Fa0/2), ADMIN (ACC3 Fa0/24)\n\n[VLAN 과 주소 계획]\n| VLAN | 이름 | 서브넷 | 가상 게이트웨이 | CORE1 | CORE2 |\n|---|---|---|---|---|---|\n| 10 | STAFF | 172.16.10.0/24 | 172.16.10.1 | .2 | .3 |\n| 20 | STUDENT | 172.16.20.0/24 | 172.16.20.1 | .2 | .3 |\n| 30 | SERVER | 172.16.30.0/24 | 172.16.30.1 | .2 | .3 |\n| 99 | MGMT | 172.16.99.0/24 | 172.16.99.1 | .2 | .3 |\n| 999 | NATIVE | 없음 (트렁크 native 전용) | | | |\n\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| ACC1 / ACC2 / ACC3 | VLAN 99 | 172.16.99.11 / .12 / .13 (/24) |\n| SRV1 | NIC | 172.16.30.10/24, GW 172.16.30.1 |\n| WEB | NIC | 172.16.30.20/24, GW 172.16.30.1 |\n| ADMIN | NIC | 172.16.99.100/24, GW 172.16.99.1 |\n| ISP | Gi0/0 / Gi0/1 | 198.51.100.1/30 / 203.0.113.1/24 (통신사 장비, 수정 금지) |\n| INET | NIC | 203.0.113.10/24 (인터넷 웹 서버) |\n\n[추가 주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| CORE1 | Gi0/1 (라우티드 포트) | 172.16.0.2/30 |\n| CORE2 | Gi0/1 (라우티드 포트) | 172.16.0.6/30 |\n| EDGE | Gi0/0 / Gi0/1 | 172.16.0.1/30 / 172.16.0.5/30 |\n| CORE1 / CORE2 | VLAN 900 (TRANSIT) | 172.16.0.9/30 / 172.16.0.10/30 |\n\n[요구사항]\n1. L3 인터페이스\n   - CORE1·CORE2 에서 IP 라우팅을 켠다.\n   - 두 코어에 SVI 10, 20, 30, 99 를 만들고 위 VLAN 표의 코어 주소(CORE1 .2, CORE2 .3)를 넣는다.\n   - 두 코어의 Gi0/1 을 라우티드 포트로 바꾸고 주소를 넣는다. EDGE Gi0/0, Gi0/1 에 주소를 넣고 켠다.\n   - 코어 간 라우팅용 VLAN 900(이름 TRANSIT)을 두 코어에만 만들고, Port-channel 1 의 허용 VLAN 에 900 을 추가한다(기존 허용 VLAN 은 유지). 두 코어에 SVI 900 주소를 넣는다.\n2. HSRP: 그룹 번호는 VLAN 번호와 같게 하고(10, 20, 30, 99), 가상 IP 는 각 서브넷의 .1 이다.\n   - CORE1 은 VLAN 10·99 에서 우선순위 110, CORE2 는 VLAN 20·30 에서 우선순위 110. 나머지는 기본값(100)으로 둔다.\n   - 두 코어의 모든 그룹에 preempt 를 켠다.\n3. OSPF: 프로세스 1, 영역 0. router-id 는 EDGE 1.1.1.1, CORE1 2.2.2.2, CORE2 3.3.3.3.\n   - 코어는 172.16.0.0/16 안의 직접 연결 네트워크를 모두 광고하되, SVI 10·20·30·99 에서는 OSPF 이웃을 맺지 않는다. 이웃은 Gi0/1(EDGE)과 SVI 900(상대 코어)에서만 맺는다.\n   - EDGE 는 Gi0/0, Gi0/1 의 네트워크를 광고한다.\n\n[확인]\n- show standby brief 에서 CORE1 이 VLAN 10·99, CORE2 가 VLAN 20·30 의 Active 이다.\n- EDGE 라우팅 표에 172.16.10.0/24 ~ 172.16.99.0/24 가 두 코어를 다음 홉으로 해서 들어온다.\n- PC 간 VLAN 간 통신과 ADMIN → EDGE, ACC1 → EDGE ping 이 된다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. L3 인터페이스 | 24 |\n| 2. HSRP | 34 |\n| 3. OSPF | 26 |\n| 4. 통신 확인 | 16 |\n| 합계 | 100 |",
+  "notes": "[상황] 캠퍼스망 구축 2단계. 1단계(L2) 구성이 끝난 상태에서 시작한다. 코어 두 대가 VLAN 간 라우팅을 하고, HSRP로 기본 게이트웨이를 이중화하며, EDGE와 OSPF로 경로를 주고받게 한다.\n[시작 상태] 1단계 정답 구성. 단말의 기본 게이트웨이는 가상 게이트웨이(.1)로 이미 설정되어 있다.\n\n[토폴로지]\n- 코어: CORE1, CORE2 (L3 스위치). CORE1 Fa0/23-24 ↔ CORE2 Fa0/23-24.\n- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1은 CORE1, Gi0/2는 CORE2에 연결된다.\n  - ACC1 Gi0/1 ↔ CORE1 Fa0/1, ACC1 Gi0/2 ↔ CORE2 Fa0/1\n  - ACC2 Gi0/1 ↔ CORE1 Fa0/2, ACC2 Gi0/2 ↔ CORE2 Fa0/2\n  - ACC3 Gi0/1 ↔ CORE1 Fa0/3, ACC3 Gi0/2 ↔ CORE2 Fa0/3\n- 경계: CORE1 Gi0/1 ↔ EDGE Gi0/0, CORE2 Gi0/1 ↔ EDGE Gi0/1, EDGE Gi0/2 ↔ ISP Gi0/0, ISP Gi0/1 ↔ INET\n- 단말: PC-ST1 (ACC1 Fa0/1), PC-SU1 (ACC1 Fa0/11), PC-ST2 (ACC2 Fa0/2), PC-SU2 (ACC2 Fa0/12),\n  SRV1 (ACC3 Fa0/1), WEB (ACC3 Fa0/2), ADMIN (ACC3 Fa0/24)\n\n[VLAN과 주소 계획]\n| VLAN | 이름 | 서브넷 | 가상 게이트웨이 | CORE1 | CORE2 |\n|---|---|---|---|---|---|\n| 10 | STAFF | 172.16.10.0/24 | 172.16.10.1 | .2 | .3 |\n| 20 | STUDENT | 172.16.20.0/24 | 172.16.20.1 | .2 | .3 |\n| 30 | SERVER | 172.16.30.0/24 | 172.16.30.1 | .2 | .3 |\n| 99 | MGMT | 172.16.99.0/24 | 172.16.99.1 | .2 | .3 |\n| 999 | NATIVE | 없음 (트렁크 native 전용) | | | |\n\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| ACC1 / ACC2 / ACC3 | VLAN 99 | 172.16.99.11 / .12 / .13 (/24) |\n| SRV1 | NIC | 172.16.30.10/24, GW 172.16.30.1 |\n| WEB | NIC | 172.16.30.20/24, GW 172.16.30.1 |\n| ADMIN | NIC | 172.16.99.100/24, GW 172.16.99.1 |\n| ISP | Gi0/0 / Gi0/1 | 198.51.100.1/30 / 203.0.113.1/24 (통신사 장비, 수정 금지) |\n| INET | NIC | 203.0.113.10/24 (인터넷 웹 서버) |\n\n[추가 주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| CORE1 | Gi0/1 (라우티드 포트) | 172.16.0.2/30 |\n| CORE2 | Gi0/1 (라우티드 포트) | 172.16.0.6/30 |\n| EDGE | Gi0/0 / Gi0/1 | 172.16.0.1/30 / 172.16.0.5/30 |\n| CORE1 / CORE2 | VLAN 900 (TRANSIT) | 172.16.0.9/30 / 172.16.0.10/30 |\n\n[요구사항]\n1. L3 인터페이스\n   - CORE1·CORE2에서 IP 라우팅을 켠다.\n   - 두 코어에 SVI 10, 20, 30, 99를 만들고 위 VLAN 표의 코어 주소(CORE1 .2, CORE2 .3)를 넣는다.\n   - 두 코어의 Gi0/1을 라우티드 포트로 바꾸고 주소를 넣는다. EDGE Gi0/0, Gi0/1에 주소를 넣고 켠다.\n   - 코어 간 라우팅용 VLAN 900(이름 TRANSIT)을 두 코어에만 만들고, Port-channel 1의 허용 VLAN에 900을 추가한다(기존 허용 VLAN은 유지). 두 코어에 SVI 900 주소를 넣는다.\n2. HSRP: 그룹 번호는 VLAN 번호와 같게 하고(10, 20, 30, 99), 가상 IP는 각 서브넷의 .1이다.\n   - CORE1은 VLAN 10·99에서 우선순위 110, CORE2는 VLAN 20·30에서 우선순위 110. 나머지는 기본값(100)으로 둔다.\n   - 두 코어의 모든 그룹에 preempt를 켠다.\n3. OSPF: 프로세스 1, 영역 0. router-id는 EDGE 1.1.1.1, CORE1 2.2.2.2, CORE2 3.3.3.3.\n   - 코어는 172.16.0.0/16 안의 직접 연결 네트워크를 모두 광고하되, SVI 10·20·30·99에서는 OSPF 이웃을 맺지 않는다. 이웃은 Gi0/1(EDGE)과 SVI 900(상대 코어)에서만 맺는다.\n   - EDGE는 Gi0/0, Gi0/1의 네트워크를 광고한다.\n\n[확인]\n- show standby brief에서 CORE1이 VLAN 10·99, CORE2가 VLAN 20·30의 Active이다.\n- EDGE 라우팅 표에 172.16.10.0/24 ~ 172.16.99.0/24가 두 코어를 다음 홉으로 해서 들어온다.\n- PC 간 VLAN 간 통신과 ADMIN → EDGE, ACC1 → EDGE ping이 된다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. L3 인터페이스 | 24 |\n| 2. HSRP | 34 |\n| 3. OSPF | 26 |\n| 4. 통신 확인 | 16 |\n| 합계 | 100 |",
   "id": "campus-2-l3",
   "track": "기능경기",
   "level": 3,
@@ -96,7 +96,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "CORE2",
@@ -125,7 +131,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC1",
@@ -154,7 +166,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC2",
@@ -183,7 +201,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC3",
@@ -212,7 +236,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "PC-ST1",
@@ -582,7 +612,7 @@
   {
    "id": "transit-vlan",
    "part": "l3",
-   "title": "Po1 허용 VLAN 에 900 추가",
+   "title": "Po1 허용 VLAN에 900 추가",
    "points": 2,
    "type": "show",
    "device": "CORE2",
@@ -785,7 +815,7 @@
   {
    "id": "passive-core1",
    "part": "ospf",
-   "title": "CORE1 사용자 SVI 에 OSPF 이웃 없음",
+   "title": "CORE1 사용자 SVI에 OSPF 이웃 없음",
    "points": 3,
    "type": "show",
    "device": "CORE1",
@@ -795,7 +825,7 @@
   {
    "id": "passive-core2",
    "part": "ospf",
-   "title": "CORE2 사용자 SVI 에 OSPF 이웃 없음",
+   "title": "CORE2 사용자 SVI에 OSPF 이웃 없음",
    "points": 3,
    "type": "show",
    "device": "CORE2",

@@ -4,7 +4,7 @@
 
 export const TOPOLOGY_TEXT = `[토폴로지]
 - 코어: CORE1, CORE2 (L3 스위치). CORE1 Fa0/23-24 ↔ CORE2 Fa0/23-24.
-- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1 은 CORE1, Gi0/2 는 CORE2 에 연결된다.
+- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1은 CORE1, Gi0/2는 CORE2에 연결된다.
   - ACC1 Gi0/1 ↔ CORE1 Fa0/1, ACC1 Gi0/2 ↔ CORE2 Fa0/1
   - ACC2 Gi0/1 ↔ CORE1 Fa0/2, ACC2 Gi0/2 ↔ CORE2 Fa0/2
   - ACC3 Gi0/1 ↔ CORE1 Fa0/3, ACC3 Gi0/2 ↔ CORE2 Fa0/3
@@ -12,7 +12,7 @@ export const TOPOLOGY_TEXT = `[토폴로지]
 - 단말: PC-ST1 (ACC1 Fa0/1), PC-SU1 (ACC1 Fa0/11), PC-ST2 (ACC2 Fa0/2), PC-SU2 (ACC2 Fa0/12),
   SRV1 (ACC3 Fa0/1), WEB (ACC3 Fa0/2), ADMIN (ACC3 Fa0/24)
 
-[VLAN 과 주소 계획]
+[VLAN과 주소 계획]
 | VLAN | 이름 | 서브넷 | 가상 게이트웨이 | CORE1 | CORE2 |
 |---|---|---|---|---|---|
 | 10 | STAFF | 172.16.10.0/24 | 172.16.10.1 | .2 | .3 |

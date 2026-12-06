@@ -3,7 +3,7 @@
  "version": 1,
  "meta": {
   "name": "캠퍼스망 구축 3단계 — 서비스 (DHCP, DNS·웹, NAT, NTP·Syslog)",
-  "notes": "[상황] 캠퍼스망 구축 3단계. 2단계(L3·HSRP·OSPF) 구성이 끝난 상태에서 시작한다. 서버 SRV1 에 DHCP·DNS·NTP·Syslog 서비스를 올리고, EDGE 에서 인터넷 연결과 NAT 를 구성한다.\n[시작 상태] 2단계 정답 구성. PC 네 대는 아직 고정 주소(172.16.10.51·52, 172.16.20.51·52)를 쓴다.\n\n[토폴로지]\n- 코어: CORE1, CORE2 (L3 스위치). CORE1 Fa0/23-24 ↔ CORE2 Fa0/23-24.\n- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1 은 CORE1, Gi0/2 는 CORE2 에 연결된다.\n  - ACC1 Gi0/1 ↔ CORE1 Fa0/1, ACC1 Gi0/2 ↔ CORE2 Fa0/1\n  - ACC2 Gi0/1 ↔ CORE1 Fa0/2, ACC2 Gi0/2 ↔ CORE2 Fa0/2\n  - ACC3 Gi0/1 ↔ CORE1 Fa0/3, ACC3 Gi0/2 ↔ CORE2 Fa0/3\n- 경계: CORE1 Gi0/1 ↔ EDGE Gi0/0, CORE2 Gi0/1 ↔ EDGE Gi0/1, EDGE Gi0/2 ↔ ISP Gi0/0, ISP Gi0/1 ↔ INET\n- 단말: PC-ST1 (ACC1 Fa0/1), PC-SU1 (ACC1 Fa0/11), PC-ST2 (ACC2 Fa0/2), PC-SU2 (ACC2 Fa0/12),\n  SRV1 (ACC3 Fa0/1), WEB (ACC3 Fa0/2), ADMIN (ACC3 Fa0/24)\n\n[VLAN 과 주소 계획]\n| VLAN | 이름 | 서브넷 | 가상 게이트웨이 | CORE1 | CORE2 |\n|---|---|---|---|---|---|\n| 10 | STAFF | 172.16.10.0/24 | 172.16.10.1 | .2 | .3 |\n| 20 | STUDENT | 172.16.20.0/24 | 172.16.20.1 | .2 | .3 |\n| 30 | SERVER | 172.16.30.0/24 | 172.16.30.1 | .2 | .3 |\n| 99 | MGMT | 172.16.99.0/24 | 172.16.99.1 | .2 | .3 |\n| 999 | NATIVE | 없음 (트렁크 native 전용) | | | |\n\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| ACC1 / ACC2 / ACC3 | VLAN 99 | 172.16.99.11 / .12 / .13 (/24) |\n| SRV1 | NIC | 172.16.30.10/24, GW 172.16.30.1 |\n| WEB | NIC | 172.16.30.20/24, GW 172.16.30.1 |\n| ADMIN | NIC | 172.16.99.100/24, GW 172.16.99.1 |\n| ISP | Gi0/0 / Gi0/1 | 198.51.100.1/30 / 203.0.113.1/24 (통신사 장비, 수정 금지) |\n| INET | NIC | 203.0.113.10/24 (인터넷 웹 서버) |\n\n[추가 주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| EDGE | Gi0/2 (ISP 쪽) | 198.51.100.2/30, 다음 홉 198.51.100.1 |\n\n[요구사항]\n1. DHCP\n   - SRV1 의 DHCP 서비스에 풀 두 개를 만든다.\n     | 풀 이름 | 기본 게이트웨이 | DNS 서버 | 시작 주소 | 서브넷 마스크 | 최대 사용자 수 |\n     |---|---|---|---|---|---|\n     | STAFF | 172.16.10.1 | 172.16.30.10 | 172.16.10.101 | 255.255.255.0 | 100 |\n     | STUDENT | 172.16.20.1 | 172.16.30.10 | 172.16.20.101 | 255.255.255.0 | 100 |\n   - CORE1·CORE2 의 SVI 10, 20 에서 DHCP 요청을 SRV1 로 전달한다(어느 코어가 Active 가 되어도 동작하도록 두 코어 모두).\n   - PC-ST1, PC-ST2, PC-SU1, PC-SU2 를 DHCP 로 바꾼다.\n2. DNS·웹\n   - SRV1 의 DNS 서비스에 A 레코드 www.campus.lab → 172.16.30.20, srv1.campus.lab → 172.16.30.10 을 넣는다.\n   - WEB(172.16.30.20)의 HTTP 서비스는 켜져 있다. 인터넷에서 EDGE Gi0/2 주소의 TCP 80 으로 들어온 연결을 WEB 의 TCP 80 으로 전달한다(포트 포워딩).\n3. 인터넷 연결·NAT (EDGE)\n   - Gi0/2 에 주소를 넣고, ISP(198.51.100.1)로 정적 기본 경로를 둔 뒤 OSPF 로 코어에 전파한다.\n   - Gi0/0, Gi0/1 은 NAT 내부, Gi0/2 는 NAT 외부. 표준 이름 ACL NAT-INSIDE 로 172.16.0.0/16 을 지정해 Gi0/2 주소로 PAT 한다.\n4. NTP·Syslog (CORE1, CORE2, ACC1, ACC2, ACC3, EDGE 여섯 대 모두)\n   - SRV1 의 NTP·Syslog 서비스를 켠다.\n   - NTP 서버를 172.16.30.10 으로 지정한다.\n   - 로그 타임스탬프를 날짜·시간·밀리초 형식(datetime msec)으로 하고, Syslog 서버 172.16.30.10 으로 심각도 0~5(emergencies ~ notifications)의 로그를 보낸다.\n\n[확인]\n- PC 들이 .101 부터 주소를 받고, 기본 게이트웨이가 가상 게이트웨이(.1)이다.\n- PC 에서 www.campus.lab, INET(203.0.113.10)으로 ping 된다.\n- INET 에서 198.51.100.2 의 TCP 80 으로 접속하면 WEB 이 응답한다(INET 명령 프롬프트에서 telnet 198.51.100.2 80).\n- 여섯 장비의 show ntp status 가 172.16.30.10 에 동기화되어 있다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. DHCP (서버·릴레이) | 30 |\n| 2. DNS·웹 | 14 |\n| 3. 인터넷 연결·NAT | 26 |\n| 4. NTP·Syslog | 30 |\n| 합계 | 100 |",
+  "notes": "[상황] 캠퍼스망 구축 3단계. 2단계(L3·HSRP·OSPF) 구성이 끝난 상태에서 시작한다. 서버 SRV1에 DHCP·DNS·NTP·Syslog 서비스를 올리고, EDGE에서 인터넷 연결과 NAT를 구성한다.\n[시작 상태] 2단계 정답 구성. PC 네 대는 아직 고정 주소(172.16.10.51·52, 172.16.20.51·52)를 쓴다.\n\n[토폴로지]\n- 코어: CORE1, CORE2 (L3 스위치). CORE1 Fa0/23-24 ↔ CORE2 Fa0/23-24.\n- 액세스: ACC1, ACC2, ACC3 (L2 스위치). 각 액세스 스위치의 Gi0/1은 CORE1, Gi0/2는 CORE2에 연결된다.\n  - ACC1 Gi0/1 ↔ CORE1 Fa0/1, ACC1 Gi0/2 ↔ CORE2 Fa0/1\n  - ACC2 Gi0/1 ↔ CORE1 Fa0/2, ACC2 Gi0/2 ↔ CORE2 Fa0/2\n  - ACC3 Gi0/1 ↔ CORE1 Fa0/3, ACC3 Gi0/2 ↔ CORE2 Fa0/3\n- 경계: CORE1 Gi0/1 ↔ EDGE Gi0/0, CORE2 Gi0/1 ↔ EDGE Gi0/1, EDGE Gi0/2 ↔ ISP Gi0/0, ISP Gi0/1 ↔ INET\n- 단말: PC-ST1 (ACC1 Fa0/1), PC-SU1 (ACC1 Fa0/11), PC-ST2 (ACC2 Fa0/2), PC-SU2 (ACC2 Fa0/12),\n  SRV1 (ACC3 Fa0/1), WEB (ACC3 Fa0/2), ADMIN (ACC3 Fa0/24)\n\n[VLAN과 주소 계획]\n| VLAN | 이름 | 서브넷 | 가상 게이트웨이 | CORE1 | CORE2 |\n|---|---|---|---|---|---|\n| 10 | STAFF | 172.16.10.0/24 | 172.16.10.1 | .2 | .3 |\n| 20 | STUDENT | 172.16.20.0/24 | 172.16.20.1 | .2 | .3 |\n| 30 | SERVER | 172.16.30.0/24 | 172.16.30.1 | .2 | .3 |\n| 99 | MGMT | 172.16.99.0/24 | 172.16.99.1 | .2 | .3 |\n| 999 | NATIVE | 없음 (트렁크 native 전용) | | | |\n\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| ACC1 / ACC2 / ACC3 | VLAN 99 | 172.16.99.11 / .12 / .13 (/24) |\n| SRV1 | NIC | 172.16.30.10/24, GW 172.16.30.1 |\n| WEB | NIC | 172.16.30.20/24, GW 172.16.30.1 |\n| ADMIN | NIC | 172.16.99.100/24, GW 172.16.99.1 |\n| ISP | Gi0/0 / Gi0/1 | 198.51.100.1/30 / 203.0.113.1/24 (통신사 장비, 수정 금지) |\n| INET | NIC | 203.0.113.10/24 (인터넷 웹 서버) |\n\n[추가 주소]\n| 장비 | 인터페이스 | 주소 |\n|---|---|---|\n| EDGE | Gi0/2 (ISP 쪽) | 198.51.100.2/30, 다음 홉 198.51.100.1 |\n\n[요구사항]\n1. DHCP\n   - SRV1의 DHCP 서비스에 풀 두 개를 만든다.\n     | 풀 이름 | 기본 게이트웨이 | DNS 서버 | 시작 주소 | 서브넷 마스크 | 최대 사용자 수 |\n     |---|---|---|---|---|---|\n     | STAFF | 172.16.10.1 | 172.16.30.10 | 172.16.10.101 | 255.255.255.0 | 100 |\n     | STUDENT | 172.16.20.1 | 172.16.30.10 | 172.16.20.101 | 255.255.255.0 | 100 |\n   - CORE1·CORE2의 SVI 10, 20에서 DHCP 요청을 SRV1로 전달한다(어느 코어가 Active가 되어도 동작하도록 두 코어 모두).\n   - PC-ST1, PC-ST2, PC-SU1, PC-SU2를 DHCP로 바꾼다.\n2. DNS·웹\n   - SRV1의 DNS 서비스에 A 레코드 www.campus.lab → 172.16.30.20, srv1.campus.lab → 172.16.30.10을 넣는다.\n   - WEB(172.16.30.20)의 HTTP 서비스는 켜져 있다. 인터넷에서 EDGE Gi0/2 주소의 TCP 80으로 들어온 연결을 WEB의 TCP 80으로 전달한다(포트 포워딩).\n3. 인터넷 연결·NAT (EDGE)\n   - Gi0/2에 주소를 넣고, ISP(198.51.100.1)로 정적 기본 경로를 둔 뒤 OSPF로 코어에 전파한다.\n   - Gi0/0, Gi0/1은 NAT 내부, Gi0/2는 NAT 외부. 표준 이름 ACL NAT-INSIDE로 172.16.0.0/16을 지정해 Gi0/2 주소로 PAT 한다.\n4. NTP·Syslog (CORE1, CORE2, ACC1, ACC2, ACC3, EDGE 여섯 대 모두)\n   - SRV1의 NTP·Syslog 서비스를 켠다.\n   - NTP 서버를 172.16.30.10으로 지정한다.\n   - 로그 타임스탬프를 날짜·시간·밀리초 형식(datetime msec)으로 하고, Syslog 서버 172.16.30.10으로 심각도 0~5(emergencies ~ notifications)의 로그를 보낸다.\n\n[확인]\n- PC 들이 .101부터 주소를 받고, 기본 게이트웨이가 가상 게이트웨이(.1)이다.\n- PC에서 www.campus.lab, INET(203.0.113.10)으로 ping 된다.\n- INET에서 198.51.100.2의 TCP 80으로 접속하면 WEB이 응답한다(INET 명령 프롬프트에서 telnet 198.51.100.2 80).\n- 여섯 장비의 show ntp status가 172.16.30.10에 동기화되어 있다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. DHCP (서버·릴레이) | 30 |\n| 2. DNS·웹 | 14 |\n| 3. 인터넷 연결·NAT | 26 |\n| 4. NTP·Syslog | 30 |\n| 합계 | 100 |",
   "id": "campus-3-services",
   "track": "기능경기",
   "level": 3,
@@ -101,7 +101,13 @@
      "id": 900,
      "name": "TRANSIT"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "CORE2",
@@ -134,7 +140,13 @@
      "id": 900,
      "name": "TRANSIT"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC1",
@@ -163,7 +175,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC2",
@@ -192,7 +210,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "ACC3",
@@ -221,7 +245,13 @@
      "id": 999,
      "name": "NATIVE"
     }
-   ]
+   ],
+   "vtp": {
+    "domain": "",
+    "mode": "transparent",
+    "password": null,
+    "version": 1
+   }
   },
   {
    "id": "PC-ST1",
@@ -814,7 +844,7 @@
   {
    "id": "log-core1",
    "part": "mgmt",
-   "title": "CORE1 로그가 SRV1 에 도착",
+   "title": "CORE1 로그가 SRV1에 도착",
    "points": 3,
    "type": "syslog",
    "device": "CORE1",
@@ -823,7 +853,7 @@
   {
    "id": "log-acc2",
    "part": "mgmt",
-   "title": "ACC2 로그가 SRV1 에 도착",
+   "title": "ACC2 로그가 SRV1에 도착",
    "points": 3,
    "type": "syslog",
    "device": "ACC2",
@@ -832,7 +862,7 @@
   {
    "id": "log-acc3",
    "part": "mgmt",
-   "title": "ACC3 로그가 SRV1 에 도착",
+   "title": "ACC3 로그가 SRV1에 도착",
    "points": 2,
    "type": "syslog",
    "device": "ACC3",
@@ -841,7 +871,7 @@
   {
    "id": "log-edge",
    "part": "mgmt",
-   "title": "EDGE 로그가 SRV1 에 도착",
+   "title": "EDGE 로그가 SRV1에 도착",
    "points": 3,
    "type": "syslog",
    "device": "EDGE",

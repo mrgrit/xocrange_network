@@ -178,22 +178,24 @@
  ],
  "checks": [
   {
-   "id": 22,
+   "id": "vlan-a",
    "title": "SW-A VLAN 22 LAB, Fa0/7",
    "points": 1,
    "type": "vlan",
    "device": "SW-A",
+   "vlan": 22,
    "name": "LAB",
    "ports": [
     "Fa0/7"
    ]
   },
   {
-   "id": 33,
+   "id": "vlan-b",
    "title": "SW-B VLAN 33 GUEST, Fa0/9",
    "points": 1,
    "type": "vlan",
    "device": "SW-B",
+   "vlan": 33,
    "name": "GUEST",
    "ports": [
     "Fa0/9"

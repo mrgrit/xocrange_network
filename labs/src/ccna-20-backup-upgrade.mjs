@@ -10,7 +10,7 @@ export default {
   level: 2,
   minutes: 40,
   topics: ['TFTP', 'copy running-config tftp:', 'copy tftp: flash:', 'boot system', 'show flash:', 'show version', 'reload', 'ACL'],
-  task: `[상황] 지사 라우터 BR1 의 IOS 를 15.1(4)M4 에서 15.5(3)M4a 로 올린다. 작업 전후의 설정은 본사 데이터센터의 TFTP 서버 SRV 에 보관한다. 본사 라우터 HQ 는 데이터센터로 들어가는 트래픽을 ACL DC-OUT 으로 제한하고 있어서, 지금은 지사에서 SRV 로 TFTP 전송이 되지 않는다. 주소와 경로는 모두 설정되어 있다.
+  task: `[상황] 지사 라우터 BR1의 IOS를 15.1(4)M4에서 15.5(3)M4a로 올린다. 작업 전후의 설정은 본사 데이터센터의 TFTP 서버 SRV에 보관한다. 본사 라우터 HQ는 데이터센터로 들어가는 트래픽을 ACL DC-OUT으로 제한하고 있어서, 지금은 지사에서 SRV로 TFTP 전송이 되지 않는다. 주소와 경로는 모두 설정되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 | 비고 |
@@ -22,23 +22,23 @@ export default {
 | SW-BR | Vlan1 | 192.168.20.2/24, GW .1 | 지사 스위치 관리 주소 |
 | SRV | | 10.20.10.10/24, GW .1 | TFTP 서버 |
 
-[SRV 의 TFTP 파일]
+[SRV의 TFTP 파일]
 - ${NEW} (108,140,024 바이트): 새 IOS 이미지
 - BR1-update.cfg: 본사가 배포한 공통 설정(도메인 이름, NTP 서버, Syslog 서버)
 - 그 밖의 IOS 이미지
 
 [과제]
-1. HQ 의 DC-OUT 에 지사 대역(10.20.1.0/30, 192.168.20.0/24)에서 SRV(10.20.10.10)로 가는 UDP 를 허용하는 항목을 deny 항목 앞에 넣는다. TFTP 는 첫 요청만 UDP 69 로 보내고 파일 데이터는 양쪽이 고른 임시 포트로 주고받는다. 목적지 포트를 69 로 한정하면 전송이 끝나지 않는다.
-2. 작업 전 백업: BR1 의 running-config 를 SRV 에 BR1-confg 라는 이름으로 올린다. SW-BR 의 startup-config 를 SRV 에 SW-BR-confg 라는 이름으로 올린다.
-3. 새 IOS 이미지를 SRV 에서 BR1 의 flash 로 내려받는다. 기존 이미지는 지우지 않는다.
-4. BR1-update.cfg 를 BR1 의 running-config 에 합친다.
-5. BR1 이 새 이미지로 부팅하도록 boot system 을 설정한다. 새 이미지를 읽지 못할 때를 대비해 기존 이미지(${OLD})를 두 번째 boot system 으로 둔다.
-6. 설정을 저장하고 BR1 을 재시작한다. 부팅할 때 읽는 boot system 은 startup-config 에 있는 것이다.
-7. 작업 후 백업: 재시작한 BR1 의 running-config 를 SRV 에 BR1-after.cfg 라는 이름으로 올린다.
+1. HQ의 DC-OUT에 지사 대역(10.20.1.0/30, 192.168.20.0/24)에서 SRV(10.20.10.10)로 가는 UDP를 허용하는 항목을 deny 항목 앞에 넣는다. TFTP는 첫 요청만 UDP 69로 보내고 파일 데이터는 양쪽이 고른 임시 포트로 주고받는다. 목적지 포트를 69로 한정하면 전송이 끝나지 않는다.
+2. 작업 전 백업: BR1의 running-config를 SRV에 BR1-confg 라는 이름으로 올린다. SW-BR의 startup-config를 SRV에 SW-BR-confg 라는 이름으로 올린다.
+3. 새 IOS 이미지를 SRV에서 BR1의 flash로 내려받는다. 기존 이미지는 지우지 않는다.
+4. BR1-update.cfg를 BR1의 running-config에 합친다.
+5. BR1이 새 이미지로 부팅하도록 boot system을 설정한다. 새 이미지를 읽지 못할 때를 대비해 기존 이미지(${OLD})를 두 번째 boot system으로 둔다.
+6. 설정을 저장하고 BR1을 재시작한다. 부팅할 때 읽는 boot system은 startup-config에 있는 것이다.
+7. 작업 후 백업: 재시작한 BR1의 running-config를 SRV에 BR1-after.cfg 라는 이름으로 올린다.
 
 [확인]
 - show flash: 로 두 이미지와 남은 용량을 본다.
-- 재시작 후 show version 에서 Version 15.5(3)M4a 와 System image file 을 확인한다.
+- 재시작 후 show version에서 Version 15.5(3)M4a와 System image file을 확인한다.
 - SRV 창의 TFTP 탭에서 올라온 파일과 내용을 확인한다.`,
   build(L) {
     L.dev('router', 'BR1', 360, 300);
@@ -82,16 +82,16 @@ export default {
     L.server('SRV', { tftp: { files: [{ name: 'BR1-update.cfg', content: 'ip domain-name branch.dasan.lab\nntp server 10.20.10.10\nlogging host 10.20.10.10\n' }] } });
   },
   checks: [
-    { id: 'acl', title: 'HQ DC-OUT 에 SRV 행 UDP 허용', points: 1, type: 'show', device: 'HQ', command: 'show access-lists DC-OUT', match: 'permit udp .*10\\.20\\.10\\.10' },
+    { id: 'acl', title: 'HQ DC-OUT에 SRV 행 UDP 허용', points: 1, type: 'show', device: 'HQ', command: 'show access-lists DC-OUT', match: 'permit udp .*10\\.20\\.10\\.10' },
     { id: 'bk-br1', title: 'BR1 running-config 백업(BR1-confg)', points: 2, type: 'tftpFile', device: 'SRV', file: 'BR1-confg', match: '^hostname BR1$' },
     { id: 'bk-sw', title: 'SW-BR startup-config 백업(SW-BR-confg)', points: 2, type: 'tftpFile', device: 'SRV', file: 'SW-BR-confg', match: '^hostname SW-BR$' },
-    { id: 'img-new', title: 'BR1 flash 에 새 IOS 이미지', points: 2, type: 'flashFile', device: 'BR1', file: NEW },
+    { id: 'img-new', title: 'BR1 flash에 새 IOS 이미지', points: 2, type: 'flashFile', device: 'BR1', file: NEW },
     { id: 'img-old', title: '기존 IOS 이미지 유지', points: 1, type: 'flashFile', device: 'BR1', file: OLD },
     { id: 'merge-domain', title: 'BR1-update.cfg 병합(도메인 이름)', points: 1, type: 'config', device: 'BR1', match: '^ip domain-name branch\\.dasan\\.lab$' },
     { id: 'merge-ntp', title: 'BR1-update.cfg 병합(NTP·Syslog)', points: 1, type: 'config', device: 'BR1', match: '^logging host 10\\.20\\.10\\.10$[\\s\\S]*^ntp server 10\\.20\\.10\\.10$' },
     { id: 'boot-order', title: 'boot system 순서(새 이미지, 기존 이미지)', points: 2, type: 'config', device: 'BR1', match: `^boot system flash:${esc(NEW)}\\nboot system flash:${esc(OLD)}$` },
-    { id: 'saved', title: '병합한 설정을 startup-config 에 저장', points: 1, type: 'show', device: 'BR1', command: 'show startup-config', match: '^ip domain-name branch\\.dasan\\.lab$' },
-    { id: 'version', title: '재시작 후 15.5(3)M4a 로 동작', points: 3, type: 'show', device: 'BR1', command: 'show version', match: `Version 15\\.5\\(3\\)M4a[\\s\\S]*System image file is "flash:${esc(NEW)}"` },
+    { id: 'saved', title: '병합한 설정을 startup-config에 저장', points: 1, type: 'show', device: 'BR1', command: 'show startup-config', match: '^ip domain-name branch\\.dasan\\.lab$' },
+    { id: 'version', title: '재시작 후 15.5(3)M4a로 동작', points: 3, type: 'show', device: 'BR1', command: 'show version', match: `Version 15\\.5\\(3\\)M4a[\\s\\S]*System image file is "flash:${esc(NEW)}"` },
     { id: 'bk-after', title: '작업 후 백업(BR1-after.cfg)', points: 2, type: 'tftpFile', device: 'SRV', file: 'BR1-after.cfg', match: `^boot system flash:${esc(NEW)}$[\\s\\S]*^ip domain-name branch\\.dasan\\.lab$` },
   ],
   solution: {

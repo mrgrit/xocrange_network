@@ -6,9 +6,9 @@ export default {
   level: 3,
   minutes: 45,
   topics: ['IP SLA icmp-echo', 'track', '플로팅 정적 경로', 'PBR', 'ip policy route-map', 'set ip next-hop'],
-  task: `[상황] 공유 오피스 "모아스페이스"의 경계 라우터 R1 은 두 인터넷 회선을 쓴다. ISP1 이 주 회선, ISP2 가 예비 회선이다.
-입주사 직원망(VLAN 10)은 주 회선을 쓰고, 방문객망(VLAN 20)은 회선 부담을 나누기 위해 항상 ISP2 로 내보낸다.
-R1 의 서브인터페이스, 스위치 VLAN, 사업자 쪽 라우터(ISP1, ISP2, INET)는 이미 설정되어 있다.
+  task: `[상황] 공유 오피스 "모아스페이스"의 경계 라우터 R1은 두 인터넷 회선을 쓴다. ISP1이 주 회선, ISP2가 예비 회선이다.
+입주사 직원망(VLAN 10)은 주 회선을 쓰고, 방문객망(VLAN 20)은 회선 부담을 나누기 위해 항상 ISP2로 내보낸다.
+R1의 서브인터페이스, 스위치 VLAN, 사업자 쪽 라우터(ISP1, ISP2, INET)는 이미 설정되어 있다.
 
 [주소]
 | 장비 | 인터페이스 | 주소 |
@@ -25,16 +25,16 @@ R1 의 서브인터페이스, 스위치 VLAN, 사업자 쪽 라우터(ISP1, ISP2
 | WEB | 외부 웹 서버 | 203.0.113.100/24 |
 
 [과제]
-1. IP SLA 1 : R1 Gi0/0 을 출발지로 ISP1(100.64.1.1)에 icmp-echo 를 5초마다 보낸다. 지금 바로 시작해 계속 돌게 스케줄한다.
-2. track 1 은 IP SLA 1 의 reachability 를 추적한다.
-3. 기본 경로: ISP1(100.64.1.1) 쪽은 track 1 에 묶고, ISP2(100.64.2.1) 쪽은 관리 거리 10 의 플로팅 경로로 둔다.
-4. PBR : 확장 ACL 120 으로 방문객망(10.80.20.0/24)에서 나가는 모든 IP 트래픽을 고르고, route-map GUEST-ISP2 로 다음 홉을 100.64.2.1 로 지정해 Gi0/2.20 에 적용한다.
-5. 마지막 상태는 주 회선이 살아 있는 상태여야 한다. (연습: ISP1 Gi0/0 을 잠시 shutdown 해 track 이 Down 되고 기본 경로가 ISP2 로 바뀌는지 본 뒤 원래대로 돌려 놓는다.)
+1. IP SLA 1 : R1 Gi0/0을 출발지로 ISP1(100.64.1.1)에 icmp-echo를 5초마다 보낸다. 지금 바로 시작해 계속 돌게 스케줄한다.
+2. track 1은 IP SLA 1의 reachability를 추적한다.
+3. 기본 경로: ISP1(100.64.1.1) 쪽은 track 1에 묶고, ISP2(100.64.2.1) 쪽은 관리 거리 10의 플로팅 경로로 둔다.
+4. PBR : 확장 ACL 120으로 방문객망(10.80.20.0/24)에서 나가는 모든 IP 트래픽을 고르고, route-map GUEST-ISP2로 다음 홉을 100.64.2.1로 지정해 Gi0/2.20에 적용한다.
+5. 마지막 상태는 주 회선이 살아 있는 상태여야 한다. (연습: ISP1 Gi0/0을 잠시 shutdown 해 track이 Down 되고 기본 경로가 ISP2로 바뀌는지 본 뒤 원래대로 돌려 놓는다.)
 
 [확인]
 - show ip sla statistics, show track 1, show ip route static
-- PC-STAFF 와 PC-GUEST 에서 WEB(203.0.113.100)으로 tracert 했을 때 두 번째 홉이 각각 ISP1, ISP2 인지
-- show route-map GUEST-ISP2 의 Policy routing matches`,
+- PC-STAFF와 PC-GUEST에서 WEB(203.0.113.100)으로 tracert 했을 때 두 번째 홉이 각각 ISP1, ISP2 인지
+- show route-map GUEST-ISP2의 Policy routing matches`,
   build(L) {
     L.dev('router', 'INET', 450, 70);
     L.dev('server', 'WEB', 720, 70);
@@ -123,12 +123,12 @@ R1 의 서브인터페이스, 스위치 VLAN, 사업자 쪽 라우터(ISP1, ISP2
     { id: 'sla', title: 'IP SLA 1 icmp-echo(출발 Gi0/0)', points: 1, type: 'config', device: 'R1', match: String.raw`^ip sla 1\n icmp-echo 100\.64\.1\.1 source-interface GigabitEthernet0/0` },
     { id: 'sla-sched', title: 'IP SLA 1 스케줄', points: 1, type: 'config', device: 'R1', match: String.raw`^ip sla schedule 1 life forever start-time now` },
     { id: 'track-up', title: 'track 1 Reachability Up', points: 2, type: 'show', device: 'R1', command: 'show track 1', match: String.raw`ip sla 1 reachability[\s\S]*Reachability is Up` },
-    { id: 'tracked-route', title: '추적 기본 경로가 ISP1 으로 설치됨', points: 3, type: 'show', device: 'R1', command: 'show ip route static', match: String.raw`S\*\s+0\.0\.0\.0/0 \[1/0\] via 100\.64\.1\.1` },
+    { id: 'tracked-route', title: '추적 기본 경로가 ISP1으로 설치됨', points: 3, type: 'show', device: 'R1', command: 'show ip route static', match: String.raw`S\*\s+0\.0\.0\.0/0 \[1/0\] via 100\.64\.1\.1` },
     { id: 'track-cfg', title: '기본 경로에 track 1', points: 1, type: 'config', device: 'R1', match: String.raw`^ip route 0\.0\.0\.0 0\.0\.0\.0 100\.64\.1\.1 track 1$` },
     { id: 'floating', title: '플로팅 기본 경로(AD 10, ISP2)', points: 2, type: 'config', device: 'R1', match: String.raw`^ip route 0\.0\.0\.0 0\.0\.0\.0 100\.64\.2\.1 10$` },
-    { id: 'pbr-if', title: 'Gi0/2.20 에 ip policy', points: 1, type: 'config', device: 'R1', match: String.raw`^interface GigabitEthernet0/2\.20\n(?: .*\n)*? ip policy route-map GUEST-ISP2` },
-    { id: 'trace-staff', title: 'PC-STAFF → WEB 가 ISP1 경유', points: 3, type: 'show', device: 'PC-STAFF', command: 'tracert 203.0.113.100', match: String.raw`^\s*2\s.*100\.64\.1\.1\s*$[\s\S]*203\.0\.113\.100\s*\n\s*\nTrace complete` },
-    { id: 'trace-guest', title: 'PC-GUEST → WEB 가 ISP2 경유(PBR)', points: 3, type: 'show', device: 'PC-GUEST', command: 'tracert 203.0.113.100', match: String.raw`^\s*2\s.*100\.64\.2\.1\s*$[\s\S]*203\.0\.113\.100\s*\n\s*\nTrace complete` },
+    { id: 'pbr-if', title: 'Gi0/2.20에 ip policy', points: 1, type: 'config', device: 'R1', match: String.raw`^interface GigabitEthernet0/2\.20\n(?: .*\n)*? ip policy route-map GUEST-ISP2` },
+    { id: 'trace-staff', title: 'PC-STAFF → WEB가 ISP1 경유', points: 3, type: 'show', device: 'PC-STAFF', command: 'tracert 203.0.113.100', match: String.raw`^\s*2\s.*100\.64\.1\.1\s*$[\s\S]*203\.0\.113\.100\s*\n\s*\nTrace complete` },
+    { id: 'trace-guest', title: 'PC-GUEST → WEB가 ISP2 경유(PBR)', points: 3, type: 'show', device: 'PC-GUEST', command: 'tracert 203.0.113.100', match: String.raw`^\s*2\s.*100\.64\.2\.1\s*$[\s\S]*203\.0\.113\.100\s*\n\s*\nTrace complete` },
     { id: 'pbr-hits', title: 'route-map GUEST-ISP2 적중', points: 2, type: 'show', device: 'R1', command: 'show route-map GUEST-ISP2', match: String.raw`Policy routing matches: [1-9]` },
     { id: 'ping-staff', title: 'PC-STAFF → WEB', points: 1, type: 'ping', from: 'PC-STAFF', to: '203.0.113.100' },
     { id: 'ping-guest', title: 'PC-GUEST → WEB', points: 1, type: 'ping', from: 'PC-GUEST', to: '203.0.113.100' },
