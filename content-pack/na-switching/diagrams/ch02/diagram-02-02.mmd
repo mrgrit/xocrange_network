@@ -1,0 +1,10 @@
+sequenceDiagram
+  participant PC1 as PC1(.11)
+  participant SW as HQ-A1
+  participant PRN1 as PRN1(.10)
+  PC1->>SW: ARP 요청<br/>ffff.ffff.ffff로
+  SW->>PRN1: 모든 포트로 복사
+  PRN1->>SW: ARP 응답<br/>PC1의 MAC으로
+  SW->>PC1: Fa0/1로만 전달
+  PC1->>PRN1: ICMP 에코 요청
+  PRN1->>PC1: ICMP 에코 응답

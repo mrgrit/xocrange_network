@@ -1,0 +1,11 @@
+! 실행 위치: na-02b R1 콘솔, 특권 EXEC(R1#, 먼저 enable). 원고 2.5 실습 2-6(C2-24·C2-25)
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.10.1 255.255.255.0
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ ip address 10.20.20.1 255.255.255.0
+ no shutdown
+end
+show ip interface brief

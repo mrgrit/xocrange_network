@@ -1,0 +1,6 @@
+! 실행 위치: na-02b HQ-A1 콘솔, 특권 EXEC(HQ-A1#). 원고 2.4 실습 2-5(C2-19)
+configure terminal
+interface GigabitEthernet0/2
+ no shutdown
+end
+show interfaces status | include Gi0

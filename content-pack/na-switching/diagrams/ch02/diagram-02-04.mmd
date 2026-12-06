@@ -1,0 +1,12 @@
+flowchart TB
+  R1["R1 라우터"]
+  subgraph B1["브로드캐스트 도메인 1"]
+    SW["스위치"] --- PC1["PC1"]
+    SW --- PC2["PC2"]
+  end
+  subgraph B2["브로드캐스트 도메인 2"]
+    HUB["허브: 충돌 도메인 1개"] --- PC5["PC5"]
+    HUB --- PC6["PC6"]
+  end
+  R1 --- SW
+  R1 --- HUB

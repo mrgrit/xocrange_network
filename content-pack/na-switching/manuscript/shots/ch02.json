@@ -1,0 +1,15 @@
+[
+ {"id": "02-01", "lab": "na-02a-mac-arp", "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.10.10"], "closeWindow": true, "simSelect": 6, "simCloseDetail": true, "target": "page"},
+ {"id": "02-02", "lab": "na-02a-mac-arp", "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.10.10"], "closeWindow": true, "simSelect": 2, "target": "simdetail"},
+ {"id": "02-03", "lab": "na-02a-mac-arp", "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.10.33"], "closeWindow": true, "simSelect": 11, "target": "simdetail"},
+ {"id": "02-04", "lab": "na-02a-mac-arp", "apply": {"hosts": {"PC3": {"ip": "10.20.10.33/24"}, "PC4": {"ip": "10.20.10.14/24"}}},
+  "pre": [{"device": "PC1", "lines": ["ping 10.20.10.10", "ping 10.20.10.33"]}, {"device": "PC4", "lines": ["ping 10.20.10.11"]}, {"device": "PC3", "lines": ["ping 10.20.10.10"]}],
+  "device": "HQ-A1", "hidden": ["enable"], "lines": ["show mac address-table"], "size": [860, 300]},
+ {"id": "02-05", "lab": "na-02a-mac-arp", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "02-06", "lab": "na-02b-broadcast-domain", "apply": {"steps": [{"device": "HQ-A1", "config": "interface GigabitEthernet0/2\n no shutdown"}]},
+  "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.10.12"], "closeWindow": true, "simFilter": ["ARP"], "simSelect": 5, "simCloseDetail": true, "target": "page"},
+ {"id": "02-07", "lab": "na-02b-broadcast-domain", "solution": true,
+  "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.20.15"], "closeWindow": true, "simFilter": ["ARP"], "simSelect": 9, "simCloseDetail": true, "target": "page"},
+ {"id": "02-08", "lab": "na-02b-broadcast-domain", "solution": true,
+  "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.20.15"], "closeWindow": true, "simSelect": 17, "target": "simdetail"}
+]

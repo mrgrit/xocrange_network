@@ -3,6 +3,7 @@
 // 스크립트 파일: 줄마다 하나. "@장비" 줄은 그 장비의 콘솔(새 세션)을 연다. "#"으로 시작하는 줄은 주석.
 //   "@host 장비 주소/접두사 게이트웨이" 줄은 PC 데스크톱 탭의 고정 주소 입력과 같다.
 //   빈 줄 = 엔터. "@grade" 줄은 채점 결과를 출력한다. "@solution" 줄은 랩 정답을 적용한다.
+//   "@sim on|off|clear" 시뮬레이션 모드 켜기·끄기·기록 지우기, "@sim list [ARP,ICMP]" 이벤트 목록, "@sim show N" 이벤트 N의 상세(들어온·나간 계층, 장비 안 결정).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,6 +48,31 @@ for (const raw of lines) {
     out('\n=== 정답 적용\n');
     continue;
   }
+  if (raw.startsWith('@sim ')) {   // 시뮬레이션 모드: "@sim on|off|clear", "@sim list [ARP,ICMP]", "@sim show N"
+    const [, cmd, arg] = raw.trim().split(/\s+/);
+    const { startSim, stopSim } = await import(pathToFileURL(path.join(repo, 'src/sim.js')));
+    const { shortIf } = await import(pathToFileURL(path.join(repo, 'src/model.js')));
+    const RES = { create: '생성', forward: '전달', flood: '플러딩', deliver: '수신', drop: '버림' };
+    const ft = (t) => (t / 1000).toFixed(3);
+    const evs = () => net.tracer?.events || [];
+    if (cmd === 'on') { startSim(net); out('\n=== 시뮬레이션 켬\n'); }
+    else if (cmd === 'off') { stopSim(net); out('\n=== 시뮬레이션 끔\n'); }
+    else if (cmd === 'clear') { net.tracer?.clear(); out('\n=== 기록 지움\n'); }
+    else if (cmd === 'list') {
+      const only = arg ? new Set(arg.split(',')) : null;
+      const vis = evs().filter((e) => !only || only.has(e.proto));
+      out(`\n=== 시뮬레이션 이벤트 ${evs().length}개${only ? ` (표시 ${vis.length}개)` : ''} · 단계 ${new Set(vis.map((e) => e.time)).size}\n`);
+      out('순번  시간(초)  이전 장비  현재 장비  종류\n');
+      for (const e of vis) out(`${String(e.seq).padEnd(4)}  ${ft(e.time)}     ${(e.last ? e.last.dev : '-').padEnd(9)}  ${e.at.dev.padEnd(9)}  ${e.proto} ${RES[e.result] || ''}  | ${e.info || ''}\n`);
+    } else if (cmd === 'show') {
+      const e = evs()[Number(arg) - 1];
+      if (!e) { out(`\n=== 이벤트 ${arg} 없음\n`); continue; }
+      const where = e.last ? `${e.last.dev} ${shortIf(e.last.if || '')} → ${e.at.dev} ${shortIf(e.at.if || '')}` : `${e.at.dev}${e.at.if ? ` ${shortIf(e.at.if)}` : ''} (장비 안)`;
+      const lay = (t, L) => `${t}\n${L?.length ? L.map((l) => `${l.layer} ${l.name} ${l.text}`).join('\n') : '없음'}\n`;
+      out(`\n=== 이벤트 ${e.seq}\n${e.proto} ${e.seq}번 · ${ft(e.time)}초\n${where}\n${e.info ? `${e.info}\n` : ''}${lay('들어온 계층', e.in)}${lay('나간 계층', e.out)}장비 안 결정\n${e.decisions.length ? e.decisions.map((d, k) => `${k + 1}. ${d}`).join('\n') : '없음'}\n`);
+    }
+    continue;
+  }
   if (raw.startsWith('@')) {
     s = openTerminal(net, raw.slice(1).trim());
     out(`\n=== ${raw.slice(1).trim()}\n`);
@@ -60,6 +86,7 @@ ${s.help?.(raw.slice(0, -1)) || ''}
 `);
     continue;
   }
+  if (!s) continue;                                  // 장비를 열기 전의 빈 줄
   const secret = s.isSecret?.();
   const p = s.prompt();
   const o = s.input(raw);

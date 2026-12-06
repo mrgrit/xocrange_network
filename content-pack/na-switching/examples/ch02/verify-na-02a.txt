@@ -1,0 +1,90 @@
+# na-02a-mac-arp  (2장 실습 2-1~2-4. run_lab.mjs 형식, @sim은 시뮬레이션 모드)
+# C2-01
+@HQ-A1
+enable
+show mac address-table
+# C2-02
+@PC1
+arp -a
+@sim on
+# C2-03
+ping 10.20.10.10
+@sim list
+@sim show 1
+@sim show 2
+@sim show 3
+@sim show 6
+@sim show 7
+@sim show 8
+# C2-04
+@PC1
+arp -a
+# C2-05
+arp -d *
+arp -a
+@sim clear
+# C2-06
+ping -n 1 10.20.10.10
+@sim list
+@sim show 2
+@sim show 5
+# C2-07
+@HQ-A1
+enable
+show arp
+# C2-08
+show mac address-table
+# C2-09
+clear mac address-table dynamic
+show mac address-table
+@sim clear
+# C2-10
+@PC1
+arp -a
+ping -n 1 10.20.10.10
+@sim list
+@sim show 2
+@sim show 3
+@sim show 8
+# C2-11
+@HQ-A1
+enable
+show mac address-table
+@sim clear
+# C2-12
+@PC1
+ping 10.20.10.33
+@sim list
+@sim show 4
+@sim show 7
+@sim show 10
+@sim show 11
+# C2-13
+@PC3
+ipconfig
+# C2-14
+@PC4
+ipconfig
+ping 10.20.10.11
+@host PC3 10.20.10.33/24
+@host PC4 10.20.10.14/24
+# C2-15
+@PC3
+ipconfig
+@PC4
+ipconfig
+@sim clear
+# C2-16
+@PC1
+ping 10.20.10.33
+@PC4
+ping 10.20.10.11
+@PC3
+ping 10.20.10.10
+@sim list
+# C2-17
+@HQ-A1
+enable
+show mac address-table
+# C2-99
+@grade

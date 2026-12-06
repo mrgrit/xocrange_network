@@ -15,7 +15,22 @@
    "notes": false,                       # 과제 창을 열어 둘지
    "click": "채점",                      # 상단 단추를 눌러 대화 상자를 띄움(실습·채점)
    "target": "window",                  # window(장비 창) | page(전체) | modal(대화 상자) | notes | canvas
-   "size": [900, 480]}                   # 장비 창 크기(CSS px, 기본 860×460)
+   "size": [900, 480],                   # 장비 창 크기(CSS px, 기본 860×460)
+   "apply": {"hosts": {"PC1": {"ip": "10.0.0.5/24", "gw": "10.0.0.1"}}, "config": {"R1": "..."}},
+                                         # 정답 형식(labs/solutions)의 일부만 먼저 적용(PC 고정 주소 등)
+   "sim": true,                          # 장비 창을 열기 전에 상단 「시뮬레이션」을 켬(target "sim"은 그 패널만)
+   "sim_row": 4,                         # 줄을 친 뒤 시뮬레이션 이벤트 목록의 4번째 줄을 눌러 자세히 보기를 엶
+   "form": ["10.0.0.5", "255.255.255.0", "10.0.0.1"]}
+                                         # 「데스크톱」 탭의 IP 주소·마스크·게이트웨이 칸을 채우고 「적용」을 누름
+  시뮬레이션 모드에서 더 쓰는 키(없으면 예전과 같이 동작):
+   "pre": [{"device": "PC1", "lines": ["ping 10.20.10.10"]}]
+                                         # 랩을 불러온 뒤(apply 다음) 장비 콘솔·PC 명령 프롬프트에 보이지 않게 넣을 줄. MAC·ARP 표를 채울 때
+   "simWait": 1500                       # lines 뒤 자동 재생을 기다릴 시간(ms, 기본 800)
+   "closeWindow": true                   # lines 뒤 장비 창을 닫음(캔버스와 이벤트 창이 보이게)
+   "simFilter": ["ARP"]                  # 이 프로토콜만 남기고 필터 확인란을 끔
+   "simSelect": 2                        # 이벤트 목록에서 이 순번 줄을 눌러 상세를 엶(재생 멈춤)
+   "simCloseDetail": true                # simSelect 뒤 상세를 닫음(멈춘 단계의 줄 강조와 캔버스 표시만 남김)
+   "target": "simdetail"                 # 이벤트 상세만(스크롤 없이 전체가 보이게 상세 칸의 높이 제한을 풀고 찍음)
 뷰포트 1280×800, 배율 2(MANUSCRIPT-STYLE 5절).
 """
 import argparse
@@ -27,7 +42,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]   # content-pack/
 
-LOAD_JS = """async ([lab, solution]) => {
+LOAD_JS = """async ([lab, solution, apply]) => {
   try { localStorage.clear(); } catch {}
   if (!lab) { window.netsim.load({meta: {name: '새 랩'}}); return true; }
   const data = await (await fetch('/labs/' + lab + '.json')).json();
@@ -38,6 +53,23 @@ LOAD_JS = """async ([lab, solution]) => {
     kit.applySolution(window.netsim.net, sol);
     window.netsim.load(window.netsim.export());
   }
+  if (apply) {
+    const kit = await import('/tools/lab-kit.mjs');
+    kit.applySolution(window.netsim.net, apply);
+    window.netsim.load(window.netsim.export());
+  }
+  return true;
+}"""
+
+
+PRE_JS = """async (steps) => {
+  const { openTerminal } = await import('/src/index.js');
+  for (const st of steps) {
+    const s = openTerminal(window.netsim.net, st.device);
+    s.start?.();
+    for (const ln of st.lines || []) s.input(ln);
+  }
+  window.netsim.net.changed();
   return true;
 }"""
 
@@ -53,7 +85,7 @@ def type_lines(page, lines, delay=0):
 def shoot(page, base, spec, out):
     page.goto(f"{base}/web/index.html", wait_until="load")
     page.wait_for_function("() => window.netsim && window.netsim.net", timeout=30000)
-    page.evaluate(LOAD_JS, [spec.get("lab"), spec.get("solution", False)])
+    page.evaluate(LOAD_JS, [spec.get("lab"), spec.get("solution", False), spec.get("apply")])
     page.wait_for_timeout(500)
     ai = page.locator(".ns-ai:not([hidden]) .ns-x")
     if ai.count():
@@ -64,6 +96,12 @@ def shoot(page, base, spec, out):
     if spec.get("notes") and not notes_open:
         page.locator(".ns-notes-tab").first.click()
     page.wait_for_timeout(400)
+    if spec.get("pre"):
+        page.evaluate(PRE_JS, spec["pre"])
+        page.wait_for_timeout(300)
+    if spec.get("sim"):
+        page.locator(".ns-sim-btn").first.click()
+        page.wait_for_timeout(300)
     win = None
     if spec.get("device"):
         page.locator(f'.ns-node[data-dev="{spec["device"]}"]').dblclick()
@@ -75,6 +113,13 @@ def shoot(page, base, spec, out):
         if spec.get("tab"):
             win.locator(".ns-tabs button", has_text=spec["tab"]).first.click()
             page.wait_for_timeout(300)
+        if spec.get("form"):
+            pane = win.locator(".ns-pane.ns-form:visible").first
+            boxes = pane.locator("input:not([type])")
+            for k, val in enumerate(spec["form"]):
+                boxes.nth(k).fill(val)
+            pane.locator("button.ns-primary").first.click()
+            page.wait_for_timeout(300)
         inp = win.locator(".ns-term-in:visible")
         if inp.count():
             inp.first.focus()
@@ -83,6 +128,28 @@ def shoot(page, base, spec, out):
                 page.keyboard.press("Control+l")
             type_lines(page, spec.get("lines", []))
         page.wait_for_timeout(300)
+    if spec.get("sim") and any(k in spec for k in ("simWait", "closeWindow", "simFilter", "simSelect")):
+        page.wait_for_timeout(spec.get("simWait", 800))
+        if spec.get("closeWindow") and win:
+            win.locator(".ns-win-bar .ns-x").first.click()
+            win = None
+            page.wait_for_timeout(200)
+        if spec.get("simFilter"):
+            keep = set(spec["simFilter"])
+            for lab in page.locator(".ns-sim-filter label").all():
+                cb = lab.locator("input")
+                if (lab.inner_text().strip() in keep) != cb.is_checked():
+                    cb.click()
+            page.wait_for_timeout(200)
+        if spec.get("simSelect"):
+            page.locator(f'.ns-sim-table tr[data-seq="{spec["simSelect"]}"]').first.click()
+            page.wait_for_timeout(300)
+            if spec.get("simCloseDetail"):
+                page.locator(".ns-sim-detail .ns-x").first.click()
+                page.wait_for_timeout(200)
+    if spec.get("sim_row"):
+        page.locator(".ns-sim-table tbody tr").nth(int(spec["sim_row"]) - 1).click()
+        page.wait_for_timeout(400)
     if spec.get("click"):
         page.locator(".ns-top button", has_text=spec["click"]).first.click()
         page.wait_for_timeout(700)
@@ -94,6 +161,12 @@ def shoot(page, base, spec, out):
         page.locator(".ns-modal-box").first.screenshot(path=str(out))
     elif target == "notes":
         page.locator(".ns-notes").first.screenshot(path=str(out))
+    elif target == "simdetail":
+        page.evaluate("() => { const d = document.querySelector('.ns-sim-detail'); d.style.maxHeight = 'none'; }")
+        page.wait_for_timeout(200)
+        page.locator(".ns-sim-detail").first.screenshot(path=str(out))
+    elif target == "sim":
+        page.locator(".ns-sim").first.screenshot(path=str(out))
     elif target == "canvas":
         page.locator(".ns-stage").first.screenshot(path=str(out))
     else:
