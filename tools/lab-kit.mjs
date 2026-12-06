@@ -121,6 +121,22 @@ export function buildLab(lab) {
   return { json, solution: lab.solution };
 }
 
+// [drill] A troubleshooting drill built on a solved lab: start = base lab + base solution + extra(L) + inject steps.
+// drill(base, { id, title, track, level, minutes, topics, task, extra?(L), inject:[runStep steps], fix:{solution}, checks? })
+export function drill(base, d) {
+  return {
+    track: base.track, level: base.level, minutes: 30, topics: base.topics, ...d,
+    checks: d.checks || base.checks,
+    build(L) {
+      base.build(L);
+      applySolution(L.net, base.solution);
+      if (d.extra) d.extra(L);
+      for (const st of d.inject || []) runStep(L.net, st);
+    },
+    solution: d.fix,
+  };
+}
+
 export function applySolution(net, sol) {
   for (const [id, text] of Object.entries(sol.config || {})) configure(net, id, text);
   for (const [id, o] of Object.entries(sol.wireless || {})) configureWireless(net, id, o); // [wifi]

@@ -1,7 +1,7 @@
 // Lab grader: checks a network against a list of task criteria.
 // Separate module: the simulator core never imports it (scoring belongs to the
 // assessor add-on, not xOC Range Core).
-import { runCommands, pingIp, tcpConnect } from '../index.js';
+import { createNetwork, runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
 import { phoneStatus, callCheck, CALL_RESULTS } from '../engine/voice.js'; // [voip]
@@ -244,6 +244,23 @@ const CHECKS = {
     const same = norm(d.startup) === norm(runningConfig(net, d));
     return { ok: same, detail: same ? 'saved' : 'running-config differs from startup-config' };
   },
+};
+
+// [failover] Fault tolerance without touching the learner's network: copy the network, apply the
+// faults to the copy, then run nested checks on it.
+// {type:'failover', fault:[{device, config:`lines`} | {device, exec:[...]}], checks:[...nested checks]}
+CHECKS.failover = (net, c) => {
+  const copy = createNetwork(JSON.parse(JSON.stringify(net.toJSON())));
+  for (const f of c.fault || []) {
+    if (f.config != null) {
+      const lines = String(f.config).split(/\r?\n/).map((x) => x.trim()).filter((x) => x && !x.startsWith('!'));
+      runCommands(copy, f.device, ['configure terminal', ...lines, 'end']);
+    } else if (f.exec) runCommands(copy, f.device, f.exec);
+  }
+  copy.changed?.();
+  const sub = grade(copy, c.checks || []);
+  const bad = sub.results.filter((r) => !r.ok);
+  return { ok: bad.length === 0, detail: bad.length ? 'after fault: ' + bad.map((r) => `${r.id || r.title} (${r.detail})`).join('; ') : 'all checks pass after the fault' };
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);
