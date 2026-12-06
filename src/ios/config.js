@@ -483,6 +483,12 @@ export function registerConfig(G) {
   G.add(I, 'ip ospf priority <p:0-255>', (s, a, neg) => { for (const i of ifs(s)) i.ospf.priority = neg ? 1 : a.p; });
   G.add(I, 'ip ospf hello-interval <h:1-65535>', (s, a, neg) => { for (const i of ifs(s)) i.ospf.hello = neg ? null : a.h; });
   G.add(I, 'ip ospf dead-interval <h:1-65535>', (s, a, neg) => { for (const i of ifs(s)) i.ospf.dead = neg ? null : a.h; });
+  // [labs-a] "no ip ospf hello-interval" etc. without the old value, as IOS accepts
+  G.add(I, 'ip ospf (hello-interval|dead-interval|cost|priority|authentication-key)', (s, a, neg) => {
+    if (!neg) return '% Incomplete command.';
+    const k = { 'hello-interval': 'hello', 'dead-interval': 'dead', cost: 'cost', priority: 'priority', 'authentication-key': 'key' }[a.$kw[2]];
+    for (const i of ifs(s)) i.ospf[k] = k === 'priority' ? 1 : null;
+  }, { noOnly: true });
   G.add(I, 'ip ospf network (point-to-point|broadcast|non-broadcast|point-to-multipoint)', (s, a, neg) => { for (const i of ifs(s)) i.ospf.network = neg ? null : a.$kw[3]; });
   G.add(I, 'ip ospf authentication [(message-digest|null)]', (s, a, neg) => { for (const i of ifs(s)) i.ospf.auth = neg ? null : a.has('message-digest') ? 'md5' : a.has('null') ? 'null' : 'plain'; });
   G.add(I, 'ip ospf authentication-key <k:WORD>', (s, a, neg) => { for (const i of ifs(s)) i.ospf.key = neg ? null : a.k; });
@@ -558,7 +564,8 @@ export function registerConfig(G) {
     for (const l of lines(s)) l.transport = neg ? null : kws.join(' ');
   });
   G.add('line', 'transport output <x:LINE>', () => {});
-  G.add('line', 'access-class <n:WORD> (in|out)', (s, a, neg) => { for (const l of lines(s)) l.accessClass = neg ? null : a.n; });
+  // [labs-a] "in" filters connections to the router, "out" filters connections made from a vty session
+  G.add('line', 'access-class <n:WORD> (in|out)', (s, a, neg) => { const k = a.has('out') ? 'accessClassOut' : 'accessClass'; for (const l of lines(s)) l[k] = neg ? null : a.n; });
   G.add('line', 'exec-timeout <m:0-35791> [<sec:0-2147483>]', (s, a, neg) => { for (const l of lines(s)) l.execTimeout = neg ? null : `${a.m} ${a.sec ?? 0}`; });
   G.add('line', 'logging synchronous', (s, a, neg) => { for (const l of lines(s)) l.loggingSync = !neg; });
   G.add('line', ['history size <n:0-256>', 'length <n:0-512>'], () => {}); // privilege level: config-mgmt.js

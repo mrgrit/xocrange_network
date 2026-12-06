@@ -18,12 +18,75 @@ function parsePrefix(p) {
   return { net: parseIPv4(a), len: Number(l) };
 }
 
+// [labs-a] interface by full or short name ('GigabitEthernet0/1', 'Gi0/1', 'Se0/1/0')
+function findIface(d, port) {
+  if (!d || d.isHost) return null;
+  const short = (n) => String(n).toLowerCase().replace(/^([a-z])[a-z-]*?(\d)/, '$1$2');
+  return d.cfg.interfaces.get(port) || [...d.cfg.interfaces.values()].find((x) => short(x.name) === short(port)) || null;
+}
+
+// [labs-a] address of a router interface {device, port} -> {addr, prefix} | null
+function ifAddr(net, ref) {
+  return findIface(net.devices.get(ref.device), ref.port)?.ip || null;
+}
+
+// [labs-a] smallest subnet that holds n host addresses (network and broadcast excluded)
+function prefixFor(n) {
+  let len = 30;
+  while (len > 0 && 2 ** (32 - len) - 2 < n) len--;
+  return len;
+}
+
+const subnetStr = (a) => `${fmtIPv4(networkOf(a.addr, a.prefix))}/${a.prefix}`;
+
 const CHECKS = {
   // reachability: {from, to (ip), expect=true}
+  // [labs-a] toHost: a PC/server id instead of a fixed address (labs where students pick the addresses)
   ping(net, c) {
-    const r = pingIp(net, c.from, c.to, c.count || 3);
+    let to = c.to;
+    if (c.toHost) {
+      const h = net.devices.get(c.toHost)?.host;
+      if (!h || h.ip == null) return { ok: c.expect === false, detail: `${c.toHost} has no address` };
+      to = fmtIPv4(h.ip);
+    }
+    const r = pingIp(net, c.from, to, c.count || 3);
     const ok = r.includes('!') === (c.expect !== false);
-    return { ok, detail: `${c.from} -> ${c.to}: ${r.join('')}` };
+    return { ok, detail: `${c.from} -> ${to}: ${r.join('')}` };
+  },
+  // [labs-a] TCP connection to a listening service: {from, to, port, expect=true}
+  tcp(net, c) {
+    const r = tcpConnect(net, net.devices.get(c.from), parseIPv4(c.to), Number(c.port));
+    return { ok: r.ok === (c.expect !== false), detail: r.ok ? 'open' : r.reason };
+  },
+  // [labs-a] student-designed subnet on a router interface: {device, port, hosts, block, first}
+  // ok when the prefix is the smallest that holds `hosts` addresses, the subnet lies inside
+  // `block`, and (first) the router holds the first usable address.
+  subnet(net, c) {
+    const a = ifAddr(net, c);
+    if (!a) return { ok: false, detail: 'no address' };
+    const nw = networkOf(a.addr, a.prefix);
+    const need = prefixFor(c.hosts);
+    if (a.prefix !== need) return { ok: false, detail: `${subnetStr(a)}: ${c.hosts} hosts need /${need}` };
+    if (c.block) {
+      const b = parsePrefix(c.block);
+      if (a.prefix < b.len || !inSubnet(nw, b.net, b.len)) return { ok: false, detail: `${subnetStr(a)} is outside ${c.block}` };
+    }
+    if (c.first && a.addr !== nw + 1) return { ok: false, detail: `${fmtIPv4(a.addr)} is not the first usable address of ${subnetStr(a)}` };
+    return { ok: true, detail: subnetStr(a) };
+  },
+  // [labs-a] the subnets of the listed interfaces (one end per link) do not overlap: {ifaces:[{device, port}]}
+  noOverlap(net, c) {
+    const list = c.ifaces.map((r) => ({ r, a: ifAddr(net, r) }));
+    const miss = list.find((x) => !x.a);
+    if (miss) return { ok: false, detail: `${miss.r.device} ${miss.r.port} has no address` };
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        const x = list[i].a, y = list[j].a;
+        const len = Math.min(x.prefix, y.prefix);
+        if (networkOf(x.addr, len) === networkOf(y.addr, len)) return { ok: false, detail: `${subnetStr(x)} (${list[i].r.device} ${list[i].r.port}) overlaps ${subnetStr(y)} (${list[j].r.device} ${list[j].r.port})` };
+      }
+    }
+    return { ok: true, detail: `${list.length} subnets, no overlap` };
   },
   // regex on running-config: {device, match, absent}
   config(net, c) {
@@ -62,14 +125,16 @@ const CHECKS = {
     return { ok: n >= (c.count ?? 1), detail: `${n} neighbours` };
   },
   // VLAN exists (optionally with name and access ports): {device, id, name, ports:['Fa0/1']}
+  // [labs-a] the VLAN number may also be given as `vlan`, so that `id` stays the check id
   vlan(net, c) {
+    const vid = c.vlan ?? c.id;
     const d = net.devices.get(c.device);
-    const v = d?.cfg.vlans.get(c.id);
-    if (!v) return { ok: false, detail: `VLAN ${c.id} missing` };
+    const v = d?.cfg.vlans.get(vid);
+    if (!v) return { ok: false, detail: `VLAN ${vid} missing` };
     if (c.name && v.name.toLowerCase() !== String(c.name).toLowerCase()) return { ok: false, detail: `name is ${v.name}` };
     for (const p of c.ports || []) {
       const i = d.physicalPorts().find((x) => x.name.replace('FastEthernet', 'Fa').replace('GigabitEthernet', 'Gi') === p || x.name === p);
-      if (!i || i.accessVlan !== c.id || i.rt.op === 'trunk') return { ok: false, detail: `${p} not in VLAN ${c.id}` };
+      if (!i || i.accessVlan !== vid || i.rt.op === 'trunk') return { ok: false, detail: `${p} not in VLAN ${vid}` };
     }
     return { ok: true, detail: 'ok' };
   },
@@ -93,6 +158,15 @@ const CHECKS = {
     if (c.subnet) {
       const p = parsePrefix(c.subnet);
       if (h.ip == null || !inSubnet(h.ip, p.net, p.len)) return { ok: false, detail: `ip ${h.ip != null ? fmtIPv4(h.ip) : 'none'}` };
+    }
+    // [labs-a] gwIface:{device, port}: a host address of that interface's subnet (same mask), gateway = its address
+    if (c.gwIface) {
+      const a = ifAddr(net, c.gwIface);
+      if (!a) return { ok: false, detail: `${c.gwIface.device} ${c.gwIface.port} has no address` };
+      const nw = networkOf(a.addr, a.prefix);
+      const bc = (nw + 2 ** (32 - a.prefix) - 1) >>> 0;
+      if (h.ip == null || h.prefix !== a.prefix || !inSubnet(h.ip, nw, a.prefix) || h.ip === nw || h.ip === bc || h.ip === a.addr) return { ok: false, detail: `${h.ip != null ? fmtIPv4(h.ip) + '/' + h.prefix : 'none'} is not a host address of ${subnetStr(a)}` };
+      if (h.gateway !== a.addr) return { ok: false, detail: `gateway ${h.gateway != null ? fmtIPv4(h.gateway) : 'none'}` };
     }
     return { ok: true, detail: h.ip != null ? fmtIPv4(h.ip) : '' };
   },

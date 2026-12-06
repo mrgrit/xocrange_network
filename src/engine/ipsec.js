@@ -351,7 +351,10 @@ export function tunnelUnderlay(net, d, tun, pd, pi, src, dst, send) {
     if (!psa) return { fail: true, drop: true };
     sa.encaps++;
   }
-  const under = send(net, d, { src, dst, proto: secured ? 'esp' : 'gre', ttl: 255, id: 0 }, { noNat: true, noCrypto: !!secured });
+  const outer = { src, dst, proto: secured ? 'esp' : 'gre', ttl: 255, id: 0 };
+  let under = send(net, d, outer, { noNat: true, noCrypto: !!secured });
+  // [labs-a] an ARP miss on the transport path drops this one packet (then cached), like any first-packet ARP miss
+  if (under.fail === 'arp-pending') under = send(net, d, outer, { noNat: true, noCrypto: !!secured });
   if (!under.delivered || under.delivered.dev !== pd) return { fail: true };
   if (psa) psa.decaps++;
   return { ok: true };

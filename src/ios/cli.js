@@ -17,6 +17,7 @@ import { parseIPv4, fmtIPv4 } from '../util/ip.js';
 import { newInterface, newDeviceConfig, shortIf } from '../model.js';
 import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
 import { registerOps, opsStart, opsPrompt, opsInput } from './ops.js'; // [ops]
+import { aclMatch, getAcl } from '../engine/acl.js'; // [labs-a] access-class out
 
 export const G = new Grammar();
 registerConfig(G);
@@ -69,6 +70,10 @@ G.add(PRIV, 'clear ip ospf [<pid:1-65535>] process', (s) => {
   s.pending = { kind: 'ask', prompt: 'Reset ALL OSPF processes? [no]: ', cb: (v) => { if (/^y/i.test(v)) { for (const p of Object.values(s.dev.cfg.ospf)) if (p.rt) p.rt.reset = true; s.net.changed(); } return ''; } };
 });
 G.add(PRIV, 'clear ip nat translation (*|<x:LINE>)', (s) => { s.dev.rt.nat = s.dev.rt.nat.filter((t) => t.static); });
+// [labs-a] drop DHCP bindings (all or one address); clients get a new lease at their next renew
+G.add(PRIV, 'clear ip dhcp binding (*|<ip:A.B.C.D>)', (s, a) => {
+  s.dev.rt.dhcpBindings = (s.dev.rt.dhcpBindings || []).filter((b) => a.ip != null && b.ip !== a.ip);
+});
 G.add(PRIV, ['clear mac address-table [dynamic]', 'clear mac-address-table [dynamic]'], (s) => { s.dev.rt.mac.clear(); });
 G.add(PRIV, ['clear arp-cache', 'clear ip arp [<x:LINE>]'], (s) => { s.dev.rt.arp.clear(); });
 G.add(PRIV, ['clear ip bgp (*|<x:LINE>)', 'clear counters [<x:LINE>]', 'clear ip route *', 'clear ip eigrp neighbors', 'clear spanning-tree <x:LINE>'], (s) => { s.net.changed(); });
@@ -85,7 +90,41 @@ G.add(PRIV, 'clear port-security (all|sticky|dynamic) [<x:LINE>]', (s, a) => {
   }
   s.net.changed();
 });
-G.add(PRIV, 'debug <x:LINE>', (s, a) => `${a.x.replace(/^ip /, '').toUpperCase()} debugging is on`);
+G.add(PRIV, 'debug <x:LINE>', (s, a) => {
+  const on = `${a.x.replace(/^ip /, '').toUpperCase()} debugging is on`;
+  const m = /^ip ospf (adj|hello|events)\b/i.exec(a.x.trim());
+  return m ? [on, ...ospfDebugLines(s.dev, m[1].toLowerCase())].join('\n') : on;
+});
+
+// [labs-a] what the next round of hellos would print for neighbours that do not form an adjacency
+function ospfDebugLines(d, kind) {
+  const out = [];
+  const mask = (len) => fmtIPv4(len === 0 ? 0 : (0xffffffff << (32 - len)) >>> 0);
+  for (const [pid, p] of Object.entries(d.cfg.ospf)) {
+    for (const o of p.rt?.inst?.ois || []) {
+      for (const { why, peer } of o.mismatches || []) {
+        const from = fmtIPv4(peer.a.addr), ifn = shortIf(o.i.name);
+        const h = (x) => x.i.ospf.hello ?? 10, dd = (x) => x.i.ospf.dead ?? h(x) * 4;
+        if (why === 'mismatched area ID') out.push(`%OSPF-4-ERRRCV: Received invalid packet: mismatched area ID from ${from}, ${o.i.name}`);
+        else if (why === 'duplicate router-id') out.push(`%OSPF-4-DUP_RTRID_NBR: OSPF detected duplicate router-id ${fmtIPv4(peer.inst.rid)} from ${from} on interface ${o.i.name}`);
+        else if (why === 'mismatched authentication' && kind !== 'hello') {
+          const type = (x) => { const m = x.i.ospf.auth ?? x.p.areas?.[x.area]?.auth; return m === 'md5' ? 2 : m && m !== 'null' ? 1 : 0; };
+          const keyId = Object.keys(peer.i.ospf.md5 || {})[0];
+          out.push(type(o) === type(peer) && type(o) === 2
+            ? `OSPF-${pid} ADJ   ${ifn}: Rcv pkt from ${from} : Mismatched Authentication Key - Message Digest Key ${keyId ?? 0}`
+            : type(o) === type(peer)
+              ? `OSPF-${pid} ADJ   ${ifn}: Rcv pkt from ${from} : Mismatched Authentication Key - Clear Text`
+              : `OSPF-${pid} ADJ   ${ifn}: Rcv pkt from ${from} : Mismatched Authentication type. Input packet specified type ${type(peer)}, we use type ${type(o)}`);
+        }
+        else if ((why === 'mismatched hello parameters' || why === 'mismatched mask') && kind !== 'adj') {
+          out.push(`OSPF-${pid} HELLO ${ifn}: Rcv hello from ${fmtIPv4(peer.inst.rid)} area ${peer.area} ${from}`, `OSPF-${pid} HELLO ${ifn}: Mismatched hello parameters from ${from}`, `OSPF-${pid} HELLO ${ifn}: Dead R ${dd(peer)} C ${dd(o)}, Hello R ${h(peer)} C ${h(o)} Mask R ${mask(peer.a.prefix)} C ${mask(o.a.prefix)}`);
+        } else if (why === 'mismatched stub/NSSA flag') out.push(`OSPF-${pid} HELLO ${ifn}: Hello from ${from} with mismatched Stub/Transit area option bit`);
+        else if (why === 'mtu mismatch' && kind !== 'hello') out.push(`OSPF-${pid} ADJ   ${ifn}: Nbr ${fmtIPv4(peer.inst.rid)} has ${(peer.i.mtu ?? 1500) > (o.i.mtu ?? 1500) ? 'larger' : 'smaller'} interface MTU`);
+      }
+    }
+  }
+  return out;
+}
 G.add(PRIV, ['undebug all', 'no debug all'], () => 'All possible debugging has been turned off');
 G.add(PRIV, 'clock set <x:LINE>', () => {});
 G.add(EXEC, 'ping <t:WORD> [repeat <n:1-1000>] [size <sz:36-18024>] [source (<sip:A.B.C.D>|<sif:INTF>)]', (s, a) => s.ping(a));
@@ -494,10 +533,18 @@ export class CliSession {
     return r;
   }
 
+  // [labs-a] access-class … out on the vty line this session came in on: checked against the destination
+  outDenied(ip) {
+    const n = this.via === 'vty' ? this.line?.accessClassOut : null;
+    const acl = n != null ? getAcl(this.dev, n) : null;
+    return !!acl && aclMatch(acl, { src: ip, dst: ip, proto: 'tcp', dport: 23 }) === 'deny';
+  }
+
   telnet(t, port) {
     const r = this.resolveTarget(t);
     if (r.error) return r.error;
     const ipStr = fmtIPv4(r.ip);
+    if (this.outDenied(r.ip)) return `Trying ${ipStr} ...\n% Connection refused by remote host`;
     const conn = tcpConnect(this.net, this.dev, r.ip, port);
     if (!conn.ok) return `Trying ${ipStr} ...\n% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     if (conn.dev.isHost) return `Trying ${ipStr} ...Open\n\n[Connection to ${ipStr} closed by foreign host]`;
@@ -512,6 +559,7 @@ export class CliSession {
     const r = this.resolveTarget(t);
     if (r.error) return r.error;
     const ipStr = fmtIPv4(r.ip);
+    if (this.outDenied(r.ip)) return '% Connection refused by remote host';
     const conn = tcpConnect(this.net, this.dev, r.ip, 22);
     if (!conn.ok) return `% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     const remote = this.openRemote(conn.dev, ipStr, conn, { username: user });
@@ -567,7 +615,8 @@ export function applyConfig(net, d, text) {
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.replace(/\s+$/, '');
       if (s.pending?.kind === 'banner') { s.input(line); continue; }
-      if (!line.trim() || /^\s*!/.test(line) || /^(version|end|Building configuration|Current configuration)/.test(line.trim())) continue;
+      // [labs-a] only the global "version 15.4" line is skipped; " version 2" under router rip is a command
+      if (!line.trim() || /^\s*!/.test(line) || /^(version|end)\b/.test(line) || /^(Building configuration|Current configuration)/.test(line.trim())) continue;
       if (/^banner\s+\w+\s+\^C/.test(line.trim())) {
         const m = /^banner\s+\w+\s+\^C([\s\S]*?)(\^C)?$/.exec(line.trim());
         if (m[2]) { d.cfg.banner = m[1]; continue; }

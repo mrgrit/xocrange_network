@@ -1,0 +1,9 @@
+{
+ "config": {
+  "SW-CORE": "vtp mode server\n        vtp domain SEORAE\n        vtp password vtpKey26\n        vlan 110\n        name FINANCE\n        vlan 120\n        name PLANNING\n        vlan 199\n        name MGMT",
+  "SW-TEST": "vtp mode transparent\n        vtp domain SEORAE\n        vtp password vtpKey26\n        vlan 110\n        name FINANCE\n        vlan 120\n        name PLANNING\n        vlan 199\n        name MGMT\n        vlan 900\n        name TESTBED\n        interface fa0/10\n        switchport mode access\n        switchport access vlan 900",
+  "SW-ACC1": "vtp domain SEORAE\n        vtp password vtpKey26",
+  "SW-NEW": "vtp mode transparent\n        interface fa0/1\n        switchport access vlan 110\n        exit\n        vtp mode client",
+  "SW-ACC2": "vtp domain SEORAE\n        vtp password vtpKey26\n        interface g0/2\n        no shutdown"
+ }
+}

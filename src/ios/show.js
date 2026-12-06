@@ -57,8 +57,21 @@ export function showInterfaces(d, only) {
     if (a) L.push(`  Internet address is ${ip(a.addr)}/${a.prefix}`);
     L.push(`  MTU ${i.mtu || 1500} bytes, BW ${ifBw(i)} Kbit/sec, DLY ${ifDelay(i) * 10} usec,`);
     L.push('     reliability 255/255, txload 1/255, rxload 1/255');
-    if (i.kind === 'serial') L.push(`  Encapsulation ${(i.encapsulation || 'hdlc').toUpperCase()}, loopback not set, keepalive set (10 sec)`);
-    else if (i.dot1q) L.push(`  Encapsulation 802.1Q Virtual LAN, Vlan ID  ${i.dot1q.vlan}`);
+    if (i.kind === 'serial' && i.encapsulation === 'ppp') {
+      // [labs-a] PPP: LCP state (Open when the link negotiated, including CHAP/PAP), NCPs
+      const open = i.rt.status === 'up' && i.rt.proto === 'up';
+      L.push(`  Encapsulation PPP, LCP ${open ? 'Open' : i.rt.status === 'up' ? 'Listen' : 'Closed'}`);
+      L.push(`  ${open ? 'Open: IPCP, CDPCP, ' : ''}loopback not set`, '  Keepalive set (10 sec)');
+    } else if (i.kind === 'serial') L.push(`  Encapsulation ${(i.encapsulation || 'hdlc').toUpperCase()}, loopback not set, keepalive set (10 sec)`);
+    else if (i.kind === 'tunnel') {
+      // [labs-a] GRE tunnel source/destination
+      const t = i.tunnel || {};
+      const sIf = t.source ? d.iface(t.source) : null;
+      const sAddr = sIf ? addrOf(d, sIf)?.addr : t.sourceIp;
+      L.push('  Encapsulation TUNNEL, loopback not set');
+      L.push(`  Tunnel source ${sAddr != null ? ip(sAddr) : 'UNKNOWN'}${t.source ? ` (${t.source})` : ''}, destination ${t.destination != null ? ip(t.destination) : 'UNKNOWN'}`);
+      L.push('  Tunnel protocol/transport GRE/IP');
+    } else if (i.dot1q) L.push(`  Encapsulation 802.1Q Virtual LAN, Vlan ID  ${i.dot1q.vlan}`);
     else L.push('  Encapsulation ARPA, loopback not set');
     if (i.kind === 'eth') L.push(`  ${i.name.startsWith('Gig') ? 'Full-duplex, 1000Mb/s' : 'Full-duplex, 100Mb/s'}`);
     L.push('  Last input 00:00:08, output 00:00:05, output hang never');
@@ -422,12 +435,18 @@ export function showIpProtocols(d) {
     const r = d.cfg.rip;
     out.push('Routing Protocol is "rip"', 'Sending updates every 30 seconds, next due in 12 seconds', 'Invalid after 180 seconds, hold down 180, flushed after 240');
     out.push(`Default version control: send version ${r.version || 1}, receive ${r.version ? 'version ' + r.version : 'any version'}`);
+    // [labs-a] interfaces that send/receive, passive list under passive-interface default, real information sources
+    const ifs = r.rt?.inst?.ifs || [];
+    const sv = r.version || 1, rv = r.version ? String(r.version) : '1 2';
+    out.push('  Interface             Send  Recv  Triggered RIP  Key-chain');
+    for (const f of ifs) if (!f.passive) out.push(`  ${pad(f.i.name, 22)}${pad(sv, 6)}${pad(rv, 6)}`);
     out.push(`Automatic network summarization is ${r.autoSummary ? 'in effect' : 'not in effect'}`, 'Maximum path: 4', 'Routing for Networks:');
     for (const n of r.networks) out.push(`\t${ip(n)}`);
-    if (r.passive.size) { out.push('Passive Interface(s):'); for (const x of r.passive) out.push(`\t${x}`); }
+    const pas = r.passiveDefault ? ifs.filter((f) => f.passive).map((f) => f.i.name) : [...r.passive];
+    if (pas.length) { out.push('Passive Interface(s):'); for (const x of pas) out.push(`\t${x}`); }
     out.push('Routing Information Sources:', '\tGateway         Distance      Last Update');
-    for (const f of r.rt?.inst?.ifs || []) for (const o of f.nbrs) void o;
-    out.push('Distance: (default is 120)', '');
+    for (const f of ifs) for (const o of f.nbrs) out.push(`\t${pad(ip(o.f.a.addr), 16)}${pad(r.distance ?? 120, 14)}00:00:12`);
+    out.push(`Distance: (default is ${r.distance ?? 120})`, '');
   }
   if (d.cfg.bgp) out.push(`Routing Protocol is "bgp ${d.cfg.bgp.asn}"`, '  IGP synchronization is disabled', '  Automatic route summarization is disabled', '');
   return out.join('\n');
