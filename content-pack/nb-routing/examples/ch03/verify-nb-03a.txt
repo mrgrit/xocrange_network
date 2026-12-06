@@ -1,0 +1,184 @@
+# nb-03a-ospf-single-area  (3장 실습 3-1: 3.2~3.5. run_lab.mjs 형식)
+# C3-08
+@NORTH
+enable
+configure terminal
+router ospf 20
+# C3-09
+do show ip protocols
+# C3-10
+router-id 10.0.20.1
+do show ip protocols | include Router ID
+# C3-11
+network 10.255.0.0 0.0.0.15 area 0
+network 10.20.10.0 255.255.255.0 area 0
+end
+show ip ospf interface brief
+# C3-12
+show running-config | section router ospf
+# C3-13
+configure terminal
+router ospf 20
+no network 0.0.0.0 255.255.255.0 area 0
+network 10.20.10.0 0.0.0.255 area 0
+end
+show ip ospf interface brief
+# C3-14
+configure terminal
+router ospf 20
+passive-interface GigabitEthernet0/1
+end
+show ip ospf interface GigabitEthernet0/1
+# C3-15
+@SOUTH
+enable
+configure terminal
+router ospf 20
+router-id 10.0.20.2
+network 10.255.0.0 0.0.0.15 area 0
+network 10.20.20.0 0.0.0.255 area 0
+passive-interface GigabitEthernet0/1
+end
+# C3-16
+@NORTH
+enable
+show ip ospf neighbor
+# C3-17
+@EDGE
+enable
+configure terminal
+router ospf 20
+router-id 10.0.20.3
+network 10.255.0.0 0.0.0.15 area 0
+end
+# C3-18
+@NORTH
+enable
+show ip ospf neighbor
+# C3-19
+@SOUTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf hello-interval 5
+end
+show ip ospf interface GigabitEthernet0/0
+# C3-20
+@NORTH
+enable
+show ip ospf neighbor
+# C3-21
+debug ip ospf hello
+undebug all
+# C3-22
+show ip ospf interface GigabitEthernet0/0
+# C3-23
+show logging | include OSPF
+# C3-24
+@SOUTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+no ip ospf hello-interval
+end
+show ip ospf neighbor
+# C3-25
+@EDGE
+enable
+show ip ospf neighbor
+show ip ospf interface brief
+# C3-26
+@NORTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf priority 200
+end
+# C3-27
+@SOUTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf priority 100
+end
+# C3-28
+@EDGE
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf priority 0
+end
+show ip ospf neighbor
+# C3-29
+clear ip ospf process
+yes
+show ip ospf neighbor
+# C3-30
+@SOUTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf priority 0
+end
+# C3-31
+@EDGE
+enable
+show ip ospf neighbor
+# C3-32
+@SOUTH
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip ospf priority 100
+end
+show ip ospf neighbor
+# C3-33
+@NORTH
+enable
+show ip route ospf
+# C3-34
+show ip ospf interface brief
+# C3-35
+configure terminal
+router ospf 20
+auto-cost reference-bandwidth 10000
+end
+show ip route ospf
+# C3-36
+@SOUTH
+enable
+configure terminal
+router ospf 20
+auto-cost reference-bandwidth 10000
+end
+@EDGE
+enable
+configure terminal
+router ospf 20
+auto-cost reference-bandwidth 10000
+end
+# C3-37
+@NORTH
+enable
+show ip route ospf
+show ip ospf | include Reference
+show ip ospf interface brief
+# C3-38
+@EDGE
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 20
+default-information originate
+end
+# C3-39
+@SOUTH
+enable
+show ip route
+# C3-40
+@PC-S
+ping 203.0.113.99
+# C3-41
+@PC-N
+ping 10.20.20.10
+@grade

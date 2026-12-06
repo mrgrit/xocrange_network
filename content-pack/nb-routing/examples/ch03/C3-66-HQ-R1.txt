@@ -1,0 +1,15 @@
+! 실행 위치: nb-03c HQ-R1 콘솔, 특권 EXEC(HQ-R1#). 원고 3.7 실습 3-3(C3-66·C3-73·C3-78)
+configure terminal
+router ospf 1
+ router-id 10.0.20.1
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ no passive-interface GigabitEthernet0/1
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ network 10.0.20.1 0.0.0.0 area 0
+ default-information originate
+exit
+no ip route 10.20.0.0 255.255.0.0 10.255.0.2
+no ip route 10.20.0.0 255.255.0.0 10.255.0.6
+end

@@ -1,0 +1,11 @@
+! 실행 위치: nb-03a SOUTH 콘솔, 특권 EXEC(SOUTH#). 원고 3.3~3.5 실습 3-1(C3-15·C3-27·C3-36)
+configure terminal
+interface GigabitEthernet0/0
+ ip ospf priority 100
+router ospf 20
+ router-id 10.0.20.2
+ auto-cost reference-bandwidth 10000
+ network 10.255.0.0 0.0.0.15 area 0
+ network 10.20.20.0 0.0.0.255 area 0
+ passive-interface GigabitEthernet0/1
+end

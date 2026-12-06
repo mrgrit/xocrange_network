@@ -1,0 +1,153 @@
+# nb-03b-ospf-cost-p2p  (3장 실습 3-2: 3.6. run_lab.mjs 형식)
+# C3-43
+@R1
+enable
+configure terminal
+interface Loopback0
+ip ospf 1 area 0
+interface GigabitEthernet0/0
+ip ospf 1 area 0
+interface GigabitEthernet0/1
+ip ospf 1 area 0
+interface GigabitEthernet0/2
+ip ospf 1 area 0
+exit
+router ospf 1
+passive-interface GigabitEthernet0/0
+end
+# C3-44
+show ip protocols
+# C3-45
+@R2
+enable
+configure terminal
+interface Loopback0
+ip ospf 1 area 0
+interface GigabitEthernet0/0
+ip ospf 1 area 0
+interface GigabitEthernet0/1
+ip ospf 1 area 0
+interface GigabitEthernet0/2
+ip ospf 1 area 0
+exit
+router ospf 1
+passive-interface GigabitEthernet0/0
+end
+@R3
+enable
+configure terminal
+interface Loopback0
+ip ospf 1 area 0
+interface GigabitEthernet0/0
+ip ospf 1 area 0
+interface GigabitEthernet0/1
+ip ospf 1 area 0
+interface GigabitEthernet0/2
+ip ospf 1 area 0
+exit
+router ospf 1
+passive-interface GigabitEthernet0/0
+end
+# C3-46
+@R1
+enable
+show ip ospf neighbor
+# C3-47
+show ip ospf interface GigabitEthernet0/1
+# C3-48
+configure terminal
+router ospf 1
+router-id 10.0.20.11
+end
+show ip protocols | include Router ID
+# C3-49
+clear ip ospf process
+yes
+show ip protocols | include Router ID
+# C3-50
+@R2
+enable
+show ip ospf neighbor
+# C3-51
+@R1
+enable
+configure terminal
+router ospf 1
+no router-id
+end
+clear ip ospf process
+yes
+show ip protocols | include Router ID
+# C3-52
+configure terminal
+interface GigabitEthernet0/1
+ip ospf network point-to-point
+interface GigabitEthernet0/2
+ip ospf network point-to-point
+end
+# C3-53
+@R2
+enable
+configure terminal
+interface GigabitEthernet0/1
+ip ospf network point-to-point
+interface GigabitEthernet0/2
+ip ospf network point-to-point
+end
+@R3
+enable
+configure terminal
+interface GigabitEthernet0/1
+ip ospf network point-to-point
+interface GigabitEthernet0/2
+ip ospf network point-to-point
+end
+# C3-54
+@R1
+enable
+show ip ospf neighbor
+show ip ospf interface GigabitEthernet0/1
+# C3-55
+show ip ospf interface brief
+# C3-56
+show ip route ospf
+# C3-57
+configure terminal
+interface GigabitEthernet0/2
+ip ospf cost 2
+end
+show ip route ospf
+# C3-58
+configure terminal
+interface GigabitEthernet0/2
+ip ospf cost 100
+end
+show ip route ospf
+# C3-59
+@R3
+enable
+show ip route 10.20.10.0
+# C3-60
+configure terminal
+interface GigabitEthernet0/2
+ip ospf cost 100
+end
+show ip route 10.20.10.0
+# C3-61
+@R1
+enable
+configure terminal
+interface GigabitEthernet0/1
+shutdown
+end
+show ip route 10.20.30.0
+# C3-62
+configure terminal
+interface GigabitEthernet0/1
+no shutdown
+end
+show ip route 10.20.30.0
+# C3-63
+@PC-1
+ping 10.20.30.10
+@grade

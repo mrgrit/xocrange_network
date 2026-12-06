@@ -1,0 +1,17 @@
+! 실행 위치: nb-03b R3 콘솔, 특권 EXEC(R3#). 원고 3.6 실습 3-2(C3-45·C3-53·C3-60)
+configure terminal
+interface Loopback0
+ ip ospf 1 area 0
+interface GigabitEthernet0/0
+ ip ospf 1 area 0
+interface GigabitEthernet0/1
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+interface GigabitEthernet0/2
+ ip ospf network point-to-point
+ ip ospf 1 area 0
+interface GigabitEthernet0/2
+ ip ospf cost 100
+router ospf 1
+ passive-interface GigabitEthernet0/0
+end

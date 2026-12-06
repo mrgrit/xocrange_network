@@ -1,0 +1,8 @@
+flowchart TB
+  A["① 이웃 맺기<br/>hello 교환"] --> B["② 링크 상태 교환<br/>LSA를 영역 전체에 퍼뜨림"]
+  B --> C["③ LSDB<br/>영역 안 모든 라우터가 같은 내용"]
+  C --> D["④ SPF 계산<br/>각 라우터가 자기를 뿌리로"]
+  D --> E["⑤ 라우팅 표<br/>O 경로, [110/비용]"]
+  A -.- A1["show ip ospf neighbor"]
+  C -.- C1["show ip ospf database"]
+  E -.- E1["show ip route ospf"]

@@ -1,0 +1,49 @@
+# nb-02b-rip-hopcount  (3장 3.1 직접 확인: 2장 실습 2-4(nb-02b)의 RIP 망을 OSPF로 바꿈. run_lab.mjs 형식)
+# C3-01
+@R1
+enable
+show ip route rip
+# C3-02
+configure terminal
+no router rip
+router ospf 1
+network 10.0.0.0 0.255.255.255 area 0
+end
+@R2
+enable
+configure terminal
+no router rip
+router ospf 1
+network 10.0.0.0 0.255.255.255 area 0
+end
+@R3
+enable
+configure terminal
+no router rip
+router ospf 1
+network 10.0.0.0 0.255.255.255 area 0
+end
+@R4
+enable
+configure terminal
+no router rip
+router ospf 1
+network 10.0.0.0 0.255.255.255 area 0
+end
+# C3-03
+@R1
+enable
+show ip route ospf
+# C3-04
+@PC-1
+tracert 10.80.10.10
+# C3-05
+@R1
+enable
+show ip ospf interface brief
+# C3-06
+show ip ospf database
+# C3-07
+@R3
+enable
+show ip ospf database

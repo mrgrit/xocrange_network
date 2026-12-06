@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph M["모두가 모두와 인접: 6개"]
+    direction TB
+    A1["R1"] --- A2["R2"]
+    A1 --- A3["R3"]
+    A1 --- A4["R4"]
+    A2 --- A3
+    A2 --- A4
+    A3 --- A4
+  end
+  subgraph D["DR·BDR 중심: 인접 5개"]
+    direction TB
+    B1["R1 DR"] --- B3["R3 DROTHER"]
+    B1 --- B4["R4 DROTHER"]
+    B2["R2 BDR"] --- B3
+    B2 --- B4
+    B1 --- B2
+    B3 -. "2WAY" .- B4
+  end
+  M ~~~ D

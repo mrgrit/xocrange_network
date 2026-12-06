@@ -1,0 +1,95 @@
+# nb-03c-ospf-migration  (3장 실습 3-3: 3.7. run_lab.mjs 형식)
+# C3-65
+@HQ-R1
+enable
+show ip route static
+# C3-66
+configure terminal
+router ospf 1
+router-id 10.0.20.1
+passive-interface default
+no passive-interface GigabitEthernet0/0
+no passive-interface GigabitEthernet0/1
+network 10.255.0.0 0.0.0.3 area 0
+network 10.255.0.4 0.0.0.3 area 0
+network 10.0.20.1 0.0.0.0 area 0
+end
+# C3-67
+@HQ-D1
+enable
+configure terminal
+router ospf 1
+router-id 10.0.20.2
+passive-interface default
+no passive-interface GigabitEthernet0/1
+network 10.255.0.0 0.0.0.3 area 0
+network 10.20.0.0 0.0.255.255 area 0
+network 10.0.20.2 0.0.0.0 area 0
+end
+# C3-68
+@HQ-D2
+enable
+configure terminal
+router ospf 1
+router-id 10.0.20.3
+passive-interface default
+no passive-interface GigabitEthernet0/1
+network 10.255.0.4 0.0.0.3 area 0
+network 10.20.0.0 0.0.255.255 area 0
+network 10.0.20.3 0.0.0.0 area 0
+end
+# C3-69
+@HQ-R1
+enable
+show ip ospf neighbor
+# C3-70
+@HQ-D1
+enable
+show ip ospf neighbor
+show ip protocols
+# C3-71
+@HQ-R1
+enable
+show ip route ospf
+# C3-72
+show ip route 10.20.10.0
+# C3-73
+configure terminal
+router ospf 1
+default-information originate
+end
+# C3-74
+@HQ-D1
+enable
+show ip route static
+show ip route ospf
+# C3-75
+show ip ospf database external
+# C3-76
+configure terminal
+no ip route 0.0.0.0 0.0.0.0 10.255.0.1
+end
+show ip route ospf
+# C3-77
+@HQ-D2
+enable
+configure terminal
+no ip route 0.0.0.0 0.0.0.0 10.255.0.5
+end
+show ip route 0.0.0.0
+# C3-78
+@HQ-R1
+enable
+configure terminal
+no ip route 10.20.0.0 255.255.0.0 10.255.0.2
+no ip route 10.20.0.0 255.255.0.0 10.255.0.6
+end
+show ip route static
+show ip route 10.20.10.0
+# C3-79
+@PC-10
+ping 203.0.113.2
+# C3-80
+@PC-20
+ping 203.0.113.2
+@grade

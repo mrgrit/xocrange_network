@@ -1,0 +1,6 @@
+flowchart TB
+  D["Down"] --> I["Init<br/>상대 hello를 받음"]
+  I --> W["2-Way: 이웃<br/>상대 hello에 내 ID가 있음"]
+  W -- "DR·BDR과는 계속, DROTHER끼리는 여기서 멈춤" --> X["ExStart · Exchange<br/>DB 목록 교환"]
+  X --> L["Loading<br/>빠진 LSA 요청"]
+  L --> F["Full: 인접<br/>LSDB가 같아짐"]
