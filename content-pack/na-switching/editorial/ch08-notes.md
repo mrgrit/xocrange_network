@@ -45,7 +45,10 @@
 - 손님 WLAN의 내부 접근 차단(ACL)은 이 장에서 다루지 않고 NB 6장과 NH 과정을 가리켰다.
 - 8.6 본사 계획 값은 위 「확인이 필요한 사실」 참고.
 
-## 발견한 엔진 결함(고치지 않음)
+## 발견한 엔진 결함
+
+2026-12-07: 1·2는 엔진에서 고쳤다(engine-defects.md D-03·D-10). 원고에는 두 출력이 없어 바꿀 것이 없었다. 3~8은 UI·무선 항목이라 보류(B-23).
+
 
 1. `option 43 ?` 도움말이 `ip  Global IP configuration subcommands`를 보인다(도움말 키 충돌). 재현: na-08b R1에서 `conf t` → `ip dhcp pool AP-POOL` → `option 43 ?`.
 2. `show ip dhcp pool`의 `Excluded addresses`가 제외 주소 수가 아니라 `ip dhcp excluded-address` 문장 수(3)를 보인다. 재현: na-08b에서 C8-17까지 넣은 뒤 R1 `show ip dhcp pool`.

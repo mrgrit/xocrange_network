@@ -64,8 +64,7 @@ ping 10.20.20.15
 @sim show 8
 @sim show 9
 @sim show 13
-@sim show 14
-@sim show 17
+@sim show 16
 @sim show 22
 # C2-28
 @R1

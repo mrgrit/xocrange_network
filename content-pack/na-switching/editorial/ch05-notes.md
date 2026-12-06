@@ -23,9 +23,9 @@
 
 ## 확인이 필요한 사실(실제 IOS와 다른 점)
 
-- 설정 모드 프롬프트: 실제 IOS는 하위 인터페이스에서 `(config-subif)#`, `interface range`에서 `(config-if-range)#`이다. NetSim은 둘 다 `(config-if)#`이다. 원고 입력 블록은 NetSim 프롬프트로 쓰고 본문과 5.7에 적었다.
+- (2026-12-07 엔진에서 고침, engine-defects.md) 설정 모드 프롬프트: 실제 IOS는 하위 인터페이스에서 `(config-subif)#`, `interface range`에서 `(config-if-range)#`이다. NetSim은 둘 다 `(config-if)#`이다. 원고 입력 블록은 NetSim 프롬프트로 쓰고 본문과 5.7에 적었다.
 - SVI autostate: 활성 포트가 없는 SVI를 NetSim은 `down down`으로 보인다. 실제 장비는 플랫폼·버전에 따라 `up down`일 수 있다[4]. 5.7에 적었다.
-- `ip routing`이 꺼진 L3 스위치의 `show ip route`: NetSim은 C·L 경로를 보인다(엔진 결함 3). 실제 IOS는 `Default gateway is ...` 형식으로 라우팅 표 대신 기본 게이트웨이를 보인다. 원고는 이 시점의 라우팅 표를 싣지 않았고 5.7에 적었다.
+- (2026-12-07 엔진에서 고침, engine-defects.md) `ip routing`이 꺼진 L3 스위치의 `show ip route`: NetSim은 C·L 경로를 보인다(엔진 결함 3). 실제 IOS는 `Default gateway is ...` 형식으로 라우팅 표 대신 기본 게이트웨이를 보인다. 원고는 이 시점의 라우팅 표를 싣지 않았고 5.7에 적었다.
 - L3 스위치(3560 형식)의 `ip routing` 기본값: NetSim은 꺼져 있다. Catalyst 3560/3750은 기본이 꺼짐이고 일부 최신 플랫폼(Catalyst 9000)은 기본이 켜짐이다. 원고 5.3은 「NetSim의 L3 스위치는 처음에 `ip routing`이 꺼져 있다」로만 썼다.
 - SVI MAC: NetSim은 SVI마다 다른 MAC을 쓴다(na-05c HQ-D1 Vlan20 `009a.1e00.a381`, Vlan99 `009a.1e00.a384`). 실제 Catalyst는 SVI 전체가 장비 기준 MAC 하나를 함께 쓰는 경우가 많다. 원고에 SVI MAC에 기대는 문장은 넣지 않았다.
 - `show ip default-gateway`(L2 스위치)가 `% Invalid input`이다. 실제 IOS에는 있는 명령이다. 원고는 `show running-config | include default-gateway`를 썼다.
@@ -42,7 +42,10 @@
 - 열린 문제 3(VLAN 40 SVI): 트렁크로만 허용된 VLAN 40의 SVI가 up인 것을 실측했고, Cisco 문서 [4]의 autostate 조건(STP 전달 상태의 포트, 트렁크 포함)과 같다. 실제 장비와 같은 동작으로 보고 본문 표 5-3에 썼다.
 - 확인 문제는 시놉시스 후보 다섯 개(1번은 native VLAN 관리 SVI의 게이트웨이까지 넓힘)에 6번(층 스위치 기본 게이트웨이 누락을 시뮬레이션 결정 문장으로 찾기)을 더했다.
 
-## 발견한 엔진 결함(고치지 않음, 재현 방법)
+## 발견한 엔진 결함(재현 방법)
+
+2026-12-07: 1~4 모두 엔진에서 고쳤다(engine-defects.md D-13·D-14·D-02·D-01). 원고 입력 블록의 하위 인터페이스 프롬프트를 `(config-subif)#`, `interface range` 프롬프트를 `(config-if-range)#`로 바꿨다(23줄). C5-03은 이벤트 3개(1 생성, 2 HQ-A1 ARP 버림, 3 PC10-1 ICMP 버림)로 다시 쓰고 화면 5-2를 3번 이벤트로 다시 찍었다(verify-na-05c-gw.txt에 `@sim show 2`·`@sim show 3` 추가). 5.7의 프롬프트·`show ip route`·ARP 이벤트 항목은 지웠다. `show ip default-gateway`(확인 사항)는 보류(B-21).
+
 
 1. 플러딩할 포트가 없는 ARP 요청이 시뮬레이션 이벤트로 남지 않는다. PC가 ARP를 내보내 스위치에 닿는 이벤트도 없고 PC의 `ICMP 버림` 한 줄만 남는다.
    - 재현: `node content-pack/tools/run_lab.mjs na-05c-hq-svi <스크립트>`에 `@host PC10-1 10.20.10.21/24 10.20.10.1`, `@PC10-1`, `@sim on`, `ping -n 1 10.20.20.21`, `@sim list`. 이벤트 1개(`ICMP 버림`)뿐이다. PC → HQ-A1 ARP 플러딩 이벤트와 HQ-A1에서 버려지는 이벤트가 있어야 한다. 원고 실습 5-1(C5-03)과 5.7은 현재 동작대로 썼다. 고치면 C5-03과 화면 5-2를 다시 실측한다.

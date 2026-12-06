@@ -28,8 +28,8 @@
 ## 확인이 필요한 사실(실제 IOS와 다른 점)
 
 - 리비전 증가 단위: 시뮬레이터는 `vlan N`과 `name X`를 각각 한 번의 변경으로 세어 VLAN 셋에 리비전 6이 된다(src/ios/config.js `vtpBump`). 실제 IOS는 VLAN 설정 모드를 빠져나갈 때 변경을 반영하므로 같은 입력에서 값이 더 작을 수 있다. 실장비 확인 전까지 원고는 시뮬레이터 값(6)을 쓰고 4.7에 적었다. 랩 SW-NEW의 리비전 22도 같은 세기 방식으로 만든 값이다.
-- 액세스 포트 `show interfaces switchport`: 실제 IOS는 `switchport mode access`에서 `Negotiation of Trunking: Off`, 그리고 `Operational Trunking Encapsulation: native` 줄을 보인다. 시뮬레이터는 `On`이고 줄이 없다(C4-07 출력은 이 줄을 생략해 실었다).
-- 음성 VLAN 포트의 `show vlan brief`: 실제 IOS는 Fa0/18을 VLAN 30과 VLAN 50 줄에 모두 보인다. 시뮬레이터는 30 줄에만 보인다. 본문 C4-06 아래 문장은 시뮬레이터 화면 기준이다.
+- (2026-12-07 엔진에서 고침, engine-defects.md) 액세스 포트 `show interfaces switchport`: 실제 IOS는 `switchport mode access`에서 `Negotiation of Trunking: Off`, 그리고 `Operational Trunking Encapsulation: native` 줄을 보인다. 시뮬레이터는 `On`이고 줄이 없다(C4-07 출력은 이 줄을 생략해 실었다).
+- (2026-12-07 보류: 공식 문서로 확인 못함, engine-defects.md D-09) 음성 VLAN 포트의 `show vlan brief`: 실제 IOS는 Fa0/18을 VLAN 30과 VLAN 50 줄에 모두 보인다. 시뮬레이터는 30 줄에만 보인다. 본문 C4-06 아래 문장은 시뮬레이터 화면 기준이다.
 - `show vtp status`: 실제 2960 15.x는 `VTP Version capable : 1 to 3`, `MD5 digest` 줄, `Local updater ID is <SVI 주소> on interface Vl99 ...`를 보인다. 시뮬레이터는 `1 to 2`, MD5 줄 없음, 고정 문구다.
 - CDP native 불일치 메시지: 실제 장비는 60초마다 되풀이하고 앞에 시각이 붙는다. 시뮬레이터는 불일치가 생길 때 한 번만, 시각 없이 기록한다.
 - VTP 암호가 다른 server·client를 지나는 광고: 시뮬레이터는 트렁크로 이어진 모든 스위치를 한 묶음으로 보고, 암호가 다른 server/client(예: 설정 전의 SW-TEST)도 광고를 이어 준다(src/engine/l2.js `computeVtp`의 BFS). 실제 장비에서 MD5가 맞지 않는 server/client가 광고를 다시 내보내는지는 확인하지 못했다. 원고는 SW-TEST를 SW-ACC2보다 먼저 설정하는 순서로 써서 이 차이에 기대지 않게 했다.
@@ -47,7 +47,10 @@
 - 열린 문제 4(포트 배정 규칙): na-04b 랩 주석의 「4~10장 새 랩 공통」 배정(Fa0/1~6·7~12·13~18)과 VLAN 999 NATIVE를 표 4-7로 확정해 적었다. VLAN 40의 포트는 「8장에서 정함」으로 두었다. SERIES.md 5절에는 아직 반영하지 않았다(다른 파일이라 손대지 않음). 소유자 확인 필요.
 - na-04a는 VLAN 30 이름이 `OFFICE`이고 VLAN 50 VOICE가 있어 표 4-7(VLAN 30 ADMIN)과 다르다. 랩 문구를 따랐고, 랩을 표 4-7에 맞출지는 소유자 결정 사항이다.
 
-## 발견한 엔진 결함(고치지 않음)
+## 발견한 엔진 결함
+
+2026-12-07: 1·2·4는 엔진에서 고쳤다(engine-defects.md D-07·D-08·D-13). C4-07 출력에 `Administrative/Operational Trunking Encapsulation`, `Negotiation of Trunking: Off` 줄을 넣고 본문에 한 문장을 더했다. 4.7의 Negotiation 항목은 지웠다. 3(음성 VLAN의 `show vlan brief`)은 Cisco 공식 문서로 실제 동작을 확인하지 못해 보류하고(D-09), 4.7 문장을 「확인하지 못했다」로 바꿨다. 5는 STP 모델 개편과 함께 보류(B-08).
+
 
 1. `vtp domain` 메시지가 이전 이름을 항상 `NULL`로 보인다. 재현: na-04c SW-NEW(도메인 NURI-HQ)에서 `configure terminal` → `vtp domain OTHER` → `Changing VTP domain name from NULL to OTHER`. 실제 IOS는 `from NURI-HQ to OTHER`. 원인: src/ios/config.js 258행 근처, 삼항식의 두 갈래가 모두 `'NULL'`이고 이름을 바꾼 뒤에 비교한다.
 2. 액세스 포트의 `Negotiation of Trunking`이 `On`이다. 재현: na-04a AS1 `interface Fa0/5` → `switchport mode access` → `show interfaces Fa0/5 switchport`. 실제 IOS는 `Off`(src/ios/show.js `showSwitchport`는 `nonegotiate`만 본다).

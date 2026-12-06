@@ -25,7 +25,10 @@
 
 ## 랩 결함(재현 방법)
 
+2026-12-07 엔진 수정으로 원고에서 바꾼 곳: C10-06(IPv6 첫 요청이 버려지지 않음, engine-defects.md D-16), C10-37 아래 문장(`| include C`가 대소문자를 가려 `L` 줄이 걸러짐, D-04), C10-45(D-16). 3은 UI 항목이라 보류(B-23).
+
 1. na-10b 지문과 채점이 다르다. 지문 요구사항 5는 「각 서브넷의 .1 ~ .99은 임대하지 않는다」, 「확인」 줄과 검사 `제외 범위(첫 임대 .51)`는 `.51`부터 임대를 기대한다. 재현: `examples/ch10/grade-na-10b.txt`의 R1 `ip dhcp excluded-address` 두 줄의 끝 주소를 `.99`로 바꿔 실행 → 98/100. 지문을 `.1 ~ .50`으로 고치거나 검사를 `.100`으로 고쳐야 한다. 원고는 채점 기준(`.50`)을 따르고 차이를 적었다.
+   - 2026-12-07: 지문을 「.1 ~ .50」으로 고쳤다(labs/src/na-10b-switching-assessment.mjs, labs/na-10b-switching-assessment.json. engine-defects.md 3절). 원고 10장 단계 5의 차이 문장도 지문에 맞게 바꿨다.
 2. 시뮬레이터 PC는 DHCP 풀의 `network` 줄이 들어가는 순간 임대를 받고, 그 뒤 넣은 `default-router`·`dns-server`·`domain-name`은 다시 받지 않는다. 재현: na-10b에서 풀마다 `network`를 먼저, 옵션을 나중에 넣고 채점 → 95/100(`PC-E1 → www.hq.nurimarket.example (DNS 옵션)`, `PC-A1 도메인 이름 옵션` 실패). PC에서 `ipconfig /renew` 뒤 통과. 실제 PC도 임대 갱신 전까지 옵션을 다시 받지 않으므로 결함이라기보다 시점 차이이다. 원고 C10-18과 README에 적었다.
 3. 채점 대화 상자가 detail을 보이지 않는다(위 「고친 사실」). 실패 이유를 찾는 학습에 detail이 있으면 좋다. web/ui/app.js 151행의 행에 `x.detail`을 붙이는 정도로 보인다. 엔진 담당 판단.
 

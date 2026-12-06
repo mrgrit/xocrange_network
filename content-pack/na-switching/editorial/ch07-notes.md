@@ -49,7 +49,10 @@
 - 부하 분산(빈 곳): 개념·명령·방식 표는 문서 기준으로 쓰고, 시뮬레이터가 첫 멤버로만 보내는 것을 화면 7-8로 보였다.
 - 화면 7-5 캡션 등에서 Po1 줄을 「s와 I」로 짚었다. 영상 실습편의 「엉뚱한 곳을 먼저 의심」 장면은 C7-19(트렁크 가설 기각)로 넣었다.
 
-## 발견한 엔진 결함(고치지 않음)
+## 발견한 엔진 결함
+
+2026-12-07: 1·2·3은 엔진에서 고쳤다(engine-defects.md D-03·D-01·D-15). 원고 입력 블록의 `interface range` 프롬프트를 `(config-if-range)#`로 바꿨다(16줄). 7.3의 프롬프트 문장과 표 7-3 아래 문장(이제 시뮬레이터도 검사, 다른 멤버는 `s`, 협상 상대는 `I`)을 고치고, 7.6의 프롬프트·도움말 항목을 지우고 묶음 조건 항목을 「설정을 바꾸지 않은 멤버는 비교하지 않음」으로 바꿨다. 이 예외는 Port-channel 설정 전파(4)를 보류한 데 따른 것이다. 4는 ng-d04 진단 랩의 전제가 깨져 보류(B-01), 5·6도 보류(B-02·B-03). 2의 4장·7장 표기 불일치는 두 장 모두 `(config-if-range)#`로 맞춰져 해소됐다.
+
 
 1. `channel-group 1 mode ?` 도움말의 설명이 다른 명령의 것이다. 재현: na-07a HUB `configure terminal` → `interface range FastEthernet0/21 - 22` → `channel-group 1 mode ?` → `auto Define automatic assignment`, `passive Suppress routing updates on an interface`가 나오고 active·desirable·on은 설명이 비어 있다. 실제 IOS: active 「Enable LACP unconditionally」, auto 「Enable PAgP only if a PAgP device is detected」, desirable 「Enable PAgP unconditionally」, on 「Enable Etherchannel only」, passive 「Enable LACP only if a LACP device is detected」. 도움말 사전이 키워드 이름만으로 설명을 찾는 것으로 보인다.
 2. `interface range`의 프롬프트가 `(config-if)#`이다. 재현: 아무 스위치에서 `interface range FastEthernet0/21 - 22`. 실제 IOS는 `(config-if-range)#`. 원고 7.3에 차이를 적고 입력 블록은 시뮬레이터 프롬프트를 썼다. 4장 원고의 C4-13 등 입력 블록은 `(config-if-range)#`로 적혀 있어 두 장의 표기가 다르다(4장은 고치지 않았다. 소유자 결정 필요).

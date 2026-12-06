@@ -122,22 +122,21 @@ Ping statistics for 10.20.20.21:
     Packets: Sent = 1, Received = 0, Lost = 1 (100% loss),
 ```
 
-결과는 같지만 1번 이벤트의 결정이 달라진다.
+결과는 같지만 이벤트가 3개로 늘었다. 1번(PC10-1, ICMP 생성), 2번(PC10-1 → HQ-A1, ARP 버림), 3번(PC10-1, ICMP 버림)이다. 3번 줄을 누른다.
 
 ```
 장비 안 결정
-1. 패킷 생성: ICMP 에코 요청 10.20.10.21 → 10.20.20.21
-2. 목적지 10.20.20.21: 다른 네트워크 → 기본 게이트웨이 10.20.10.1로 보냄
-3. ARP 표에 10.20.10.1 없음 → ARP 요청 브로드캐스트
-4. ARP 요청에 응답이 없음 → 보내지 못함
+1. 목적지 10.20.20.21: 다른 네트워크 → 기본 게이트웨이 10.20.10.1로 보냄
+2. ARP 표에 10.20.10.1 없음 → ARP 요청 브로드캐스트
+3. ARP 요청에 응답이 없음 → 보내지 못함
 ```
 
 ![화면 5-2](images/ch05/screen-05-02.png)
 
-**화면 5-2.** 게이트웨이를 넣은 뒤 PC10-1 이벤트(1번)의 상세. 결정 3에서 게이트웨이의 MAC을 ARP로 찾는다. 결정 4에서 응답이 없어 보내지 못한다.
-<!-- 촬영: na-05c, PC10-1 게이트웨이 10.20.10.1 적용, 시뮬레이션 켬, ping -n 1 10.20.20.21, 1번 줄 상세. shots/ch05.json 05-02 -->
+**화면 5-2.** 게이트웨이를 넣은 뒤 PC10-1 이벤트(3번)의 상세. 결정 2에서 게이트웨이의 MAC을 ARP로 찾는다. 결정 3에서 응답이 없어 보내지 못한다.
+<!-- 촬영: na-05c, PC10-1 게이트웨이 10.20.10.1 적용, 시뮬레이션 켬, ping -n 1 10.20.20.21, 3번 줄 상세. shots/ch05.json 05-02 -->
 
-PC10-1은 이제 게이트웨이로 보내려 한다. 그러나 VLAN 10 안에 `10.20.10.1`을 가진 인터페이스가 없어 ARP에 아무도 응답하지 않는다. `HQ-A1`에는 VLAN 10의 다른 활성 포트가 없고 업링크 Gi0/1은 아직 VLAN 1의 액세스 포트라서 ARP 요청을 받을 장비가 없다. NetSim은 이때 ARP 이벤트를 따로 남기지 않고 결정 3·4로만 보인다. 이 VLAN에 `10.20.10.1`을 가진 라우팅 인터페이스를 두는 일이 5.2~5.6의 내용이다.
+PC10-1은 이제 게이트웨이로 보내려 한다. 그러나 VLAN 10 안에 `10.20.10.1`을 가진 인터페이스가 없어 ARP에 아무도 응답하지 않는다. `HQ-A1`에는 VLAN 10의 다른 활성 포트가 없고 업링크 Gi0/1은 아직 VLAN 1의 액세스 포트라서 ARP 요청을 받을 장비가 없다. 2번이 그 ARP 요청이다. 2번의 결정은 「VLAN 10에 내보낼 다른 포트가 없음 → 버림」이다. 이 VLAN에 `10.20.10.1`을 가진 라우팅 인터페이스를 두는 일이 5.2~5.6의 내용이다.
 
 #### 결과가 다를 때
 
@@ -229,9 +228,9 @@ VLAN 40과 99에는 SW-A의 액세스 포트가 없다. 두 VLAN은 트렁크로
 ```ios
 SW-A# configure terminal
 SW-A(config)# interface range GigabitEthernet0/1 - 2
-SW-A(config-if)# switchport mode trunk
-SW-A(config-if)# switchport trunk native vlan 99
-SW-A(config-if)# end
+SW-A(config-if-range)# switchport mode trunk
+SW-A(config-if-range)# switchport trunk native vlan 99
+SW-A(config-if-range)# end
 SW-A# show interfaces trunk
 ```
 - 목적: GW1 쪽(Gi0/1)과 SW-B 쪽(Gi0/2)을 함께 트렁크로 고정하고 native VLAN을 99로 바꾼다. `interface range`는 여러 포트에 같은 설정을 한 번에 넣는다.
@@ -308,24 +307,24 @@ Request timed out.
 GW1> enable
 GW1# configure terminal
 GW1(config)# interface GigabitEthernet0/1.30
-GW1(config-if)# ip address 10.20.30.1 255.255.255.0
+GW1(config-subif)# ip address 10.20.30.1 255.255.255.0
 ```
 - 목적: 캡슐화를 정하기 전에 주소를 넣으면 어떻게 되는지 본다.
 
 ```
-GW1(config-if)#ip address 10.20.30.1 255.255.255.0
+GW1(config-subif)#ip address 10.20.30.1 255.255.255.0
 % Configuring IP routing on a LAN subinterface is only allowed if that
 subinterface is already configured as part of an IEEE 802.10, IEEE 802.1Q,
 or ISL vLAN.
 ```
 
-하위 인터페이스는 어느 VLAN에 속하는지 정해야 주소를 받는다. 하위 인터페이스 설정 모드의 프롬프트는 NetSim에서 `GW1(config-if)#`이다. 실제 IOS는 `GW1(config-subif)#`로 보인다(5.7).
+하위 인터페이스는 어느 VLAN에 속하는지 정해야 주소를 받는다. 하위 인터페이스 설정 모드의 프롬프트는 `GW1(config-subif)#`이다.
 
 **C5-10.** GW1 콘솔, 하위 인터페이스 설정 모드
 ```ios
-GW1(config-if)# encapsulation dot1Q 30
-GW1(config-if)# ip address 10.20.30.1 255.255.255.0
-GW1(config-if)# exit
+GW1(config-subif)# encapsulation dot1Q 30
+GW1(config-subif)# ip address 10.20.30.1 255.255.255.0
+GW1(config-subif)# exit
 GW1(config)# interface GigabitEthernet0/1
 GW1(config-if)# no shutdown
 GW1(config-if)# exit
@@ -335,22 +334,22 @@ GW1(config-if)# exit
 **C5-11.** GW1 콘솔, 전역 설정 모드
 ```ios
 GW1(config)# interface GigabitEthernet0/1.20
-GW1(config-if)# encapsulation dot1Q 20
-GW1(config-if)# ip address 10.20.20.1 255.255.255.0
-GW1(config-if)# exit
+GW1(config-subif)# encapsulation dot1Q 20
+GW1(config-subif)# ip address 10.20.20.1 255.255.255.0
+GW1(config-subif)# exit
 GW1(config)# interface GigabitEthernet0/1.40
-GW1(config-if)# encapsulation dot1Q 40
-GW1(config-if)# ip address 10.20.40.1 255.255.255.0
-GW1(config-if)# exit
+GW1(config-subif)# encapsulation dot1Q 40
+GW1(config-subif)# ip address 10.20.40.1 255.255.255.0
+GW1(config-subif)# exit
 ```
 - 목적: VLAN 20·40의 하위 인터페이스를 같은 순서(캡슐화 → 주소)로 만든다.
 
 **C5-12.** GW1 콘솔, 전역 설정 모드
 ```ios
 GW1(config)# interface GigabitEthernet0/1.99
-GW1(config-if)# encapsulation dot1Q 99 native
-GW1(config-if)# ip address 10.20.99.1 255.255.255.0
-GW1(config-if)# end
+GW1(config-subif)# encapsulation dot1Q 99 native
+GW1(config-subif)# ip address 10.20.99.1 255.255.255.0
+GW1(config-subif)# end
 ```
 - 목적: 트렁크의 native VLAN 99를 받는 하위 인터페이스를 만든다. 스위치가 VLAN 99를 태그 없이 보내므로 `native`를 붙인다.
 
@@ -1172,14 +1171,14 @@ Vlan99                 10.20.99.1      YES manual down                  down
 ```ios
 HQ-D1# configure terminal
 HQ-D1(config)# interface range GigabitEthernet0/1 - 2
-HQ-D1(config-if)# switchport trunk encapsulation dot1q
-HQ-D1(config-if)# switchport mode trunk
-HQ-D1(config-if)# switchport nonegotiate
-HQ-D1(config-if)# switchport trunk native vlan 999
-HQ-D1(config-if)# switchport trunk allowed vlan 10,20,30,40,99
-HQ-D1(config-if)# end
+HQ-D1(config-if-range)# switchport trunk encapsulation dot1q
+HQ-D1(config-if-range)# switchport mode trunk
+HQ-D1(config-if-range)# switchport nonegotiate
+HQ-D1(config-if-range)# switchport trunk native vlan 999
+HQ-D1(config-if-range)# switchport trunk allowed vlan 10,20,30,40,99
+HQ-D1(config-if-range)# end
 ```
-- 목적: 다운링크 두 개에 캡슐화, trunk 고정, 협상 끔, native 999, 허용 VLAN을 한 번에 넣는다. 실제 IOS의 `interface range` 프롬프트는 `(config-if-range)#`이고 NetSim은 `(config-if)#`이다.
+- 목적: 다운링크 두 개에 캡슐화, trunk 고정, 협상 끔, native 999, 허용 VLAN을 한 번에 넣는다. `interface range`의 프롬프트는 `(config-if-range)#`이다.
 
 **C5-45.** HQ-D1 콘솔, 특권 EXEC 모드
 ```ios
@@ -1453,14 +1452,11 @@ L       10.20.99.1/32 is directly connected, Vlan99
 
 ## 5.7 실제 장비와의 차이
 
-- 하위 인터페이스와 `interface range`의 설정 모드 프롬프트: 실제 IOS는 `Router(config-subif)#`, `Switch(config-if-range)#`이다. NetSim은 둘 다 `(config-if)#`로 보인다. 본문의 명령 블록은 NetSim의 프롬프트로 썼다.
 - SVI의 autostate: 활성 포트가 없는 SVI를 NetSim은 `down down`으로 보인다. 실제 장비는 플랫폼에 따라 `up down`일 수 있다[4].
-- `ip routing`이 꺼진 L3 스위치에서도 NetSim의 `show ip route`는 연결 경로를 보인다. 실제 IOS는 라우팅이 꺼져 있으면 라우팅 표 대신 기본 게이트웨이 정보를 보인다. 본문은 `ip routing` 전의 라우팅 표를 싣지 않았다.
 - NetSim의 L2 스위치(2960 형식)는 `ip routing`을 받지 않는다. 일부 실제 L2 스위치는 SDM 템플릿을 바꾸면 제한된 정적 라우팅을 한다.
 - NetSim의 L3 스위치는 포트 구성이 L2 스위치와 같다(Fa0/1~24, Gi0/1~2). 실제 L3 스위치 모델은 포트 수와 종류가 다르다.
 - 캡슐화를 정하지 않은 L3 스위치 포트의 `switchport mode trunk` 거부 메시지, 하위 인터페이스에 캡슐화보다 주소를 먼저 넣을 때의 메시지는 IOS와 같은 문구이다.
 - 대역폭·지연·처리 성능 모델이 없어 router-on-a-stick의 병목을 속도로 보일 수 없다. 5.5는 이벤트 수와 경로로만 비교했다.
-- 시뮬레이션 모드에서 플러딩할 포트가 하나도 없는 ARP 요청(실습 5-1의 C5-03)은 이벤트로 남지 않고 PC의 결정 문장으로만 보인다.
 
 ## 5.8 정리
 

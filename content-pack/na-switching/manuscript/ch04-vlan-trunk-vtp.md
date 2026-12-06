@@ -217,11 +217,13 @@ Name: Fa0/12
 Switchport: Enabled
 Administrative Mode: static access
 Operational Mode: static access
-...
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: native
+Negotiation of Trunking: Off
 Access Mode VLAN: 30 (Inactive)
 ```
 
-`show interfaces <포트> switchport`는 포트 하나의 2계층 설정과 동작 상태를 보인다. `Access Mode VLAN: 30 (Inactive)`는 포트가 여전히 VLAN 30을 가리키지만 VLAN 30이 없어서 포트가 비활성이라는 표시이다. 비활성 포트는 프레임을 전달하지 않으며 `show vlan brief`의 어느 줄에도 나오지 않는다. 포트가 `show vlan brief`에서 사라졌으면 그 포트의 `Access Mode VLAN`부터 본다.
+`show interfaces <포트> switchport`는 포트 하나의 2계층 설정과 동작 상태를 보인다. `switchport mode access`로 고정한 포트는 트렁크 협상(DTP)을 하지 않으므로 `Negotiation of Trunking: Off`이다. `Access Mode VLAN: 30 (Inactive)`는 포트가 여전히 VLAN 30을 가리키지만 VLAN 30이 없어서 포트가 비활성이라는 표시이다. 비활성 포트는 프레임을 전달하지 않으며 `show vlan brief`의 어느 줄에도 나오지 않는다. 포트가 `show vlan brief`에서 사라졌으면 그 포트의 `Access Mode VLAN`부터 본다.
 
 **C4-08.** AS1 콘솔, 특권 EXEC 모드
 ```ios
@@ -630,6 +632,7 @@ Switchport: Enabled
 Administrative Mode: dynamic auto
 Operational Mode: static access
 Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: native
 Negotiation of Trunking: On
 Access Mode VLAN: 1 (default)
 Trunking Native Mode VLAN: 1 (default)
@@ -648,6 +651,7 @@ Switchport: Enabled
 Administrative Mode: dynamic auto
 Operational Mode: static access
 Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: native
 Negotiation of Trunking: On
 Access Mode VLAN: 1 (default)
 Trunking Native Mode VLAN: 999 (NATIVE)
@@ -1398,8 +1402,7 @@ C:\> ping 10.20.10.11
 - native VLAN 불일치: 시뮬레이터는 양 끝의 native가 다르면 VLAN 1과 VLAN 999의 프레임이 섞여 통신된다. 실제 Cisco 스위치는 PVST+가 상대의 BPDU로 불일치를 찾아 `%SPANTREE-2-RECV_PVID_ERR` 등을 남기고 해당 VLAN에서 포트를 막는다(PVID inconsistent). 시뮬레이터의 `show interfaces trunk` 네 번째 묶음에는 막힌 VLAN이 빠지지 않는다.
 - `%CDP-4-NATIVE_VLAN_MISMATCH`는 불일치가 생길 때 한 번 기록된다. 실제 장비는 CDP 메시지를 받을 때마다(기본 60초) 되풀이해 기록한다. 줄 앞에는 시각이 붙는다.
 - DTP·VTP 광고는 설정을 바꾸는 즉시 계산되고 시뮬레이션 모드의 이벤트로 나오지 않는다.
-- 액세스 포트의 `show interfaces switchport`에서 실제 장비는 `Negotiation of Trunking: Off`와 `Operational Trunking Encapsulation: native`를 보인다. 시뮬레이터는 `On`이고 뒤의 줄이 없다.
-- 음성 VLAN을 넣은 포트는 실제 장비의 `show vlan brief`에서 데이터 VLAN 줄과 음성 VLAN 줄에 모두 나온다. 시뮬레이터는 데이터 VLAN 줄에만 보인다.
+- 음성 VLAN을 넣은 포트를 시뮬레이터는 `show vlan brief`의 데이터 VLAN 줄에만 보인다. 실제 장비가 음성 VLAN 줄에도 보이는지는 Cisco 문서로 확인하지 못했다. 음성 VLAN은 `show interfaces <포트> switchport`의 `Voice VLAN` 줄로 확인한다.
 - `show vtp status`의 `Configuration last modified by`와 `Local updater ID`는 고정 문구이고 `MD5 digest` 줄이 없다. `VTP Pruning Mode`는 항상 `Disabled`이고 VTP pruning은 없다. `vtp version 3`은 받아들이지만 버전 3의 동작은 없다.
 - 시뮬레이터는 VLAN 생성과 이름 붙이기를 각각 한 번의 변경으로 세어 리비전을 올린다. 실제 장비가 리비전을 올리는 단위는 VLAN 설정 모드를 빠져나갈 때의 변경 묶음이어서 값이 다를 수 있다. 절차와 판단(큰 리비전이 이긴다, transparent로 0이 된다)은 같다.
 

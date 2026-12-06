@@ -552,9 +552,9 @@ err-disabled 포트를 되살리는 순서는 원인 장비를 먼저 치운 뒤
 ```ios
 LINE-1# configure terminal
 LINE-1(config)# interface range FastEthernet0/1 - 2
-LINE-1(config-if)# spanning-tree portfast
-LINE-1(config-if)# spanning-tree bpduguard enable
-LINE-1(config-if)# end
+LINE-1(config-if-range)# spanning-tree portfast
+LINE-1(config-if-range)# spanning-tree bpduguard enable
+LINE-1(config-if-range)# end
 ```
 - 목적: 두 PC 포트에 한 번에 PortFast와 BPDU Guard를 켠다. `interface range`는 여러 인터페이스를 한꺼번에 설정하는 명령으로, `-` 앞뒤에 빈칸을 둔다.
 
@@ -945,9 +945,9 @@ VLAN 10은 Gi0/2(`HQ-D2` 쪽), VLAN 30은 Gi0/1(`HQ-D1` 쪽)이 `Altn BLK`이다
 ```ios
 HQ-A1# configure terminal
 HQ-A1(config)# interface range FastEthernet0/1 - 18
-HQ-A1(config-if)# spanning-tree portfast
-HQ-A1(config-if)# spanning-tree bpduguard enable
-HQ-A1(config-if)# end
+HQ-A1(config-if-range)# spanning-tree portfast
+HQ-A1(config-if-range)# spanning-tree bpduguard enable
+HQ-A1(config-if-range)# end
 ```
 - 목적: 1층 PC 포트 18개에 PortFast와 BPDU Guard를 켠다.
 
@@ -1033,9 +1033,9 @@ FastEthernet0/6 is down (err-disabled), line protocol is down (err-disabled)
 ```ios
 HQ-A2# configure terminal
 HQ-A2(config)# interface range FastEthernet0/1 - 18
-HQ-A2(config-if)# spanning-tree portfast
-HQ-A2(config-if)# spanning-tree bpduguard enable
-HQ-A2(config-if)# end
+HQ-A2(config-if-range)# spanning-tree portfast
+HQ-A2(config-if-range)# spanning-tree bpduguard enable
+HQ-A2(config-if-range)# end
 HQ-A2# show spanning-tree vlan 30 | begin Interface
 ```
 - 목적: 2층 PC 포트에도 같은 보호를 넣고 VLAN 30의 포트를 본다.
@@ -1176,12 +1176,9 @@ Fa0/6이 `notconnect`가 되었다. err-disabled가 풀렸다. 케이블이 없�
 - STP는 설정을 바꾸는 즉시 다시 계산된다. 듣기·학습 상태와 Hello·Forward Delay·Max Age 타이머가 동작하지 않는다. 포트 상태는 `FWD`·`BLK` 둘뿐이다. 출력의 `Hello Time 2 sec Max Age 20 sec Forward Delay 15 sec` 줄은 기본값을 보일 뿐이다.
 - `spanning-tree mode pvst`와 `rapid-pvst`의 차이는 출력의 `protocol` 줄(`ieee`·`rstp`)뿐이다. 수렴 시간 차이와 PortFast의 효과(링크가 올라온 뒤 전달까지 걸리는 시간)는 볼 수 없다.
 - STP를 끈 루프에서도 브로드캐스트 폭주와 MAC 주소 표 흔들림이 일어나지 않는다. 플러딩이 장비·VLAN마다 한 번만 방문한다. 시뮬레이션 모드에는 BPDU 이벤트가 기록되지 않는다.
-- `root primary`는 다른 스위치의 우선순위와 관계없이 항상 24576을 넣는다. 실제 장비는 현재 루트의 우선순위가 24576보다 낮으면 그보다 4096 작은 값을 넣는다[3].
 - `show spanning-tree`의 `Type` 칸은 항상 `P2p`, `Aging Time`은 `20`으로 고정이다. 실제 장비는 링크 종류(`P2p`, `Shr`)를 따르고 `Aging Time  300 sec`로 단위를 붙인다. `show spanning-tree summary`·`root`·`interface`는 없다.
 - `show spanning-tree`의 `Port` 줄은 `25(GigabitEthernet0/1)`로 붙여 쓴다. 실제 IOS는 번호와 괄호 사이에 빈칸이 있다.
 - PortFast 경고문은 `interface range`로 여러 포트를 설정해도 한 번만 나오고 포트 이름을 줄여 쓴다(`Fa0/1, Fa0/2`). 실제 장비는 포트마다 경고를 찍는다.
-- 인터페이스 `spanning-tree vlan <목록> port-priority`는 VLAN 목록을 무시하고 모든 VLAN의 포트 우선순위를 바꾼다. 실제 장비는 지정한 VLAN에만 적용한다.
-- `| include`가 대소문자를 가리지 않는다. 실제 IOS의 출력 필터는 대소문자를 가린다.
 - 스위치에 Gi 포트가 둘뿐이라 분배 스위치 사이를 Fa로 잇는다. 실제 설계에서는 분배 스위치 사이를 가장 빠른 링크로 잇고 이중으로 묶는다(7장).
 
 ## 6.8 정리

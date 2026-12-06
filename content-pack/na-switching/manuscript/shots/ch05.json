@@ -1,6 +1,6 @@
 [
  {"id": "05-01", "lab": "na-05c-hq-svi", "target": "page"},
- {"id": "05-02", "lab": "na-05c-hq-svi", "apply": {"hosts": {"PC10-1": {"ip": "10.20.10.21/24", "gw": "10.20.10.1"}}}, "sim": true, "device": "PC10-1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.20.21"], "closeWindow": true, "simSelect": 1, "target": "simdetail"},
+ {"id": "05-02", "lab": "na-05c-hq-svi", "apply": {"hosts": {"PC10-1": {"ip": "10.20.10.21/24", "gw": "10.20.10.1"}}}, "sim": true, "device": "PC10-1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.20.21"], "closeWindow": true, "simSelect": 3, "target": "simdetail"},
  {"id": "05-03", "lab": "na-05a-router-on-a-stick", "solution": true, "device": "GW1", "hidden": ["enable"], "lines": ["show ip interface brief"], "size": [860, 300]},
  {"id": "05-04", "lab": "na-05a-router-on-a-stick", "solution": true, "pre": [{"device": "PC-STAFF1", "lines": ["ping 10.20.20.31"]}], "sim": true, "device": "PC-STAFF1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.20.31"], "closeWindow": true, "simSelect": 3, "target": "simdetail"},
  {"id": "05-05", "lab": "na-05b-l3-switch-intervlan", "device": "CORE1", "hidden": ["enable", "configure terminal", "interface GigabitEthernet0/2"], "lines": ["switchport mode trunk", "switchport trunk encapsulation dot1q", "switchport mode trunk"], "size": [860, 200]},

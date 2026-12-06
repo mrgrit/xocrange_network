@@ -11,5 +11,5 @@
  {"id": "02-07", "lab": "na-02b-broadcast-domain", "solution": true,
   "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.20.15"], "closeWindow": true, "simFilter": ["ARP"], "simSelect": 9, "simCloseDetail": true, "target": "page"},
  {"id": "02-08", "lab": "na-02b-broadcast-domain", "solution": true,
-  "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.20.15"], "closeWindow": true, "simSelect": 17, "target": "simdetail"}
+  "sim": true, "device": "PC1", "tab": "명령 프롬프트", "lines": ["ping 10.20.20.15"], "closeWindow": true, "simSelect": 16, "target": "simdetail"}
 ]

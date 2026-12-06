@@ -128,7 +128,7 @@ LACP(Link Aggregation Control Protocol)는 IEEE 802.1AX에 정의된 표준 프�
 
 멤버 포트는 인터페이스 설정 모드에서 `channel-group <번호> mode <모드>`로 묶음에 넣는다. 번호는 Port-channel 인터페이스의 번호이다. 이 번호의 Port-channel이 없으면 IOS가 `interface Port-channel<번호>`를 만들고 `Creating a port-channel interface Port-channel 1` 메시지를 낸다. 번호는 그 스위치 안에서만 쓰인다. 양 끝 번호가 달라도 묶인다. 관리하기 쉽도록 양 끝에 같은 번호를 쓴다.
 
-멤버 포트 여러 개에 같은 명령을 넣을 때는 4장에서 쓴 `interface range`를 쓴다. 프롬프트는 실제 IOS에서 `(config-if-range)#`, 시뮬레이터에서 `(config-if)#`이다. 아래 입력 블록은 시뮬레이터 화면의 프롬프트를 따랐다.
+멤버 포트 여러 개에 같은 명령을 넣을 때는 4장에서 쓴 `interface range`를 쓴다. 프롬프트는 `(config-if-range)#`이다.
 
 ![도식 7-3](images/ch07/diagram-07-03.png)
 <!-- 도식 원본: diagrams/ch07/diagram-07-03.mmd -->
@@ -147,7 +147,7 @@ LACP(Link Aggregation Control Protocol)는 IEEE 802.1AX에 정의된 표준 프�
 | 허용 VLAN | 트렁크면 모든 멤버의 허용 VLAN 범위가 같음 |
 | native VLAN | 모든 멤버가 같음. 다르면 묶이지 않음 |
 
-시뮬레이터는 이 값을 검사하지 않는다. 모드 짝과 상대 장비·묶음 번호만 보고 묶는다(7.6). 설정을 Port-channel에서 하는 습관을 들이면 이 차이에 기대지 않는다.
+시뮬레이터도 이 값을 검사한다. 멤버의 액세스·트렁크 설정, 액세스 VLAN, native VLAN, 허용 VLAN을 Port-channel과 비교하고, 속도·이중은 다른 멤버와 비교한다. 다른 멤버는 묶지 않고 `show etherchannel summary`에 `(s)`(suspended)로 보인다. LACP·PAgP로 협상하던 상대 쪽 포트는 묶을 짝이 없어 `(I)`가 된다. 설정을 Port-channel에서 하는 습관을 들이면 멤버 사이 설정이 어긋날 일이 적다.
 
 ### 실습 7-1. LACP·PAgP 이더채널과 Port-channel 트렁크 (약 40분)
 
@@ -172,15 +172,15 @@ PC는 LIB-T 10.20.10.11·GYM-T 10.20.10.12(VLAN 10), LIB-S 10.20.20.11·GYM-S 10
 ```ios
 HUB# configure terminal
 HUB(config)# interface range FastEthernet0/21 - 22
-HUB(config-if)# channel-group 1 mode active
-HUB(config-if)# end
+HUB(config-if-range)# channel-group 1 mode active
+HUB(config-if-range)# end
 ```
 - 목적: 두 멤버를 묶음 1에 넣는다. Port-channel 1이 없으므로 IOS가 만든다.
 
 ```
-HUB(config-if)#channel-group 1 mode active
+HUB(config-if-range)#channel-group 1 mode active
 Creating a port-channel interface Port-channel 1
-HUB(config-if)#end
+HUB(config-if-range)#end
 %SYS-5-CONFIG_I: Configured from console by console
 ```
 
@@ -211,14 +211,14 @@ Group  Port-channel  Protocol    Ports
 ```ios
 LIB-SW# configure terminal
 LIB-SW(config)# interface range FastEthernet0/21 - 22
-LIB-SW(config-if)# channel-group 1 mode passive
-LIB-SW(config-if)# end
+LIB-SW(config-if-range)# channel-group 1 mode passive
+LIB-SW(config-if-range)# end
 LIB-SW# show etherchannel summary
 ```
 - 목적: 응답 모드로 묶음 1에 넣고 묶음이 생겼는지 본다.
 
 ```
-LIB-SW(config-if)#channel-group 1 mode passive
+LIB-SW(config-if-range)#channel-group 1 mode passive
 Creating a port-channel interface Port-channel 1
 ...
 Group  Port-channel  Protocol    Ports
@@ -255,14 +255,14 @@ Fa0/21·Fa0/22 두 줄이 사라지고 `Po1` 한 줄이 루트 포트로 남았�
 ```ios
 HUB# configure terminal
 HUB(config)# interface range FastEthernet0/23 - 24
-HUB(config-if)# channel-group 2 mode desirable
-HUB(config-if)# end
+HUB(config-if-range)# channel-group 2 mode desirable
+HUB(config-if-range)# end
 HUB# show etherchannel summary
 ```
 - 목적: 묶음 2를 만들고 상대를 설정하기 전 상태를 본다.
 
 ```
-HUB(config-if)#channel-group 2 mode desirable
+HUB(config-if-range)#channel-group 2 mode desirable
 Creating a port-channel interface Port-channel 2
 ...
 1      Po1(SU)           LACP     Fa0/21(P) Fa0/22(P)
@@ -278,8 +278,8 @@ Creating a port-channel interface Port-channel 2
 GYM-SW> enable
 GYM-SW# configure terminal
 GYM-SW(config)# interface range FastEthernet0/23 - 24
-GYM-SW(config-if)# channel-group 2 mode auto
-GYM-SW(config-if)# end
+GYM-SW(config-if-range)# channel-group 2 mode auto
+GYM-SW(config-if-range)# end
 GYM-SW# show etherchannel summary
 ```
 - 목적: 묶음 2를 완성한다.
@@ -633,15 +633,15 @@ HQ-D2# show running-config interface FastEthernet0/23
 ```ios
 HQ-D1# configure terminal
 HQ-D1(config)# interface range FastEthernet0/23 - 24
-HQ-D1(config-if)# channel-group 1 mode active
-HQ-D1(config-if)# end
+HQ-D1(config-if-range)# channel-group 1 mode active
+HQ-D1(config-if-range)# end
 HQ-D1# show etherchannel summary
 ```
 - 목적: 모드를 바꾸고 묶음이 생겼는지 본다. Port-channel 1이 이미 있으므로 `Creating` 메시지는 나오지 않는다.
 
 ```
-HQ-D1(config-if)#channel-group 1 mode active
-HQ-D1(config-if)#end
+HQ-D1(config-if-range)#channel-group 1 mode active
+HQ-D1(config-if-range)#end
 %SYS-5-CONFIG_I: Configured from console by console
 ...
 1      Po1(SU)           LACP     Fa0/23(P) Fa0/24(P)
@@ -1044,10 +1044,9 @@ EtherChannel은 프레임마다 멤버를 번갈아 고르지 않는다. 스위�
 ## 7.6 실제 장비와의 차이
 
 - 부하 분산이 없다. Port-channel로 나가는 프레임은 늘 첫 번째로 묶인 멤버로 간다. `port-channel load-balance`, `show etherchannel load-balance`, 멤버별 통계가 없다.
-- 묶음 조건으로 모드 짝과 상대 장비·묶음만 본다. 실제 장비가 검사하는 멤버 사이 속도·이중·액세스 VLAN·트렁크·native VLAN·허용 VLAN 일치(표 7-3)를 검사하지 않아, 설정이 다른 멤버도 `(P)`로 묶인다.
+- 시뮬레이터는 Port-channel 설정을 멤버에 복사하지 않으므로(아래 항목), 스위치포트 설정을 하나도 바꾸지 않은 멤버는 표 7-3의 액세스·트렁크·VLAN 항목을 Port-channel과 비교하지 않고 묶는다. 속도·이중은 그런 멤버도 비교한다.
 - `on`과 협상 모드가 만나면 시뮬레이터는 `on` 쪽 멤버를 `(s)`로 두고 링크를 내린다(화면 7-5). 실제 장비에서 `on` 쪽은 협상하지 않으므로 포트를 묶은 것으로 본다. 협상 모드 쪽은 상대가 없어 개별 포트(`I`)로 남는다. 한쪽만 묶인 이 상태는 루프를 만들 수 있어, EtherChannel guard(`spanning-tree etherchannel guard misconfig`)가 켜진 장비는 묶은 쪽 포트를 err-disabled로 만든다[5].
 - Port-channel에 넣은 설정이 멤버 포트에 복사되지 않는다(C7-11). 실제 장비는 Port-channel의 설정을 멤버에 적용하고 `show running-config`의 멤버 인터페이스에도 보인다.
-- `interface range`의 프롬프트가 `(config-if)#`로 보인다. 실제 IOS는 `(config-if-range)#`이다. `channel-group 1 mode ?`의 도움말 설명이 다른 명령의 것으로 나온다.
 - `show etherchannel`은 `summary`만 있고 `port-channel`·`detail`·`load-balance`가 없다. 묶음 줄의 칸 간격이 실제 장비와 다르다.
 - 묶음 번호는 1~64를 받는다. Catalyst 2960-X는 1~24이다. Fa 멤버 4개의 Port-channel 비용을 시뮬레이터는 9로 계산한다(실제 장비는 8로 알려져 있다).
 

@@ -34,14 +34,14 @@
 
 ## 확인이 필요한 사실(실제 IOS와 다른 점)
 
-- `root primary`: 시뮬레이터는 현재 루트 우선순위와 관계없이 24576. 원고 6.7에 적었다. 실습은 모든 스위치가 기본값(32768)에서 시작하므로 실제 장비와 결과가 같다.
-- `| include`가 대소문자를 가리지 않는다. 실제 IOS는 가린다. 원고 C6-32는 `connected|err`처럼 출력과 같은 소문자로 써서 실제 장비에서도 같은 결과가 나오게 했다. 원고 6.7에 적었다.
+- `root primary`: 2026-12-07 고침(D-06). 6.7 항목 지움. 실습은 모든 스위치가 기본값(32768)에서 시작하므로 실제 장비와 결과가 같다.
+- `| include`: 2026-12-07 고침(D-04). 이전 기록: 대소문자를 가리지 않았다. 실제 IOS는 가린다. 원고 C6-32는 `connected|err`처럼 출력과 같은 소문자로 써서 실제 장비에서도 같은 결과가 나오게 했다. 원고 6.7에 적었다.
 - `show spanning-tree`의 `Port 25(GigabitEthernet0/1)`에 빈칸이 없다. 실제 IOS는 `Port 25 (GigabitEthernet0/1)`. 원고 6.7.
 - `Type`이 항상 `P2p`, `Aging Time`이 단위 없는 `20`. 실제 장비는 `Aging Time  300 sec`(Rapid-PVST에서 토폴로지 변경 중에는 짧아짐). 원고 6.7.
 - PortFast 경고가 `interface range`에 한 번만, 짧은 포트 이름(`Fa0/1, Fa0/2, …`)으로 나온다. 실제 장비는 포트마다 경고를 찍는다. 원고 6.7.
 - err-disabled 포트의 `show interfaces` 첫 줄이 `is down (err-disabled), line protocol is down (err-disabled)`이다. 실제 IOS는 `is down, line protocol is down (err-disabled)`로 알고 있다. 확인 전이라 원고는 `show interfaces status`만 싣는다.
 - `show spanning-tree summary`·`root`·`interface`가 없다. 원고 6.7.
-- `spanning-tree vlan <목록> port-priority`가 VLAN 목록을 무시한다. 원고 6.7.
+- `spanning-tree vlan <목록> port-priority`: 2026-12-07 고침(D-05). 6.7 항목 지움.
 - MEET-SW(기본 VLAN 1, 액세스 포트)와 HQ-A1 Fa0/6(VLAN 10)의 STP: 실제 PVST+는 액세스 포트에서 IEEE BPDU(VLAN 1)를 주고받아 두 스위치의 인스턴스가 섞인다. 시뮬레이터는 섞지 않는다. 원고는 BPDU Guard가 막는 결과만 다루므로 영향이 없지만, 확장 실습을 만들 때 주의.
 - 첫 ping에서 ARP 때문에 첫 응답을 잃는 PC(PC30-2, PC20-2)가 있다. 실제 Windows도 비슷하므로 원고에 그대로 실었다.
 
@@ -56,7 +56,10 @@
 - 시놉시스의 루프 폭주 재현과 타이머(듣기·학습 상태) 관찰은 시뮬레이터가 지원하지 않아 표 6-1의 설명과 6.7로 대신했다.
 - 참고 자료에 [5] 69980(errdisable 복구), [6] 10586-65(PortFast·BPDU Guard)를 더했고 [3]·[4]는 Catalyst 2960 구성 안내서로 바꿨다.
 
-## 발견한 엔진 결함(고치지 않음, 재현 방법. 1·3·4·5·7은 2026-12-06 run_lab으로 재현 확인)
+## 발견한 엔진 결함(재현 방법. 1·3·4·5·7은 2026-12-06 run_lab으로 재현 확인)
+
+2026-12-07: 2·3·4·5는 엔진에서 고쳤다(engine-defects.md D-13·D-06·D-04·D-05). 원고 입력 블록의 `interface range` 프롬프트를 `(config-if-range)#`로 바꿨고(9줄), 6.7의 `root primary`·`port-priority`·`| include` 항목을 지웠다. 원고의 출력과 설명(표 6-2의 root primary 규칙, C6-32의 소문자 필터)은 원래 실제 장비 기준이라 바꿀 것이 없었다. 1·6·7은 보류(B-05·B-06·B-07), 8은 도구 항목(B-24).
+
 
 1. STP를 끈 루프에서 브로드캐스트 폭주가 재현되지 않는다. 플러딩이 장비·VLAN마다 한 번만 방문한다. 시뮬레이션 모드에 BPDU 이벤트가 없고, 듣기·학습 상태와 타이머가 없어 설정 즉시 수렴한다.
    - 재현: na-06a 정답 적용 뒤 세 스위치에 `no spanning-tree vlan 200`, HMI-1에서 `ping 10.30.200.10`. 정상 응답이 오고 MAC 표가 흔들리지 않는다.
