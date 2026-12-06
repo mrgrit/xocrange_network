@@ -39,12 +39,13 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - VRF-lite: `ip vrf`·`vrf definition`, 인터페이스 할당, `ip route vrf`, `router ospf N vrf`, `ping vrf`, `show ip route vrf`, VRF 간 주소 중복 허용
 - FHRP·추적: HSRP, VRRP(owner·preempt), GLBP(AVG·AVF 부하 분산), IP SLA icmp-echo, track(sla·interface·route), 추적 객체 기반 우선순위 감소
 - IPv6: 링크 로컬(EUI-64·수동), 전역 주소(고정·eui-64), SLAAC(PC·라우터 `ipv6 address autoconfig [default]`), RA 억제, ND 캐시, 정적 경로(링크 로컬 다음 홉·AD·`::/0`), OSPFv3(router-id 자동 선택, 다중 영역 O/OI, DR/BDR, passive, default-information·재분배 OE1/OE2), EIGRP for IPv6, IPv6 ACL(`ipv6 traffic-filter`, 적중 수), `ping`/`traceroute` IPv6, PC `ipv6config`
+- IPsec VPN<!-- [ipsec] -->: ISAKMP 정책(encryption·hash·authentication·group·lifetime), 사전 공유 키, transform-set(tunnel/transport), crypto map(set peer·transform-set·pfs·SA lifetime, match address)과 인터페이스 적용, `crypto ipsec profile`과 `tunnel protection`(GRE over IPsec), `tunnel mode ipsec ipv4`(VTI), securityk9 라이선스. 첫 관심 트래픽에서 1·2단계 협상을 계산하고(첫 패킷은 버려짐) 실패 원인에 따라 MM_NO_STATE·MM_KEY_EXCH·QM_IDLE(2단계 실패)로 남는다. ESP는 NAT 다음 단계에서 씌워지므로 NAT 예외가 없으면 VPN 트래픽이 변환되어 암호화되지 않는다. 바깥 ACL은 UDP 500·ESP를 허용해야 한다. `show crypto isakmp sa|policy|key`, `show crypto ipsec sa|transform-set|profile`, `show crypto map`, `show crypto session`, `show license`, `clear crypto sa|isakmp|session`. GRE·VTI 터널 위 OSPF·EIGRP·RIP 인접
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
 - 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
-아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+아직 없는 것: DMVPN·L2TP·IKEv2·인증서(rsa-sig) 인증·NAT-T,<!-- [ipsec] --> 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
 
 ## 임베드
 
@@ -83,7 +84,7 @@ const term = openTerminal(net, 'PC1');   // start / prompt / input / help / comp
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
-채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`.
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `ipsecSa`(장비·피어별 IPsec SA와 최소 encaps/decaps 수)<!-- [ipsec] -->.
 
 ```js
 import { grade } from './src/grader/index.js';

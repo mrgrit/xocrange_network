@@ -599,6 +599,45 @@
   "points": 23
  },
  {
+  "id": "ccnp-14-ipsec-site-to-site",
+  "title": "CCNP 14 — IPsec 사이트 간 VPN(crypto map)과 NAT 예외",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "securityk9 라이선스",
+   "ISAKMP 정책·사전 공유 키",
+   "transform-set",
+   "crypto map",
+   "NAT 예외",
+   "바깥 인터페이스 ACL",
+   "show crypto isakmp sa",
+   "show crypto ipsec sa"
+  ],
+  "file": "ccnp-14-ipsec-site-to-site.json",
+  "checks": 15,
+  "points": 19
+ },
+ {
+  "id": "ccnp-15-gre-over-ipsec",
+  "title": "CCNP 15 — GRE over IPsec: 터널 위 OSPF와 IPsec 프로파일",
+  "track": "CCNP",
+  "level": 3,
+  "minutes": 45,
+  "topics": [
+   "GRE 터널",
+   "터널 위 OSPF",
+   "재귀 라우팅 방지",
+   "crypto ipsec profile",
+   "tunnel protection",
+   "transport 모드",
+   "show crypto ipsec sa"
+  ],
+  "file": "ccnp-15-gre-over-ipsec.json",
+  "checks": 13,
+  "points": 17
+ },
+ {
   "id": "skills-2026-campus",
   "title": "지방기능경기 모의과제 — 사내 네트워크 구축",
   "track": "기능경기",

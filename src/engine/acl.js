@@ -3,9 +3,9 @@ import { parseIPv4, wcMatch, fmtIPv4, inSubnet } from '../util/ip.js';
 
 export const PORTS = {
   ftp: 21, 'ftp-data': 20, ssh: 22, telnet: 23, smtp: 25, domain: 53, dns: 53, www: 80, http: 80, pop3: 110,
-  bootps: 67, bootpc: 68, tftp: 69, ntp: 123, snmp: 161, https: 443, isakmp: 500, syslog: 514, bgp: 179, rip: 520,
+  bootps: 67, bootpc: 68, tftp: 69, ntp: 123, snmp: 161, https: 443, isakmp: 500, 'non500-isakmp': 4500, syslog: 514, bgp: 179, rip: 520, // [ipsec] non500-isakmp
 };
-export const PORT_NAMES = { 21: 'ftp', 20: 'ftp-data', 22: '22', 23: 'telnet', 25: 'smtp', 53: 'domain', 80: 'www', 110: 'pop3', 67: 'bootps', 68: 'bootpc', 69: 'tftp', 123: 'ntp', 161: 'snmp', 443: '443', 179: 'bgp' };
+export const PORT_NAMES = { 21: 'ftp', 20: 'ftp-data', 22: '22', 23: 'telnet', 25: 'smtp', 53: 'domain', 80: 'www', 110: 'pop3', 67: 'bootps', 68: 'bootpc', 69: 'tftp', 123: 'ntp', 161: 'snmp', 443: '443', 179: 'bgp', 500: 'isakmp', 4500: 'non500-isakmp' }; // [ipsec] isakmp names
 const PROTOS = { ip: 'ip', icmp: 'icmp', tcp: 'tcp', udp: 'udp', ospf: 'ospf', eigrp: 'eigrp', gre: 'gre', esp: 'esp', ahp: 'ahp', pim: 'pim' };
 const ICMP_TYPES = { echo: 'echo', 'echo-reply': 'echo-reply', unreachable: 'unreachable', 'time-exceeded': 'time-exceeded', 'host-unreachable': 'unreachable', 'port-unreachable': 'unreachable', 'ttl-exceeded': 'time-exceeded' };
 

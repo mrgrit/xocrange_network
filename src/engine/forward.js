@@ -6,6 +6,7 @@ import { pbrDecision } from './policy.js';
 import { floodFrom, endpointUp, isSwitching } from './l2.js';
 import { aclMatch, getAcl, natOut, natIn } from './acl.js';
 import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoopBind } from './l2sec.js'; // [l2sec]
+import { cryptoMapOut, tunnelUnderlay } from './ipsec.js'; // [ipsec]
 
 export function hostIface(d) {
   return d.cfg.interfaces.get(d.ports[0]);
@@ -168,8 +169,8 @@ function resolveTunnel(net, d, tun, nh) {
       const psrcIf = pd.iface(pi.tunnel.source);
       const psrc = psrcIf ? addrOf(pd, psrcIf)?.addr : pi.tunnel.sourceIp;
       if (psrc !== t.destination || pi.tunnel.destination !== src) continue;
-      const under = sendPacket(net, d, { src, dst: t.destination, proto: 'gre', ttl: 255, id: 0 }, { noNat: true });
-      if (!under.delivered || under.delivered.dev !== pd) return null;
+      const under = tunnelUnderlay(net, d, tun, pd, pi, src, t.destination, sendPacket); // [ipsec] GRE, protected GRE, VTI
+      if (!under.ok) return under.drop ? { drop: true } : null; // [ipsec]
       return { dev: pd, iface: pi, path: [], miss: false, tunnel: true };
     }
   }
@@ -185,10 +186,12 @@ export function sendPacket(net, origin, pkt, opts = {}) {
   let vrf = opts.vrf || '';
   let p = { ...pkt };
   const flowKey = (pkt.src ^ pkt.dst) >>> 0;
+  let decrypted = false; // [ipsec] packet just came out of an ESP tunnel: interface ACL/NAT already ran on the ESP packet
   for (let guard = 0; guard < 64; guard++) {
     const isOrigin = guard === 0;
     const routed = !dev.isHost && routingEnabled(dev);
-    if (!isOrigin && routed) {
+    const skipIn = decrypted; decrypted = false; // [ipsec]
+    if (!isOrigin && routed && !skipIn) { // [ipsec] skipIn
       if (ingress.aclIn) {
         const acl = getAcl(dev, ingress.aclIn);
         if (acl && aclMatch(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, from: addrOf(dev, ingress)?.addr, pkt: p };
@@ -219,6 +222,15 @@ export function sendPacket(net, origin, pkt, opts = {}) {
       const acl = getAcl(dev, eg.iface.aclOut);
       if (acl && aclMatch(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, from: addrOf(dev, eg.iface)?.addr, pkt: p };
     }
+    if (!opts.noCrypto && eg.iface.cryptoMap) { // [ipsec] crypto map: encrypt, carry to the peer, continue there
+      const cx = cryptoMapOut(net, dev, eg.iface, p, opts, sendPacket); // [ipsec]
+      if (cx) { // [ipsec]
+        res.hops.push(...(cx.hops || [])); // [ipsec]
+        if (cx.fail) return { ...res, fail: cx.fail, at: cx.at || dev, pkt: p }; // [ipsec]
+        dev = cx.dev; ingress = cx.ingress; p = cx.pkt; decrypted = true; // [ipsec]
+        continue; // [ipsec]
+      } // [ipsec]
+    } // [ipsec]
     const l2 = resolveL2(net, dev, eg.iface, eg.nh);
     if (!l2) return { ...res, fail: 'arp', at: dev, pkt: p, origin: isOrigin };
     if (l2.drop) return { ...res, fail: 'l2drop', at: dev, pkt: p };

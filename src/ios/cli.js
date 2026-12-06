@@ -5,6 +5,7 @@ import { registerRouting, ROUTING_PROMPTS, MODE_PARENTS } from './config-routing
 import * as SR from './show-routing.js';
 import { normalizeIfName } from '../model.js';
 import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
+import { registerCrypto, versionWithLicense } from './config-crypto.js'; // [ipsec]
 import { registerIpv6 } from './config6.js';
 import { registerMgmt, aaaStart, aaaCheck, applyLinePriv, trackVty } from './config-mgmt.js';
 import * as S from './show.js';
@@ -33,6 +34,7 @@ Object.assign(PROMPT, ROUTING_PROMPTS);
 // a getter so modes registered later (other modules) are included
 const CONFIG_MODES = { includes: (m) => m in PROMPT && m !== 'user' && m !== 'exec' };
 Object.assign(PROMPT, L2SEC_PROMPTS); // [l2sec] mst and arp-nacl submodes
+Object.assign(PROMPT, registerCrypto(G)); // [ipsec] isakmp, transform-set, crypto map, ipsec profile
 
 // ---------------- exec commands ----------------
 G.add(EXEC, 'enable', (s) => s.enable());
@@ -95,7 +97,7 @@ const SH = ['user', 'exec'];
 const sh = (pat, fn) => G.add(SH, `show ${pat}`, (s, a) => fn(s, a) ?? '% Invalid input detected');
 sh('running-config [interface <if:INTF>]', (s, a) => (s.mode === 'user' ? null : S.showRun(s.net, s.dev, a.if)));
 sh('startup-config', (s) => (s.dev.startup ? `Using ${s.dev.startup.length} bytes\n${s.dev.startup}` : 'startup-config is not present'));
-sh('version', (s) => S.showVersion(s.dev));
+sh('version', (s) => versionWithLicense(s.dev, S.showVersion(s.dev))); // [ipsec] technology package table
 sh('ip interface brief', (s) => S.showIpIntBrief(s.dev));
 sh('ip interface [<if:INTF>]', (s, a) => S.showInterfaces(s.dev, a.if));
 sh('interfaces status', (s) => S.showIfStatus(s.dev));

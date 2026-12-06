@@ -533,7 +533,7 @@ export function registerConfig(G) {
   G.add(I, 'ipv6 traffic-filter <n:WORD> (in|out)', (s, a, neg) => { for (const i of ifs(s)) i.ipv6TrafficIn = neg ? null : a.n; });
   G.add(I, 'tunnel source (<ip:A.B.C.D>|<if:INTF>)', (s, a, neg) => { for (const i of ifs(s)) { if (i.kind !== 'tunnel') return { invalidAt: 0 }; i.tunnel = { ...(i.tunnel || {}), source: neg ? null : a.if ?? null, sourceIp: neg ? null : a.ip ?? null }; } });
   G.add(I, 'tunnel destination <ip:A.B.C.D>', (s, a, neg) => { for (const i of ifs(s)) { if (i.kind !== 'tunnel') return { invalidAt: 0 }; i.tunnel = { ...(i.tunnel || {}), destination: neg ? null : a.ip }; } });
-  G.add(I, 'tunnel mode gre ip', () => {});
+  // [ipsec] 'tunnel mode (gre ip|ipsec ipv4)' lives in config-crypto.js
   G.add(I, 'cdp enable', (s, a, neg) => { for (const i of ifs(s)) i.cdp = !neg; });
   G.add(I, 'negotiation auto', () => {});
 

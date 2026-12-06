@@ -4,6 +4,7 @@
 import { runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
+import { ipsecStats } from '../engine/ipsec.js'; // [ipsec]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -108,6 +109,14 @@ const CHECKS = {
     const i = d?.cfg.interfaces.get(c.port) || [...(d?.cfg.interfaces.values() || [])].find((x) => x.name.toLowerCase().startsWith(String(c.port).toLowerCase().slice(0, 2)) && x.name.endsWith(String(c.port).replace(/^[A-Za-z-]+/, '')));
     const st = i ? `${i.rt.status}/${i.rt.proto}` : 'missing';
     return { ok: st === (c.status === 'down' ? 'down/down' : 'up/up'), detail: st };
+  },
+  // [ipsec] IPsec SAs toward a peer carry traffic: {device, peer?, minEncaps=1, minDecaps=0}
+  ipsecSa(net, c) {
+    const d = net.devices.get(c.device);
+    if (!d || d.isHost) return { ok: false, detail: 'no such network device' };
+    const st = ipsecStats(d, c.peer != null ? parseIPv4(c.peer) : null);
+    const ok = st.sas > 0 && st.encaps >= (c.minEncaps ?? 1) && st.decaps >= (c.minDecaps ?? 0);
+    return { ok, detail: `${st.sas} SAs, encaps ${st.encaps}, decaps ${st.decaps}` };
   },
 };
 

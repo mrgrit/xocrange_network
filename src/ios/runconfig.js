@@ -6,6 +6,7 @@ import * as RR from './runconfig-routing.js';
 import { l2secGlobalLines, l2secIfaceLines } from './runconfig-l2sec.js'; // [l2sec]
 import { ifLines6, routerLines6, staticLines6, aclLines6 } from './runconfig6.js';
 import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgmt.js'; // mgmt plane
+import { cryptoGlobalLines, tunnelCryptoLines, ifaceCryptoLines } from './runconfig-crypto.js'; // [ipsec]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -118,6 +119,7 @@ export function renderInterface(d, i) {
     else if (i.tunnel.sourceIp != null) L.push(` tunnel source ${ip(i.tunnel.sourceIp)}`);
     if (i.tunnel.destination != null) L.push(` tunnel destination ${ip(i.tunnel.destination)}`);
   }
+  L.push(...tunnelCryptoLines(i)); // [ipsec] tunnel mode ipsec ipv4, tunnel protection
   if (i.bandwidth) L.push(` bandwidth ${i.bandwidth}`);
   if (i.delay != null) L.push(` delay ${i.delay}`);
   if (i.clockRate) L.push(` clock rate ${i.clockRate}`);
@@ -137,6 +139,7 @@ export function renderInterface(d, i) {
   for (const u of i.unknown || []) L.push(` ${u}`);
   L.push(...RR.ifaceTail(d, i));
   L.push(...l2secIfaceLines(d, i)); // [l2sec]
+  L.push(...ifaceCryptoLines(i)); // [ipsec] crypto map
   if (i.shutdown) L.push(' shutdown');
   return L;
 }
@@ -202,6 +205,7 @@ export function runningConfig(net, d) {
   }
   L.push(...l2secGlobalLines(d)); // [l2sec] snooping, DAI, MST region, errdisable recovery
   L.push(...MB.preIf);
+  L.push(...cryptoGlobalLines(d)); // [ipsec] license boot, isakmp, transform-sets, profiles, crypto maps
   for (const i of sortIfaces([...c.interfaces.values()])) {
     L.push(...renderInterface(d, i), '!');
   }

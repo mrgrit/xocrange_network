@@ -8,6 +8,7 @@ import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 import { onDeviceLog } from './engine/services.js';
+import { refreshIpsec } from './engine/ipsec.js'; // [ipsec]
 
 export class Network {
   constructor(opts = {}) {
@@ -149,6 +150,7 @@ export class Network {
     // IP SLA / track objects can change tracked static routes and FHRP priorities
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
     this.updateHosts();
+    refreshIpsec(this); // [ipsec] re-check SAs against the new config, bring up protected tunnels
     computeL3v6(this); // IPv6: addressing, SLAAC, RIB6, OSPFv3, EIGRPv6
     this.flushTables();
     this.diffAndLog();
