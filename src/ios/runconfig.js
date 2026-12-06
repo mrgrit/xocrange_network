@@ -6,6 +6,7 @@ import * as RR from './runconfig-routing.js';
 import { l2secGlobalLines, l2secIfaceLines } from './runconfig-l2sec.js'; // [l2sec]
 import { ifLines6, routerLines6, staticLines6, aclLines6 } from './runconfig6.js';
 import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgmt.js'; // mgmt plane
+import { opsRunBlocks } from './runconfig-ops.js'; // [ops]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -147,6 +148,7 @@ export function runningConfig(net, d) {
   const L = ['!', 'version 15.4', ...tsLines(c)];
   L.push(c.passwordEncryption ? 'service password-encryption' : 'no service password-encryption', '!');
   L.push(`hostname ${c.hostname}`, '!');
+  const OB = opsRunBlocks(d); L.push(...OB.top); // [ops] boot system, config-register, ip tftp/ftp
   L.push(...RR.vrfBlocks(d));
   if (MB.top.length) L.push(...MB.top, '!');
   if (c.enableSecret) L.push(`enable secret 5 ${c.enableSecret.hash}`);
@@ -305,6 +307,7 @@ export function runningConfig(net, d) {
   L.push(...aclLines6(c));
   L.push('!');
   if (MB.post.length) L.push(...MB.post, '!');
+  L.push(...OB.post); // [ops]
   for (const u of c.unknown) L.push(u);
   if (c.unknown.length) L.push('!');
   if (c.banner != null) L.push(`banner motd ^C${c.banner}^C`, '!');

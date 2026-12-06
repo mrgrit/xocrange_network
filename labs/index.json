@@ -358,6 +358,45 @@
   "points": 37
  },
  {
+  "id": "ccna-20-backup-upgrade",
+  "title": "CCNA 20 — TFTP 설정 백업·복원과 IOS 업그레이드",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "TFTP",
+   "copy running-config tftp:",
+   "copy tftp: flash:",
+   "boot system",
+   "show flash:",
+   "show version",
+   "reload",
+   "ACL"
+  ],
+  "file": "ccna-20-backup-upgrade.json",
+  "checks": 11,
+  "points": 18
+ },
+ {
+  "id": "ccna-21-password-recovery",
+  "title": "CCNA 21 — 라우터 암호 복구와 설정 레지스터",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 30,
+  "topics": [
+   "암호 복구",
+   "rommon",
+   "confreg",
+   "config-register",
+   "0x2142",
+   "copy startup-config running-config",
+   "enable secret"
+  ],
+  "file": "ccna-21-password-recovery.json",
+  "checks": 9,
+  "points": 14
+ },
+ {
   "id": "ccnp-01-ospf-multiarea",
   "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
   "track": "CCNP",

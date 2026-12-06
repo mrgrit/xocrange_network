@@ -6,6 +6,7 @@ import { hostV6 } from '../../src/engine/l3v6.js';
 import { h, TYPE_LABEL } from './dom.js';
 import { createTerminal } from './terminal.js';
 import { severityOf } from '../../src/engine/services.js';
+import { opsCliPane, opsServerPanes } from './ops.js'; // [ops]
 
 const maskOf = (p) => fmtIPv4(p ? (0xffffffff << (32 - p)) >>> 0 : 0);
 // Accepts "255.255.255.0", "/24" or "24"; returns the prefix length or null.
@@ -72,10 +73,11 @@ export function createWindows(ed) {
       addPane('데스크톱', ipPane(ed, dev));
       addPane('명령 프롬프트', makeTerm());
       if (dev.type === 'server') { addPane('서비스', servicesPane(ed, dev)); addPane('AAA', aaaPane(ed, dev)); addPane('Syslog', syslogPane(ed, dev)); }
+      if (dev.type === 'server') for (const [n, p] of opsServerPanes(ed, dev)) addPane(n, p); // [ops] TFTP, FTP
     } else {
       const p = makeTerm();
       term = p.t;
-      addPane('CLI', p);
+      addPane('CLI', opsCliPane(ed, dev, p)); // [ops] power cycle / Break bar
     }
     if (panes.length < 2) tabs.hidden = true;
 

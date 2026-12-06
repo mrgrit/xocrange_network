@@ -4,6 +4,7 @@
 import { runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
+import { OPS_CHECKS } from './ops-checks.js'; // [ops]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -109,6 +110,7 @@ const CHECKS = {
     const st = i ? `${i.rt.status}/${i.rt.proto}` : 'missing';
     return { ok: st === (c.status === 'down' ? 'down/down' : 'up/up'), detail: st };
   },
+  ...OPS_CHECKS, // [ops] tftpFile, flashFile, cli
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);

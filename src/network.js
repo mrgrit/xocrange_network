@@ -8,6 +8,7 @@ import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 import { onDeviceLog } from './engine/services.js';
+import { opsToJSON, opsFromJSON } from './engine/storage.js'; // [ops]
 
 export class Network {
   constructor(opts = {}) {
@@ -264,6 +265,7 @@ export class Network {
         if (vl.length) o.vlanDb = vl.map(([k, v]) => ({ id: k, name: v.name }));
         if (d.cfg.vtp.revision) o.vtpRevision = d.cfg.vtp.revision;
         if (d.cfg.cryptoKey) o.cryptoKey = d.cfg.cryptoKey; // RSA keys live outside running-config, like NVRAM
+        const ops = opsToJSON(d); if (ops) o.ops = ops; // [ops] flash files, configuration register, boot state
       }
       devices.push(o);
     }
@@ -302,6 +304,7 @@ export class Network {
         if (o.vtpRevision) d.cfg.vtp.revision = o.vtpRevision;
         if (o.config && this.cliFactory) this.cliFactory.applyConfig(this, d, o.config);
         if (o.startup != null) d.startup = o.startup;
+        opsFromJSON(d, o.ops); // [ops]
       }
     });
     this.update();
