@@ -6,10 +6,12 @@
 //   task: `한글 과제 지문`,
 //   build(L)  -> creates the starting topology (L = kit below)
 //   checks: [...]   grader checks (src/grader/index.js)
-//   solution: { config: { R1: `ios lines`, ... }, hosts: { PC1: {...} }, servers: { SRV: {...} } }
+//   solution: { config: { R1: `ios lines`, ... }, hosts: { PC1: {...} }, servers: { SRV: {...} },
+//               steps: [ ...ordered actions, see runStep ] }
 // }
-import { createNetwork, runCommands, parseIPv4 } from '../src/index.js';
+import { createNetwork, runCommands, parseIPv4, openTerminal, powerCycle, sendBreak } from '../src/index.js'; // [ops]
 import { parseIPv6 } from '../src/util/ip.js';
+import { tftpStore, ftpStore, storePut, textFile, imageFile } from '../src/engine/storage.js'; // [ops]
 
 export function configure(net, id, text) {
   const lines = String(text).split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('!'));
@@ -59,7 +61,37 @@ export function setServer(net, id, o) {
   if (o.ntp) s.ntp = { enabled: true, ...(typeof o.ntp === 'object' ? o.ntp : {}) };
   if (o.syslog) s.syslog = { enabled: true };
   if (o.aaa) s.aaa = { enabled: true, clients: o.aaa.clients || [], users: o.aaa.users || [] };
+  // [ops] tftp/ftp: { enabled?, files:[{name, content} | {name, size, image:true}], users:[{username,password}] (ftp) }
+  for (const k of ['tftp', 'ftp']) {
+    if (!o[k]) continue;
+    const st = k === 'tftp' ? tftpStore(net.devices.get(id)) : ftpStore(net.devices.get(id));
+    if (o[k].enabled != null) st.enabled = !!o[k].enabled;
+    if (o[k].users) st.users = o[k].users.map((u) => ({ ...u }));
+    for (const f of o[k].files || []) storePut(st, f.image ? imageFile(f.name, f.size) : textFile(f.name, f.content));
+  }
   net.changed();
+}
+
+// [ops] One ordered solution step:
+//   { device, config: `lines` }      configure terminal ... end
+//   { device, exec: [...] }          privileged commands (prompts answered by the next lines)
+//   { device, input: [...] }         console from the login prompt on (no shortcut to enable)
+//   { device, action: 'power-cycle' | 'break' }
+//   { host: id, ...setHost options } / { server: id, ...setServer options }
+export function runStep(net, st) {
+  if (st.host) return setHost(net, st.host, st);
+  if (st.server) return setServer(net, st.server, st);
+  if (st.config != null) return configure(net, st.device, st.config);
+  if (st.exec) return runCommands(net, st.device, st.exec);
+  if (st.input) {
+    const t = openTerminal(net, st.device);
+    const out = [t.start?.() || ''];
+    for (const l of st.input) out.push(t.input(l));
+    return out.join('\n');
+  }
+  if (st.action === 'power-cycle') return powerCycle(net, st.device);
+  if (st.action === 'break') return sendBreak(net, st.device);
+  throw new Error(`unknown solution step ${JSON.stringify(st)}`);
 }
 
 export function kit(net) {
@@ -70,6 +102,7 @@ export function kit(net) {
     cfg: (id, text) => configure(net, id, text),
     host: (id, o) => setHost(net, id, o),
     server: (id, o) => setServer(net, id, o),
+    exec: (id, cmds) => runCommands(net, id, cmds), // [ops] e.g. save the startup-config while building
   };
 }
 
@@ -88,6 +121,7 @@ export function applySolution(net, sol) {
   for (const [id, text] of Object.entries(sol.config || {})) configure(net, id, text);
   for (const [id, o] of Object.entries(sol.hosts || {})) setHost(net, id, o);
   for (const [id, o] of Object.entries(sol.servers || {})) setServer(net, id, o);
+  for (const st of sol.steps || []) runStep(net, st); // [ops] ordered steps (reload, Break, copy ...)
   // second pass: some answers depend on others (DHCP after relays, BGP after IGP...)
   net.changed();
 }

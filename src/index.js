@@ -50,6 +50,7 @@ export function pingIp(net, from, ip, count = 4) {
 export { ping6, traceroute6, parseIPv6, fmtIPv6 };
 export { placeCall, hangUp, phoneStatus, callCheck, activeCalls, CALL_RESULTS } from './engine/voice.js'; // [voip] phone calls for UI, tests and labs
 export { startSim, stopSim, sendPdu, pduTarget, Tracer, untraced } from './sim.js'; // [sim]
+export { sendBreak, powerCycle, syncSession, deviceState } from './ios/ops.js'; // [ops]
 export {
   Network, CliSession, HostSession, applyConfig, runningConfig, ping, traceroute, tcpConnect, parseIPv4, fmtIPv4, prefixToMask, maskToPrefix, shortIf, DEVICE_TYPES, G as grammar,
 };

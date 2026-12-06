@@ -44,6 +44,7 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
 - VoIP: 음성 VLAN(`switchport voice vlan`, CDP로 전화기에 알림, 태그 프레임), 전화기 뒤 PC는 데이터 VLAN으로 통과, PoE(`power inline`, `show power inline`)와 전원 어댑터, `mls qos trust cos|device cisco-phone`, `auto qos voip`, DHCP `option 150 ip`, CUCME(`telephony-service`: max-ephones·max-dn·ip source-address·auto assign·auto-reg-ephone·system message·create cnf-files, `ephone-dn`, `ephone` mac-address·type·button), TFTP(UDP 69)·SCCP(TCP 2000) 도달성으로 등록, `dial-peer voice N voip`(destination-pattern·session target ipv4·codec, H.323 TCP 1720, 착신 측 코덱 불일치 검사), 전화기 간 RTP 경로 검사, `show ephone [registered]`·`show telephony-service`·`show dial-peer voice [summary]`·`show call active voice`, 전화기 창(숫자판, 연결됨/통화 중/없는 번호/등록 안 됨/상대 도달 불가), PC 소프트폰(CIPC) <!-- [voip] -->
+- 파일·부팅(운영): 장비별 flash:·nvram:(`show flash:`, `dir`, `delete`, `rename`, `erase flash:`, 스위치 vlan.dat·config.text), `show version`(이미지, 가동 시간, 설정 레지스터 현재·다음 값), `boot system`, `config-register`, `show boot`(스위치). 서버 TFTP·FTP(파일 목록, 계정)와 `copy running-config|startup-config|flash: tftp:|ftp:` 및 그 반대(대화형 질문, `tftp://주소/파일`, `ip tftp source-interface`, `ip ftp username/password`). 전송은 시뮬레이션 망을 지나가므로(TFTP는 UDP 69 요청 뒤 임시 포트로 데이터) ACL·경로의 영향을 받는다. `reload`·전원 재시작 시 boot system → flash 첫 이미지 → rommon 순서로 부팅, 시작 설정이 없으면 초기 설정 대화. 부팅 중 Break(CLI 창 단추, Ctrl+Break, `sendBreak()`)로 rommon(`confreg`, `reset`, `boot`, `dir`, `tftpdnld`)이나 스위치 부트 로더(`flash_init`, `rename`, `boot`)에 들어가 암호를 복구한다 <!-- [ops] -->
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
 아직 없는 것: DMVPN·L2TP·IKEv2·인증서(rsa-sig) 인증·NAT-T, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, SIP 전화기·보이스메일·헌트 그룹·당겨 받기, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
@@ -88,7 +89,7 @@ placeCall(net, 'Phone1', '1002');        // [voip] { result: connected|busy|notf
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
-채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `phone`(전화기 등록·번호), `call`(전화기 A → 번호 또는 장비, 기대 결과), `ipsecSa`(장비·피어별 IPsec SA와 최소 encaps/decaps 수).
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `phone`(전화기 등록·번호), `call`(전화기 A → 번호 또는 장비, 기대 결과), `ipsecSa`(장비·피어별 IPsec SA와 최소 encaps/decaps 수), `tftpFile`(서버 TFTP·FTP 파일 존재·내용 정규식), `flashFile`(장비 flash 파일), `cli`(로그인부터 입력하는 콘솔 세션 출력 정규식). 랩 정답(`solution.steps`)에는 `config`·`exec`·`input`(로그인부터) 단계와 `action: 'power-cycle' | 'break'`을 순서대로 쓸 수 있다.
 
 ```js
 import { grade } from './src/grader/index.js';

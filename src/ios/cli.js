@@ -15,6 +15,7 @@ import { pwMatch, checkSecret } from './secrets.js';
 import { parseIPv4, fmtIPv4 } from '../util/ip.js';
 import { newInterface, newDeviceConfig, shortIf } from '../model.js';
 import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
+import { registerOps, opsStart, opsPrompt, opsInput } from './ops.js'; // [ops]
 
 export const G = new Grammar();
 registerConfig(G);
@@ -170,6 +171,7 @@ sh('logging', (s) => s.dev.rt.logs.map((l) => l.msg).join('\n'));
 sh('flash:', (s) => `Directory of flash:/\n\n    1  -rw-     33591768          <no date>  netsim.bin\n${s.dev.type !== 'router' ? '    2  -rw-          736          <no date>  vlan.dat\n' : ''}\n64016384 bytes total`);
 sh('ip ospf border-routers', () => '');
 registerIpv6(G, { PROMPT, CONFIG_MODES }); // IPv6 commands (after the core set: it replaces a few)
+registerOps(G); // [ops] flash/nvram, copy tftp/ftp, boot system, config-register, reload, ROM monitor (replaces a few)
 
 // ---------------- session ----------------
 export class CliSession {
@@ -193,6 +195,7 @@ export class CliSession {
 
   // text shown when the console is opened
   start() {
+    const ops = opsStart(this); if (ops != null) return ops; // [ops] ROM monitor / initial configuration dialog
     const c = this.dev.cfg;
     const out = [];
     if (c.banner != null) out.push(c.banner);
@@ -251,6 +254,7 @@ export class CliSession {
 
   prompt() {
     if (this.remote) return this.remote.prompt();
+    const op = opsPrompt(this); if (op != null) return op; // [ops] rommon / switch: prompt
     if (this.pending) return this.pending.prompt;
     return `${this.dev.cfg.hostname}${PROMPT[this.mode] || '#'}`;
   }
@@ -276,6 +280,7 @@ export class CliSession {
 
   // main entry point: returns output text (may be '')
   input(raw) {
+    const oi = opsInput(this, raw); if (oi != null) return oi; // [ops] ROM monitor lines, restart detection
     if (this.remote) {
       const out = this.remote.input(raw);
       if (this.remote.closed) {

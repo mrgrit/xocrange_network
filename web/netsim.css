@@ -231,6 +231,14 @@
 /* ---- terminal ---- */
 .ns-term { background: var(--ns-term-bg); color: var(--ns-term-fg); font: 12.5px/1.4 var(--ns-mono); padding: 10px 12px; overflow: auto; cursor: text; }
 .ns-term-out { white-space: pre; }
+/* [ops] console bar (power cycle, Break) and server file panes */
+.ns-ops-cli { display: flex; flex-direction: column; min-height: 0; }
+.ns-ops-cli > .ns-term { flex: 1; min-height: 0; }
+.ns-ops-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--ns-soft); border-bottom: 1px solid var(--ns-line); }
+.ns-ops-note { color: var(--ns-mute); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-ops-text { width: 100%; max-width: 480px; font: 12px/1.4 var(--ns-mono); }
+.ns-ops-pre { background: var(--ns-term-bg); color: var(--ns-term-fg); font: 12px/1.4 var(--ns-mono); padding: 8px 10px; max-height: 240px; overflow: auto; white-space: pre; border-radius: 6px; }
+.ns-table td.ns-num { text-align: right; font-variant-numeric: tabular-nums; }
 .ns-term-row { display: flex; white-space: pre; }
 .ns-term-pr { color: var(--ns-term-pr); }
 .nsim .ns-term-in { flex: 1; background: transparent; border: 0; padding: 0; color: inherit; font: inherit; outline: none; caret-color: var(--ns-term-pr); border-radius: 0; }

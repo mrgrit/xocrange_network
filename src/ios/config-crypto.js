@@ -228,7 +228,6 @@ export function registerCrypto(G) {
 // "show version": securityk9 technology package table
 export function versionWithLicense(d, text) {
   if (d.type !== 'router') return text;
-  const tail = 'Configuration register is 0x2102';
-  return text.replace(tail, `${SC.licenseTable(d)}\n\n${tail}`);
+  return text.replace(/^Configuration register is /m, (m) => `${SC.licenseTable(d)}\n\n${m}`);
 }
 
