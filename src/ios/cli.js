@@ -6,6 +6,7 @@ import * as SR from './show-routing.js';
 import { normalizeIfName } from '../model.js';
 import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
 import { registerCrypto, versionWithLicense } from './config-crypto.js'; // [ipsec]
+import { registerZpf } from './config-zpf.js'; // [zpf]
 import { registerWifi } from '../wireless/ios.js'; // [wifi]
 import { registerIpv6 } from './config6.js';
 import { registerMgmt, aaaStart, aaaCheck, applyLinePriv, trackVty } from './config-mgmt.js';
@@ -41,6 +42,7 @@ const CONFIG_MODES = { includes: (m) => m in PROMPT && m !== 'user' && m !== 'ex
 Object.assign(PROMPT, L2SEC_PROMPTS); // [l2sec] mst and arp-nacl submodes
 Object.assign(PROMPT, registerVoice(G)); // [voip] telephony-service, ephone-dn, ephone, dial-peer submodes
 Object.assign(PROMPT, registerCrypto(G)); // [ipsec] isakmp, transform-set, crypto map, ipsec profile
+Object.assign(PROMPT, registerZpf(G)); // [zpf] zones, zone-pairs, class/policy-map type inspect
 
 // ---------------- exec commands ----------------
 G.add(EXEC, 'enable', (s) => s.enable());

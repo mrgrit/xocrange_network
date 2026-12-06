@@ -8,6 +8,7 @@ import { aclMatch, getAcl, natOut, natIn } from './acl.js';
 import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoopBind } from './l2sec.js'; // [l2sec]
 import { trace, traceSend } from './trace.js'; // [sim]
 import { cryptoMapOut, tunnelUnderlay } from './ipsec.js'; // [ipsec]
+import { zpfFilter } from './zpf.js'; // [zpf]
 
 export function hostIface(d) {
   const w = d.cfg.interfaces.get('Wireless0'); // [wifi] the wireless NIC is used while the wired port has no link
@@ -206,7 +207,11 @@ export function sendPacket(net, origin, pkt, opts = {}) {
     if (!isOrigin) vrf = vrfOf(ingress);
     res.vrf = vrf;
     const local = isLocalIp(dev, p.dst, dev.isHost ? undefined : vrf);
-    if (local) { res.delivered = { dev, iface: local, ingress, pkt: p, vrf }; return res; }
+    if (local) {
+      const zf = !isOrigin && zpfFilter(net, dev, ingress, null, p); // [zpf] zone -> self
+      if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf]
+      res.delivered = { dev, iface: local, ingress, pkt: p, vrf }; return res;
+    }
     if (!isOrigin && !routed) return { ...res, fail: 'notforme', at: dev, pkt: p };
     if (!isOrigin) {
       p.ttl -= 1;
@@ -216,8 +221,14 @@ export function sendPacket(net, origin, pkt, opts = {}) {
     if (!isOrigin && routed && ingress.policy) eg = policyRoute(dev, ingress.policy, p, vrf);
     if (!eg) eg = egressFor(dev, p.dst, flowKey, vrf);
     if (eg.fail && !isOrigin && routed && ingress.policy) eg = policyRoute(dev, ingress.policy, p, vrf, true) || eg;
-    if (eg.local) { res.delivered = { dev, iface: null, pkt: p, vrf }; return res; }
+    if (eg.local) {
+      const zf = !isOrigin && zpfFilter(net, dev, ingress, null, p); // [zpf] zone -> self
+      if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf]
+      res.delivered = { dev, iface: null, pkt: p, vrf }; return res;
+    }
     if (eg.fail) return { ...res, fail: eg.fail === 'noroute' && !isOrigin ? 'unreachable' : eg.fail, at: dev, from: ingress ? addrOf(dev, ingress)?.addr : null, pkt: p, origin: isOrigin };
+    const zf = zpfFilter(net, dev, isOrigin ? null : ingress, eg.iface, p); // [zpf] after ACL in / NAT in, before NAT out / ACL out
+    if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf]
     if (!isOrigin && routed && ingress.nat === 'inside' && eg.iface.nat === 'outside' && !opts.noNat) {
       const r = natOut(dev, p, (ifn) => { const i = dev.iface(ifn); return i ? addrOf(dev, i)?.addr ?? null : null; });
       if (r.fail) return { ...res, fail: 'nat', at: dev, pkt: p };

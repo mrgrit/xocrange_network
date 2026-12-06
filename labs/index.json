@@ -2917,6 +2917,27 @@
   "points": 20
  },
  {
+  "id": "nh-04c-zone-firewall",
+  "title": "NH 4-3 — 영역 기반 방화벽",
+  "track": "NH 보안",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "영역 기반 방화벽(ZPF)",
+   "zone security",
+   "zone-pair",
+   "class-map type inspect",
+   "policy-map type inspect",
+   "inspect와 pass",
+   "self 영역",
+   "NAT와 방화벽 순서",
+   "DMZ"
+  ],
+  "file": "nh-04c-zone-firewall.json",
+  "checks": 25,
+  "points": 39
+ },
+ {
   "id": "nh-05a-aaa-ssh",
   "title": "NH 5-1 — AAA와 RADIUS 인증, SSH 전용 관리",
   "track": "NH 보안",
