@@ -1,0 +1,6 @@
+flowchart TB
+  S["SRV 10.20.100.5<br/>DHCP · DNS"] -- "Gi0/2 .1" --- G["GW"]
+  G -- "Gi0/0 .1" --- SA["SW-A"]
+  G -- "Gi0/1 .1" --- SB["SW-B"]
+  SA --- A["PC-A1 · PC-A2<br/>LAN-A 10.20.10.0/24"]
+  SB --- B["PC-B1 · PC-B2<br/>LAN-B 10.20.20.0/24"]

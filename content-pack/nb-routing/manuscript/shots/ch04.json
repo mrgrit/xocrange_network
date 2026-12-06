@@ -1,0 +1,12 @@
+[
+ {"id": "04-01", "lab": "nb-04a-dhcp", "apply": {"hosts": {"PC-A1": {"dhcp": true}}}, "sim": true, "device": "PC-A1", "tab": "명령 프롬프트", "lines": ["ipconfig /renew"], "closeWindow": true, "simSelect": 1, "target": "simdetail"},
+ {"id": "04-02", "lab": "nb-04a-dhcp", "apply": {"config": {"GW": "ip dhcp excluded-address 10.20.10.1 10.20.10.20\nip dhcp pool FLOOR1\nnetwork 10.20.10.0 255.255.255.0\ndefault-router 10.20.10.1\ndns-server 10.20.100.5"}, "hosts": {"PC-A1": {"dhcp": true}, "PC-A2": {"dhcp": true}}}, "sim": true, "device": "PC-A2", "tab": "명령 프롬프트", "lines": ["ipconfig /release", "ipconfig /renew"], "closeWindow": true, "simSelect": 4, "simCloseDetail": true, "target": "page"},
+ {"id": "04-03", "lab": "nb-04a-dhcp", "apply": {"config": {"GW": "ip dhcp excluded-address 10.20.10.1 10.20.10.20\nip dhcp pool FLOOR1\nnetwork 10.20.10.0 255.255.255.0\ndefault-router 10.20.10.1\ndns-server 10.20.100.5"}, "hosts": {"PC-A1": {"dhcp": true}, "PC-A2": {"dhcp": true}}}, "device": "GW", "hidden": ["enable"], "lines": ["show ip dhcp binding", "show ip dhcp pool"], "size": [860, 440]},
+ {"id": "04-04", "lab": "nb-04a-dhcp", "solution": true, "device": "SRV", "tab": "서비스", "size": [900, 640]},
+ {"id": "04-05", "lab": "nb-04a-dhcp", "solution": true, "sim": true, "device": "PC-B1", "tab": "명령 프롬프트", "lines": ["ipconfig /release", "ipconfig /renew"], "closeWindow": true, "simSelect": 4, "target": "simdetail"},
+ {"id": "04-06", "lab": "nb-04a-dhcp", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "04-07", "lab": "nb-04b-dhcp-relay", "solution": true, "device": "HQ-R1", "hidden": ["enable"], "lines": ["show ip dhcp binding"], "size": [860, 260]},
+ {"id": "04-08", "lab": "nb-04b-dhcp-relay", "solution": true, "apply": {"config": {"HQ-D1": "interface Vlan20\nshutdown"}}, "sim": true, "device": "PC-20", "tab": "명령 프롬프트", "lines": ["ipconfig /release", "ipconfig /renew"], "closeWindow": true, "simSelect": 5, "simCloseDetail": true, "target": "page"},
+ {"id": "04-09", "lab": "nb-04b-dhcp-relay", "solution": true, "apply": {"config": {"HQ-D1": "interface Vlan30\nno ip helper-address 10.0.20.1", "HQ-D2": "interface Vlan30\nno ip helper-address 10.0.20.1"}}, "device": "PC-30", "tab": "데스크톱", "size": [860, 520]},
+ {"id": "04-10", "lab": "nb-04b-dhcp-relay", "solution": true, "click": "채점", "target": "modal"}
+]

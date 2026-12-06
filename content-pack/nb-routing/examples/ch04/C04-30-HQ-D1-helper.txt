@@ -1,0 +1,11 @@
+! 실행 위치: nb-04b HQ-D1 콘솔, 특권 EXEC(HQ-D1#). 원고 4.6 실습 4-2(C4-30)
+configure terminal
+interface Vlan10
+ ip helper-address 10.0.20.1
+interface Vlan20
+ ip helper-address 10.0.20.1
+interface Vlan30
+ ip helper-address 10.0.20.1
+interface Vlan40
+ ip helper-address 10.0.20.1
+end

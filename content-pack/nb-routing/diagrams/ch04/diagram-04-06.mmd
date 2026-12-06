@@ -1,0 +1,6 @@
+flowchart TB
+  P["PC-30 (VLAN 30)"] --> A["HQ-A1"]
+  A --> D1["HQ-D1 Vlan30<br/>10.20.30.1"]
+  A --> D2["HQ-D2 Vlan30<br/>10.20.30.3"]
+  D1 -- "giaddr 10.20.30.1" --> R["HQ-R1 Lo0 10.0.20.1<br/>풀 VLAN10~VLAN40"]
+  D2 -- "giaddr 10.20.30.3" --> R

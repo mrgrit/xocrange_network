@@ -1,0 +1,5 @@
+flowchart TB
+  A["PC 주소가 169.254.x.x<br/>(DHCP 응답 없음)"] --> B["1. 서버<br/>DHCP 서비스가 켜져 있나"]
+  B --> C["2. 릴레이<br/>PC 쪽 게이트웨이에 helper가 있나<br/>helper 주소까지 경로가 있나"]
+  C --> D["3. 풀<br/>giaddr 대역의 풀이 있나<br/>남은 주소가 있나"]
+  D --> E["고친 뒤 ipconfig /renew"]

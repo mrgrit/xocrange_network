@@ -1,0 +1,131 @@
+# nb-04a-dhcp  (4장 4.1 직접 확인, 실습 4-1(4.2~4.5). run_lab.mjs 형식)
+# C4-01
+@PC-A1
+ipconfig /all
+# 4.1: PC-A1 데스크톱 탭에서 DHCP를 고르고 「적용」
+@apply {"hosts":{"PC-A1":{"dhcp":true}}}
+# C4-02
+@PC-A1
+ipconfig /all
+# 4.1: 시뮬레이션 켬
+@sim on
+# C4-03
+@PC-A1
+ipconfig /renew
+@sim list
+@sim show 1
+@sim show 4
+@sim off
+# C4-04
+@GW
+enable
+configure terminal
+ip dhcp excluded-address 10.20.10.1 10.20.10.20
+ip dhcp pool FLOOR1
+network 10.20.10.0 255.255.255.0
+default-router 10.20.10.1
+dns-server 10.20.100.5
+end
+# C4-05
+@GW
+enable
+show running-config | section dhcp
+# C4-06
+@GW
+enable
+show ip dhcp binding
+# C4-07
+@GW
+enable
+show ip dhcp pool
+# 4.2: 시뮬레이션 켜고 PC-A2 데스크톱 탭에서 DHCP 적용
+@sim on
+@apply {"hosts":{"PC-A2":{"dhcp":true}}}
+@sim list
+@sim show 4
+@sim show 7
+@sim show 12
+@sim off
+# C4-08
+@PC-A2
+ipconfig /all
+# C4-09
+@GW
+enable
+show ip dhcp binding
+# C4-10
+@PC-A1
+ipconfig /all
+# C4-11
+@PC-A1
+ping 10.20.100.5
+# C4-12
+@PC-A1
+ipconfig /release
+# C4-13
+@PC-A1
+ipconfig /renew
+# C4-14
+@PC-A1
+ping 10.20.100.5
+# 4.4: SRV 「서비스」 탭에서 DNS 레코드와 DHCP 풀 FLOOR2 입력
+@apply {"servers":{"SRV":{"dhcp":[{"name":"FLOOR2","gateway":"10.20.20.1","dns":"10.20.100.5","start":"10.20.20.100","mask":"255.255.255.0","max":50}],"dns":[{"name":"intra.nurimarket.example","value":"10.20.100.5"}]}}}
+# 4.4: PC-B1 데스크톱 탭에서 DHCP 적용
+@apply {"hosts":{"PC-B1":{"dhcp":true}}}
+# C4-15
+@PC-B1
+ipconfig /all
+@sim on
+# C4-16
+@PC-B1
+ipconfig /renew
+@sim list
+@sim show 4
+@sim off
+# C4-17
+@GW
+enable
+show ip interface GigabitEthernet0/1
+# C4-18
+@GW
+enable
+configure terminal
+interface GigabitEthernet0/1
+ip helper-address 10.20.100.5
+end
+# C4-19
+@GW
+enable
+show ip interface GigabitEthernet0/1 | include Helper
+# C4-20
+@PC-B1
+ipconfig /all
+@sim on
+@sim clear
+# C4-21
+@PC-B1
+ipconfig /release
+ipconfig /renew
+@sim list
+@sim show 4
+@sim show 5
+@sim show 7
+@sim show 14
+@sim off
+# 4.5: PC-B2 데스크톱 탭에서 DHCP 적용
+@apply {"hosts":{"PC-B2":{"dhcp":true}}}
+# C4-22
+@PC-B2
+ipconfig
+# C4-23
+@PC-B1
+nslookup intra.nurimarket.example
+# C4-24
+@PC-B1
+ping intra.nurimarket.example
+# C4-25
+@GW
+enable
+show ip dhcp binding
+# C4-99
+@grade

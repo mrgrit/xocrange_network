@@ -1,0 +1,9 @@
+sequenceDiagram
+  participant P as PC-B1
+  participant G as GW(릴레이)
+  participant S as SRV
+  P->>G: DISCOVER<br/>(브로드캐스트)
+  G->>S: 중계(유니캐스트)<br/>→ 10.20.100.5<br/>giaddr 10.20.20.1
+  S-->>G: 응답<br/>→ 10.20.20.1<br/>풀 FLOOR2
+  G-->>P: OFFER<br/>10.20.20.100
+  Note over P,S: REQUEST와 ACK도 같은 길로 오간다

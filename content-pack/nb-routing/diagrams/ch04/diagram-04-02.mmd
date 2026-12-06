@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant P as PC-A2(주소 없음)
+  participant G as GW Gi0/0
+  P->>G: DISCOVER<br/>0.0.0.0 → 255.255.255.255
+  G-->>P: OFFER<br/>10.20.10.1 → 10.20.10.22
+  P->>G: REQUEST<br/>0.0.0.0 → 255.255.255.255
+  G-->>P: ACK<br/>10.20.10.1 → 10.20.10.22
+  Note over P,G: 클라이언트 UDP 68, 서버 UDP 67
