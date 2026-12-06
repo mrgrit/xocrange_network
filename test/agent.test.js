@@ -60,3 +60,28 @@ test('agent drives IOS CLI via Claude tool_use blocks', async () => {
   assert.equal(net.devices.get('R1').cfg.hostname, 'EDGE');
   assert.equal(ev.at(-1).type, 'done');
 });
+
+test('listModels: OpenAI-compatible, plain Ollama fallback, Anthropic, auth error', async () => {
+  const { listModels } = await import('../src/agent/index.js');
+  const reply = (status, body) => ({ ok: status < 400, status, text: async () => JSON.stringify(body) });
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    seen.push([url, init.headers]);
+    if (url === 'http://gpu:8000/v1/models') return reply(200, { data: [{ id: 'qwen3-14b' }, { id: 'gpt-oss-20b' }] });
+    if (url === 'http://ollama:11434/models') return reply(404, {});
+    if (url === 'http://ollama:11434/api/tags') return reply(200, { models: [{ name: 'llama3.1:8b' }, { name: 'qwen3:14b' }] });
+    if (url.startsWith('https://api.anthropic.com/v1/models')) return init.headers['x-api-key'] === 'good' ? reply(200, { data: [{ id: 'claude-opus-5-5' }] }) : reply(401, {});
+    throw new TypeError('Failed to fetch');
+  };
+  assert.deepEqual((await listModels({ baseUrl: 'http://gpu:8000/v1/' })).models, ['gpt-oss-20b', 'qwen3-14b']);
+  const o = await listModels({ baseUrl: 'http://ollama:11434' });
+  assert.deepEqual(o.models, ['llama3.1:8b', 'qwen3:14b']);
+  assert.equal(o.hint, 'http://ollama:11434/v1');
+  assert.deepEqual((await listModels({ kind: 'anthropic', baseUrl: 'https://api.anthropic.com', apiKey: 'good' })).models, ['claude-opus-5-5']);
+  const bad = await listModels({ kind: 'anthropic', baseUrl: 'https://api.anthropic.com', apiKey: 'nope' });
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /인증 실패/);
+  const down = await listModels({ baseUrl: 'http://nowhere:1/v1' });
+  assert.equal(down.ok, false);
+  assert.match(down.error, /연결하지 못했습니다/);
+});

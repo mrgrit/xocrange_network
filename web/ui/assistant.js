@@ -32,6 +32,48 @@ export async function createAssistant(ed, panel) {
   const proxy = h('input', { placeholder: '(선택) CORS 프록시 URL' });
   const remember = h('input', { type: 'checkbox' });
   const kind = () => presets.find((p) => p.id === preset.value)?.kind || cfg.kind || 'openai';
+  // "연결": ask the endpoint for its models and offer them in a list (free text stays possible)
+  const connectBtn = h('button', { type: 'button', class: 'ns-mini', title: '서버에 연결해 모델 목록을 가져옵니다' }, '연결');
+  const modelSel = h('select', { 'aria-label': '모델 선택', hidden: true });
+  const status = h('div', { class: 'ns-msg-line', 'aria-live': 'polite' });
+  const CUSTOM = '__custom__';
+  function fillModels(list) {
+    modelSel.replaceChildren(...list.map((m) => h('option', { value: m }, m)), h('option', { value: CUSTOM }, '직접 입력…'));
+    const cur = model.value.trim();
+    if (cur && list.includes(cur)) modelSel.value = cur;
+    else { modelSel.value = list[0]; model.value = list[0]; }
+    modelSel.hidden = false;
+    model.hidden = true;
+  }
+  function clearModels() { modelSel.hidden = true; model.hidden = false; status.textContent = ''; status.classList.remove('err'); }
+  modelSel.addEventListener('change', () => {
+    if (modelSel.value === CUSTOM) { model.hidden = false; model.value = ''; model.focus(); }
+    else { model.hidden = true; model.value = modelSel.value; }
+    persist();
+  });
+  connectBtn.addEventListener('click', async () => {
+    const c = current();
+    connectBtn.disabled = true;
+    status.classList.remove('err');
+    status.textContent = '연결 중…';
+    let r;
+    try { r = await mod.listModels({ kind: c.kind, baseUrl: c.baseUrl, apiKey: c.apiKey, proxyUrl: c.proxyUrl }); } catch (e) { r = { ok: false, error: e.message }; }
+    connectBtn.disabled = false;
+    if (r.ok && r.models.length) {
+      if (r.hint) baseUrl.value = r.hint; // a plain Ollama address: chat goes through its /v1 route
+      fillModels(r.models);
+      status.textContent = `연결됨 · 모델 ${r.models.length}개${r.hint ? ' (Base URL을 /v1 주소로 맞췄습니다)' : ''}`;
+      cfg.models = r.models;
+    } else if (r.ok) {
+      clearModels();
+      status.textContent = '연결됐지만 모델 목록이 비어 있습니다. 모델 이름을 직접 입력하세요.';
+    } else {
+      clearModels();
+      status.classList.add('err');
+      status.textContent = r.error || '연결하지 못했습니다.';
+    }
+    persist();
+  });
 
   preset.value = cfg.preset ?? presets[0]?.id ?? '';
   baseUrl.value = cfg.baseUrl ?? presets[0]?.baseUrl ?? '';
@@ -40,20 +82,25 @@ export async function createAssistant(ed, panel) {
   proxy.value = cfg.proxyUrl || '';
   remember.checked = !!cfg.remember;
 
-  const current = () => ({ preset: preset.value, kind: kind(), baseUrl: baseUrl.value.trim(), model: model.value.trim(), apiKey: apiKey.value.trim(), proxyUrl: proxy.value.trim(), remember: remember.checked });
+  const current = () => ({ preset: preset.value, kind: kind(), baseUrl: baseUrl.value.trim(), model: model.value.trim(), apiKey: apiKey.value.trim(), proxyUrl: proxy.value.trim(), remember: remember.checked, models: modelSel.hidden ? undefined : cfg.models });
   const persist = () => save(current());
   preset.addEventListener('change', () => {
     const p = presets.find((x) => x.id === preset.value);
     if (p) { baseUrl.value = p.baseUrl || ''; model.value = p.model || ''; }
+    cfg.models = undefined;
+    clearModels();
     persist();
   });
-  for (const i of [baseUrl, model, apiKey, proxy, remember]) i.addEventListener('change', persist);
+  for (const i of [model, apiKey, proxy, remember]) i.addEventListener('change', persist);
+  baseUrl.addEventListener('change', () => { cfg.models = undefined; clearModels(); persist(); });
+  if (Array.isArray(cfg.models) && cfg.models.length) fillModels(cfg.models); // list from the last "연결"
 
   const settings = h('details', { class: 'ns-ai-set', open: !cfg.baseUrl },
     h('summary', {}, '연결 설정'),
     h('label', { class: 'ns-field' }, h('span', {}, '제공자'), preset),
-    h('label', { class: 'ns-field' }, h('span', {}, 'Base URL'), baseUrl),
-    h('label', { class: 'ns-field' }, h('span', {}, '모델'), model),
+    h('div', { class: 'ns-field' }, h('span', {}, 'Base URL'), h('div', { class: 'ns-urlrow' }, baseUrl, connectBtn)),
+    h('div', { class: 'ns-field' }, h('span', {}, '모델'), h('div', { class: 'ns-urlrow' }, modelSel, model)),
+    status,
     h('label', { class: 'ns-field' }, h('span', {}, 'API 키'), apiKey),
     h('label', { class: 'ns-field' }, h('span', {}, '프록시'), proxy),
     h('label', { class: 'ns-check' }, remember, ' 이 브라우저에 저장'));

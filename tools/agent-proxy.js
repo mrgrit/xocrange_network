@@ -14,8 +14,18 @@ http.createServer(async (req, res) => {
   res.setHeader('access-control-allow-origin', ALLOW_ORIGIN);
   res.setHeader('access-control-allow-headers', 'content-type, x-netsim-kind');
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
-  if (req.method !== 'POST') { res.writeHead(405); res.end(); return; }
   const kind = req.headers['x-netsim-kind'] === 'anthropic' ? 'anthropic' : 'openai';
+  if (req.method === 'GET' && /\/models\/?$/.test(req.url)) {
+    // model list for the "연결" button
+    const url = kind === 'anthropic' ? UP.anthropic.url.replace(/\/messages$/, '/models') : UP.openai.url.replace(/\/chat\/completions$/, '/models');
+    try {
+      const up = await fetch(url, { headers: UP[kind].headers() });
+      res.writeHead(up.status, { 'content-type': 'application/json' });
+      res.end(Buffer.from(await up.arrayBuffer()));
+    } catch (e) { res.writeHead(502, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { message: String(e.message) } })); }
+    return;
+  }
+  if (req.method !== 'POST') { res.writeHead(405); res.end(); return; }
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const body = Buffer.concat(chunks);

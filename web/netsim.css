@@ -319,3 +319,6 @@
 .ns-notes-text .ns-nt-table th, .ns-notes-text .ns-nt-table td { padding: 5px 8px; border-bottom: 1px solid var(--ns-line); vertical-align: top; }
 .ns-notes-text .ns-nt-table tr:last-child td { border-bottom: 0; }
 .ns-notes-text .ns-nt-table th, .ns-notes-text .ns-nt-table td { white-space: nowrap; }
+.ns-urlrow { display: flex; gap: 6px; min-width: 0; }
+.ns-urlrow > input, .ns-urlrow > select { flex: 1; min-width: 0; }
+.ns-ai-set .ns-msg-line { margin: 2px 0 6px 78px; }

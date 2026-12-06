@@ -142,4 +142,57 @@ export function createAgent(net, settings = {}) {
   };
 }
 
+// Ask an endpoint which models it serves. Returns { ok, models: [id...], error? }.
+//   openai     GET {base}/models          (OpenAI, vLLM, LM Studio, OpenRouter, Ollama /v1)
+//              falls back to GET {origin}/api/tags for a plain Ollama server
+//   anthropic  GET {base}/v1/models
+// With proxyUrl the request goes to {proxyUrl}models and the proxy adds the key.
+export async function listModels({ kind = 'openai', baseUrl = '', apiKey = '', proxyUrl = '', timeoutMs = 8000 } = {}) {
+  const get = async (url, headers) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+    try {
+      const res = await fetch(url, { method: 'GET', headers, signal: ctl?.signal });
+      const text = await res.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch { /* not JSON */ }
+      return { status: res.status, ok: res.ok, json };
+    } finally { if (t) clearTimeout(t); }
+  };
+  const ids = (j) => {
+    const arr = Array.isArray(j?.data) ? j.data : Array.isArray(j?.models) ? j.models : Array.isArray(j) ? j : [];
+    return [...new Set(arr.map((m) => (typeof m === 'string' ? m : m.id || m.name || m.model)).filter(Boolean))].sort();
+  };
+  const explain = (r) => (r.status === 401 || r.status === 403 ? '인증 실패: API 키를 확인하세요.' : r.status === 404 ? '모델 목록 경로가 없습니다(Base URL 확인).' : `HTTP ${r.status}`);
+  try {
+    if (proxyUrl) {
+      const r = await get(proxyUrl.replace(/\/?$/, '/') + 'models', { 'x-netsim-kind': kind });
+      return r.ok ? { ok: true, models: ids(r.json) } : { ok: false, models: [], error: explain(r) };
+    }
+    const base = String(baseUrl).trim().replace(/\/$/, '');
+    if (!base) return { ok: false, models: [], error: 'Base URL을 입력하세요.' };
+    if (kind === 'anthropic') {
+      const r = await get(`${base}/v1/models?limit=100`, { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' });
+      return r.ok ? { ok: true, models: ids(r.json) } : { ok: false, models: [], error: explain(r) };
+    }
+    const headers = apiKey ? { authorization: `Bearer ${apiKey}` } : {};
+    let first = null;
+    try {
+      first = await get(`${base}/models`, headers);
+      if (first.ok && ids(first.json).length) return { ok: true, models: ids(first.json) };
+    } catch { /* try the Ollama route below */ }
+    // plain Ollama server (no /v1 in the URL)
+    const origin = base.replace(/\/v1$/, '');
+    try {
+      const r = await get(`${origin}/api/tags`, headers);
+      if (r.ok && ids(r.json).length) return { ok: true, models: ids(r.json), hint: base.endsWith('/v1') ? null : `${origin}/v1` };
+    } catch { /* fall through */ }
+    if (first && !first.ok) return { ok: false, models: [], error: explain(first) };
+    if (first && first.ok) return { ok: true, models: [] };
+    return { ok: false, models: [], error: '연결하지 못했습니다(주소, 서버 실행 여부, 브라우저 접근 허용(CORS)을 확인하세요).' };
+  } catch (e) {
+    return { ok: false, models: [], error: e.name === 'AbortError' ? '응답이 없습니다(시간 초과).' : '연결하지 못했습니다(주소, 서버 실행 여부, 브라우저 접근 허용(CORS)을 확인하세요).' };
+  }
+}
+
 export { TOOL_DEFS, executeTool };
