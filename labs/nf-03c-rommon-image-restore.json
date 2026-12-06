@@ -196,7 +196,8 @@
     "confreg": "0x2102",
     "confregNext": "0x2102",
     "image": "c2900-universalk9-mz.SPA.151-4.M4.bin",
-    "state": "rommon"
+    "state": "rommon",
+    "lastReset": "reload"
    }
   },
   {

@@ -17,7 +17,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 1 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 검증+(nh-01a, nh-01b). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작, 상대 장비 쪽 CDP 표시 |
 | 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 검증+(nh-02b). 빈 곳: MAC 폭주 공격, port-security aging |
 | 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 검증+(nh-03b, nh-03c). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
-| 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b). 빈 곳: time-range, object-group, ACL log 메시지, ACL 순번·적중 수 보존, `show ip ospf interface` 인증 표시 |
+| 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b). 빈 곳: time-range, object-group, ACL log 메시지, ACL 순번·적중 수 보존 |
 | 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 검증+(nh-05b). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
 | 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b, nh-06c, nh-06d). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
 | 7 무선 보안 | nh-07a-wlan-enterprise, nh-07b-guest-isolation | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 검증+(nh-07a, nh-07b). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X, DHCP 요청의 ACL 적용 |
@@ -53,7 +53,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 - IP Source Guard는 출발지 위장을 걸러 내는 기능인데, 시뮬레이터 단말은 주소를 위장하지 않으므로 보호 포트에 들어오는 단말 자신의 IP·MAC을 바인딩과 대조하는 것으로 근사한다(`src/engine/l2sec.js` 202~206줄).
 - 시간: err-disabled 자동 복구는 실제 시간으로 흐른다(`src/engine/l2sec.js` 52~58줄). 제어 평면은 변경 즉시 수렴한다.
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
-- 표시: 상대 장비의 `show cdp neighbors`는 이쪽 인터페이스의 `no cdp enable`을 반영하지 않는다(`src/ios/show.js` 571~587줄 showCdp). `show ip ospf interface`에는 인증 줄이 없다(`src/ios/show.js` 311~334줄). ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. NTP 인증 키는 running-config에 실제 장비와 다른 형식으로 남는다(`src/ios/runconfig-mgmt.js` 110줄).
+- 표시: ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. (2026-12-06 해결: 상대 장비의 `show cdp neighbors`가 이쪽 `no cdp enable`을 반영하고, `show ip ospf interface`에 "Message digest authentication enabled"·"Youngest key id is n" 줄이 나온다. NTP 인증 키가 `ntp authentication-key 1 md5 <암호문> 7`로 남는 것은 실제 IOS와 같다. IOS는 NTP 키를 늘 type 7로 숨겨 적는다.)
 - DHCP: 단말의 DHCP 요청은 인터페이스 ACL을 거치지 않는다(`src/engine/forward.js` 461줄 dhcpAcquire). 손님 ACL에서 bootps를 빠뜨려도 주소를 받으므로 채점하지 않는다.
 - VTY 판정: 원격 접속 판정은 `line vty` 블록 중 첫 번째(0 4)의 설정만 본다(`src/engine/forward.js` 360줄 부근 serviceCheck).
 - 무선: 설정은 GUI 창으로만 하고, 보안 방식은 개방·WPA2-PSK·WPA2-Enterprise 세 가지다(`src/wireless/config.js` 10줄). WPA2-Enterprise는 사용자 이름·암호를 RADIUS로 확인하는 것까지 흉내 내며 EAP 방식·인증서는 없다.
@@ -73,7 +73,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 3 | WPA3, 무선 클라이언트 격리 | `src/wireless/config.js` 10줄 보안 목록 | 7 |
 | 3 | storm-control·스누핑·DAI 속도 제한의 동작, port-security aging | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
 | 3 | IKEv2, 인증서 인증, NAT-T, 시뮬레이션 모드의 ESP 표시 | README 「아직 없는 것」, `docs/sim-mode.md` 37줄 기록 프로토콜 목록 | 6 |
-| 3 | 상대 장비 쪽 CDP 표시, `show ip ospf interface` 인증 줄 | `src/ios/show.js` 571~587줄(showCdp), 311~334줄(showOspfInterface) | 1, 4 |
+| 완료 | ~~상대 장비 쪽 CDP 표시, `show ip ospf interface` 인증 줄~~ | `src/ios/show.js` showCdp, showOspfInterface | 1, 4 |
 | 3 | DHCP 요청에 인터페이스 ACL 적용 | `src/engine/forward.js` 461줄 dhcpAcquire가 ACL을 보지 않음 | 7 |
 | 3 | ACL 순번·적중 수 보존(저장·불러오기 뒤) | running-config에 순번이 없어 다시 불러오면 10 단위로 다시 매김 | 4 |
 | 3 | `secret` 형식 8·9(`algorithm-type scrypt`), SNMPv3 | `src/ios`에 `scrypt`·`snmp-server group|user` 없음 | 1 |

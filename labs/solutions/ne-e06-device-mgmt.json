@@ -126,6 +126,9 @@
     "line con 0",
     "password ConSw1",
     "login",
+    "exit",
+    "interface Vlan1",
+    "no shutdown",
     "end"
    ]
   },

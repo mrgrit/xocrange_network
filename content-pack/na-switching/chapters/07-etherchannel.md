@@ -67,8 +67,8 @@
 ### 실습 7-2 분배 스위치 사이 묶음 고치기 (약 30분) — 랩 `na-07b-channel-mismatch`
 - 상황: 협력업체가 `HQ-D1`·`HQ-D2` 사이에 Fa0/24 링크를 추가하고 묶음 설정을 넣었는데, `show etherchannel summary`가 이상하다는 티켓이 왔다.
 - 토폴로지: 6장 `na-06b-root-cost` 끝 상태에 `HQ-D1` Fa0/24 ↔ `HQ-D2` Fa0/24 추가.
-- 시작 상태: `HQ-D1` Fa0/23-24는 `channel-group 1 mode on`, `HQ-D2` Fa0/23-24는 `channel-group 1 mode passive`(Fa0/24는 Fa0/23과 같은 트렁크 설정). Port-channel 1은 첫 멤버의 트렁크 설정을 물려받았지만 `switchport nonegotiate`는 빠져 있다(열린 문제). 6장에서 Fa0/23에 준 STP 비용이 남아 있다.
-- 하는 일: 증상(`HQ-D1` 멤버 `(s)`, `HQ-D2` 멤버 `(I)`) 확인 → 7.2절 조합 표로 가설 → `HQ-D1`을 `mode active`로 바꿈(`HQ-D2` 멤버 설정은 기준에 맞아 그대로) → Po1이 트렁크 기준(nonegotiate, native 999, 허용 10,20,30,40,99)을 따르는지 확인하고 빠진 nonegotiate 추가 → `HQ-D2`의 VLAN 10 루트 포트가 층 스위치 쪽으로 옮겨 간 것(Po1 비용 12 > 8)을 발견하고 양쪽 Port-channel 1에 비용 지정 → 재발 확인.
+- 시작 상태: `HQ-D1` Fa0/23-24는 `channel-group 1 mode on`, `HQ-D2` Fa0/23-24는 `channel-group 1 mode passive`(Fa0/24는 Fa0/23과 같은 트렁크 설정). Port-channel 1은 첫 멤버 Fa0/23의 트렁크 설정(nonegotiate 포함)을 물려받았다. 6장에서 Fa0/23에 준 STP 비용이 남아 있다.
+- 하는 일: 증상(`HQ-D1` 멤버 `(s)`, `HQ-D2` 멤버 `(I)`) 확인 → 7.2절 조합 표로 가설 → `HQ-D1`을 `mode active`로 바꿈(`HQ-D2` 멤버 설정은 기준에 맞아 그대로) → Po1이 첫 멤버의 설정을 물려받아 트렁크 기준(nonegotiate, native 999, 허용 10,20,30,40,99)을 따르는지 확인 → `HQ-D2`의 VLAN 10 루트 포트가 층 스위치 쪽으로 옮겨 간 것(Po1 비용 12 > 8)을 발견하고 양쪽 Port-channel 1에 비용 지정 → 재발 확인.
 - 확인: 양쪽 `show etherchannel summary`, `show interfaces trunk`, `show interfaces port-channel 1 switchport`, `HQ-D2` `show spanning-tree vlan 10`, PC 사이 ping.
 - 원상복구: 랩 다시 불러오기. 8장 새 랩 없음, 10장 종합 평가가 이 끝 상태를 요구사항으로 다시 만든다.
 - 엔진: 검증+(na-07b-channel-mismatch; test/labs-na.test.js에서 다른 정답(멤버별 모드 변경, VLAN별 Po1 비용 3) 100%, `HQ-D1` passive·Po1 비용 없음·한쪽만 비용·`HQ-D2` Po1 협상 유지가 각각 실패). `failover` 검사로 멤버 Fa0/23이 끊겨도 Po1이 루트 포트로 남는지 본다. passive끼리는 묶이지 않고 두 포트가 따로(I) 전달하므로 층 스위치 쪽 막힘은 유지된다.

@@ -78,7 +78,7 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 하는 일: HQ-R1에서 ROGUE-R 이웃과 주입 경로 확인 → HQ-R1·HQ-D1·HQ-D2에 MD5 인증(키 1, 인터페이스 단위 또는 영역 단위) → 한쪽만 걸었을 때 정상 이웃까지 끊기는 것 확인 → ROGUE-R 탈락 확인 → SRV 설정 창에서 NTP 키 → 세 장비에 `ntp authenticate`·키·신뢰 키·`ntp server … key 1`.
 - 확인: 정상 이웃 FULL, ROGUE-R 없음, 주입 경로 사라짐, 정상 경로·PC 간 통신 유지, `show ntp status` 동기화.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nh-04b-control-plane-auth; `src/engine/l3.js` OSPF 인증 비교, `src/engine/services.js` NTP 키 검사). `show ip ospf interface`에 인증 줄이 없어(`src/ios/show.js` 311~334줄) 인증 설정은 running-config로 채점한다.
+- 엔진: 검증+(nh-04b-control-plane-auth; `src/engine/l3.js` OSPF 인증 비교, `src/engine/services.js` NTP 키 검사). 인증 설정은 running-config로 채점한다. `show ip ospf interface`의 "Message digest authentication enabled"·"Youngest key id is 1" 줄로도 확인할 수 있다.
 
 ## 채점
 - nh-04a-acl-established: `tcp`(SALES-PC → INET 80 성공, INET → 공개 서버 80 성공, INET → 공개 서버 21 expect false), `ping`(안쪽 → 바깥 성공), `remote`(INET → HQ-R1 telnet expect false), `config`(443 항목과 echo-reply 사이의 공개 웹 항목, established, unreachable, remark, `permit ip any any`·TFTP absent, Gi0/1 in 적용).

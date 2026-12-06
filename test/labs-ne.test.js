@@ -649,7 +649,7 @@ checkTable('ne-e05-vpn');
       { device: 'SW1', action: 'break' },
       { device: 'SW1', input: ['flash_init', 'dir flash:', 'rename flash:config.text flash:config.old', 'boot', 'no', '', 'enable',
         'rename flash:config.old flash:config.text', '', 'copy startup-config running-config', '',
-        'configure terminal', 'line console 0', 'password ConSw1', 'login', 'exit', 'enable secret WsSw1#2026',
+        'configure terminal', 'line console 0', 'password ConSw1', 'login', 'exit', 'enable secret WsSw1#2026', 'interface vlan 1', 'no shutdown', 'exit',
         'ntp server 172.16.10.20', 'logging host 172.16.10.20', 'service timestamps log datetime msec', 'end', 'write memory'] },
       { device: 'SW1', exec: ['copy startup-config tftp:', '172.16.10.10', 'SW1-start.cfg'] },
       { device: 'R2', action: 'power-cycle' },
@@ -672,6 +672,10 @@ checkTable('ne-e05-vpn');
   }, [
     ['R1 without the fallback boot system', (s) => { const st = e06step(s, 'R1', `boot system flash:${OLD}`); st.config = st.config.replace(`boot system flash:${OLD}`, ''); return s; }, ['boot-order']],
     ['R2 left on register 0x2142', (s) => e06input(s, 'R2', 'config-register 0x2102'), ['r2-confreg', 'r2-no2142']],
+    // copy startup-config running-config is a merge: the interfaces stay administratively down
+    ['R2 interfaces left shut after the merge', (s) => e06input(s, 'R2', 'no shutdown'), ['bk-r2', 'bk-sw1', 'log-r2', 'log-sw1', 'ntp-r2', 'ntp-sw1', 'p-sw1']],
+    // the switch boots without config.text: Vlan1 is shut by default and the merge does not open it
+    ['SW1 Vlan1 left shut after the merge', (s) => e06input(s, 'SW1', 'no shutdown'), ['bk-sw1', 'log-sw1', 'ntp-sw1', 'p-sw1']],
     ['R2 without the FTP account', (s) => e06drop(s, 'R2', 'ip ftp password Ftp#2026'), ['bk-r2']],
     ['SW1 without NTP server', (s) => e06drop(s, 'SW1', 'ntp server 172.16.10.20'), ['ntp-sw1']],
     ['SW2 not saved', (s) => e06drop(s, 'SW2', 'copy running-config startup-config'), ['saved-sw2']],

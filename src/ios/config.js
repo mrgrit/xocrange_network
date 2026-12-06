@@ -445,6 +445,7 @@ export function registerConfig(G) {
         const po = s.dev.ensureIface(pn);
         po.switchport = i.switchport;
         po.mode = i.mode; po.accessVlan = i.accessVlan; po.nativeVlan = i.nativeVlan; po.allowed = i.allowed ? new Set(i.allowed) : null; po.trunkEncap = i.trunkEncap;
+        po.nonegotiate = !!i.nonegotiate; // the new Port-channel takes the first member's switchport settings
         po.shutdown = false;
         out.push(`Creating a port-channel interface Port-channel ${a.g}`);
       }
@@ -516,7 +517,11 @@ export function registerConfig(G) {
   G.add(I, 'standby [<g:0-4095>] ip [<ip:A.B.C.D>]', (s, a, neg) => standby(s, a, neg, (g) => { g.ip = neg ? null : a.ip ?? null; }));
   G.add(I, 'standby [<g:0-4095>] priority <p:0-255>', (s, a, neg) => standby(s, a, neg, (g) => { g.priority = neg ? null : a.p; }));
   G.add(I, 'standby [<g:0-4095>] preempt [<x:LINE>]', (s, a, neg) => standby(s, a, neg, (g) => { g.preempt = !neg; }));
-  G.add(I, 'standby [<g:0-4095>] track <t:INTF> [<dec:1-255>]', (s, a, neg) => standby(s, a, neg, (g) => { g.track = (g.track || []).filter((x) => x.if !== a.t); if (!neg) g.track.push({ if: a.t, dec: a.dec ?? null }); }));
+  // interface tracking: "standby 1 track Gi0/1 20" (older form) or "standby 1 track Gi0/1 decrement 20"
+  G.add(I, 'standby [<g:0-4095>] track <t:INTF> [(decrement <kd:1-255>|<dec:1-255>)]', (s, a, neg) => standby(s, a, neg, (g) => {
+    g.track = (g.track || []).filter((x) => x.if !== a.t);
+    if (!neg) g.track.push(a.kd != null ? { if: a.t, dec: a.kd, kw: true } : { if: a.t, dec: a.dec ?? null });
+  }));
   G.add(I, 'standby [<g:0-4095>] (timers|authentication|name) <x:LINE>', () => {});
   G.add(I, 'ipv6 enable', (s, a, neg) => { for (const i of ifs(s)) i.ipv6Enabled = !neg; });
   G.add(I, 'ipv6 address <p:X:X::X/n> [eui-64]', (s, a, neg) => {
@@ -598,6 +603,21 @@ export function registerConfig(G) {
     else if (neg) p.passive.delete(a.if); else p.passive.add(a.if);
   });
   G.add('router-ospf', 'default-information originate [always] [metric <m:0-16777214>] [metric-type <t:1-2>] [route-map <rm:WORD>]', (s, a, neg) => { proc(s).defaultOriginate = neg ? null : { always: a.has('always'), metric: a.m ?? null, metricType: a.t ?? null, routeMap: a.rm ?? null }; });
+  // IOS takes the keywords in any order ("metric-type 1 metric 20", "metric 20 always")
+  G.add('router-ospf', 'default-information originate <rest:LINE>', (s, a, neg) => {
+    const t = a.rest.trim().split(/\s+/);
+    const o = { always: false, metric: null, metricType: null, routeMap: null };
+    const kw = (w, full) => w.length >= 1 && full.startsWith(w.toLowerCase());
+    for (let k = 0; k < t.length; k++) {
+      const w = t[k].toLowerCase(), v = t[k + 1];
+      if (kw(w, 'always')) o.always = true;
+      else if (w === 'metric' && /^\d+$/.test(v ?? '') && Number(v) <= 16777214) { o.metric = Number(v); k++; }
+      else if (w.length > 6 && kw(w, 'metric-type') && /^[12]$/.test(v ?? '')) { o.metricType = Number(v); k++; }
+      else if (kw(w, 'route-map') && w.length > 1 && v) { o.routeMap = v; k++; }
+      else return { invalidAt: 2 + k };
+    }
+    proc(s).defaultOriginate = neg ? null : o;
+  }, { hidden: true });
   G.add(['router-ospf', 'router-rip', 'router-eigrp', 'router-bgp'], 'redistribute (static|connected|rip|ospf <pid:1-65535>|eigrp <as:1-65535>|bgp <asn:1-4294967295>) [<rest:LINE>]', (s, a, neg) => {
     const p = proc(s);
     const source = ['static', 'connected', 'rip', 'ospf', 'eigrp', 'bgp'].find((x) => a.has(x));
@@ -711,10 +731,12 @@ export function registerConfig(G) {
   G.add('ipv6-acl', '(permit|deny) <rest:LINE>', (s, a, neg) => { const acl = s.dev.cfg.acls6[s.ctx.acl6]; const text = `${a.$kw[0]} ${a.rest}`; acl.entries = acl.entries.filter((e) => e.text !== text); if (!neg) acl.entries.push({ text }); });
   // ---------------- DHCP pool ----------------
   const pool = (s) => s.dev.cfg.dhcp.pools[s.ctx.pool];
-  G.add('dhcp', 'network <n:A.B.C.D> [<m:A.B.C.D>]', (s, a, neg) => {
+  // mask or prefix length ("network 10.1.1.0 255.255.255.0" or "network 10.1.1.0 /24")
+  G.add('dhcp', 'network <n:A.B.C.D> [(<m:A.B.C.D>|<pl:WORD>)]', (s, a, neg) => {
     const p = pool(s);
+    if (a.pl != null && !(/^\/\d+$/.test(a.pl) && Number(a.pl.slice(1)) <= 32)) return { invalidAt: 2 };
     if (neg) { p.network = null; return; }
-    const len = a.m != null ? maskToPrefix(a.m) : classfulPrefix(a.n);
+    const len = a.m != null ? maskToPrefix(a.m) : a.pl != null ? Number(a.pl.slice(1)) : classfulPrefix(a.n);
     if (len < 0) return '% Invalid mask';
     p.network = networkOf(a.n, len);
     p.prefix = len;
@@ -756,7 +778,9 @@ function standby(s, a, neg, fn) {
 
 function addAclEntry(acl, e, seq) {
   const last = acl.entries.length ? Math.max(...acl.entries.map((x) => x.seq)) : 0;
-  e.seq = seq ?? (Math.floor(last / 10) + 1) * 10;
+  // a remark takes no sequence number in IOS: it sits just after the last entry and
+  // the next permit/deny still gets the next multiple of 10
+  e.seq = seq ?? (e.remark != null ? last + 0.001 : (Math.floor(last / 10) + 1) * 10);
   e.hits = 0;
   acl.entries = acl.entries.filter((x) => x.seq !== e.seq);
   acl.entries.push(e);

@@ -3,6 +3,7 @@
 // (HQ-D1 mode on, HQ-D2 mode passive → HQ-D1 멤버 s, HQ-D2 멤버 I).
 // 묶음이 되면 Po1의 기본 비용은 Fa 두 가닥 = 12로, 층 스위치를 거치는 길(Gi 4 + 4 = 8)보다 커서
 // 루트가 아닌 분배 스위치의 루트 포트가 다시 층 스위치 쪽으로 간다. Po1에 비용을 주어야 한다.
+// Po1은 channel-group이 만들 때 첫 멤버(Fa0/23)의 switchport 설정(trunk, nonegotiate, native, 허용 목록)을 물려받는다.
 import { applySolution } from '../../tools/lab-kit.mjs';
 import prev from './na-06b-root-cost.mjs';
 
@@ -33,7 +34,7 @@ export default {
 [과제]
 1. 두 분배 스위치에서 show etherchannel summary를 보고 멤버 포트의 플래그(P, s, I)가 각각 무슨 뜻인지 정리한다. show running-config로 양쪽 channel-group 모드를 확인하고, 이 조합에서 묶음이 되지 않는 이유를 모드 조합 표로 설명한다.
 2. HQ-D1 쪽 모드를 고쳐 LACP로 묶음이 되게 한다. 양쪽 Po1이 SU, 멤버가 P가 되어야 한다.
-3. Port-channel 1이 회사 트렁크 기준(trunk 고정, 협상 끔, native VLAN 999, 허용 VLAN 10, 20, 30, 40, 99)을 따르는지 양쪽에서 확인하고, 빠진 것을 Port-channel 1 인터페이스에 넣는다.
+3. Port-channel 1이 회사 트렁크 기준(trunk 고정, 협상 끔, native VLAN 999, 허용 VLAN 10, 20, 30, 40, 99)을 따르는지 양쪽에서 확인한다. channel-group이 Port-channel을 만들 때 첫 멤버 포트의 설정을 물려받는다는 점을 show running-config interface port-channel 1로 확인하고, 빠진 것이 있으면 Port-channel 1 인터페이스에 넣는다.
 4. HQ-D2에서 show spanning-tree vlan 10을 다시 본다. 루트 포트가 어디로 잡혔는지 보고 Po1의 비용과 층 스위치를 거치는 길의 비용을 비교한다. Fa0/23에 6장에서 준 비용이 묶음 뒤에도 쓰이는지 확인한다.
 5. 분배 스위치 사이 묶음이 모든 VLAN에서 전달 상태가 되도록 양쪽 Port-channel 1의 STP 비용을 정한다.
 6. 멤버 링크 하나가 끊겨도 Po1이 루트 포트로 남는지 생각해 보고, 통신이 유지되는지 확인한다.
@@ -82,10 +83,8 @@ export default {
       'HQ-D1': `interface range FastEthernet0/23 - 24
         channel-group 1 mode active
         interface Port-channel1
-        switchport nonegotiate
         spanning-tree cost 4`,
       'HQ-D2': `interface Port-channel1
-        switchport nonegotiate
         spanning-tree cost 4`,
     },
   },

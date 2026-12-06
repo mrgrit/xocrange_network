@@ -77,7 +77,7 @@ ISP 쪽 Gi0/1에서 CDP가 켜져 있으면 ISP1이 HQ-R1의 이름·플랫폼·
 - 하는 일: HQ-R1·HQ-D1에 SSH 준비(hq.nurimarket.example, RSA 1024, 버전 2) → VTY 0 15 `transport input ssh`, `login local` → 표준 이름 ACL `MGMT-ONLY`(10.20.99.0/24)를 VTY에 적용 → HQ-R1 Gi0/1에서만 `no cdp enable` → 통과·차단 시험표 작성.
 - 확인: ADMIN → HQ-R1(10.255.0.1)·HQ-D1(10.20.99.1) SSH 성공, ADMIN → 텔넷 거부, SALES-PC → SSH 거부, ISP1 → HQ-R1 바깥 주소 SSH 거부, HQ-R1의 CDP 이웃에서 ISP1이 빠지고 HQ-D1은 남음.
 - 원상복구: 랩 다시 불러오기. 8장 종합 평가에서 같은 설정을 다시 한다.
-- 엔진: 검증+(nh-01b-mgmt-access; `src/engine/forward.js` 368~375줄 access-class·SSH 판정). ISP1 쪽 `show cdp neighbors`는 상대(HQ-R1) 인터페이스의 `no cdp enable`을 반영하지 않으므로(`src/ios/show.js` 571~587줄 showCdp) CDP는 HQ-R1 쪽 출력과 설정으로 채점한다.
+- 엔진: 검증+(nh-01b-mgmt-access; `src/engine/forward.js` 368~375줄 access-class·SSH 판정). HQ-R1 인터페이스의 `no cdp enable`은 ISP1 쪽 `show cdp neighbors`에서도 HQ-R1을 지운다(`src/ios/show.js` showCdp). CDP는 HQ-R1 쪽 출력과 설정으로 채점한다.
 
 ## 채점
 - nh-01a-device-passwords(장비마다): `config`(enable secret 해시 값, `enable password` absent, `username netadmin secret`, line con 0의 `login local`, `service password-encryption`과 VTY `password 7`), `cli`(콘솔 배너와 `Username:`, netadmin 로그인 → `>` → enable 새 암호로 `#`, 옛 암호로는 `#` absent), `saved`.
@@ -92,7 +92,6 @@ ISP 쪽 Gi0/1에서 CDP가 켜져 있으면 ISP1이 HQ-R1의 이름·플랫폼·
 - `login block-for`, `security passwords min-length`는 running-config에 남지만 동작하지 않는다(`src/ios/config.js` 328줄 catch-all).
 - `exec-timeout`은 저장만 되고 세션을 끊지 않는다(`src/ios/config.js` 569줄, 엔진에서 읽는 곳 없음).
 - `privilege exec level N 명령`은 저장만 되고, 수준 2~14로 들어온 세션도 특권 EXEC 전체를 쓴다(`src/ios/config-mgmt.js` 62~64·465~470줄).
-- 상대 장비의 `show cdp neighbors`는 내 인터페이스의 `no cdp enable`을 반영하지 않는다(`src/ios/show.js` 571~587줄은 자기 인터페이스의 값만 본다). 실습에서는 HQ-R1 쪽에서 확인한다. 전역 `no cdp run`은 양쪽 모두에서 사라진다.
 
 ## 확인 문제 후보
 - running-config 일부를 주고 감사 지적 사항을 4칸 형식으로 적게 한다(목표 1).

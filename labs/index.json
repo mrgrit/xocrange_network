@@ -34,8 +34,8 @@
    "관리 SVI"
   ],
   "file": "na-01b-save-reload.json",
-  "checks": 10,
-  "points": 14
+  "checks": 11,
+  "points": 15
  },
  {
   "id": "na-02a-mac-arp",

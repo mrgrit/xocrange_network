@@ -1,6 +1,6 @@
 // NA 1-2: running-config와 startup-config, 저장과 재시작
 // 재시작으로 설정이 남는지는 failover 검사로 본다: 채점용 복사본에서 reload를 실행한 뒤 이름·로그인·관리 주소를 다시 확인한다.
-// (재시작 이유 "System returned to ROM by reload"는 저장·불러오기에서 남지 않아 채점에 쓰지 않는다.)
+// 학습자가 실제로 재시작했는지는 show version의 재시작 이유("System returned to ROM by reload")로 본다(저장·불러오기 뒤에도 남는다).
 const CON = 'Con#Pass1';
 const EN = 'Nuri#En1';
 
@@ -44,7 +44,7 @@ export default {
 
 [확인]
 - show startup-config, show running-config
-- 재시작 뒤 콘솔의 User Access Verification 프롬프트
+- 재시작 뒤 콘솔의 User Access Verification 프롬프트, show version의 "System returned to ROM by reload"
 - PC1에서 ping 10.20.10.2`,
   build(L) {
     L.dev('switch', 'HQ-A1', 480, 160);
@@ -69,6 +69,7 @@ export default {
     { id: 'ping', title: 'PC1 → HQ-A1 관리 주소', points: 2, type: 'ping', from: 'PC1', to: '10.20.10.2' },
     { id: 'temp-gone', title: '저장하지 않은 TEMP-TEST는 남지 않음', points: 1, type: 'config', device: 'HQ-A1', match: 'description TEMP-TEST', absent: true },
     { id: 'saved', title: 'running-config = startup-config', points: 1, type: 'saved', device: 'HQ-A1' },
+    { id: 'reloaded', title: '스위치를 재시작함(show version의 재시작 이유)', points: 1, type: 'show', device: 'HQ-A1', command: 'show version', match: 'System returned to ROM by reload' },
     {
       id: 'survive', title: '재시작한 뒤에도 이름·콘솔 암호·관리 주소가 남음', points: 3, type: 'failover',
       fault: [{ device: 'HQ-A1', exec: RELOAD }],

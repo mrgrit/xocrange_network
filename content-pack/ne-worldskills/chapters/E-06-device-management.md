@@ -91,5 +91,5 @@
 
 ## 열린 문제
 1. 스위치 암호 복구는 이 과제 랩(`ne-e06-device-mgmt`)에 들어갔다. NF 3장 랩을 따로 둘지 정한다.
-3. 0x2142 부팅 뒤 설정을 되살릴 때 인터페이스가 켜진 채로 돌아온다(`src/ios/cli.js:632`). 실제 장비는 shutdown으로 남으므로 풀이집에는 no shutdown 단계를 그대로 쓰고, 채점은 이 차이에 기대지 않는다.
+3. (해결) 0x2142 부팅 뒤 `copy startup-config running-config`(병합)로 설정을 되살리면 실제 장비처럼 인터페이스가 shutdown으로 남는다. 풀이집의 no shutdown 단계(R2 Gi0/0·Gi0/1, SW1 Vlan1)가 없으면 `p-sw1` 등이 실패한다.
 2. 설정 비교·되돌리기(`archive`, `configure replace`)는 없다. `archive`는 받아서 저장만 한다(`src/ios/config.js:328`), `configure replace` 0건.

@@ -86,7 +86,7 @@ VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호�
 
 ## 채점
 - na-01a-device-basics: `config`(hostname R1·SW1, `enable secret 5`, `service password-encryption`, 콘솔 `password 7`과 `login`, 배너, `ip default-gateway`), `show`(SW1 `show ip interface brief`의 Vlan1 up/up), `remote`(ADMIN → R1·SW1 SSH 성공, R1 텔넷 거부 expect:false).
-- na-01b-save-reload: `show`(`show startup-config`에 hostname·enable secret·콘솔 암호와 `login`·Vlan1 주소), `cli`(콘솔 로그인에서 암호 입력 → `HQ-A1>`, `enable` → `HQ-A1#`), `ping`(PC1 → 관리 주소), `config`(TEMP-TEST 없음, absent), `saved`, `failover`(채점용 복사본에서 `reload`를 실행한 뒤 이름·콘솔 로그인·ping이 남는지).
+- na-01b-save-reload: `show`(`show startup-config`에 hostname·enable secret·콘솔 암호와 `login`·Vlan1 주소), `cli`(콘솔 로그인에서 암호 입력 → `HQ-A1>`, `enable` → `HQ-A1#`), `ping`(PC1 → 관리 주소), `config`(TEMP-TEST 없음, absent), `saved`, `show`(`show version`의 "System returned to ROM by reload"), `failover`(채점용 복사본에서 `reload`를 실행한 뒤 이름·콘솔 로그인·ping이 남는지).
 
 ## 영상
 - 강의편(약 10분): 훅 — 정전 뒤 다시 켠 스위치 프롬프트가 `Switch>`로 돌아가 있는 장면(15초) → 스위치·라우터 역할 도식 → IOS 모드 이동을 프롬프트로 따라가기 → running/startup 도식과 `reload` 장면 → 텔넷과 SSH 차이 도식 → 정리: "설정은 저장해야 남는다"와 다음 편(패킷이 실제로 지나가는 길) 예고
@@ -115,6 +115,6 @@ VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호�
 
 ## 열린 문제
 1. 개념 색인 충돌: `na-01a`과 `na-10a`은 SSH·로컬 사용자·배너·`service password-encryption`을 요구하는데, PLAN.md 4절은 SSH 키·로컬 AAA·VTY 제한을 NF 6장, 암호 암호화·배너를 NH 1장에 둔다. 이 장에서 "실습에 필요한 최소 설정"까지 설명하고 NF 6·NH 1은 심화로 둘지 소유자가 정한다(색인 수정 필요).
-2. `na-01b-save-reload`: 학습자가 실제로 `reload`했는지는 채점하지 않는다. 재시작 이유(`show version`의 "returned to ROM by reload")가 저장·불러오기에서 남지 않기 때문이다(src/ios/ops.js의 ops 상태). 대신 `failover` 검사가 채점용 복사본을 재시작해 설정이 남는지 본다. "저장 안 한 변경이 사라짐"은 TEMP-TEST가 running-config에 없는지(absent)로만 본다.
+2. (해결) `na-01b-save-reload`: 재시작 이유(`show version`의 "System returned to ROM by reload")가 이제 저장·불러오기 뒤에도 남는다(src/engine/storage.js opsToJSON). 랩은 `reloaded` 검사로 학습자가 실제로 재시작했는지 보고, `failover` 검사는 채점용 복사본을 재시작해 설정이 남는지 본다.
 3. 녹화: 채점 단추에 안정 꼬리표(`data-*`)가 없다(web/ui/app.js 104행, `title`만 있음). 실습편 끝 장면 자동 녹화 전에 꼬리표가 필요하다.
 4. n0 평면망 주소를 `10.20.10.0/24`로 시작해 4장에서 VLAN 10으로 이어 쓸지(SERIES.md 5절 주소 계획에 n0 주소가 없음).
