@@ -1,0 +1,129 @@
+# na-05c-hq-svi  (5장 실습 5-6. run_lab.mjs 형식)
+# C5-42
+@HQ-D1
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 30
+name ADMIN
+vlan 40
+name GUEST
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+exit
+# C5-43
+ip routing
+interface vlan 10
+ip address 10.20.10.1 255.255.255.0
+no shutdown
+exit
+interface vlan 20
+ip address 10.20.20.1 255.255.255.0
+no shutdown
+exit
+interface vlan 30
+ip address 10.20.30.1 255.255.255.0
+no shutdown
+exit
+interface vlan 40
+ip address 10.20.40.1 255.255.255.0
+no shutdown
+exit
+interface vlan 99
+ip address 10.20.99.1 255.255.255.0
+no shutdown
+end
+show ip interface brief | include Vlan
+# C5-44
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+# C5-45
+show interfaces trunk
+show ip interface brief | include Vlan
+# C5-46
+@HQ-A1
+enable
+configure terminal
+interface GigabitEthernet0/1
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+exit
+interface vlan 99
+ip address 10.20.99.11 255.255.255.0
+no shutdown
+exit
+ip default-gateway 10.20.99.1
+end
+# C5-47
+@HQ-A2
+enable
+configure terminal
+interface GigabitEthernet0/1
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+exit
+interface vlan 99
+ip address 10.20.99.12 255.255.255.0
+no shutdown
+end
+# C5-48
+show interfaces trunk
+@host PC10-1 10.20.10.21/24 10.20.10.1
+@host PC20-1 10.20.20.21/24 10.20.20.1
+@host PC30-1 10.20.30.21/24 10.20.30.1
+@host PC10-2 10.20.10.22/24 10.20.10.1
+@host PC20-2 10.20.20.22/24 10.20.20.1
+@host PC30-2 10.20.30.22/24 10.20.30.1
+# C5-49
+@PC10-1
+ping 10.20.20.22
+# C5-50
+@PC20-1
+ping 10.20.30.22
+# C5-51
+@PC30-1
+ping 10.20.10.22
+# C5-52
+@PC10-2
+ping 10.20.99.11
+# C5-53
+@PC20-1
+ping 10.20.99.12
+# C5-54
+@sim on
+ping -n 1 10.20.99.12
+@sim list
+@sim show 5
+@sim off
+# C5-55
+@HQ-A2
+enable
+show running-config | include default-gateway
+show ip interface brief | include Vlan
+# C5-56
+configure terminal
+ip default-gateway 10.20.99.1
+end
+# C5-57
+@PC20-1
+ping 10.20.99.12
+# C5-58
+@HQ-D1
+enable
+show ip route
+@grade

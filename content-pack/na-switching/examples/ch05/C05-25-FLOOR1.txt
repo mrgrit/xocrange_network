@@ -1,0 +1,20 @@
+! 실행 위치: na-05b FLOOR1 콘솔, 특권 EXEC(FLOOR1#). 원고 5.3 실습 5-3(C5-25, L2 스위치라 캡슐화 줄 없음)
+configure terminal
+vlan 20
+ name DEV
+vlan 10
+ name SALES
+vlan 100
+ name SERVER
+exit
+interface FastEthernet0/4
+ switchport mode access
+ switchport access vlan 20
+exit
+interface FastEthernet0/6
+ switchport mode access
+ switchport access vlan 10
+exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+end

@@ -1,0 +1,124 @@
+# na-05b-l3-switch-intervlan  (5장 실습 5-3·5-4, 실습 5-5 뒷부분. run_lab.mjs 형식)
+# C5-22
+@CORE1
+enable
+configure terminal
+vlan 20
+name DEV
+vlan 10
+name SALES
+vlan 100
+name SERVER
+exit
+interface FastEthernet0/10
+switchport mode access
+switchport access vlan 100
+exit
+# C5-23
+interface GigabitEthernet0/2
+switchport mode trunk
+# C5-24
+switchport trunk encapsulation dot1q
+switchport mode trunk
+end
+show interfaces trunk
+# C5-25
+@FLOOR1
+enable
+configure terminal
+vlan 20
+name DEV
+vlan 10
+name SALES
+vlan 100
+name SERVER
+exit
+interface FastEthernet0/4
+switchport mode access
+switchport access vlan 20
+exit
+interface FastEthernet0/6
+switchport mode access
+switchport access vlan 10
+exit
+interface GigabitEthernet0/1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+end
+# C5-26
+@CORE1
+enable
+configure terminal
+interface vlan 20
+ip address 10.20.20.1 255.255.255.0
+no shutdown
+exit
+interface vlan 10
+ip address 10.20.10.1 255.255.255.0
+no shutdown
+exit
+interface vlan 100
+ip address 10.20.100.1 255.255.255.0
+no shutdown
+end
+show ip interface brief | include Vlan
+# C5-27
+@PC-ENG
+ping 10.20.20.1
+ping 10.20.10.20
+# C5-28
+@sim on
+ping -n 1 10.20.10.20
+@sim list
+@sim show 3
+@sim off
+# C5-29
+@CORE1
+enable
+configure terminal
+ip routing
+end
+# C5-30
+@PC-ENG
+ping 10.20.10.20
+ping 10.20.100.50
+# C5-31
+@CORE1
+enable
+show interfaces GigabitEthernet0/1 switchport
+# C5-32
+configure terminal
+interface GigabitEthernet0/1
+ip address 10.255.0.2 255.255.255.252
+no switchport
+ip address 10.255.0.2 255.255.255.252
+no shutdown
+end
+# C5-33
+show interfaces GigabitEthernet0/1 switchport
+show ip interface brief | include Gigabit
+# C5-34
+ping 10.255.0.1
+# C5-35
+@PC-SALES
+ping 203.0.113.1
+# C5-36
+@CORE1
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.255.0.1
+end
+show ip route
+# C5-37
+@PC-SALES
+ping 203.0.113.1
+@grade
+# C5-40
+@PC-ENG
+@sim on
+ping -n 1 10.20.10.20
+@sim list
+@sim clear
+# C5-41
+ping -n 1 10.20.100.50
+@sim list

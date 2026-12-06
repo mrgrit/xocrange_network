@@ -1,0 +1,37 @@
+! 실행 위치: na-05b CORE1 콘솔, 특권 EXEC(CORE1#). 원고 5.3·5.4 실습 5-3·5-4(C5-22, C5-24, C5-26, C5-29, C5-32, C5-36)
+configure terminal
+vlan 20
+ name DEV
+vlan 10
+ name SALES
+vlan 100
+ name SERVER
+exit
+interface FastEthernet0/10
+ switchport mode access
+ switchport access vlan 100
+exit
+interface GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+exit
+ip routing
+interface vlan 20
+ ip address 10.20.20.1 255.255.255.0
+ no shutdown
+exit
+interface vlan 10
+ ip address 10.20.10.1 255.255.255.0
+ no shutdown
+exit
+interface vlan 100
+ ip address 10.20.100.1 255.255.255.0
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ no switchport
+ ip address 10.255.0.2 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 10.255.0.1
+end

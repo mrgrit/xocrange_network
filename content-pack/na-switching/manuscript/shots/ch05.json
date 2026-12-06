@@ -1,0 +1,12 @@
+[
+ {"id": "05-01", "lab": "na-05c-hq-svi", "target": "page"},
+ {"id": "05-02", "lab": "na-05c-hq-svi", "apply": {"hosts": {"PC10-1": {"ip": "10.20.10.21/24", "gw": "10.20.10.1"}}}, "sim": true, "device": "PC10-1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.20.21"], "closeWindow": true, "simSelect": 1, "target": "simdetail"},
+ {"id": "05-03", "lab": "na-05a-router-on-a-stick", "solution": true, "device": "GW1", "hidden": ["enable"], "lines": ["show ip interface brief"], "size": [860, 300]},
+ {"id": "05-04", "lab": "na-05a-router-on-a-stick", "solution": true, "pre": [{"device": "PC-STAFF1", "lines": ["ping 10.20.20.31"]}], "sim": true, "device": "PC-STAFF1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.20.31"], "closeWindow": true, "simSelect": 3, "target": "simdetail"},
+ {"id": "05-05", "lab": "na-05b-l3-switch-intervlan", "device": "CORE1", "hidden": ["enable", "configure terminal", "interface GigabitEthernet0/2"], "lines": ["switchport mode trunk", "switchport trunk encapsulation dot1q", "switchport mode trunk"], "size": [860, 200]},
+ {"id": "05-06", "lab": "na-05b-l3-switch-intervlan", "solution": true, "device": "CORE1", "hidden": ["enable"], "lines": ["show interfaces GigabitEthernet0/1 switchport", "show ip interface brief | include Gigabit"], "size": [860, 230]},
+ {"id": "05-07", "lab": "na-05a-router-on-a-stick", "solution": true, "pre": [{"device": "PC-GUEST1", "lines": ["ping 10.20.30.32"]}], "sim": true, "device": "PC-GUEST1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.30.32"], "simWait": 2500, "closeWindow": true, "target": "sim"},
+ {"id": "05-08", "lab": "na-05b-l3-switch-intervlan", "solution": true, "pre": [{"device": "PC-ENG", "lines": ["ping 10.20.10.20"]}], "sim": true, "device": "PC-ENG", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.20.10.20"], "simWait": 2500, "closeWindow": true, "target": "sim"},
+ {"id": "05-09", "lab": "na-05c-hq-svi", "solution": true, "device": "HQ-D1", "hidden": ["enable"], "lines": ["show interfaces trunk", "show ip interface brief | include Vlan"], "size": [860, 520]},
+ {"id": "05-10", "lab": "na-05c-hq-svi", "solution": true, "click": "채점", "target": "modal"}
+]

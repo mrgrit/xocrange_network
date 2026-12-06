@@ -1,0 +1,7 @@
+flowchart TB
+  EDGE["EDGE 10.255.0.1"] -- "Gi0/1 라우티드 포트<br/>10.255.0.2/30" --- RT["CORE1 라우팅 표<br/>(ip routing)"]
+  RT --- V20["Vlan20<br/>10.20.20.1"]
+  RT --- V10["Vlan10<br/>10.20.10.1"]
+  RT --- V100["Vlan100<br/>10.20.100.1"]
+  V20 & V10 -- "Gi0/2 트렁크" --- FL["FLOOR1<br/>PC-ENG · PC-SALES"]
+  V100 -- "Fa0/10 액세스" --- PRN["PRN1"]

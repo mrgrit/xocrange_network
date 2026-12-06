@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph M1["① VLAN마다 라우터 포트"]
+    direction LR
+    R1["라우터<br/>G0/0 · G0/1 · G0/2"] -- "액세스 링크 3개" --- S1["스위치<br/>VLAN 10 · 20 · 30"]
+  end
+  subgraph M2["② router-on-a-stick"]
+    direction LR
+    R2["라우터<br/>G0/1.10 · .20 · .30"] -- "트렁크 1개" --- S2["스위치<br/>VLAN 10 · 20 · 30"]
+  end
+  subgraph M3["③ L3 스위치"]
+    direction LR
+    L3["L3 스위치<br/>Vlan10 · 20 · 30 SVI"] -- "트렁크" --- S3["층 스위치<br/>VLAN 10 · 20 · 30"]
+  end
+  M1 ~~~ M2 ~~~ M3

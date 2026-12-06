@@ -1,0 +1,16 @@
+# na-05c-hq-svi  (5장 실습 5-1: 게이트웨이가 없는 VLAN 사이 ping. run_lab.mjs 형식)
+# C5-01
+@PC10-1
+ipconfig
+# C5-02
+@sim on
+ping -n 1 10.20.20.21
+@sim list
+@sim show 1
+@sim clear
+# C5-03
+@host PC10-1 10.20.10.21/24 10.20.10.1
+@PC10-1
+ping -n 1 10.20.20.21
+@sim list
+@sim show 1
