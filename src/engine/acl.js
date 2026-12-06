@@ -81,8 +81,10 @@ export function parseAclEntry(type, words) {
 }
 
 // ---- formatting (show run / show access-lists) ----
+// address/wildcard 0.0.0.0 255.255.255.255 means any (Cisco 23602) and is shown that way
+const isAny = (a) => a.any || (a.wc >>> 0) === 0xffffffff;
 function fmtAddr(a) {
-  if (a.any) return 'any';
+  if (isAny(a)) return 'any';
   if (a.wc === 0) return `host ${fmtIPv4(a.ip)}`;
   return `${fmtIPv4(a.ip)} ${fmtIPv4(a.wc)}`;
 }
@@ -96,7 +98,7 @@ export function fmtAclEntry(type, e) {
   if (e.remark != null) return `remark ${e.remark}`;
   if (type === 'standard') {
     // [labs-b] IOS shows a standard entry's host as the bare address, named or numbered
-    const a = e.src.any ? 'any' : e.src.wc === 0 ? fmtIPv4(e.src.ip) : `${fmtIPv4(e.src.ip)} ${fmtIPv4(e.src.wc)}`;
+    const a = isAny(e.src) ? 'any' : e.src.wc === 0 ? fmtIPv4(e.src.ip) : `${fmtIPv4(e.src.ip)} ${fmtIPv4(e.src.wc)}`;
     return `${e.action} ${a}${e.log ? ' log' : ''}`;
   }
   return `${e.action} ${e.proto} ${fmtAddr(e.src)}${fmtPort(e.sport)} ${fmtAddr(e.dst)}${fmtPort(e.dport)}${e.icmpType ? ' ' + e.icmpType : ''}${e.established ? ' established' : ''}${e.log ? ' log' : ''}`;
@@ -187,7 +189,7 @@ export function natOut(d, pkt, ownIfAddr) {
           const used = new Set(tbl.filter((t) => t.pool === r.pool && t.dynAddr).map((t) => t.ig));
           ig = null;
           for (let a = pool.start; a <= pool.end; a++) if (!used.has(a)) { ig = a; break; }
-          if (ig == null) { d.rt.natMisses = (d.rt.natMisses || 0) + 1; return { fail: 'nat' }; }
+          if (ig == null) { d.rt.natMisses = (d.rt.natMisses || 0) + 1; (d.rt.natPoolMisses ||= {})[r.pool] = (d.rt.natPoolMisses[r.pool] || 0) + 1; return { fail: 'nat' }; }
           tbl.push({ dynAddr: true, pool: r.pool, proto: null, il: pkt.src, ilp: null, ig, igp: null });
         }
         igp = pk;
@@ -224,9 +226,22 @@ function addFlow(tbl, before, after, isStatic) {
 export function natIn(d, pkt) {
   // outside -> inside, rewrite dst
   const tbl = d.rt.nat;
+  // an ICMP error about a translated packet is matched by the header it carries (RFC 3022 4.3)
+  if (pkt.proto === 'icmp' && pkt.orig && (pkt.icmpType === 'unreachable' || pkt.icmpType === 'time-exceeded')) {
+    const o = pkt.orig;
+    const ok = portKey(o);
+    const f = tbl.find((t) => !t.static && !t.dynAddr && t.proto === o.proto && t.ig === o.src && t.igp === ok && t.ig === pkt.dst);
+    if (f) {
+      d.rt.natHits = (d.rt.natHits || 0) + 1;
+      const no = { ...o, src: f.il };
+      if (o.proto === 'icmp') no.id = f.ilp; else no.sport = f.ilp;
+      return { ...pkt, dst: f.il, orig: no };
+    }
+  }
   const pk = pkt.proto === 'icmp' ? pkt.id : pkt.dport;
   const flow = tbl.find((t) => !t.static && !t.dynAddr && t.proto === pkt.proto && t.ig === pkt.dst && t.igp === pk);
   if (flow) {
+    d.rt.natHits = (d.rt.natHits || 0) + 1; // a packet translated with an existing entry, either direction
     const o = { ...pkt, dst: flow.il };
     if (pkt.proto === 'icmp') o.id = flow.ilp; else o.dport = flow.ilp;
     return o;

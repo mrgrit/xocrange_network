@@ -77,8 +77,8 @@ export default {
       interface GigabitEthernet0/1
       ip address 203.0.113.2 255.255.255.252
       no shutdown`);
-    L.host('PC-N', { ip: '10.20.10.10/26', gw: '10.20.10.1' });
-    L.host('PC-S', { ip: '10.20.20.10/26', gw: '10.20.20.1' });
+    L.host('PC-N', { ip: '10.20.10.10/24', gw: '10.20.10.1' });
+    L.host('PC-S', { ip: '10.20.20.10/24', gw: '10.20.20.1' });
   },
   checks: [
     { id: 'rid', title: 'NORTH router-id 10.0.20.1', points: 1, type: 'show', device: 'NORTH', command: 'show ip protocols', match: 'Router ID 10\\.0\\.20\\.1' },

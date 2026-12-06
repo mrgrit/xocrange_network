@@ -237,6 +237,16 @@ export function showOspfVirtualLinks(d) {
   return L.join('\n');
 }
 
+// link descriptions in a router LSA (RFC 2328 12.4.1): a point-to-point interface gives one
+// point-to-point link per full neighbor and a stub link for its subnet, any other interface one
+// link (transit or stub), an up virtual link one more
+function routerLinkCount(m, a) {
+  let n = 0;
+  for (const o of m.ois) if (o.up && o.area === a) n += o.netType === 'point-to-point' ? o.nbrs.length + 1 : 1;
+  if (a === 0) n += (m.vls || []).filter((v) => v.up).length;
+  return n;
+}
+
 export function showOspfDb(d, type) {
   const out = [];
   for (const [pid, p] of Object.entries(d.cfg.ospf)) {
@@ -248,7 +258,7 @@ export function showOspfDb(d, type) {
       const members = all.filter((x) => x.vrf === s.vrf && x.ois.some((o) => o.up && o.area === a));
       if (!type || type === 'router') {
         out.push('', `                Router Link States (Area ${a})`, '', 'Link ID         ADV Router      Age         Seq#       Checksum Link count');
-        for (const m of members) out.push(`${pad(ip(m.rid), 16)}${pad(ip(m.rid), 16)}${pad(42, 12)}0x80000003 0x00${(m.rid & 0xffff).toString(16).padStart(4, '0')} ${m.ois.filter((o) => o.up && o.area === a).length}`);
+        for (const m of members) out.push(`${pad(ip(m.rid), 16)}${pad(ip(m.rid), 16)}${pad(42, 12)}0x80000003 0x00${(m.rid & 0xffff).toString(16).padStart(4, '0')} ${routerLinkCount(m, a)}`);
       }
       if (!type || type === 'network') {
         const nets = [];

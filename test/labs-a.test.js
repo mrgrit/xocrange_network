@@ -138,8 +138,8 @@ function checkLab(id, alt, broken) {
   const id = 'nb-08a-ppp-chap-gre';
   checkLab(id, alt, [
     { name: 'one-way CHAP (HQ does not authenticate ISP)', steps: drop(alt, 'HQ', '\n      ppp authentication chap'), fails: ['chap-2way'] },
-    { name: 'username with secret (CHAP cannot answer)', steps: edit(alt, 'HQ', 'username ISP password chapLink7', 'username ISP secret chapLink7'), fails: ['serial-up', 'hq-default', 'tunnel-ping', 'hq-route', 'br-route', 'pc-pc', 'pc-pc2'] },
-    { name: 'BR without a default route', steps: drop(alt, 'BR', '\n      ip route 0.0.0.0 0.0.0.0 203.0.113.5'), fails: ['br-default', 'tunnel-ping', 'hq-route', 'br-route', 'pc-pc', 'pc-pc2'] },
+    { name: 'username with secret (CHAP cannot answer)', steps: edit(alt, 'HQ', 'username ISP password chapLink7', 'username ISP secret chapLink7'), fails: ['serial-up', 'hq-default', 'hq-tunnel', 'tunnel-ping', 'hq-route', 'br-route', 'pc-pc', 'pc-pc2'] }, // no route to the tunnel destination: Tunnel0 up/down (Cisco 118361)
+    { name: 'BR without a default route', steps: drop(alt, 'BR', '\n      ip route 0.0.0.0 0.0.0.0 203.0.113.5'), fails: ['br-default', 'br-tunnel', 'tunnel-ping', 'hq-route', 'br-route', 'pc-pc', 'pc-pc2'] }, // Tunnel0 up/down without a route (Cisco 118361)
     { name: 'tunnel destination wrong on BR', steps: edit(alt, 'BR', 'tunnel destination 203.0.113.2', 'tunnel destination 203.0.113.1'), fails: ['tunnel-ping', 'hq-route', 'br-route', 'pc-pc', 'pc-pc2'] },
   ]);
 }

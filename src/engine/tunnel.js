@@ -44,7 +44,7 @@ const aclDenies = (d, name, pkt) => {
 
 // Hop-by-hop walk of pkt {src, dst, proto, sport, dport} from router d in the global table.
 // Applies interface ACLs (no hit counting), no NAT/PBR. Returns true when dst is reached.
-export function underlayReach(net, d, pkt, ribOf = defaultRibOf(net)) {
+export function underlayReach(net, d, pkt, ribOf = defaultRibOf(net), onTunnel = null) {
   let dev = d;
   let ingress = null;
   for (let k = 0; k < 32; k++) {
@@ -65,6 +65,7 @@ export function underlayReach(net, d, pkt, ribOf = defaultRibOf(net)) {
     }
     if (!ifname || ifname === 'Null0') return false;
     const out = dev.iface(ifname);
+    if (out?.kind === 'tunnel' && endpointUp(out)) onTunnel?.(dev, out); // the transport path leads into a tunnel
     if (!out || !endpointUp(out) || out.kind === 'tunnel') return false;
     if (ingress && aclDenies(dev, out.aclOut, pkt)) return false;
     let next = null;
@@ -94,7 +95,48 @@ export function tunnelPeers(net, d, i) {
   const secured = !!(i.tunnelProtection || pe.iface.tunnelProtection) || tunnelMode(i) === 'ipsec';
   const proto = secured ? 'esp' : 'gre';
   const ribOf = defaultRibOf(net);
-  if (!underlayReach(net, d, { src, dst, proto }, ribOf) || !underlayReach(net, pe.dev, { src: dst, dst: src, proto }, ribOf)) return [];
+  // a tunnel whose own transport route leads into itself is recursive (noted for tunnelLineStates)
+  const recur = (x, t) => (x === d && t === i) || (x === pe.dev && t === pe.iface) ? net.rt.recurTunnels?.add(`${x.id}|${t.name}`) : null;
+  if (!underlayReach(net, d, { src, dst, proto }, ribOf, recur) || !underlayReach(net, pe.dev, { src: dst, dst: src, proto }, ribOf, recur)) return [];
   if (secured && !tunnelIpsecOk(net, d, i, pe, ribOf)) return [];
   return [{ dev: pe.dev, iface: pe.iface, path: [] }];
+}
+
+// Line protocol of point-to-point GRE/VTI tunnels after the routing tables are built: a tunnel
+// whose source interface is down, which has no route (default route included) to its destination,
+// or whose destination is reached through the tunnel itself (recursion) is up/down
+// (Cisco 118361 "GRE Tunnel Interface States", 22327 recursive routing: %TUN-5-RECURDOWN).
+// Returns true when a tunnel went down, so the routing tables are computed again.
+export function tunnelLineStates(net) {
+  let changed = false;
+  for (const d of net.devices.values()) {
+    if (d.isHost) continue;
+    for (const i of d.cfg.interfaces.values()) {
+      if (i.kind !== 'tunnel' || i.rt.proto !== 'up' || !i.tunnel) continue;
+      const t = i.tunnel;
+      let why = null;
+      const srcIf = t.source ? d.iface(t.source) : null;
+      if (t.source && (!srcIf || !endpointUp(srcIf) || !addrOf(d, srcIf))) why = 'source';
+      else if (net.rt.recurTunnels?.has(`${d.id}|${i.name}`)) why = 'recursive';
+      else {
+        const rib = d.rt.ribs?.get('') || d.rt.rib || [];
+        const r = lookup(d, t.destination, rib);
+        let ifname = null;
+        if (r && r.code !== 'L') {
+          const h = r.nh[0];
+          if (r.code === 'C' || h?.ip == null) ifname = h?.ifname ?? null;
+          else ifname = resolveNh(d, h.ip, rib.filter((y) => y !== r))?.ifname ?? null;
+        } else if (r?.code === 'L') ifname = r.nh[0]?.ifname ?? null;
+        if (!ifname || ifname === 'Null0') why = 'noroute';
+        else if (ifname === i.name) why = 'recursive';
+      }
+      const was = i.st.recur;
+      i.st.recur = why === 'recursive';
+      if (i.st.recur && !was && !net.quiet) net.log(d, `%TUN-5-RECURDOWN: ${i.name} temporarily disabled due to recursive routing`);
+      if (!why) continue;
+      i.rt.proto = 'down';
+      changed = true;
+    }
+  }
+  return changed;
 }

@@ -223,14 +223,15 @@ export function sendPacket(net, origin, pkt, opts = {}) {
   let p = { ...pkt };
   const flowKey = (pkt.src ^ pkt.dst) >>> 0;
   let decrypted = false; // [ipsec] packet just came out of an ESP tunnel: interface ACL/NAT already ran on the ESP packet
-  for (let guard = 0; guard < 64; guard++) {
+  // a routing loop ends when the TTL runs out (at most 255 hops): time exceeded, RFC 1812 5.3.1
+  for (let guard = 0; guard < 300; guard++) {
     const isOrigin = guard === 0;
     const routed = !dev.isHost && routingEnabled(dev);
     const skipIn = decrypted; decrypted = false; // [ipsec]
     if (!isOrigin && routed && !skipIn) { // [ipsec] skipIn
       if (ingress.aclIn) {
         const acl = getAcl(dev, ingress.aclIn);
-        if (acl && aclMatch(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, from: addrOf(dev, ingress)?.addr, pkt: p };
+        if (acl && aclMatch(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, from: addrOf(dev, ingress)?.addr, pkt: p, aclIf: ingress.name };
       }
       if (ingress.nat === 'outside' && !opts.noNat) p = natIn(dev, p);
     }
@@ -341,8 +342,8 @@ export function sourceFor(net, d, dst, vrf = '') {
 export function echo(net, d, dst, opt = {}) {
   const src = opt.source ?? sourceFor(net, d, dst, opt.vrf || '');
   if (src == null) return { r: '.', reason: 'noroute' };
-  const id = flowSeq++;
-  const probe = { src, dst, proto: 'icmp', icmpType: 'echo', ttl: opt.ttl ?? defaultTtl(d), id, size: opt.size ?? 32 };
+  const id = opt.id ?? flowSeq++;
+  const probe = { src, dst, proto: 'icmp', icmpType: 'echo', ttl: opt.ttl ?? defaultTtl(d), id, ...(opt.seq != null ? { seq: opt.seq } : {}), size: opt.size ?? 32 };
   const r = sendPacket(net, d, probe, { ignoreArpMiss: opt.ignoreArpMiss, vrf: opt.vrf });
   const trace = [...r.hops];
   if (r.delivered) {
@@ -352,6 +353,8 @@ export function echo(net, d, dst, opt = {}) {
     const rr = sendPacket(net, d2, reply, { ignoreArpMiss: opt.ignoreArpMiss, vrf: r.delivered.iface ? vrfOf(r.delivered.iface) : r.delivered.vrf });
     trace.push(...rr.hops);
     if (rr.delivered && rr.delivered.dev === d) return { r: '!', ttl: rr.delivered.pkt.ttl, from: q.dst, trace };
+    // the router that drops the reply still reports it to the reply's sender (RFC 1812 4.3.2)
+    if (['ttl', 'unreachable', 'acl', 'null0'].includes(rr.fail) && !rr.origin && rr.at && rr.at !== d2) backIcmp(net, rr, reply, rr.fail === 'ttl' ? 'TTL' : 'U', []);
     return { r: '.', reason: rr.fail, trace };
   }
   if (r.fail === 'ttl') return backIcmp(net, r, probe, 'TTL', trace);
@@ -362,16 +365,20 @@ export function echo(net, d, dst, opt = {}) {
 function backIcmp(net, r, probe, kind, trace) {
   const from = r.from ?? sourceFor(net, r.at, probe.src, r.vrf || '');
   if (from == null) return { r: '.', trace };
-  const msg = { src: from, dst: r.pkt.src, proto: 'icmp', icmpType: kind === 'TTL' ? 'time-exceeded' : 'unreachable', ttl: 255, id: 0 };
+  // the error carries the header of the packet it reports (RFC 792): NAT translates it back with that header
+  const o = r.pkt;
+  const msg = { src: from, dst: o.src, proto: 'icmp', icmpType: kind === 'TTL' ? 'time-exceeded' : 'unreachable', ttl: 255, id: 0, orig: { src: o.src, dst: o.dst, proto: o.proto, id: o.id, sport: o.sport, dport: o.dport } };
   const rr = sendPacket(net, r.at, msg, { ignoreArpMiss: true, vrf: r.vrf });
-  if (rr.delivered) return { r: kind, from, trace: [...trace, ...rr.hops] };
+  if (rr.delivered && rr.delivered.pkt.dst === probe.src) return { r: kind, from, trace: [...trace, ...rr.hops] };
   return { r: '.', trace };
 }
 
 export function ping(net, d, dst, opt = {}) {
   const count = opt.count ?? (d.isHost ? 4 : 5);
   const res = [];
-  for (let k = 0; k < count; k++) res.push(echo(net, d, dst, opt));
+  // one ping run is one ICMP session: the identifier stays, the sequence number grows (RFC 792)
+  const id = opt.id ?? flowSeq++;
+  for (let k = 0; k < count; k++) res.push(echo(net, d, dst, { ...opt, id, seq: k + 1 }));
   net.markDirtyIfNeeded?.();
   return res;
 }
@@ -380,10 +387,14 @@ export function traceroute(net, d, dst, opt = {}) {
   const max = opt.maxHops ?? 30;
   const hops = [];
   for (let t = 1; t <= max; t++) {
-    let pr = echo(net, d, dst, { ...opt, ttl: t });
-    if (pr.r === '.' && pr.reason === 'arp-pending') pr = echo(net, d, dst, { ...opt, ttl: t });
+    // three probes per hop (IOS traceroute, Windows tracert); a probe dropped while a router
+    // resolves ARP times out on its own and the next probes get through
+    const probes = [];
+    for (let k = 0; k < (opt.probes ?? 3); k++) probes.push(echo(net, d, dst, { ...opt, ttl: t }));
+    const ans = probes.find((x) => x.r !== '.');
+    const pr = ans ? { ...ans, probes } : { ...probes[0], probes };
     hops.push(pr);
-    if (pr.r === '!' || pr.r === 'U') break;
+    if (probes.some((x) => x.r === '!' || x.r === 'U')) break;
     if (pr.r === '.' && t >= 4 && hops.slice(-4).every((h) => h.r === '.')) {
       if (opt.stopOnTimeout) break;
     }
@@ -479,7 +490,16 @@ function routerPoolFor(d, ip) {
   return null;
 }
 
+// DHCP server message counters (show ip dhcp server statistics): one DISCOVER/OFFER and one REQUEST/ACK per lease handed out
+function dhcpCount(d, ...ks) { const c = (d.rt.dhcpStats ||= {}); for (const k of ks) c[k] = (c[k] || 0) + 1; }
+
 function allocRouter(d, pool, mac) {
+  const b = allocRouter0(d, pool, mac);
+  if (b) dhcpCount(d, 'DHCPDISCOVER', 'DHCPOFFER', 'DHCPREQUEST', 'DHCPACK');
+  return b;
+}
+
+function allocRouter0(d, pool, mac) {
   const p = pool.p;
   // a renewed lease keeps its address but carries the pool's current options; a binding that
   // no longer fits the pool (its network changed) is dropped and a new address handed out
@@ -569,6 +589,9 @@ export function dhcpAcquire(net, d, iface) {
       const r = sendPacket(net, ed, { src: giaddr, dst: helper, proto: 'udp', sport: 67, dport: 67, ttl: 255, id: 0 }, { ignoreArpMiss: true });
       if (!r.delivered) continue;
       const srv = r.delivered.dev;
+      // a server with no pool for this giaddr (or its DHCP service off) does not answer: no reply to relay
+      const serves = srv.isHost ? !!srv.host.services.dhcp?.enabled && srv.host.services.dhcp.pools.some((q) => q.start != null && inSubnet(giaddr, q.start, q.prefix ?? 24)) : !!routerPoolFor(srv, giaddr);
+      if (!serves) continue;
       const back = sendPacket(net, srv, { src: helper, dst: giaddr, proto: 'udp', sport: 67, dport: 67, ttl: 255, id: 0 }, { ignoreArpMiss: true });
       if (!back.delivered || back.delivered.dev !== ed) continue;
       let b = null;

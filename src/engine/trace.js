@@ -390,7 +390,7 @@ function flood(t, net, ctx, { from, frame, proto, info, learnedSrc, endpoint, wh
     } else if (!endEvs.has(ev)) {
       pre.push(`VLAN ${m.vlan}에 내보낼 다른 포트가 없음 → 버림`);
       ev.result = 'drop';
-    }
+    } else if (!ev.result) ev.result = 'drop'; // an L3 switch endpoint that does not take the frame and floods it nowhere
     ev.decisions.unshift(...pre);
   }
   t.time = base + depth;
@@ -460,7 +460,8 @@ function aclLine(acl, p, v6) {
 function aclText(dev, ctx, r, v6) {
   const p = r.pkt;
   const getA = (name) => (v6 ? dev.cfg.acls6?.[name] || null : getAcl(dev, name));
-  const inIf = ctx.cur.at.dev === dev.id && ctx.cur.at.if ? dev.iface(ctx.cur.at.if) : null;
+  // the L3 interface that applied the inbound ACL (an SVI on a layer 3 switch, not the physical port)
+  const inIf = r.aclIf ? dev.iface(r.aclIf) : ctx.cur.at.dev === dev.id && ctx.cur.at.if ? dev.iface(ctx.cur.at.if) : null;
   const inName = inIf && (v6 ? inIf.ipv6TrafficIn : inIf.aclIn);
   const deny = (acl) => acl && (v6 ? acl6Match({ entries: acl.entries.map((e) => ({ ...e })) }, p) : aclMatch(acl, p, false)) === 'deny';
   if (inName && deny(getA(inName))) return `입력 ACL ${inName} ${aclLine(getA(inName), p, v6)}에 걸려 버림 (${shortIf(inIf.name)})`;
@@ -597,6 +598,10 @@ function dhcpEvents(t, net, d, iface, b, mark, t0) {
       from: [d, iface], proto: 'DHCP', info: `DHCP ${name}`,
       frame: (tag) => [eth(iface.mac, BCAST, tag, 'IPv4'), ...msg(name, '0.0.0.0', '255.255.255.255', 68, 67, extra)],
       endpoint: (e) => {
+        // no server answered: a relay still sends the DISCOVER on to its helper addresses
+        const helpers = !b && name === 'DISCOVER' && !e.dev.isHost ? e.iface.helpers || [] : [];
+        const gi = helpers.length ? addrOf(e.dev, e.iface)?.addr : null;
+        if (gi != null) return { text: `ip helper-address ${helpers.map(fmtIPv4).join(', ')} → 서버로 유니캐스트 중계 (giaddr ${fmtIPv4(gi)})`, result: 'forward' };
         if (e !== resp) return { text: 'DHCP 서버가 아님 → 버림', result: 'drop' };
         if (relayIp != null) return { text: name === 'DISCOVER' ? `ip helper-address ${fmtIPv4(b.server)} → 서버로 유니캐스트 중계 (giaddr ${fmtIPv4(relayIp)})` : '중계 → 서버 확인', result: 'forward' };
         return { text: name === 'DISCOVER' ? `DHCP 서버: ${b.pool ? `풀 ${b.pool}에서 ` : ''}${fmtIPv4(b.ip)} 제안 (OFFER)` : `요청 확인 → ${fmtIPv4(b.ip)} 할당 (ACK)`, result: 'forward' };

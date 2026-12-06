@@ -28,7 +28,9 @@ const checks = [
   { id: 'rt-r1-lan30', part: 'ospf', title: 'R1 → LAN-R3 OSPF 경로', points: 2, type: 'route', device: 'R1', prefix: '10.20.30.0/24', code: 'O' },
   { id: 'rt-r3-dmz', part: 'ospf', title: 'R3 → DMZ OSPF 경로', points: 2, type: 'route', device: 'R3', prefix: '10.20.100.0/24', code: 'O' },
   { id: 'p2p', part: 'ospf', title: 'R1 Gi0/2 점대점 네트워크 유형', points: 3, type: 'show', device: 'R1', command: 'show ip ospf interface GigabitEthernet0/2', match: 'Network Type POINT_TO_POINT' },
-  { id: 'refbw-r1', part: 'ospf', title: '참조 대역폭 1000 (R1 → LAN-R3 비용 2)', points: 3, type: 'show', device: 'R1', command: 'show ip route 10.20.30.0', match: 'Known via "ospf 10", distance 110, metric 2\\b' },
+  // R1's serial link costs 1000/1544 kbps = 647 with reference 1000 (64 with the default 100). Gigabit links cost 1
+  // with either reference, so the earlier check (R1 → LAN-R3 metric 2) passed without auto-cost
+  { id: 'refbw-r1', part: 'ospf', title: '참조 대역폭 1000 (R1 직렬 비용 647)', points: 3, type: 'show', device: 'R1', command: 'show ip ospf interface Serial0/1/0', match: 'Cost: 647\\b' },
   { id: 'refbw-r2', part: 'ospf', title: 'R2 참조 대역폭 1000', points: 1, type: 'config', device: 'R2', match: '^ auto-cost reference-bandwidth 1000$' },
   { id: 'refbw-r3', part: 'ospf', title: 'R3 참조 대역폭 1000', points: 1, type: 'config', device: 'R3', match: '^ auto-cost reference-bandwidth 1000$' },
   { id: 'pas-r1', part: 'ospf', title: 'R1 Gi0/0 passive', points: 2, type: 'show', device: 'R1', command: 'show ip protocols', match: passive('GigabitEthernet0/0') },

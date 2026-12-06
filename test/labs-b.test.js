@@ -63,6 +63,8 @@ const MUTATIONS = [
   ['nb-10b-routing-security-assessment', 'LAN30-IN without the HTTP permit', (s) => drop(s, 'R3', 'permit tcp 10.20.30.0 0.0.0.255 host 10.20.100.10 eq 80'), ['ext-http']],
   ['nb-10b-routing-security-assessment', 'no static NAT for WEB', (s) => drop(s, 'R2', 'ip nat inside source static 10.20.100.10 203.0.113.5'), ['inet-http', 'inet-web', 'static']],
   ['nb-10b-routing-security-assessment', 'R3 default reference bandwidth', (s) => drop(s, 'R3', 'auto-cost reference-bandwidth 1000'), ['refbw-r3']],
+  // the R1 check reads the serial cost (647 with 1000, 64 with the default 100): leaving R1 out now fails it
+  ['nb-10b-routing-security-assessment', 'R1 default reference bandwidth', (s) => drop(s, 'R1', 'auto-cost reference-bandwidth 1000'), ['refbw-r1']],
   ['nb-10b-routing-security-assessment', 'default route not originated', (s) => drop(s, 'R2', 'default-information originate'), ['def-r1', 'def-r3', 'inet-11', 'inet-31', 'pat', 'std-inet']],
   ['nd-02a-layer2', 'CORE2 not root for 20/100', (s) => drop(s, 'CORE2', 'spanning-tree vlan 20,100 root primary'), ['blk20', 'root100', 'root20']],
   ['nd-02a-layer2', 'ACC2 VTP server mode', (s) => drop(s, 'ACC2', 'vtp mode transparent'), ['vtp-acc2']],

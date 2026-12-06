@@ -291,6 +291,17 @@ export function registerConfig(G) {
   G.add(C, 'spanning-tree portfast bpduguard default', (s, a, neg) => { s.dev.cfg.stp.bpduguardDefault = !neg; });
   G.add(C, 'access-list <n:1-2699> <rest:LINE>', (s, a, neg) => numberedAcl(s, a, neg));
   G.add(C, 'access-list <n:1-2699>', (s, a, neg) => { if (neg) delete s.dev.cfg.acls[String(a.n)]; }, { noOnly: true });
+  // renumber the entries from <start> by <inc> (IP Access List Entry Sequence Numbering)
+  G.add(C, 'ip access-list resequence <n:WORD> <start:1-2147483647> <inc:1-2147483647>', (s, a, neg) => {
+    if (neg) return;
+    const acl = s.dev.cfg.acls[a.n];
+    if (!acl) return `%Access list ${a.n} does not exist`;
+    let k = 0, last = 0;
+    for (const e of acl.entries) {
+      if (e.remark != null) { e.seq = last + 0.001; last = e.seq; continue; }
+      e.seq = a.start + k * a.inc; last = e.seq; k++;
+    }
+  });
   G.add(C, 'ip access-list (standard|extended) <n:WORD>', (s, a, neg) => {
     const type = a.has('standard') ? 'standard' : 'extended';
     const c = s.dev.cfg;
@@ -542,7 +553,14 @@ export function registerConfig(G) {
     g.track = (g.track || []).filter((x) => x.if !== a.t);
     if (!neg) g.track.push(a.kd != null ? { if: a.t, dec: a.kd, kw: true } : { if: a.t, dec: a.dec ?? null });
   }));
-  G.add(I, 'standby [<g:0-4095>] (timers|authentication|name) <x:LINE>', () => {});
+  // hello/hold timers ("standby 10 timers 1 3", "timers msec 250 msec 750"), group name, authentication text
+  G.add(I, 'standby [<g:0-4095>] timers <h:1-254> <hd:2-255>', (s, a, neg) => standby(s, a, neg, (g) => {
+    if (!neg && a.hd <= a.h) return; // the hold time must be greater than the hello time
+    g.timers = neg ? null : { hello: a.h, hold: a.hd };
+  }));
+  G.add(I, 'standby [<g:0-4095>] timers <x:LINE>', (s, a, neg) => standby(s, a, neg, (g) => { g.timers = neg ? null : { text: a.x.trim() }; }));
+  G.add(I, 'standby [<g:0-4095>] name <x:WORD>', (s, a, neg) => standby(s, a, neg, (g) => { g.name = neg ? null : a.x; }));
+  G.add(I, 'standby [<g:0-4095>] authentication <x:LINE>', (s, a, neg) => standby(s, a, neg, (g) => { g.auth = neg ? null : a.x.trim(); }));
   G.add(I, 'ipv6 enable', (s, a, neg) => { for (const i of ifs(s)) i.ipv6Enabled = !neg; });
   G.add(I, 'ipv6 address <p:X:X::X/n> [eui-64]', (s, a, neg) => {
     for (const i of ifs(s)) {
@@ -745,6 +763,8 @@ export function registerConfig(G) {
     const e = parseAclEntry(acl.type, [kw, ...((a.rest || '').trim().split(/\s+/))]);
     if (e.error != null) return { invalidAt: (a.seq != null ? 1 : 0) + e.error };
     if (neg) { acl.entries = acl.entries.filter((x) => JSON.stringify({ ...x, seq: 0, hits: 0 }) !== JSON.stringify({ ...e, seq: 0, hits: 0 })); return; }
+    // an entry with a sequence number already in the list is refused, not overwritten
+    if (a.seq != null && acl.entries.some((x) => x.seq === a.seq)) return '% Duplicate sequence number';
     addAclEntry(acl, e, a.seq);
   });
   G.add(['std-nacl', 'ext-nacl'], '<seq:1-2147483647>', (s, a, neg) => { if (neg) { const acl = s.dev.cfg.acls[s.ctx.acl]; acl.entries = acl.entries.filter((e) => e.seq !== a.seq); } }, { noOnly: true });
@@ -792,7 +812,7 @@ function standby(s, a, neg, fn) {
     if (!i.standby[g]) i.standby[g] = { ip: null, priority: null, preempt: false, track: [] };
     fn(i.standby[g]);
     const x = i.standby[g];
-    if (x.ip == null && x.priority == null && !x.preempt && !x.track.length) delete i.standby[g];
+    if (x.ip == null && x.priority == null && !x.preempt && !x.track.length && !x.timers && !x.name && !x.auth) delete i.standby[g];
   }
 }
 

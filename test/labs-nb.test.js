@@ -385,10 +385,10 @@ const MUTATIONS = [
   ['nb-07b-hsrp-svi', 'HQ-D2 VLAN 20 default priority', (s) => drop(s, 'HQ-D2', 'standby 20 priority 110'), ['act-d2-20', 'stby-d1']],
   ['nb-07b-hsrp-svi', 'HQ-D1 without preempt', (s) => { s.config['HQ-D1'] = s.config['HQ-D1'].split('\n').filter((l) => !/preempt$/.test(l.trim())).join('\n'); return s; }, ['act-d1-10', 'act-d1-30', 'act-d1-99', 'fo-back', 'fo-d2-up', 'stby-d1']],
   ['nb-07b-hsrp-svi', 'HQ-D1 keeps .1 on the SVIs', (s) => { s.config['HQ-D1'] = s.config['HQ-D1'].split('\n').filter((l) => !/^ip address/.test(l.trim())).join('\n'); return s; }, ['d1-addr', 'fo-d1-up']],
-  ['nb-08b-branch-gre', 'BS-R1 without the CHAP user', (s) => drop(s, 'BS-R1', 'username ISP1 password nuriBusan30'), ['bs-default', 'bs-hq', 'bs-inet', 'bs-lcp', 'bs-pat', 'bs-serial', 'd1-bs', 'nbr-r1', 'p-bs-hq', 'p-hq-bs', 'trace', 'tun-ping']],
+  ['nb-08b-branch-gre', 'BS-R1 without the CHAP user', (s) => drop(s, 'BS-R1', 'username ISP1 password nuriBusan30'), ['bs-default', 'bs-hq', 'bs-inet', 'bs-lcp', 'bs-pat', 'bs-serial', 'd1-bs', 'nbr-r1', 'p-bs-hq', 'p-hq-bs', 'trace', 'tun-bs', 'tun-ping']], // serial down: no route to the tunnel destination, Tunnel0 up/down (Cisco 118361)
   ['nb-08b-branch-gre', 'HQ-R1 Tunnel0 left passive', (s) => drop(s, 'HQ-R1', 'no passive-interface Tunnel0'), ['bs-hq', 'd1-bs', 'nbr-r1', 'p-bs-hq', 'p-hq-bs', 'trace']],
   ['nb-08b-branch-gre', 'Busan LAN not passive', (s) => drop(s, 'BS-R1', 'passive-interface GigabitEthernet0/0'), ['bs-passive']],
-  ['nb-08b-branch-gre', 'public link put into OSPF on HQ-R1', (s) => add(s, 'HQ-R1', 'router ospf 1\nnetwork 203.0.113.0 0.0.0.3 area 0'), ['bs-hq', 'd1-bs', 'hq-nopub', 'nbr-r1', 'p-bs-hq', 'p-hq-bs', 'trace']],
+  ['nb-08b-branch-gre', 'public link put into OSPF on HQ-R1', (s) => add(s, 'HQ-R1', 'router ospf 1\nnetwork 203.0.113.0 0.0.0.3 area 0'), ['bs-hq', 'd1-bs', 'hq-nopub', 'nbr-r1', 'p-bs-hq', 'p-hq-bs', 'trace', 'tun-bs', 'tun-ping']], // recursive routing: BS-R1 Tunnel0 disabled (%TUN-5-RECURDOWN, Cisco 22327)
   ['nb-08b-branch-gre', 'no PAT on BS-R1', (s) => drop(s, 'BS-R1', 'ip nat inside source list 1 interface Serial0/1/0 overload'), ['bs-inet', 'bs-pat']],
   ['nb-09b-phone-registration-ts', 'PoE left off', (s) => drop(s, 'SW1', 'power inline auto'), ['call12', 'call31', 'pc1-ip', 'pc1-ping', 'ph1', 'ph1-ip']],
   ['nb-09b-phone-registration-ts', 'CDP left off on Fa0/2', (s) => drop(s, 'SW1', 'cdp enable'), ['call12', 'call23', 'ph2']],

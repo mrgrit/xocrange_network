@@ -88,6 +88,15 @@ export class HostSession {
     const a = (args[0] || '').toLowerCase();
     if (a === '/release') {
       if (h.ipMode !== 'dhcp') return 'IP address is not configured for DHCP.';
+      // DHCPRELEASE: the server frees the binding (Microsoft ipconfig /release, RFC 2131 4.4.6)
+      if (h.ip != null && !h.lease?.apipa) {
+        for (const d of this.net.devices.values()) {
+          const n = d.rt?.dhcpBindings?.length;
+          if (!n) continue;
+          d.rt.dhcpBindings = d.rt.dhcpBindings.filter((b) => !(b.ip === h.ip && b.mac === nic.mac));
+          if (d.rt.dhcpBindings.length < n) { const c = (d.rt.dhcpStats ||= {}); c.DHCPRELEASE = (c.DHCPRELEASE || 0) + 1; }
+        }
+      }
       h.ip = null; h.gateway = null; h.dns = null; h.lease = null; h.released = true;
       return `\n   IP Address......................: 0.0.0.0\n   Subnet Mask.....................: 0.0.0.0\n   Default Gateway.................: 0.0.0.0\n   DNS Server......................: 0.0.0.0`;
     }
@@ -167,9 +176,11 @@ export class HostSession {
     const L = ['', `Tracing route to ${ip} over a maximum of 30 hops: `, ''];
     hops.forEach((h, k) => {
       const n = String(k + 1).padStart(3);
+      // three probes per hop: one column each (Windows tracert)
+      const cols = (h.probes || [h, h, h]).map((x) => (x.r === '.' ? '*' : '0 ms').padEnd(10)).join('');
       if (h.r === '.') L.push(`${n}   *         *         *         Request timed out.`);
-      else if (h.r === 'U') L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv4(h.from)}\n      Destination host unreachable.`);
-      else L.push(`${n}   0 ms      0 ms      0 ms      ${fmtIPv4(h.from)}`);
+      else if (h.r === 'U') L.push(`${n}   ${cols}${fmtIPv4(h.from)}\n      Destination host unreachable.`);
+      else L.push(`${n}   ${cols}${fmtIPv4(h.from)}`);
     });
     L.push('', 'Trace complete.');
     return L.join('\n');

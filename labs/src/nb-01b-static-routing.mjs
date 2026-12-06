@@ -107,13 +107,13 @@ HQ와 DC의 시리얼 인터페이스를 뺀 나머지 주소는 이미 설정�
         ip address 10.255.0.5 255.255.255.252
         clock rate 128000
         no shutdown
-        ip route 10.30.0.0 255.255.0.0 10.255.0.2
+        ip route 10.30.0.0 255.255.0.0 GigabitEthernet0/1 10.255.0.2
         ip route 10.30.0.0 255.255.0.0 10.255.0.6 20
         ip route 0.0.0.0 0.0.0.0 203.0.113.1`,
       DC: `interface Serial0/1/0
         ip address 10.255.0.6 255.255.255.252
         no shutdown
-        ip route 0.0.0.0 0.0.0.0 10.255.0.1
+        ip route 0.0.0.0 0.0.0.0 GigabitEthernet0/1 10.255.0.1
         ip route 0.0.0.0 0.0.0.0 10.255.0.5 20`,
     },
   },

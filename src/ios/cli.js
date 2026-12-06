@@ -153,8 +153,27 @@ sh('interfaces switchport', (s) => S.showSwitchport(s.dev));
 sh('interfaces <if:INTF> switchport', (s, a) => S.showSwitchport(s.dev, a.if));
 sh('interfaces [<if:INTF>]', (s, a) => S.showInterfaces(s.dev, a.if));
 sh('vlan [brief]', (s, a) => S.showVlan(s.dev, a.has('brief')));
-sh('(mac address-table|mac-address-table) [(dynamic|static)] [<x:LINE>]', (s) => S.showMac(s.dev));
+sh('(mac address-table|mac-address-table) [(dynamic|static)] [<x:LINE>]', (s, a) => {
+  // interface <if> / vlan <n> / address <mac> narrow the table (2960 command reference)
+  const f = { type: a.has('dynamic') ? 'DYNAMIC' : a.has('static') ? 'STATIC' : null };
+  const w = String(a.x || '').trim().split(/\s+/).filter(Boolean);
+  for (let k = 0; k < w.length; k++) {
+    const kw = w[k].toLowerCase();
+    if ('interface'.startsWith(kw) && kw.length >= 2 && w[k + 1]) {
+      let nm = w[++k];
+      if (!/\d/.test(nm) && /^\d/.test(w[k + 1] || '')) nm += w[++k];
+      const n = normalizeIfName(nm);
+      if (!s.dev.iface(n)) return null;
+      f.port = n;
+    }
+    else if ('vlan'.startsWith(kw) && w[k + 1]) { f.vlan = Number(w[++k]); if (!Number.isInteger(f.vlan)) return null; }
+    else if ('address'.startsWith(kw) && w[k + 1]) { f.mac = w[++k].toLowerCase(); }
+    else return null;
+  }
+  return S.showMac(s.dev, f);
+});
 sh('spanning-tree [vlan <v:1-4094>]', (s, a) => S.showSpanningTree(s.dev, a.v));
+sh('spanning-tree summary', (s) => S.showSpanningTreeSummary(s.dev));
 sh('etherchannel [summary]', (s) => S.showEtherchannel(s.dev));
 sh('ip route [(connected|static|ospf|eigrp|rip|bgp|<addr:A.B.C.D>)]', (s, a) => {
   // a switch with IP routing off has no routing table: IOS shows the default gateway (ip default-gateway) instead
@@ -199,8 +218,10 @@ sh('ip route vrf <vrf:WORD> [(connected|static|ospf|eigrp|<addr:A.B.C.D>)]', (s,
 sh('ip nat translations [verbose]', (s) => S.showNat(s.dev));
 sh('ip nat statistics', (s) => S.showNatStats(s.dev));
 sh('(access-lists|ip access-lists) [<n:WORD>]', (s, a) => S.showAcl(s.dev, a.n));
-sh('ip dhcp binding', (s) => S.showDhcpBinding(s.dev));
-sh('ip dhcp pool [<n:WORD>]', (s) => S.showDhcpPool(s.dev));
+sh('ip dhcp binding [<ip:A.B.C.D>]', (s, a) => S.showDhcpBinding(s.dev, a.ip ?? null));
+sh('ip dhcp pool [<n:WORD>]', (s, a) => S.showDhcpPool(s.dev, a.n ?? null));
+sh('ip dhcp conflict', () => S.showDhcpConflict());
+sh('ip dhcp server statistics', (s) => S.showDhcpServerStats(s.dev));
 sh('standby [<if:INTF> [<g:0-4095>]] [brief]', (s, a) => {
   if (a.if && !s.dev.cfg.interfaces.has(a.if)) return { invalidAt: 2 };
   return S.showStandby(s.dev, a.has('brief'), a.if, a.g);
@@ -542,7 +563,7 @@ export class CliSession {
     hops.forEach((h, k) => {
       const n = String(k + 1).padStart(3);
       if (h.r === '.') L.push(`${n}  *    *    * `);
-      else L.push(`${n} ${fmtIPv4(h.from)} 0 msec 0 msec 0 msec${h.r === 'U' ? ' !H' : ''}`);
+      else L.push(`${n} ${fmtIPv4(h.from)} ${(h.probes || [h, h, h]).map((x) => (x.r === '.' ? '* ' : '0 msec')).join(' ')}${h.r === 'U' ? ' !H' : ''}`);
     });
     return L.join('\n');
   }

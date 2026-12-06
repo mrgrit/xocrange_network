@@ -87,7 +87,8 @@ test('two-point redistribution settles: the first border router keeps D EX, the 
   assert.match(show(net, 'B2', 'show ip route 172.16.50.0'), /\* 10\.0\.2\.1, via GigabitEthernet0\/0/);
   // suboptimal path: B2 -> HQ -> B1 -> AQ instead of straight to AQ
   const tr = show(net, 'B2', 'traceroute 172.16.50.1');
-  assert.match(tr, /\n\s*1 10\.0\.2\.1 [^\n]*\n\s*2 10\.0\.1\.2 [\s\S]*172\.16\.50\.1 \d+ msec/);
+  // a probe dropped while a router resolves ARP shows "*" (IOS "encapsulation failed", Cisco 12778)
+  assert.match(tr, /\n\s*1 10\.0\.2\.1 [^\n]*\n\s*2 10\.0\.1\.2 [\s\S]*172\.16\.50\.1 (\* +)*\d+ msec/);
   // HQ learns one E2, from B1 only (B2 no longer has an EIGRP route to redistribute)
   assert.match(show(net, 'HQ', 'show ip route 172.16.50.0'), /\* 10\.0\.1\.2, via GigabitEthernet0\/0/);
   assert.doesNotMatch(show(net, 'HQ', 'show ip route 172.16.50.0'), /10\.0\.2\.2/);
@@ -118,7 +119,7 @@ test('distance ospf external 171 on both border routers: both keep D EX and go s
   assert.equal(net.rt.l3conv.converged, true);
   assert.equal(knownVia(net, 'B1', '172.16.50.0'), 'eigrp 50 170');
   assert.equal(knownVia(net, 'B2', '172.16.50.0'), 'eigrp 50 170');
-  assert.match(show(net, 'B2', 'traceroute 172.16.50.1'), /\n\s*1 172\.16\.50\.1 \d+ msec/); // AQ is the next hop
+  assert.match(show(net, 'B2', 'traceroute 172.16.50.1'), /\n\s*1 172\.16\.50\.1 (\* +)*\d+ msec/); // AQ is the next hop
   // both redistribute now: HQ has the E2 from both borders, OSPF internal AD stays 110
   assert.match(show(net, 'HQ', 'show ip ospf database external'), /2\.2\.2\.2[\s\S]*3\.3\.3\.3|3\.3\.3\.3[\s\S]*2\.2\.2\.2/);
   assert.equal(knownVia(net, 'B2', '10.20.0.0'), 'ospf 1 110');

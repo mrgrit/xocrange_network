@@ -116,8 +116,11 @@ export function renderInterface(d, i) {
   for (const [g, s] of Object.entries(i.standby)) {
     const gp = Number(g) === 0 ? '' : `${g} `;
     if (s.ip != null) L.push(` standby ${gp}ip ${ip(s.ip)}`);
+    if (s.timers) L.push(` standby ${gp}timers ${s.timers.text ?? `${s.timers.hello} ${s.timers.hold}`}`);
     if (s.priority != null && s.priority !== 100) L.push(` standby ${gp}priority ${s.priority}`);
     if (s.preempt) L.push(` standby ${gp}preempt`);
+    if (s.auth) L.push(` standby ${gp}authentication ${s.auth}`);
+    if (s.name) L.push(` standby ${gp}name ${s.name}`);
     for (const t of s.track || []) if (t.if) L.push(` standby ${gp}track ${t.if}${t.dec != null ? (t.kw ? ' decrement ' : ' ') + t.dec : ''}`); // object tracks: runconfig-routing.js
   }
   if (i.tunnel) {

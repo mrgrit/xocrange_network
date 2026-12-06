@@ -162,10 +162,12 @@ export function showSwitchport(d, only) {
   return out.join('\n\n');
 }
 
-export function showMac(d) {
+// filter: { type: 'DYNAMIC'|'STATIC', port, vlan, mac } (show mac address-table dynamic|static|interface|vlan|address)
+export function showMac(d, filter = {}) {
   const L = ['          Mac Address Table', '-------------------------------------------', '', 'Vlan    Mac Address       Type        Ports', '----    -----------       --------    -----'];
-  const rows = [...d.rt.mac.values()];
+  let rows = [...d.rt.mac.values()];
   for (const i of d.physicalPorts()) for (const m of i.portSecurity?.macs || []) if (i.portSecurity.enabled) rows.push({ vlan: i.accessVlan, mac: m.mac, type: 'STATIC', port: i.name });
+  rows = rows.filter((r) => (!filter.type || r.type === filter.type) && (!filter.port || r.port === filter.port) && (filter.vlan == null || r.vlan === filter.vlan) && (!filter.mac || r.mac === filter.mac));
   rows.sort((a, b) => a.vlan - b.vlan || a.mac.localeCompare(b.mac));
   for (const r of rows) L.push(`${lpad(r.vlan, 4)}    ${pad(r.mac, 18)}${pad(r.type, 12)}${shortIf(r.port)}`);
   return L.join('\n');
@@ -202,6 +204,26 @@ export function showSpanningTree(d, vlan) {
     out.push(L.join('\n'));
   }
   return out.join('\n\n');
+}
+
+// show spanning-tree summary (Catalyst 2960-X command reference example)
+export function showSpanningTreeSummary(d) {
+  if (!isSwitching(d)) return null;
+  const vs = Object.keys(d.rt.stp || {}).map(Number).sort((a, b) => a - b);
+  const vn = (v) => `VLAN${String(v).padStart(4, '0')}`;
+  const roots = vs.filter((v) => d.rt.stp[v].isRoot).map(vn);
+  const dis = (x) => (x ? 'enabled' : 'disabled');
+  const L = [`Switch is in ${d.cfg.stp.mode || 'pvst'} mode`, `Root bridge for: ${roots.length ? roots.join(', ') : 'none'}`, 'EtherChannel misconfiguration guard is enabled', 'Extended system ID   is enabled',
+    `Portfast             is ${dis(d.cfg.stp.portfastDefault)} by default`, `PortFast BPDU Guard  is ${dis(d.cfg.stp.bpduguardDefault)} by default`, 'Portfast BPDU Filter is disabled by default', 'Loopguard            is disabled by default',
+    'UplinkFast           is disabled', 'BackboneFast         is disabled', 'Pathcost method used is short', '',
+    'Name                   Blocking Listening Learning Forwarding STP Active', '---------------------- -------- --------- -------- ---------- ----------'];
+  for (const v of vs) {
+    const n = { BLK: 0, LIS: 0, LRN: 0, FWD: 0 };
+    for (const p of d.rt.l2 || []) { const st = p.cfg.rt.stp?.[v]; if (st && !st.rootInc && n[st.state] != null) n[st.state]++; else if (st) n.BLK++; }
+    const all = n.BLK + n.LIS + n.LRN + n.FWD;
+    L.push(`${pad(vn(v), 22)}${lpad(n.BLK, 9)}${lpad(n.LIS, 10)}${lpad(n.LRN, 9)}${lpad(n.FWD, 11)}${lpad(all, 11)}`);
+  }
+  return L.join('\n');
 }
 
 export function showEtherchannel(d) {
@@ -470,7 +492,7 @@ export function showIpProtocols(d) {
     const pas = r.passiveDefault ? ifs.filter((f) => f.passive).map((f) => f.i.name) : [...r.passive];
     if (pas.length) { out.push('Passive Interface(s):'); for (const x of pas) out.push(`\t${x}`); }
     out.push('Routing Information Sources:', '\tGateway         Distance      Last Update');
-    for (const f of ifs) for (const o of f.nbrs) out.push(`\t${pad(ip(o.f.a.addr), 16)}${pad(r.distance ?? 120, 14)}00:00:12`);
+    for (const a of new Set(ifs.flatMap((f) => f.srcs || []))) out.push(`\t${pad(ip(a), 16)}${pad(r.distance ?? 120, 14)}00:00:12`);
     out.push(`Distance: (default is ${r.distance ?? 120})`, '');
   }
   if (d.cfg.bgp) out.push(`Routing Protocol is "bgp ${d.cfg.bgp.asn}"`, '  IGP synchronization is disabled', '  Automatic route summarization is disabled', '');
@@ -520,10 +542,30 @@ export function showNat(d) {
   return L.join('\n');
 }
 
+// show ip nat statistics (Cisco NAT configuration guide, "Monitoring and Maintaining NAT")
 export function showNatStats(d) {
   const ins = [...d.cfg.interfaces.values()].filter((i) => i.nat === 'inside').map((i) => i.name);
   const outs = [...d.cfg.interfaces.values()].filter((i) => i.nat === 'outside').map((i) => i.name);
-  return [`Total translations: ${d.rt.nat.filter((t) => !t.static).length + d.cfg.nat.rules.filter((r) => r.kind === 'static').length} (${d.cfg.nat.rules.filter((r) => r.kind === 'static').length} static, ${d.rt.nat.filter((t) => !t.static).length} dynamic, ${d.rt.nat.filter((t) => t.igp != null && !t.static).length} extended)`, 'Outside Interfaces: ' + outs.join(', '), 'Inside Interfaces: ' + ins.join(', '), `Hits: ${d.rt.natHits || 0}  Misses: ${d.rt.natMisses || 0}`].join('\n');
+  const statics = d.cfg.nat.rules.filter((r) => r.kind === 'static');
+  const dyn = d.rt.nat.filter((t) => !t.static); // every line of show ip nat translations besides the static mappings
+  const ext = d.rt.nat.filter((t) => t.igp != null && !t.static).length + statics.filter((r) => r.proto).length;
+  const L = [`Total active translations: ${statics.length + dyn.length} (${statics.length} static, ${dyn.length} dynamic; ${ext} extended)`];
+  L.push('Outside interfaces:', `  ${outs.join(', ')}`, 'Inside interfaces:', `  ${ins.join(', ')}`);
+  L.push(`Hits: ${d.rt.natHits || 0}  Misses: ${d.rt.natMisses || 0}`, 'CEF Translated packets: 0, CEF Punted packets: 0', 'Expired translations: 0', 'Dynamic mappings:');
+  const lists = d.cfg.nat.rules.filter((r) => r.kind === 'list');
+  if (lists.length) L.push('-- Inside Source');
+  lists.forEach((r, k) => {
+    const pool = r.pool != null ? d.cfg.nat.pools[r.pool] : null;
+    const mine = (t) => !t.static && !t.viaStatic && (pool ? t.ig >= pool.start && t.ig <= pool.end : t.ig === addrOf(d, d.iface(r.iface))?.addr);
+    const refs = d.rt.nat.filter((t) => mine(t) && !t.dynAddr).length || d.rt.nat.filter(mine).length;
+    L.push(`[Id: ${k + 1}] access-list ${r.acl} ${pool ? `pool ${r.pool}` : `interface ${r.iface}`} refcount ${refs}`);
+    if (pool) {
+      const total = pool.end - pool.start + 1;
+      const alloc = new Set(d.rt.nat.filter(mine).map((t) => t.ig)).size;
+      L.push(`  pool ${r.pool}: netmask ${ip(prefixToMask(pool.prefix))}`, `    start ${ip(pool.start)} end ${ip(pool.end)}`, `    type generic, total addresses ${total}, allocated ${alloc} (${Math.floor((alloc * 100) / total)}%), misses ${d.rt.natPoolMisses?.[r.pool] || 0}`);
+    }
+  });
+  return L.join('\n');
 }
 
 export function showAcl(d, name) {
@@ -535,22 +577,43 @@ export function showAcl(d, name) {
     for (const e of a.entries) {
       if (e.remark != null) continue; // remarks are only in the running-config
       // a standard entry with a wildcard reads "10.1.1.0, wildcard bits 0.0.0.255" here (not in the running-config)
-      const text = a.type === 'standard' && !e.src.any && e.src.wc !== 0 ? `${e.action} ${ip(e.src.ip)}, wildcard bits ${ip(e.src.wc)}${e.log ? ' log' : ''}` : fmtAclEntry(a.type, { ...e, numberedStyle: numbered });
+      const text = a.type === 'standard' && !e.src.any && e.src.wc !== 0 && (e.src.wc >>> 0) !== 0xffffffff ? `${e.action} ${ip(e.src.ip)}, wildcard bits ${ip(e.src.wc)}${e.log ? ' log' : ''}` : fmtAclEntry(a.type, { ...e, numberedStyle: numbered });
       L.push(`    ${e.seq} ${text}${e.hits ? ` (${e.hits} match${e.hits === 1 ? '' : 'es'})` : ''}`);
     }
   }
   return L.join('\n');
 }
 
-export function showDhcpBinding(d) {
+// show ip dhcp binding [<address>]: with an address only that client's binding (IOS ipaddr command reference)
+// the binding database is kept in address order (a lease that was released and renewed does not move to the end)
+export function showDhcpBinding(d, only = null) {
   const L = ['IP address       Client-ID/              Lease expiration        Type', '                 Hardware address'];
-  for (const b of d.rt.dhcpBindings) L.push(`${pad(ip(b.ip), 17)}${pad(b.mac.toUpperCase(), 24)}${pad('--', 24)}Automatic`);
+  for (const b of [...d.rt.dhcpBindings].sort((x, y) => (x.ip >>> 0) - (y.ip >>> 0))) if (only == null || b.ip === only) L.push(`${pad(ip(b.ip), 17)}${pad(b.mac.toUpperCase(), 24)}${pad('--', 24)}Automatic`);
   return L.join('\n');
 }
 
-export function showDhcpPool(d) {
+// show ip dhcp conflict: the server does no ping/gratuitous-ARP conflict detection here, so the table is empty
+export function showDhcpConflict() {
+  return 'IP address        Detection method   Detection time          VRF';
+}
+
+// show ip dhcp server statistics: message counters kept by the pools on this router
+export function showDhcpServerStats(d) {
+  const c = d.rt.dhcpStats || {};
+  const n = (k) => c[k] || 0;
+  const bind = d.rt.dhcpBindings.length;
+  const L = [['Memory usage', 22000 + bind * 200], ['Address pools', Object.keys(d.cfg.dhcp.pools).length], ['Database agents', 0], ['Automatic bindings', bind], ['Manual bindings', 0], ['Expired bindings', 0], ['Malformed messages', 0], ['Secure arp entries', 0], ['Renew messages', 0]].map(([k, v]) => `${pad(k, 22)}${v}`);
+  L.push(`${pad('Message', 22)}Received`);
+  for (const k of ['BOOTREQUEST', 'DHCPDISCOVER', 'DHCPREQUEST', 'DHCPDECLINE', 'DHCPRELEASE', 'DHCPINFORM']) L.push(`${pad(k, 22)}${n(k)}`);
+  L.push(`${pad('Message', 22)}Sent`);
+  for (const k of ['BOOTREPLY', 'DHCPOFFER', 'DHCPACK', 'DHCPNAK']) L.push(`${pad(k, 22)}${n(k)}`);
+  return L.join('\n');
+}
+
+export function showDhcpPool(d, only = null) {
   const L = [];
   for (const [n, p] of Object.entries(d.cfg.dhcp.pools)) {
+    if (only != null && n !== only) continue; // a pool name shows only that pool
     const used = d.rt.dhcpBindings.filter((b) => b.pool === n).length;
     const total = p.prefix != null ? Math.max(0, 2 ** (32 - p.prefix) - 2) : 0;
     // excluded addresses = addresses of this pool's range covered by "ip dhcp excluded-address" (not the number of lines)
@@ -560,6 +623,16 @@ export function showDhcpPool(d) {
     if (p.network != null) L.push(` 1 subnet is currently in the pool :`, ` Current index        IP address range                    Leased/Excluded/Total`, ` ${pad(ip(p.network + 1), 21)}${pad(`${ip(p.network + 1)}        - ${ip((p.network + total) >>> 0)}`, 36)}${used} / ${excl} / ${total}`);
   }
   return L.join('\n');
+}
+
+// "3 sec, hold time 10 sec" from "standby timers" (seconds, or the msec form kept as text)
+function hsrpTimers(t) {
+  if (!t) return '3 sec, hold time 10 sec';
+  if (t.hello != null) return `${t.hello} sec, hold time ${t.hold} sec`;
+  const w = t.text.split(/\s+/);
+  const v = [];
+  for (let k = 0; k < w.length; k++) { if (w[k] === 'msec') { v.push(`${w[k + 1]} msec`); k++; } else v.push(`${w[k]} sec`); }
+  return v.length === 2 ? `${v[0]}, hold time ${v[1]}` : '3 sec, hold time 10 sec';
 }
 
 // show standby [<interface> [<group>]] [brief]
@@ -577,11 +650,15 @@ export function showStandby(d, brief, onlyIf, onlyGroup) {
       const prio = h?.prio ?? cfg.priority ?? 100;
       if (brief) L.push(`${pad(shortIf(i.name), 12)}${pad(g, 5)}${pad(prio, 4)}${cfg.preempt ? 'P' : ' '} ${pad(state, 9)}${pad(act, 16)}${pad(sb, 16)}${cfg.ip != null ? ip(cfg.ip) : 'unknown'}`);
       else {
-        L.push(`${i.name} - Group ${g}${i.standbyVersion === 2 ? ' (version 2)' : ''}`, `  State is ${state}`, `  Virtual IP address is ${cfg.ip != null ? ip(cfg.ip) : 'unknown'}`, `  Active virtual MAC address is ${h?.vmac ?? 'unknown'}`, `  Hello time 3 sec, hold time 10 sec`, `  Preemption ${cfg.preempt ? 'enabled' : 'disabled'}`, `  Active router is ${act}`, `  Standby router is ${sb}`, `  Priority ${prio} (configured ${cfg.priority ?? 100})`);
+        // local virtual MAC, timers from "standby timers", group name (Cisco 13780-6 / FHRP guide show standby examples)
+        const v2 = i.standbyVersion === 2;
+        const lmac = v2 ? `0000.0c9f.f${Number(g).toString(16).padStart(3, '0')}` : `0000.0c07.ac${Number(g).toString(16).padStart(2, '0')}`;
+        L.push(`${i.name} - Group ${g}${v2 ? ' (version 2)' : ''}`, `  State is ${state}`, `  Virtual IP address is ${cfg.ip != null ? ip(cfg.ip) : 'unknown'}`, `  Active virtual MAC address is ${h?.vmac ?? 'unknown'}`, `    Local virtual MAC address is ${lmac} (${v2 ? 'v2' : 'v1'} default)`, `  Hello time ${hsrpTimers(cfg.timers)}`, `  Preemption ${cfg.preempt ? 'enabled' : 'disabled'}`, `  Active router is ${act}`, `  Standby router is ${sb}`, `  Priority ${prio} (configured ${cfg.priority ?? 100})`);
         for (const t of cfg.track || []) {
           if (t.if) L.push(`    Track interface ${t.if} state ${d.iface(t.if)?.rt.proto === 'up' ? 'Up' : 'Down'} decrement ${t.dec ?? 10}`);
           else if (t.obj != null) L.push(`    Track object ${t.obj} state ${d.rt.track?.[t.obj] === false ? 'Down' : d.cfg.tracks?.[t.obj] ? 'Up' : 'Init'} decrement ${t.dec ?? 10}`);
         }
+        L.push(cfg.name ? `  Group name is "${cfg.name}" (cfgd)` : `  Group name is "hsrp-${shortIf(i.name)}-${g}" (default)`);
       }
     }
   }

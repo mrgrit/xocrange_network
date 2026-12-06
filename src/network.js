@@ -4,6 +4,7 @@ import { Device, Link, DEVICE_TYPES, normalizeIfName, defaultPorts, shortIf } fr
 import { computePhysical, computeEtherChannel, buildL2Ports, computeDtp, computeVtp, computeStp, applyBpduGuard, computeSvi, floodFrom } from './engine/l2.js';
 import { computeL3, addrOf } from './engine/l3.js';
 import { computeTracks } from './engine/track.js';
+import { tunnelLineStates } from './engine/tunnel.js';
 import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
@@ -147,6 +148,7 @@ export class Network {
 
   update() {
     this.dirty = false;
+    if (this.rt) this.rt.recurTunnels = new Set(); // tunnels found recursive while the routing tables converge
     for (let wr = 0; ; wr++) { // [wifi] association depends on addresses (LAP join, RADIUS): run again when it changes
     for (let round = 0; round < 3; round++) {
       computePhysical(this);
@@ -163,6 +165,7 @@ export class Network {
     // IP SLA / track objects can change tracked static routes and FHRP priorities
     if (this.tracer) this.tracer.muted++; // [sim] IP SLA probes are control plane: not recorded
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
+    for (let k = 0; k < 2 && tunnelLineStates(this); k++) computeL3(this); // tunnels without a usable route to the destination go down
     if (this.tracer) this.tracer.muted--; // [sim]
     this.updateHosts();
     if (wr >= 3 || !computeWireless(this)) break; // [wifi]
@@ -180,7 +183,7 @@ export class Network {
     let again = false;
     for (const d of this.devices.values()) {
       const nic = d.isHost ? hostIface(d) : null;
-      const targets = d.isHost ? (d.host.ipMode === 'dhcp' ? [nic] : []) : [...d.cfg.interfaces.values()].filter((i) => i.dhcpClient);
+      const targets = d.isHost ? (d.host.ipMode === 'dhcp' && !d.host.released ? [nic] : []) : [...d.cfg.interfaces.values()].filter((i) => i.dhcpClient); // a released lease stays released until /renew
       for (const i of targets) {
         if (!i || i.rt.proto !== 'up') {
           if (d.isHost && d.host.lease) { d.host.lease = null; d.host.ip = null; d.host.gateway = null; }
@@ -233,7 +236,7 @@ export class Network {
         const old = this.prevIf.get(k);
         if (!old || this.quiet) continue;
         if (old.s !== cur.s) {
-          if (cur.s === 'up') this.log(d, `%LINK-5-CHANGED: Interface ${i.name}, changed state to up`);
+          if (cur.s === 'up') this.log(d, `%LINK-3-UPDOWN: Interface ${i.name}, changed state to up`);
           else if (cur.s === 'administratively down') this.log(d, `%LINK-5-CHANGED: Interface ${i.name}, changed state to administratively down`);
           else this.log(d, `%LINK-3-UPDOWN: Interface ${i.name}, changed state to down`);
         }
@@ -244,7 +247,13 @@ export class Network {
     // routing adjacencies
     const nb = new Map();
     const P = this.rt.protocols || {};
-    for (const s of P.ospf?.inst || []) for (const o of s.ois) for (const n of o.nbrs) nb.set(`ospf|${s.d.id}|${s.pid}|${n.rid}|${o.i.name}`, { d: s.d, msg: (up) => `%OSPF-5-ADJCHG: Process ${s.pid}, Nbr ${fmtIPv4(n.rid)} on ${o.i.name} from ${up ? 'LOADING to FULL, Loading Done' : 'FULL to DOWN, Neighbor Down: Interface down or detached'}` });
+    // a neighbor lost while our interface stays up and in OSPF (hello parameters changed, the far
+    // end stopped sending) goes down when the dead interval runs out
+    const ospfOn = new Set();
+    for (const s of P.ospf?.inst || []) for (const o of s.ois) if (o.up && !o.passive) ospfOn.add(`${s.d.id}|${s.pid}|${o.i.name}`);
+    this.ospfOn = ospfOn; // read by the messages of the previous pass's neighbors
+    const ospfWhy = (s, o) => (this.ospfOn.has(`${s.d.id}|${s.pid}|${o.i.name}`) ? 'Dead timer expired' : 'Interface down or detached');
+    for (const s of P.ospf?.inst || []) for (const o of s.ois) for (const n of o.nbrs) nb.set(`ospf|${s.d.id}|${s.pid}|${n.rid}|${o.i.name}`, { d: s.d, msg: (up) => `%OSPF-5-ADJCHG: Process ${s.pid}, Nbr ${fmtIPv4(n.rid)} on ${o.i.name} from ${up ? 'LOADING to FULL, Loading Done' : `FULL to DOWN, Neighbor Down: ${ospfWhy(s, o)}`}` });
     for (const s of P.eigrp?.inst || []) for (const f of s.ifs) for (const n of f.nbrs) nb.set(`eigrp|${s.d.id}|${s.as}|${n.ip}`, { d: s.d, msg: (up) => `%DUAL-5-NBRCHANGE: EIGRP-IPv4 ${s.as}: Neighbor ${fmtIPv4(n.ip)} (${f.i.name}) is ${up ? 'up: new adjacency' : 'down: holding time expired'}` });
     for (const s of P.bgp?.inst || []) for (const ss of s.sessions) nb.set(`bgp|${s.d.id}|${ss.ip}`, { d: s.d, msg: (up) => `%BGP-5-ADJCHANGE: neighbor ${fmtIPv4(ss.ip)} ${up ? 'Up' : 'Down'}` });
     if (!this.quiet && this.prevNbr.size + nb.size) {
@@ -252,6 +261,33 @@ export class Network {
       for (const [k, v] of this.prevNbr) if (!nb.has(k) && this.devices.has(v.d.id)) this.log(v.d, v.msg(false));
     }
     this.prevNbr = nb;
+    // HSRP state changes: %HSRP-5-STATECHANGE: <if> Grp <g> state <old> -> <new> (Cisco 10583-62). A router
+    // taking over from the standby role logs Standby -> Active; one coming up passes Speak -> Standby
+    // first; one losing the active role goes Active -> Speak -> Standby.
+    const hs = new Map();
+    for (const d of this.devices.values()) {
+      if (d.isHost) continue;
+      for (const i of d.cfg.interfaces.values()) for (const [g, h] of Object.entries(i.rt?.hsrp || {})) hs.set(`${d.id}|${i.name}|${g}`, { d, i, g, st: h.state });
+    }
+    if (!this.quiet && this.prevHsrp) {
+      const steps = (a, b) => {
+        if (a === b) return [];
+        if (b === 'Init') return [[a, 'Init']];
+        if (a === 'Standby' && b === 'Active') return [['Standby', 'Active']];
+        if (a === 'Active') return b === 'Standby' ? [['Active', 'Speak'], ['Speak', 'Standby']] : [['Active', 'Speak'], ['Speak', b]];
+        if (b === 'Active') return [['Speak', 'Standby'], ['Standby', 'Active']];
+        if (b === 'Standby') return [['Speak', 'Standby']];
+        return a === 'Standby' ? [['Standby', b]] : [];
+      };
+      const all = new Set([...hs.keys(), ...this.prevHsrp.keys()]);
+      for (const k of all) {
+        const n = hs.get(k), o = this.prevHsrp.get(k);
+        const x = n || o;
+        if (!this.devices.has(x.d.id)) continue;
+        for (const [a, b] of steps(o?.st ?? 'Init', n?.st ?? 'Init')) this.log(x.d, `%HSRP-5-STATECHANGE: ${x.i.name} Grp ${x.g} state ${a} -> ${b}`);
+      }
+    }
+    this.prevHsrp = hs;
     // CDP notices a native VLAN mismatch on a trunk (logged once when it appears)
     const nm = new Set();
     for (const d of this.devices.values()) {

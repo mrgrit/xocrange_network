@@ -143,11 +143,17 @@ function staticCandidates(d, base, t) {
     if (s.null0) nh = { ifname: 'Null0' };
     else if (s.ifname) {
       const i = d.iface(s.ifname);
-      if (!i || !endpointUp(i)) continue;
+      // "permanent": the route is not removed even if the interface shuts down (IOS ip route)
+      if (!i || (!endpointUp(i) && !s.permanent)) continue;
       nh = { ip: s.nh ?? null, ifname: s.ifname };
     } else {
-      const r = resolveNh(d, s.nh, base);
-      if (!r) continue;
+      // the next hop may not resolve through a route for the same prefix: a route does not
+      // self-recurse (IOS ip route), so a floating route for the prefix cannot keep the primary up
+      const r = resolveNh(d, s.nh, base.filter((x) => x.net !== s.net || x.len !== s.len));
+      if (!r) {
+        if (s.permanent) out.push({ net: s.net, len: s.len, code: s.net === 0 && s.len === 0 ? 'S*' : 'S', ad: s.ad ?? 1, metric: 0, nh: [{ ip: s.nh, ifname: null, recursive: true }], tag: s.tag ?? null });
+        continue;
+      }
       nh = { ip: s.nh, ifname: r.ifname, recursive: true };
     }
     out.push({ net: s.net, len: s.len, code: s.net === 0 && s.len === 0 ? 'S*' : 'S', ad: s.ad ?? 1, metric: 0, nh: [nh], tag: s.tag ?? null });
@@ -299,6 +305,8 @@ function ospfMismatch(o, po, s, ps) {
   return null;
 }
 
+const multiAccess = (t) => t === 'broadcast' || t === 'non-broadcast';
+
 function addHops(ex, hops) {
   for (const h of hops) if (!ex.hops.some((x) => x.ip === h.ip && x.ifname === h.ifname)) ex.hops.push(h);
 }
@@ -349,7 +357,9 @@ export function computeOspf(net, prev) {
   }
   const physAreas = (s) => new Set(s.ois.filter((o) => o.up).map((o) => o.area));
   const edgesIn = (area) => (s) => {
-    const out = s.ois.filter((o) => o.area === area && o.up).flatMap((o) => o.nbrs.map((n) => ({ to: n.inst, cost: o.cost, hops: [{ ip: n.ip, ifname: o.i.name }] })));
+    // a link whose two ends have different network types (point-to-point vs broadcast) is described
+    // differently in the two router LSAs: the SPF two-way check fails and no route uses it (RFC 2328 16.1)
+    const out = s.ois.filter((o) => o.area === area && o.up).flatMap((o) => o.nbrs.filter((n) => multiAccess(o.netType) === multiAccess(n.oi.netType)).map((n) => ({ to: n.inst, cost: o.cost, hops: [{ ip: n.ip, ifname: o.i.name }] })));
     if (area === 0) for (const v of s.vls) if (v.up) out.push({ to: v.peer, cost: v.cost, hops: v.hops });
     return out;
   };
@@ -807,6 +817,10 @@ export function computeRip(net, prev) {
       }
     }
   }
+  // information sources: the routers whose updates arrive on an interface (a passive interface
+  // still receives and processes updates; it only stops sending)
+  for (const s of inst) for (const f of s.ifs) f.srcs = [];
+  for (const s of inst) for (const f of s.ifs) for (const o of f.nbrs) o.f.srcs.push(f.a.addr);
   const origins = [];
   for (const s of inst) {
     for (const f of s.ifs) origins.push({ net: networkOf(f.a.addr, f.a.prefix), len: f.a.prefix, s, metric: 0 });
@@ -856,7 +870,7 @@ export function computeRip(net, prev) {
           if (!distPermits(o.s.d, o.s.r.distIn, net0, len0, o.f.i.name)) continue;
           const m = cv.metric + 1 + (o.f.i.ripOffset || 0);
           if (m > 15) continue;
-          const hop = { ip: f.a.addr, ifname: o.f.i.name };
+          const hop = { ip: f.a.addr, ifname: o.f.i.name, ripV: sends(cur) }; // ripV: version of the update (a v2 update carries the mask, RFC 2453 4.3)
           if (sum) {
             const k = `${majorOf(net0)}/${classfulPrefix(net0)}`;
             if (!seeds.has(k)) seeds.set(k, { net: majorOf(net0), len: classfulPrefix(net0), list: [] });
@@ -878,12 +892,12 @@ export function computeRip(net, prev) {
     for (const [s, v] of best) {
       if (v.origin) continue;
       let len = len0;
-      if (s.r.version !== 2 && len > 0) {
+      if (s.r.version !== 2 && len > 0 && !v.hops.every((h) => h.ripV === 2)) { // a v1 update has no mask: the receiver guesses it
         const own = s.ifs.find((f) => networkOf(f.a.addr, classfulPrefix(f.a.addr)) === networkOf(net0, classfulPrefix(net0)));
         len = own ? own.a.prefix : classfulPrefix(net0);
       }
       const m = perDev.get(s.d.id) || new Map([['', []]]);
-      m.get('').push({ net: networkOf(net0, len), len, code: len === 0 ? 'R*' : 'R', ad: s.r.distance ?? 120, metric: v.metric, nh: v.hops });
+      m.get('').push({ net: networkOf(net0, len), len, code: len === 0 ? 'R*' : 'R', ad: s.r.distance ?? 120, metric: v.metric, nh: v.hops.map(({ ripV, ...h }) => h) });
       perDev.set(s.d.id, m);
     }
   }
@@ -1129,7 +1143,8 @@ export function computeFhrp(net) {
       const ip = addrOf(d, i).addr;
       for (const [gS, g] of Object.entries(i.standby || {})) {
         if (g.ip == null) continue;
-        add('hsrp', `${gS}|${g.ip}`, { d, i, g, ip, group: Number(gS), vip: g.ip, prio: effectivePrio(d, g.priority ?? 100, g.track), preempt: !!g.preempt });
+        // version 1 and version 2 hellos are not understood by each other (FHRP guide): separate groups
+        add('hsrp', `${gS}|${g.ip}|v${i.standbyVersion === 2 ? 2 : 1}`, { d, i, g, ip, group: Number(gS), vip: g.ip, prio: effectivePrio(d, g.priority ?? 100, g.track), preempt: !!g.preempt });
       }
       for (const [gS, g] of Object.entries(i.vrrp || {})) {
         if (g.ip == null) continue;

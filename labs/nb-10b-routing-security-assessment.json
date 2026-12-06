@@ -388,12 +388,12 @@
   {
    "id": "refbw-r1",
    "part": "ospf",
-   "title": "참조 대역폭 1000 (R1 → LAN-R3 비용 2)",
+   "title": "참조 대역폭 1000 (R1 직렬 비용 647)",
    "points": 3,
    "type": "show",
    "device": "R1",
-   "command": "show ip route 10.20.30.0",
-   "match": "Known via \"ospf 10\", distance 110, metric 2\\b"
+   "command": "show ip ospf interface Serial0/1/0",
+   "match": "Cost: 647\\b"
   },
   {
    "id": "refbw-r2",
