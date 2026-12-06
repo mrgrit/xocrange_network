@@ -1,0 +1,5 @@
+flowchart TB
+  G["PC-40, 손님 VLAN 40"] --> S["HQ-D1·HQ-D2 SVI 40<br/>GUEST-IN in"]
+  S --> P1["10·20 허용<br/>DHCP UDP 67, DNS UDP 53"]
+  S --> X["30 거부<br/>사내 10.0.0.0/8"]
+  S --> P2["40 허용<br/>INET 등 나머지"]

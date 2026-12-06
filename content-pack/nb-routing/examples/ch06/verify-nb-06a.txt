@@ -1,0 +1,86 @@
+# nb-06a-acl-wildcard-seq  (6장 실습 6-1: 6.2~6.4. run_lab.mjs 형식)
+# C6-12
+@R1
+enable
+configure terminal
+ip access-list standard TEST
+permit 10.20.10.70 0.0.0.0
+permit 10.20.10.77 0.0.0.63
+permit any
+end
+show access-lists TEST
+# C6-13
+configure terminal
+no ip access-list standard TEST
+end
+show access-lists
+# C6-14
+show ip interface GigabitEthernet0/2 | include access list
+show ip interface GigabitEthernet0/1 | include access list
+# C6-15
+@PC-A
+telnet 10.20.100.80 80
+ping 10.20.100.80
+# C6-16
+@PC-D
+telnet 10.20.100.80 80
+# C6-17
+@R1
+enable
+show access-lists SRV-IN
+# C6-18
+configure terminal
+ip access-list extended SRV-IN
+5 deny tcp host 10.20.10.70 host 10.20.100.80 eq www
+do show access-lists SRV-IN
+# C6-19
+no 40
+end
+show access-lists SRV-IN
+# C6-20
+@PC-B
+telnet 10.20.100.80 80
+# C6-21
+@PC-C
+telnet 10.20.100.80 80
+# C6-22
+@R1
+enable
+show access-lists SRV-IN
+# C6-23
+configure terminal
+ip access-list standard PRN-ALLOW
+remark 영업 LAN 앞 64개 주소와 10.20.10.200만 프린터 사용
+permit 10.20.10.0 0.0.0.63
+permit host 10.20.10.200
+exit
+interface GigabitEthernet0/1
+ip access-group PRN-ALLOW out
+end
+show access-lists PRN-ALLOW
+# C6-24
+@PC-A
+ping 10.20.200.10
+# C6-25
+@PC-B
+ping 10.20.200.10
+# C6-26
+@PC-C
+ping 10.20.200.10
+# C6-27
+@PC-D
+ping 10.20.200.10
+# C6-28
+@R1
+enable
+show access-lists PRN-ALLOW
+show running-config | section ip access-list
+# C6-29
+copy running-config startup-config
+
+reload
+
+@R1
+enable
+show access-lists SRV-IN
+@grade

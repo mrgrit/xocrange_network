@@ -1,0 +1,53 @@
+# nb-06b-acl  (6장 6.1 시뮬레이터에서 직접 확인: 첫 일치와 암묵적 deny. run_lab.mjs 형식)
+# C6-01
+@PC-GUEST
+ping 10.20.30.10
+# C6-02
+@SRVGW
+enable
+configure terminal
+access-list 15 deny 10.20.40.0 0.0.0.255
+access-list 15 permit any
+interface GigabitEthernet0/1
+ip access-group 15 out
+end
+# C6-03
+@PC-GUEST
+ping 10.20.30.10
+# C6-04
+@PC-STAFF
+ping 10.20.30.10
+# C6-05
+@SRVGW
+enable
+show access-lists
+# C6-06
+configure terminal
+no access-list 15 permit any
+end
+show access-lists
+show running-config | include access
+# C6-07
+@PC-GUEST
+ping 10.20.30.10
+# C6-08
+@SRVGW
+enable
+configure terminal
+access-list 15 deny 10.20.40.0 0.0.0.255
+end
+show access-lists
+# C6-09
+@PC-STAFF
+ping 10.20.30.10
+# C6-10
+@SRVGW
+enable
+show access-lists
+ping 10.20.30.10
+# C6-11
+@sim on
+@PC-STAFF
+ping -n 1 10.20.30.10
+@sim list
+@sim show 4

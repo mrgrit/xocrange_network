@@ -1,0 +1,4 @@
+flowchart TB
+  OFF["영업 LAN 10.20.10.0/24, SW-OFF<br/>PC-A .10, PC-B .70, PC-C .130, PC-D .200"] -- "Gi0/0 .1" --- R1["R1"]
+  R1 -- "Gi0/1 .1<br/>PRN-ALLOW out" --- PRN["프린터 LAN 10.20.200.0/24<br/>PRN .10"]
+  R1 -- "Gi0/2 .1<br/>SRV-IN out" --- WEB["서버 LAN 10.20.100.0/24<br/>WEB .80"]

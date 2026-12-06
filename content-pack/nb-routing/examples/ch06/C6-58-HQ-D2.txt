@@ -1,0 +1,17 @@
+! 실행 위치: nb-06c HQ-D2 콘솔, 특권 EXEC(HQ-D2#). 원고 6.7 실습 6-3(C6-58·C6-60)
+configure terminal
+ip access-list extended GUEST-IN
+ permit udp any any eq bootps
+ permit udp any any eq domain
+ deny ip any 10.0.0.0 0.255.255.255
+ permit ip any any
+exit
+interface Vlan40
+ ip access-group GUEST-IN in
+exit
+ip access-list standard MGMT-ONLY
+ permit 10.20.99.0 0.0.0.255
+exit
+line vty 0 4
+ access-class MGMT-ONLY in
+end

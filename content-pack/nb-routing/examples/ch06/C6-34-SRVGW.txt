@@ -1,0 +1,7 @@
+! 실행 위치: nb-06b SRVGW 콘솔, 특권 EXEC(SRVGW#). 원고 6.5 실습 6-2(C6-34)
+configure terminal
+access-list 15 deny 10.20.40.0 0.0.0.255
+access-list 15 permit any
+interface GigabitEthernet0/1
+ ip access-group 15 out
+end

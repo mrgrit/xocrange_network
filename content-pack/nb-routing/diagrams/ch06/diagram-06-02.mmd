@@ -1,0 +1,6 @@
+flowchart TB
+  ST["직원 LAN 10.20.10.0/24<br/>PC-STAFF .10, PC-ADMIN .100"] -- "Gi0/0 .1" --- CORE["CORE"]
+  GU["게스트 LAN 10.20.40.0/24<br/>PC-GUEST .10"] -- "Gi0/1 .1" --- CORE
+  CORE -- "Gi0/2 10.255.0.0/30 Gi0/2" --- SRVGW["SRVGW"]
+  SRVGW -- "Gi0/0 .1" --- SV["서버 대역 10.20.100.0/24<br/>WEB .80, DNS .53"]
+  SRVGW -- "Gi0/1 .1" --- HR["경영지원팀 LAN 10.20.30.0/24<br/>PC-HR .10"]

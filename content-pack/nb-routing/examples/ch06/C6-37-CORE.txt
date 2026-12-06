@@ -1,0 +1,23 @@
+! 실행 위치: nb-06b CORE 콘솔, 특권 EXEC(CORE#). 원고 6.5~6.6 실습 6-2(C6-37·C6-44·C6-46)
+configure terminal
+ip access-list extended SRV-POLICY
+ permit tcp any 10.20.100.0 0.0.0.255 eq www
+ permit tcp any 10.20.100.0 0.0.0.255 eq 443
+ permit udp any host 10.20.100.53 eq domain
+ deny ip any 10.20.100.0 0.0.0.255
+ permit ip any any
+exit
+interface GigabitEthernet0/0
+ ip access-group SRV-POLICY in
+interface GigabitEthernet0/1
+ ip access-group SRV-POLICY in
+exit
+ip access-list standard MGMT-HOSTS
+ permit host 10.20.10.100
+exit
+line vty 0 4
+ password Nuri!vty
+ login
+ transport input telnet
+ access-class MGMT-HOSTS in
+end

@@ -1,0 +1,8 @@
+flowchart TB
+  IN["Gi0/1로 들어온 패킷"] --> ACLIN{"Gi0/1의 in ACL"}
+  ACLIN -- "deny" --> X1["버림"]
+  ACLIN -- "permit" --> RT["라우팅 표에서<br/>나갈 인터페이스 결정"]
+  ORG["라우터가 만든 패킷"] -- "out ACL 건너뜀" --> OUT
+  RT --> ACLOUT{"Gi0/0의 out ACL"}
+  ACLOUT -- "deny" --> X2["버림"]
+  ACLOUT -- "permit" --> OUT["Gi0/0으로 나감"]

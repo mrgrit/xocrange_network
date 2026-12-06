@@ -1,0 +1,5 @@
+flowchart TB
+  G["PC-GUEST, 출발지 10.20.40.10"] --> A["CORE Gi0/1 in에 건 경우"]
+  G --> B["SRVGW Gi0/1 out에 건 경우"]
+  A --> A1["막힘: PC-HR,<br/>서버 대역, CORE 자신"]
+  B --> B1["막힘: PC-HR<br/>통과: 서버 대역"]

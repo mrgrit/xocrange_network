@@ -1,0 +1,14 @@
+! 실행 위치: nb-06a R1 콘솔, 특권 EXEC(R1#). 원고 6.4 실습 6-1(C6-18·C6-19·C6-23)
+configure terminal
+ip access-list extended SRV-IN
+ 5 deny tcp host 10.20.10.70 host 10.20.100.80 eq www
+ no 40
+exit
+ip access-list standard PRN-ALLOW
+ remark 영업 LAN 앞 64개 주소와 10.20.10.200만 프린터 사용
+ permit 10.20.10.0 0.0.0.63
+ permit host 10.20.10.200
+exit
+interface GigabitEthernet0/1
+ ip access-group PRN-ALLOW out
+end
