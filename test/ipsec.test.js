@@ -6,8 +6,8 @@ import { createNetwork, runCommands, pingIp, openTerminal, parseIPv4 } from '../
 import { grade } from '../src/grader/index.js';
 import { buildLab, applySolution } from '../tools/lab-kit.mjs';
 import { runningConfig } from '../src/ios/runconfig.js';
-import lab14 from '../labs/src/ccnp-14-ipsec-site-to-site.mjs';
-import lab15 from '../labs/src/ccnp-15-gre-over-ipsec.mjs';
+import lab14 from '../labs/src/nh-06a-ipsec-site-to-site.mjs';
+import lab15 from '../labs/src/nh-06b-gre-over-ipsec.mjs';
 
 const cfg = (net, d, text) => runCommands(net, d, ['conf t', ...text.trim().split('\n').map((x) => x.trim()).filter(Boolean), 'end']);
 const sh = (net, d, c) => runCommands(net, d, [c]);
@@ -427,7 +427,7 @@ function solved(lab, overrides = {}) {
 }
 const failedIds = (net, lab) => grade(net, lab.checks).results.filter((r) => !r.ok).map((r) => r.id);
 
-test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
+test('lab nh-06a: an alternative correct answer also scores 100%', () => {
   const alt = {
     HQ: `license boot module c2900 technology-package securityk9
       crypto isakmp policy 5
@@ -438,7 +438,7 @@ test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
       crypto isakmp key XocVpn2026 address 198.51.100.2
       crypto ipsec transform-set SITE esp-sha256-hmac esp-aes 256
       ip access-list extended TO-BRANCH
-      permit ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+      permit ip 10.20.10.0 0.0.0.255 10.30.10.0 0.0.0.255
       crypto map VPN 100 ipsec-isakmp
       description to branch
       set peer 198.51.100.2
@@ -447,8 +447,8 @@ test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
       interface GigabitEthernet0/1
       crypto map VPN
       ip access-list extended PAT
-      deny ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
-      permit ip 192.168.10.0 0.0.0.255 any
+      deny ip 10.20.10.0 0.0.0.255 10.30.10.0 0.0.0.255
+      permit ip 10.20.10.0 0.0.0.255 any
       no ip nat inside source list 1 interface GigabitEthernet0/1 overload
       ip nat inside source list PAT interface GigabitEthernet0/1 overload`,
     BRANCH: `license boot module c2900 technology-package securityk9
@@ -460,7 +460,7 @@ test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
       crypto isakmp key XocVpn2026 address 203.0.113.2
       crypto ipsec transform-set X esp-aes 256 esp-sha256-hmac
       ip access-list extended TO-HQ
-      permit ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+      permit ip 10.30.10.0 0.0.0.255 10.20.10.0 0.0.0.255
       crypto map VPN 100 ipsec-isakmp
       set peer 203.0.113.2
       set transform-set X
@@ -468,8 +468,8 @@ test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
       interface GigabitEthernet0/1
       crypto map VPN
       ip access-list extended PAT
-      deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
-      permit ip 192.168.20.0 0.0.0.255 any
+      deny ip 10.30.10.0 0.0.0.255 10.20.10.0 0.0.0.255
+      permit ip 10.30.10.0 0.0.0.255 any
       no ip nat inside source list 1 interface GigabitEthernet0/1 overload
       ip nat inside source list PAT interface GigabitEthernet0/1 overload
       ip access-list extended OUTSIDE-IN
@@ -480,11 +480,11 @@ test('lab ccnp-14: an alternative correct answer also scores 100%', () => {
   assert.deepEqual(failedIds(net, lab14), []);
   // the VPN may also be brought up from the branch side first
   const net2 = solved(lab14);
-  pingIp(net2, 'PC-BR', '192.168.10.10', 3);
+  pingIp(net2, 'PC-BR', '10.20.10.10', 3);
   assert.deepEqual(failedIds(net2, lab14), []);
 });
 
-test('lab ccnp-14: removing one key setting fails the matching checks', () => {
+test('lab nh-06a: removing one key setting fails the matching checks', () => {
   const sol = lab14.solution.config;
   const without = (dev, re, extra = '') => ({ [dev]: sol[dev].split('\n').filter((l) => !re.test(l.trim())).join('\n') + (extra ? `\n${extra}` : '') });
   // no NAT exemption: VPN traffic is translated and never encrypted
@@ -514,7 +514,7 @@ test('lab ccnp-14: removing one key setting fails the matching checks', () => {
   assert.ok(f.includes('acl-kept'));
 });
 
-test('lab ccnp-15: an alternative correct answer also scores 100%', () => {
+test('lab nh-06b: an alternative correct answer also scores 100%', () => {
   const side = (me, peer, tunIp, lan) => `crypto isakmp policy 1
     authentication pre-share
     encryption aes 256
@@ -535,20 +535,20 @@ test('lab ccnp-15: an alternative correct answer also scores 100%', () => {
     router ospf 1
     passive-interface GigabitEthernet0/0`;
   const net = solved(lab15, {
-    HQ: side('203.0.113.2', '198.51.100.2', '172.16.12.1'),
-    BRANCH: side('198.51.100.2', '203.0.113.2', '172.16.12.2'),
+    HQ: side('203.0.113.2', '198.51.100.2', '10.255.0.1'),
+    BRANCH: side('198.51.100.2', '203.0.113.2', '10.255.0.2'),
   });
   assert.deepEqual(failedIds(net, lab15), []);
 });
 
-test('lab ccnp-15: removing one key setting fails the matching checks', () => {
+test('lab nh-06b: removing one key setting fails the matching checks', () => {
   const sol = lab15.solution.config;
   const without = (dev, re, extra = '') => ({ [dev]: sol[dev].split('\n').filter((l) => !re.test(l.trim())).join('\n') + (extra ? `\n${extra}` : '') });
   let f = failedIds(solved(lab15, without('BRANCH', /^tunnel protection/)), lab15);
   for (const id of ['ping', 'ospf-hq', 'route-hq', 'prot-br']) assert.ok(f.includes(id), `no protection: ${f}`);
   f = failedIds(solved(lab15, without('BRANCH', /^mode transport$/)), lab15);
   for (const id of ['ping', 'ospf-hq', 'sa']) assert.ok(f.includes(id), `mode mismatch: ${f}`);
-  f = failedIds(solved(lab15, without('HQ', /^network 10\.1\.10\.0/)), lab15);
+  f = failedIds(solved(lab15, without('HQ', /^network 10\.20\.10\.0/)), lab15);
   assert.ok(f.includes('route-br') && f.includes('ping'), `no LAN in OSPF: ${f}`);
   f = failedIds(solved(lab15, without('HQ', /^crypto isakmp key/, 'crypto isakmp key wrong address 198.51.100.2')), lab15);
   for (const id of ['ping', 'ospf-hq', 'ike']) assert.ok(f.includes(id), `key: ${f}`);

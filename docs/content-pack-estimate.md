@@ -43,9 +43,9 @@ NI는 3권 마지막 부 또는 클라우드 J 팩과 묶는다.
 
 | 우선 | 항목 | 필요한 팩 |
 |---|---|---|
-| 1 | ASA 방화벽 또는 영역 기반 방화벽(ZPF) | NE(4과제 범위는 패킷트레이서 전 기능), NH |
+| 1 | ASA 방화벽 또는 영역 기반 방화벽(ZPF) | NH (NE는 범위 밖으로 결정, 2026-12-06) |
 | 1 | 공격 단말(가짜 DHCP 서버, ARP 스푸핑, MAC 폭주)로 보안 기능의 효과를 직접 보이기 | NH |
-| 2 | 이메일 서버(SMTP·POP3), 웹 페이지 편집, 서버 추가 서비스 | NE, ND |
+| 2 | 웹 페이지 편집, 서버 추가 서비스(이메일은 NE 범위 밖으로 결정) | NE, ND |
 | 2 | SNMP 조회 도구(MIB 브라우저), NetFlow 정도의 트래픽 관찰 | NF |
 | 2 | 설정 비교·되돌리기(archive, configure replace) | NF, NG |
 | 3 | L2TP, DMVPN, DHCPv6, 멀티캐스트, QoS의 실제 효과 | NC, NE |
@@ -58,7 +58,7 @@ NI는 3권 마지막 부 또는 클라우드 J 팩과 묶는다.
 2. NF·NG: 백업·암호 복구·장애 실습이 있다. 드릴 생성기를 만들면 NG가 빠르게 찬다.
 3. NC·ND: CCNP 실습 대부분이 있다. 캠퍼스 시리즈를 요구사항 실습으로 다듬는다.
 4. NH: 공격 단말을 넣은 뒤.
-5. NE: ASA/ZPF를 넣은 뒤, 마이스터넷 공개과제로 출제 경향을 맞춘다(공개과제 파일은 사람이 받아야 함).
+5. NE: 엔진에 없는 대회 범위(방화벽, 이메일, L2TP, VPN 서버, PEAP, QoS 효과, 프레임 릴레이)는 빼고, 마이스터넷 공개과제로 출제 경향을 맞춘다(공개과제 파일은 사람이 받아야 함).
 6. NI: AI 어시스턴트는 있다. 3층 AI 시스템 연동이 정해진 뒤 원고를 쓴다.
 
 ## 6. 검증 (모든 실습 공통)
@@ -69,14 +69,14 @@ NI는 3권 마지막 부 또는 클라우드 J 팩과 묶는다.
 
 | 팩 | 실습 |
 |---|---|
-| NA (13) | ccna-01 장비 기초, ccna-02 VLAN·트렁크, ccna-26 VTP, ccna-28 VLSM, ccna-03 router-on-a-stick, ccna-04 L3 스위치, ccna-05 STP, ccna-06 EtherChannel, ccna-15 IPv6, ccna-22 무선 SOHO, ccna-23 WLC, ptsa-1 기초 평가, ptsa-2 스위칭 평가 |
-| NB (11) | ccna-10 정적 경로, ccna-11 OSPF, ccna-29 RIPv2, ccna-12 DHCP, ccna-13 NAT, ccna-14 ACL, ccna-16 HSRP, ccna-27 PPP CHAP·GRE, ccna-24 VoIP, ccna-19 종합, ptsa-3 라우팅·보안 평가 |
-| NC (13) | ccnp-01~11, ccnp-13 OSPFv3, ccnp-16 두 사이트 VoIP |
-| ND (4) | campus-1 L2 → campus-2 L3 → campus-3 서비스 → campus-4 보안 |
-| NE (1) | skills-2026-campus |
-| NF (3) | ccna-17 관리 서비스, ccna-20 TFTP 백업·IOS 업그레이드, ccna-21 암호 복구 |
-| NG (6) | ccna-09 L2 장애, ccna-18 라우팅 장애, ccna-30 STP·EtherChannel, ccna-31 DHCP·NAT, ccna-32 OSPF 인접, ccna-33 ACL 순서 |
-| NH (5) | ccna-07 포트 보안, ccna-08 DHCP 스누핑·DAI, ccnp-12 AAA·SSH, ccnp-14 IPsec 사이트 간, ccnp-15 GRE over IPsec |
+| NA (13) | na-01a 장비 기초, na-04a VLAN·트렁크, na-04c VTP, na-03b VLSM, na-05a router-on-a-stick, na-05b L3 스위치, na-06a STP, na-07a EtherChannel, na-09b IPv6, na-08a 무선 SOHO, na-08b WLC, na-10a 기초 평가, na-10b 스위칭 평가 |
+| NB (11) | nb-01b 정적 경로, nb-03a OSPF, nb-02a RIPv2, nb-04a DHCP, nb-05a NAT, nb-06b ACL, nb-07a HSRP, nb-08a PPP CHAP·GRE, nb-09a VoIP, nb-10a 종합, nb-10b 라우팅·보안 평가 |
+| NC (13) | nc-01a~nc-10b(11개), nc-11a OSPFv3, nc-12a 두 사이트 VoIP |
+| ND (4) | nd-02a L2 → nd-03a L3 → nd-04a 서비스 → nd-05a 보안 |
+| NE (1) | ne-e01-campus |
+| NF (3) | nf-04a 관리 서비스, nf-02a TFTP 백업·IOS 업그레이드, nf-03a 암호 복구 |
+| NG (6) | ng-02a L2 장애, ng-03a 라우팅 장애, ng-02b STP·EtherChannel, ng-03c DHCP·NAT, ng-03b OSPF 인접, ng-03d ACL 순서 |
+| NH (5) | nh-02a 포트 보안, nh-03a DHCP 스누핑·DAI, nh-05a AAA·SSH, nh-06a IPsec 사이트 간, nh-06b GRE over IPsec |
 | NI (0) | — |
 
 모든 실습은 자동 검사 5가지를 통과했다(시작 < 100%, 정답 100%, 저장 후 100%; 이번에 추가한 23개는 다른 정답 100%와 핵심 설정을 뺀 오답 실패까지). 사람이 웹 화면에서 지문만 보고 푸는 검증은 아직 하지 않았다.

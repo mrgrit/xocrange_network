@@ -2,7 +2,7 @@
 
 - 팩: NH 네트워크 보안 · 장 4 / 전체 8
 - 선수: NB 6장(표준·확장·이름 ACL, 와일드카드, 암묵적 deny), NB 3장(OSPF), NB 5장(NAT), NF 4장 권장(NTP)
-- 시나리오: xShop n2 → 경계 라우터 HQ-R1의 바깥 ACL 정비, 라우팅·시간 동기화의 위조 방지
+- 시나리오: 누리마켓 n2 → 경계 라우터 HQ-R1의 바깥 ACL 정비, 라우팅·시간 동기화의 위조 방지
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(`src/engine/acl.js` 71~132줄, `src/ios/config.js` 493~495·701~709줄, `test/mgmt.test.js` 21줄). 빈 곳: time-range, object-group, ACL log 메시지, 방화벽(ZPF)
 
@@ -25,7 +25,7 @@
 - 시간 기반 ACL(time-range)과 객체 그룹(object-group): 역할만(설명만)
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-06-acl-established, nh-07-control-plane-auth.
+- 준비: 새 랩 nh-04a-acl-established, nh-04b-control-plane-auth.
 - 완료 기준: 안쪽 PC의 바깥 웹 접속은 되고 바깥에서 안쪽으로의 TCP 연결은 거부되며, 본사 라우터끼리 OSPF 인접은 인증과 함께 FULL이고 키 없는 라우터와는 인접이 없으며 채점이 100%.
 
 ## 절 구성
@@ -66,14 +66,14 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 그림 후보: 표 4-4 기능, 쓰는 상황, 시뮬레이터 상태
 
 ## 실습
-### 실습 4-1 바깥 ACL 정비 (약 40분) — 랩 `nh-06-acl-established` 새로 씀
+### 실습 4-1 바깥 ACL 정비 (약 40분) — 랩 `nh-04a-acl-established` 새로 씀
 - 상황: 감사 지적 10·11번. HQ-R1 바깥 ACL `OUTSIDE-IN`이 `permit ip any any`로 끝나 사실상 열려 있고, 항목 순서가 뒤섞여 있다.
 - 하는 일: HQ-R1에서 백업 확인 → 적중 수로 쓰이지 않는 항목 찾기 → 순번 편집으로 공개 웹 서버(DMZ 주소) 허용 항목 끼워 넣기 → `established`와 ICMP 응답 허용 → 마지막 `permit ip any any` 제거 → remark.
 - 확인: 영업 PC → 인터넷 웹(ISP 쪽 서버) TCP 80 성공, 인터넷 서버 → 영업 PC TCP 연결 거부, 인터넷 → 공개 웹 서버 TCP 80 성공, 적중 수 증가.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(`src/engine/acl.js` 75·132줄 established, `src/ios/config.js` 701줄 순번 편집)
 
-### 실습 4-2 라우팅과 시간의 위조 막기 (약 40분) — 랩 `nh-07-control-plane-auth` 새로 씀
+### 실습 4-2 라우팅과 시간의 위조 막기 (약 40분) — 랩 `nh-04b-control-plane-auth` 새로 씀
 - 상황: 감사 지적 12·13번. 본사 OSPF에 인증이 없고, 장비 시계가 인증 없는 NTP 서버를 따른다.
 - 하는 일: HQ-R1·HQ-D1·HQ-D2의 OSPF 인터페이스에 MD5 인증 → 분배 VLAN에 꽂힌 ROGUE-R(키 없음)과 인접이 사라지는지 확인 → NTP 서버와 장비에 같은 인증 키 → 동기화 확인.
 - 확인: 정상 라우터 사이 인접 FULL, ROGUE-R와 인접 없음, ROGUE-R가 광고하던 경로가 라우팅 표에서 사라짐, `show ntp status` 동기화.
@@ -81,8 +81,8 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 엔진: 엔진 있음(`src/engine/l3.js` 278~296줄 OSPF 인증 비교, `src/engine/services.js` 84~90줄 NTP 키 검사, `test/mgmt.test.js` 21줄)
 
 ## 채점
-- nh-06-acl-established: `tcp`(안쪽 → 바깥 80 성공, 바깥 → 안쪽 expect false, 바깥 → 공개 서버 80 성공), `ping`(안쪽 → 바깥 성공), `config`(`OUTSIDE-IN`에 established 항목, `permit ip any any` absent, Gi0/1 in 적용), `show`(`show access-lists`에 적중 수).
-- nh-07-control-plane-auth: `ospfNeighbors`(HQ-R1 이웃 수), `show`(`show ip ospf neighbor`에 ROGUE-R 라우터 ID absent, `show ip ospf interface`에 message digest, `show ntp status`의 synchronized), `route`(ROGUE-R 주입 경로 expect false), `config`(MD5 키).
+- nh-04a-acl-established: `tcp`(안쪽 → 바깥 80 성공, 바깥 → 안쪽 expect false, 바깥 → 공개 서버 80 성공), `ping`(안쪽 → 바깥 성공), `config`(`OUTSIDE-IN`에 established 항목, `permit ip any any` absent, Gi0/1 in 적용), `show`(`show access-lists`에 적중 수).
+- nh-04b-control-plane-auth: `ospfNeighbors`(HQ-R1 이웃 수), `show`(`show ip ospf neighbor`에 ROGUE-R 라우터 ID absent, `show ip ospf interface`에 message digest, `show ntp status`의 synchronized), `route`(ROGUE-R 주입 경로 expect false), `config`(MD5 키).
 
 ## 영상
 - 강의편(약 10분): "permit ip any any 한 줄이 모든 걸 무력화한다" 훅 → 적중 수로 쓰이지 않는 항목 찾기 → SYN·ACK와 established를 시뮬레이션 모드로 재생 → established의 한계와 방화벽 → 꽂기만 하면 경로를 주입하는 라우터 장면 → OSPF·NTP 인증 → 정리, 다음 편(AAA) 예고.

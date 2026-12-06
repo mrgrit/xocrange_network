@@ -1,0 +1,47 @@
+{
+ "wireless": {
+  "WR1": {
+   "wan": {
+    "mode": "dhcp"
+   },
+   "lan": {
+    "ip": "10.20.10.1/24"
+   },
+   "dhcp": {
+    "enabled": true,
+    "start": "10.20.10.100",
+    "count": 50,
+    "dns": "203.0.113.80"
+   },
+   "nat": true,
+   "radio": {
+    "enabled": true,
+    "ssid": "NURIMARKET-OFFICE",
+    "security": "wpa2-psk",
+    "psk": "NuriOffice2026!",
+    "channel": 11
+   }
+  },
+  "Laptop1": {
+   "ssid": "NURIMARKET-OFFICE",
+   "security": "wpa2-psk",
+   "psk": "NuriOffice2026!"
+  },
+  "Laptop2": {
+   "ssid": "NURIMARKET-OFFICE",
+   "security": "wpa2-psk",
+   "psk": "NuriOffice2026!"
+  }
+ },
+ "hosts": {
+  "Laptop1": {
+   "dhcp": true
+  },
+  "Laptop2": {
+   "dhcp": true
+  },
+  "PC1": {
+   "dhcp": true
+  }
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "config": {
+  "DR1": "track 1 interface g0/1 line-protocol\n        interface g0/0.10\n        vrrp 10 ip 10.20.10.1\n        vrrp 10 priority 120\n        vrrp 10 track 1 decrement 30\n        interface g0/0.20\n        glbp 20 ip 10.20.20.1\n        glbp 20 priority 150\n        glbp 20 preempt",
+  "DR2": "interface g0/0.10\n        vrrp 10 ip 10.20.10.1\n        interface g0/0.20\n        glbp 20 ip 10.20.20.1"
+ }
+}

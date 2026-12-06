@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 11 / 전체 12
 - 선수: NA 9장(IPv6 주소, 링크 로컬, SLAAC, 이중 스택), NB 1장(정적 경로), NC 1장(OSPF 다중 영역), NC 8장(조건부 기본 경로 전파)
-- 시나리오: 두 ISP가 모두 IPv6 블록을 내주었다. xShop은 IPv4는 그대로 두고 본사 사내망에 IPv6를 더한다(이중 스택). IPv6도 IPv4와 같은 원칙으로, 평소에는 ISP1, ISP1이 끊기면 ISP2로 나가야 한다
+- 시나리오: 두 ISP가 모두 IPv6 블록을 내주었다. 누리마켓은 IPv4는 그대로 두고 본사 사내망에 IPv6를 더한다(이중 스택). IPv6도 IPv4와 같은 원칙으로, 평소에는 ISP1, ISP1이 끊기면 ISP2로 나가야 한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-13-ipv6-ospfv3). OSPFv3 `default-information originate`와 metric은 엔진 있음(ipv6.test.js 256행 'default-information originate gives OE2 default; EIGRP for IPv6'), IPv6 정적 기본 경로·플로팅 경로는 엔진 있음(ipv6.test.js 162행). OSPFv3 영역 종류·요약·인증은 빈 곳
+- 엔진: 검증(nc-11a-ipv6-ospfv3). OSPFv3 `default-information originate`와 metric은 엔진 있음(ipv6.test.js 256행 'default-information originate gives OE2 default; EIGRP for IPv6'), IPv6 정적 기본 경로·플로팅 경로는 엔진 있음(ipv6.test.js 162행). OSPFv3 영역 종류·요약·인증은 빈 곳
 
 ## 장의 질문
 IPv6를 켜면 라우팅 프로토콜도 새로 배워야 하는가? OSPFv2에서 익힌 영역·ABR·기본 경로 전파가 OSPFv3에서는 무엇이 같고 무엇이 다른가?
@@ -23,8 +23,8 @@ IPv6를 켜면 라우팅 프로토콜도 새로 배워야 하는가? OSPFv2에�
 - **IPv6 정적 경로의 다음 홉 형태**: 다음 홉만 쓴 재귀 정적 경로는 다른 경로로 다음 홉이 해석되면 출구가 끊겨도 표에 남을 수 있다. 출구 인터페이스와 다음 홉을 함께 쓰는 형태가 안전한 이유를 설명한다.
 
 ## 준비와 완료 기준
-- 준비: 10장까지의 xShop 상태. 보유 랩 `ccnp-13-ipv6-ospfv3`.
-- 완료 기준: `ccnp-13`에서 OSPFv3 이웃 FULL, OI 경로, SLAAC 주소와 IPv6 ping, IPv4 유지로 채점 100%. xShop 랩에서 `HQ-D1`의 `::/0`이 평소 `HQ-R1` 쪽 OE2 [110/10], `HQ-R1`의 ISP1 링크가 끊기면 `HQ-R2` 쪽 OE2 [110/50]으로 바뀐다.
+- 준비: 10장까지의 누리마켓 상태. 보유 랩 `nc-11a-ipv6-ospfv3`.
+- 완료 기준: `nc-11a`에서 OSPFv3 이웃 FULL, OI 경로, SLAAC 주소와 IPv6 ping, IPv4 유지로 채점 100%. 누리마켓 랩에서 `HQ-D1`의 `::/0`이 평소 `HQ-R1` 쪽 OE2 [110/10], `HQ-R1`의 ISP1 링크가 끊기면 `HQ-R2` 쪽 OE2 [110/50]으로 바뀐다.
 
 ## 절 구성
 ### 11.1 이중 스택으로 시작하기
@@ -58,14 +58,14 @@ EIGRP for IPv6의 설정 모양(인터페이스 단위, 라우터 ID 필수)을 
 - 그림 후보: 없음
 
 ## 실습
-### 실습 11-1 이중 스택과 OSPFv3 다중 영역, SLAAC (약 45분) — 랩 `ccnp-13-ipv6-ospfv3`
-- 상황: 랩 지문은 연구 재단 사례다. 원고에서는 xShop 본사 IPv6 도입과 같은 구조로 소개한다(주소는 랩 그대로).
-- 하는 일: 세 라우터 `ipv6 unicast-routing` → 표대로 IPv6 주소와 링크 로컬 fe80::1·fe80::3 → `ipv6 router ospf 1`과 라우터 ID → 인터페이스별 영역 0·1, LAN은 passive.
-- 확인: R2 `show ipv6 ospf neighbor`의 1.1.1.1·3.3.3.3 FULL, R2 `show ipv6 protocols`의 Area border router, R1·R3의 OI 경로, PC `ipv6config`의 SLAAC 주소와 게이트웨이 FE80::1, PC → SRV IPv6 ping과 IPv4 ping.
+### 실습 11-1 이중 스택과 OSPFv3 다중 영역, SLAAC (약 45분) — 랩 `nc-11a-ipv6-ospfv3`
+- 상황: 누리마켓이 IPv4(OSPFv2)로 운영 중인 본사–부산 망에 IPv6를 더한다. 부산 R1(영업 LAN `2001:db8:30:10::/64`, R1–R2 회선 `2001:db8:ff:1::/64`)은 영역 30, R2–R3 회선 `2001:db8:ff:2::/64`, R2 루프백 `2001:db8::20:2/128`, 본사 서버 LAN `2001:db8:20:100::/64`는 영역 0이다.
+- 하는 일: 세 라우터 `ipv6 unicast-routing` → 표대로 IPv6 주소와 링크 로컬 fe80::1·fe80::3 → `ipv6 router ospf 1`과 라우터 ID → 인터페이스별 영역 0·30, LAN은 passive.
+- 확인: R2 `show ipv6 ospf neighbor`의 10.0.30.1·10.0.20.3 FULL, R2 `show ipv6 protocols`의 Area border router, R1·R3의 OI 경로, PC `ipv6config`의 SLAAC 주소와 게이트웨이 FE80::1, PC → SRV IPv6 ping과 IPv4 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-13-ipv6-ospfv3)
+- 엔진: 검증(nc-11a-ipv6-ospfv3)
 
-### 실습 11-2 xShop IPv6 이중 출구 (약 40분) — 새로 씀 `nc-11-xshop-ipv6-exit`(가칭)
+### 실습 11-2 누리마켓 IPv6 이중 출구 (약 40분) — 새로 씀 `nc-11b-ipv6-exit`(가칭)
 - 상황: 티켓 "IPv6 개통. 평소 ISP1, ISP1 장애 시 ISP2로 나가야 함. 시험 중 ISP1 회선을 뽑았더니 IPv6만 안 나감."
 - 토폴로지: `HQ-R1`(ISP1), `HQ-R2`(ISP2), `HQ-D1`(사내), `ISP1`·`ISP2`, 사내 PC 하나와 ISP 너머 IPv6 서버 하나. 사내 대역은 SERIES 5절 계획(부서 `2001:db8:20:v::/64`, 장비 간 링크 `2001:db8:ff::/48`)을 쓰고, SERIES에 ISP IPv6 대역이 없으므로 ISP 링크 2001:db8:e1::/64·2001:db8:e2::/64는 문서용 대역으로 만든 제안 값이다.
 - 시작 상태: OSPFv3 영역 0 구성 완료. `HQ-R1`의 기본 경로는 다음 홉만 쓴 `ipv6 route ::/0 2001:db8:e1::1`, `HQ-R1`·`HQ-R2` 모두 metric 없이 `default-information originate`.
@@ -75,12 +75,12 @@ EIGRP for IPv6의 설정 모양(인터페이스 단위, 라우터 ID 필수)을 
 - 엔진: 엔진 있음(ipv6.test.js 256행의 OE2 기본 경로). 정적 경로가 없으면 광고를 멈추는 조건(`src/engine/l3v6.js` 411~413행)과 두 출구 전환, 다음 홉만 쓴 정적 경로가 다른 출구의 OE2 기본 경로로 해석되어 남는 동작(l3v6.js 172~176행, 579행)은 저자가 실행해 확인했다. 시험은 랩과 함께 추가한다
 
 ## 채점
-- ccnp-13-ipv6-ospfv3: `show`(`show ipv6 interface brief`의 주소와 링크 로컬, `show ipv6 ospf neighbor` FULL, `show ipv6 protocols`의 ABR, `show ipv6 route`의 OI·O 경로, passive 인터페이스, PC `ipv6config`), `ping`(PC → SRV IPv6, SRV → R2 루프백, PC → SRV IPv4).
-- nc-11-xshop-ipv6-exit: `config`(`HQ-R1` `ipv6 route ::/0 GigabitEthernet0/1 2001:db8:e1::1`, 두 경계 라우터의 `default-information originate metric`), `show`(`HQ-D1` `show ipv6 route ospf`에 `OE2 ::/0 [110/10]`), `ping`(사내 PC → ISP 너머 IPv6 서버). 장애 중 전환은 8장과 같이 자가 점검표로 확인한다.
+- nc-11a-ipv6-ospfv3: `show`(`show ipv6 interface brief`의 주소와 링크 로컬, `show ipv6 ospf neighbor` FULL, `show ipv6 protocols`의 ABR, `show ipv6 route`의 OI·O 경로, passive 인터페이스, PC `ipv6config`), `ping`(PC → SRV IPv6, SRV → R2 루프백, PC → SRV IPv4).
+- nc-11b-ipv6-exit: `config`(`HQ-R1` `ipv6 route ::/0 GigabitEthernet0/1 2001:db8:e1::1`, 두 경계 라우터의 `default-information originate metric`), `show`(`HQ-D1` `show ipv6 route ospf`에 `OE2 ::/0 [110/10]`), `ping`(사내 PC → ISP 너머 IPv6 서버). 장애 중 전환은 8장과 같이 자가 점검표로 확인한다.
 
 ## 영상
 - 강의편(약 10분): 훅(IPv4 ping은 되는데 같은 장비로 IPv6 ping만 안 되는 화면) → 이중 스택에서 표가 둘이라는 점 → OSPFv2와 OSPFv3 설정 비교 표 → 링크 로컬 다음 홉 읽기 → 두 출구의 IPv6 기본 경로 도식 → 재귀 정적 경로 함정 화면 → 정리와 12장 예고(지사 간 음성).
-- 실습편(약 10분): 랩 `ccnp-13` 주소·OSPFv3 설정 → 이웃과 OI 경로 → PC SLAAC 확인과 ping → 채점 100% → 실습 11-2 ISP1 장애 때 IPv6만 안 나가는 화면, 정적 경로 수정 후 전환 화면 → 12장 예고.
+- 실습편(약 10분): 랩 `nc-11a` 주소·OSPFv3 설정 → 이웃과 OI 경로 → PC SLAAC 확인과 ping → 채점 100% → 실습 11-2 ISP1 장애 때 IPv6만 안 나가는 화면, 정적 경로 수정 후 전환 화면 → 12장 예고.
 
 ## 실제 장비와의 차이
 - OSPFv3에 영역 종류(stub, NSSA), 영역 요약(`area range`), 인증, `summary-prefix`가 없다. `router ospfv3` 주소 계열 문법도 받지 않고 `ipv6 router ospf` 방식만 쓴다(저자 실행으로 확인).

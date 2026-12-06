@@ -4,7 +4,7 @@
 
 - 상태: **초안, 소유자 검토 전.** 2026-12-06 작성. 엔진 근거의 기준 커밋은 `54ab2e9`(2026-12-06)이다.
 - 선수 팩: NA 네트워크 기초와 스위칭, NB 라우팅과 IP 서비스(CCNA 수준). NA·NB에서 설명한 개념은 다시 설명하지 않는다(PLAN.md 4절).
-- 시나리오: xShop n2(본사 `HQ-R1`·`HQ-D1`·`HQ-D2`·`HQ-A1`, 부산 `BS-R1`, 단일 영역 OSPF, ISP1 하나) → n3(데이터센터 `DC-R1`·`DC-R2`, 대전 지사 `DJ-R1`, 부산 설비망, 인수한 회사 EIGRP망, ISP 두 곳과 BGP, IP SLA 추적, 협력사 VRF, MST, OSPFv3, 세 사이트 내선 통화).
+- 시나리오: 누리마켓 n2(본사 `HQ-R1`·`HQ-D1`·`HQ-D2`·`HQ-A1`, 부산 `BS-R1`, 단일 영역 OSPF, ISP1 하나) → n3(데이터센터 `DC-R1`·`DC-R2`, 대전 지사 `DJ-R1`, 부산 설비망, 인수한 회사 EIGRP망, ISP 두 곳과 BGP, IP SLA 추적, 협력사 VRF, MST, OSPFv3, 세 사이트 내선 통화).
 - 장 12개, 장별 실습 26개(보유 13 / 새로 씀 13), 팩 종합 평가 2개(새로 씀). 합계 28개.
 - 장 시놉시스: [chapters/README.md](chapters/README.md)
 
@@ -12,46 +12,46 @@
 
 | 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 OSPF 다중 영역과 stub 영역 | 1-1 `ccnp-01-ospf-multiarea` · 1-2 새로 씀 `nc-01-xshop-areas`(가칭) | 영역을 나누고 stub·totally stubby와 ABR 요약을 건다. xShop에 DC 영역 40(요약 10.40.0.0/16)과 대전 영역 60(totally stubby, default-cost)을 만든다 | 검증(ccnp-01), 엔진 있음(protocols.test.js 'multi-area OSPF, stub area') |
-| 2 OSPF NSSA와 virtual-link | 2-1 `ccnp-02-ospf-nssa-vlink` · 2-2 새로 씀 `nc-02-xshop-busan-nssa`(가칭) | NSSA의 N2 → E2 변환과 virtual-link를 확인한다. 부산 설비망을 NSSA no-summary로 만들고 ASBR에서 10.30.200.0/23으로 요약한다 | 검증(ccnp-02), 엔진 있음(routing-adv.test.js NSSA·virtual link·ASBR summary) |
-| 3 EIGRP | 3-1 `ccnp-03-eigrp-named` · 3-2 새로 씀 `nc-03-acquired-eigrp-ts`(가칭) | named mode, 요약, stub, variance, key chain 인증을 건다. 인수한 회사망에서 AS·키·passive·마스크 불일치 이웃 고장을 찾는다 | 검증(ccnp-03), 엔진 있음(routing-adv.test.js EIGRP FS·variance·stub) |
-| 4 재분배와 되먹임 차단 | 4-1 `ccnp-04-redistribution` · 4-2 새로 씀 `nc-04-redist-feedback`(가칭) | 두 지점 상호 재분배에 prefix-list·태그 필터를 건다. EIGRP 외부 경로가 만든 루프를 `tracert`로 찾고 `distance ospf external`로 고친다 | 검증(ccnp-04), 엔진 있음(routing-adv.test.js route-map·prefix-list·distribute-list) |
-| 5 BGP 기초 | 5-1 `ccnp-05-bgp-basics` · 5-2 새로 씀 `nc-05-xshop-dual-isp`(가칭) · 5-3 새로 씀 `nc-05-bgp-neighbor-ts`(가칭) | eBGP와 루프백 iBGP, next-hop-self를 설정한다. `HQ-R2`와 ISP2를 붙여 두 ISP와 BGP를 맺는다. remote-as·update-source·password 고장을 이웃 상태로 진단한다 | 검증(ccnp-05), 이웃 상태 판정은 엔진 코드만(l3.js 905~925행) |
-| 6 BGP 경로 제어 | 6-1 `ccnp-06-bgp-path-control` · 6-2 새로 씀 `nc-06-xshop-med-notransit`(가칭) | weight·local-preference·prepend로 나가고 들어오는 길을 정한다. MED로 ISP1 입구를 고르고 prefix-list out으로 중계를 막는다 | 검증(ccnp-06), MED·prefix-list out은 엔진 코드와 저자 실행(l3.js 937·1002행) |
-| 7 BGP 확장 | 7-1 `ccnp-07-bgp-route-reflector` · 7-2 새로 씀 `nc-07-xshop-rr-ts`(가칭) | route reflector와 `aggregate-address summary-only`를 건다. `DC-R2` RR에서 빠진 클라이언트 지정을 찾고 ISP2 쪽 /27 집약을 더한다 | 검증(ccnp-07), 비클라이언트 규칙은 엔진 코드만(l3.js 998~1001행) |
-| 8 PBR과 IP SLA | 8-1 `ccnp-08-pbr-ipsla` · 8-2 새로 씀 `nc-08-xshop-sla-default`(가칭) | IP SLA·track·추적 기본 경로와 PBR을 건다. ISP1 상단 장애 때 OSPF 기본 경로 광고가 `HQ-R2`로 넘어가게 한다 | 검증(ccnp-08), 조건부 기본 경로 전파는 엔진 코드만(l3.js 565~570행) |
-| 9 VRF-lite | 9-1 `ccnp-09-vrf-lite` · 9-2 새로 씀 `nc-09-xshop-partner-vrf`(가칭) | VRF를 만들고 정적·OSPF 경로를 VRF 안에 넣는다. 172.16.10.0/24가 겹치는 협력사 둘을 EIGRP VRF와 추적 정적 경로로 받는다 | 검증(ccnp-09), EIGRP VRF·IP SLA `vrf`는 엔진 코드와 저자 실행(config-routing.js 332·227행) |
-| 10 분배 계층 이중화 | 10-1 `ccnp-10-fhrp` · 10-2 `ccnp-11-mst` · 10-3 새로 씀 `nc-10-mst-region-ts`(가칭) | VRRP와 track 감소, GLBP를 건다. MST 리전과 인스턴스별 루트를 나눈다. 리비전이 다른 새 접근 스위치와 HSRP·루트 어긋남을 찾는다 | 검증(ccnp-10, ccnp-11), 엔진 있음(l2sec.test.js 212행 MST region mismatch) |
-| 11 IPv6 라우팅 | 11-1 `ccnp-13-ipv6-ospfv3` · 11-2 새로 씀 `nc-11-xshop-ipv6-exit`(가칭) | 이중 스택과 OSPFv3 두 영역, SLAAC를 구성한다. 두 출구의 IPv6 기본 경로를 metric으로 정하고 정적 경로 형태를 고쳐 전환되게 한다 | 검증(ccnp-13), 엔진 있음(ipv6.test.js 256행 OE2 기본 경로) |
-| 12 사이트 간 IP 전화 | 12-1 `ccnp-16-voip-two-sites` · 12-2 새로 씀 `nc-12-xshop-three-site-voice`(가칭) | 두 사이트 CUCME를 dial-peer로 잇는다. 세 사이트에서 shutdown dial-peer, 코덱 불일치, RTP 경로 없음을 결과 메시지로 구분해 고친다 | 검증+(ccnp-16), 엔진 있음(voip.test.js 257행) |
+| 1 OSPF 다중 영역과 stub 영역 | 1-1 `nc-01a-ospf-multiarea` · 1-2 새로 씀 `nc-01b-areas`(가칭) | 영역을 나누고 stub·totally stubby와 ABR 요약을 건다. 누리마켓에 DC 영역 40(요약 10.40.0.0/16)과 대전 영역 60(totally stubby, default-cost)을 만든다 | 검증(nc-01a), 엔진 있음(protocols.test.js 'multi-area OSPF, stub area') |
+| 2 OSPF NSSA와 virtual-link | 2-1 `nc-02a-ospf-nssa-vlink` · 2-2 새로 씀 `nc-02b-busan-nssa`(가칭) | NSSA의 N2 → E2 변환과 virtual-link를 확인한다. 부산 설비망을 NSSA no-summary로 만들고 ASBR에서 10.30.200.0/23으로 요약한다 | 검증(nc-02a), 엔진 있음(routing-adv.test.js NSSA·virtual link·ASBR summary) |
+| 3 EIGRP | 3-1 `nc-03a-eigrp-named` · 3-2 새로 씀 `nc-03b-acquired-eigrp-ts`(가칭) | named mode, 요약, stub, variance, key chain 인증을 건다. 인수한 회사망에서 AS·키·passive·마스크 불일치 이웃 고장을 찾는다 | 검증(nc-03a), 엔진 있음(routing-adv.test.js EIGRP FS·variance·stub) |
+| 4 재분배와 되먹임 차단 | 4-1 `nc-04a-redistribution` · 4-2 새로 씀 `nc-04b-redist-feedback`(가칭) | 두 지점 상호 재분배에 prefix-list·태그 필터를 건다. EIGRP 외부 경로가 만든 루프를 `tracert`로 찾고 `distance ospf external`로 고친다 | 검증(nc-04a), 엔진 있음(routing-adv.test.js route-map·prefix-list·distribute-list) |
+| 5 BGP 기초 | 5-1 `nc-05a-bgp-basics` · 5-2 새로 씀 `nc-05b-dual-isp`(가칭) · 5-3 새로 씀 `nc-05c-bgp-neighbor-ts`(가칭) | eBGP와 루프백 iBGP, next-hop-self를 설정한다. `HQ-R2`와 ISP2를 붙여 두 ISP와 BGP를 맺는다. remote-as·update-source·password 고장을 이웃 상태로 진단한다 | 검증(nc-05a), 이웃 상태 판정은 엔진 코드만(l3.js 905~925행) |
+| 6 BGP 경로 제어 | 6-1 `nc-06a-bgp-path-control` · 6-2 새로 씀 `nc-06b-med-notransit`(가칭) | weight·local-preference·prepend로 나가고 들어오는 길을 정한다. MED로 ISP1 입구를 고르고 prefix-list out으로 중계를 막는다 | 검증(nc-06a), MED·prefix-list out은 엔진 코드와 저자 실행(l3.js 937·1002행) |
+| 7 BGP 확장 | 7-1 `nc-07a-bgp-route-reflector` · 7-2 새로 씀 `nc-07b-rr-ts`(가칭) | route reflector와 `aggregate-address summary-only`를 건다. `DC-R2` RR에서 빠진 클라이언트 지정을 찾고 ISP2 쪽 /27 집약을 더한다 | 검증(nc-07a), 비클라이언트 규칙은 엔진 코드만(l3.js 998~1001행) |
+| 8 PBR과 IP SLA | 8-1 `nc-08a-pbr-ipsla` · 8-2 새로 씀 `nc-08b-sla-default`(가칭) | IP SLA·track·추적 기본 경로와 PBR을 건다. ISP1 상단 장애 때 OSPF 기본 경로 광고가 `HQ-R2`로 넘어가게 한다 | 검증(nc-08a), 조건부 기본 경로 전파는 엔진 코드만(l3.js 565~570행) |
+| 9 VRF-lite | 9-1 `nc-09a-vrf-lite` · 9-2 새로 씀 `nc-09b-partner-vrf`(가칭) | VRF를 만들고 정적·OSPF 경로를 VRF 안에 넣는다. 172.16.10.0/24가 겹치는 협력사 둘을 EIGRP VRF와 추적 정적 경로로 받는다 | 검증(nc-09a), EIGRP VRF·IP SLA `vrf`는 엔진 코드와 저자 실행(config-routing.js 332·227행) |
+| 10 분배 계층 이중화 | 10-1 `nc-10a-fhrp` · 10-2 `nc-10b-mst` · 10-3 새로 씀 `nc-10c-mst-region-ts`(가칭) | VRRP와 track 감소, GLBP를 건다. MST 리전과 인스턴스별 루트를 나눈다. 리비전이 다른 새 접근 스위치와 HSRP·루트 어긋남을 찾는다 | 검증(nc-10a, nc-10b), 엔진 있음(l2sec.test.js 212행 MST region mismatch) |
+| 11 IPv6 라우팅 | 11-1 `nc-11a-ipv6-ospfv3` · 11-2 새로 씀 `nc-11b-ipv6-exit`(가칭) | 이중 스택과 OSPFv3 두 영역, SLAAC를 구성한다. 두 출구의 IPv6 기본 경로를 metric으로 정하고 정적 경로 형태를 고쳐 전환되게 한다 | 검증(nc-11a), 엔진 있음(ipv6.test.js 256행 OE2 기본 경로) |
+| 12 사이트 간 IP 전화 | 12-1 `nc-12a-voip-two-sites` · 12-2 새로 씀 `nc-12b-three-site-voice`(가칭) | 두 사이트 CUCME를 dial-peer로 잇는다. 세 사이트에서 shutdown dial-peer, 코덱 불일치, RTP 경로 없음을 결과 메시지로 구분해 고친다 | 검증+(nc-12a), 엔진 있음(voip.test.js 257행) |
 
-보유 랩 13개는 모두 `npm test`의 랩 검사(시작 < 100%, 정답 100%, 저장·불러오기 후 100%)를 통과했다(2026-12-06, `node --test test/labs.test.js` 57/57 통과). `ccnp-16`만 다른 정답·오답 검사가 있다(test/voip.test.js 407·440행).
+보유 랩 13개는 모두 `npm test`의 랩 검사(시작 < 100%, 정답 100%, 저장·불러오기 후 100%)를 통과했다(2026-12-06, `node --test test/labs.test.js` 57/57 통과). `nc-12a`만 다른 정답·오답 검사가 있다(test/voip.test.js 407·440행).
 
 ### 새로 쓰는 랩의 공통 전제
 
-- xShop 랩은 n2를 장의 주제에 맞게 줄인 토폴로지로 시작한다. BGP 장(5~7)은 OSPF 영역을 단순화하고, 8~12장은 BGP를 정적 기본 경로로 대신한다.
-- 앞 장의 xShop 랩 정답이 다음 장 시작 설정이 되는 것은 1→2, 3→4, 5→6→7까지다. 8장부터는 장마다 독립 토폴로지다(주제별 장비 조합이 달라 한 망에 모두 얹으면 시작 설정이 지나치게 커진다).
-- 주소와 장비(제안 값, 8절 1): xShop AS 65050, ISP1 AS 64501, ISP2 AS 64502. `HQ-R2`(루프백 10.0.0.4, ISP2 링크 198.51.100.8/30). `DC-R1`·`DC-R2`(RR), DC 공인 192.0.2.16/28, `ISP1-B`. `DJ-R1`(대전, 10.60.0.0/16). 인수한 회사 `AQ-R1`~`AQ-R4`와 경계 `AQ-B1`·`AQ-B2`, EIGRP AS 50, 10.50.0.0/16. 부산 `BS-R2`와 설비망 10.30.200.0/23. 협력사 VRF PT-A·PT-B, 둘 다 172.16.10.0/24. OSPF 영역 0 코어, 40 DC, 60 대전, 30 부산. 본사 CUCME `HQ-V1`.
+- 누리마켓 랩은 n2를 장의 주제에 맞게 줄인 토폴로지로 시작한다. BGP 장(5~7)은 OSPF 영역을 단순화하고, 8~12장은 BGP를 정적 기본 경로로 대신한다.
+- 앞 장의 누리마켓 랩 정답이 다음 장 시작 설정이 되는 것은 1→2, 3→4, 5→6→7까지다. 8장부터는 장마다 독립 토폴로지다(주제별 장비 조합이 달라 한 망에 모두 얹으면 시작 설정이 지나치게 커진다).
+- 주소와 장비(제안 값, 8절 1): 누리마켓 AS 64500, ISP1 AS 64501, ISP2 AS 64502. `HQ-R2`(루프백 10.0.20.4, ISP2 링크 198.51.100.8/30). `DC-R1`·`DC-R2`(RR), DC 공인 192.0.2.16/28, `ISP1-B`. `DJ-R1`(대전, 10.60.0.0/16). 인수한 회사 `AQ-R1`~`AQ-R4`와 경계 `AQ-B1`·`AQ-B2`, EIGRP AS 50, 10.50.0.0/16. 부산 `BS-R2`와 설비망 10.30.200.0/23. 협력사 VRF PT-A·PT-B, 둘 다 172.16.10.0/24. OSPF 영역 0 코어, 40 DC, 60 대전, 30 부산. 본사 CUCME `HQ-V1`.
 - 고장 진단 랩(3-2, 5-3, 7-2, 10-3, 12-2)의 고장은 학습자 화면에 드러나는 증상(티켓 문장)으로만 알려 주고, 고장 목록은 지문에 쓰지 않는다.
 
 ## 3. 종합 평가
 
-**A. xShop 사내 IGP 통합(새로 씀 `nc-a-xshop-igp`(가칭), 약 90분, 1~4장)**: 요구사항 문서와 주소표만 준다. `HQ-R1`·`HQ-D1`·`DC-R1`·`DJ-R1`·`BS-R1`·`BS-R2`·`AQ-B1`·`AQ-B2`를 빈 설정에서 구성하고, 인수한 회사 내부(`AQ-R1`·`AQ-R2`)와 ISP1은 고정 장비다.
+**A. 누리마켓 사내 IGP 통합(새로 씀 `nc-final-a-igp`(가칭), 약 90분, 1~4장)**: 요구사항 문서와 주소표만 준다. `HQ-R1`·`HQ-D1`·`DC-R1`·`DJ-R1`·`BS-R1`·`BS-R2`·`AQ-B1`·`AQ-B2`를 빈 설정에서 구성하고, 인수한 회사 내부(`AQ-R1`·`AQ-R2`)와 ISP1은 고정 장비다.
 
 | 영역 | 채점 항목(검사 종류) |
 |---|---|
 | OSPF 영역 | ABR별 이웃 수(`ospfNeighbors`), `HQ-D1`의 DC 요약 10.40.0.0/16 IA 한 줄과 세부 경로 없음(`route` code IA, `show` absent), `DJ-R1`은 `O*IA` 기본 경로만(`route` code O*IA, `show` → `show ip route ospf` absent E2) |
 | NSSA | `BS-R2`의 설비망이 영역 0에서 E2 10.30.200.0/23 한 줄(`route` code E2), 부산 영역 안에서 N2(`show` → `show ip route ospf`) |
 | EIGRP | `AQ-B1`·`AQ-B2` 이웃(`eigrpNeighbors`), key chain 인증(`config`), 인수 회사 대역 요약(`route`) |
-| 재분배 | 영역 0에서 10.50.0.0/16 E2(`route`), 인수 회사 쪽 xShop 대역 EX(`show` → `show ip route eigrp`), 태그 필터(`config` route-map `match tag`), 되먹임 없음(`show` → `tracert` 결과에 경계 두 대가 번갈아 나오지 않음) |
+| 재분배 | 영역 0에서 10.50.0.0/16 E2(`route`), 인수 회사 쪽 누리마켓 대역 EX(`show` → `show ip route eigrp`), 태그 필터(`config` route-map `match tag`), 되먹임 없음(`show` → `tracert` 결과에 경계 두 대가 번갈아 나오지 않음) |
 | 도달 | 대전 PC → 인수 회사 서버, 부산 설비 PC → DC 서버(`ping`) |
 | 저장 | 구성한 장비 전부(`saved`) |
 
-**B. xShop 경계와 서비스(새로 씀 `nc-b-xshop-edge`(가칭), 약 120분, 5~12장)**: n3 축소판의 시작 설정에 IGP와 장비 주소가 들어 있다. 학습자는 경계(BGP·SLA), 협력사 VRF, 분배 이중화, IPv6 출구, 사이트 간 통화를 요구사항대로 덧붙인다. ISP1·ISP2·INET·협력사 라우터는 고정 장비다.
+**B. 누리마켓 경계와 서비스(새로 씀 `nc-final-b-edge`(가칭), 약 120분, 5~12장)**: n3 축소판의 시작 설정에 IGP와 장비 주소가 들어 있다. 학습자는 경계(BGP·SLA), 협력사 VRF, 분배 이중화, IPv6 출구, 사이트 간 통화를 요구사항대로 덧붙인다. ISP1·ISP2·INET·협력사 라우터는 고정 장비다.
 
 | 영역 | 채점 항목(검사 종류) |
 |---|---|
-| BGP | 네 eBGP·iBGP 이웃이 Established(`show` → `show ip bgp summary`의 접두사 수 열), 나가는 길 ISP1(`show` → `show ip bgp`의 best와 LocPrf 200), ISP2에서 xShop 경로 AS-path 늘어남(`show` → ISP2 `show ip bgp`), ISP1에 ISP2 경로가 없음(`show` absent), 공인 블록 집약(`show` → ISP `show ip bgp`) |
+| BGP | 네 eBGP·iBGP 이웃이 Established(`show` → `show ip bgp summary`의 접두사 수 열), 나가는 길 ISP1(`show` → `show ip bgp`의 best와 LocPrf 200), ISP2에서 누리마켓 경로 AS-path 늘어남(`show` → ISP2 `show ip bgp`), ISP1에 ISP2 경로가 없음(`show` absent), 공인 블록 집약(`show` → ISP `show ip bgp`) |
 | SLA | `show track 1` Up(`show`), 추적 기본 경로(`config`), 사내 `O*E2` 기본 경로 한 줄(`route`) |
 | VRF | `show vrf`의 PT-A·PT-B(`show`), `ping vrf` 두 개(`show`), 전역 표에 172.16.10 없음(`show` absent), 협력사 → 사내 차단(`ping` expect false) |
 | 이중화 | VLAN 묶음별 STP 루트(`stpRoot`), HSRP Active 정렬(`show` → `show standby brief`), 리전 경계 없음(`show` absent Bound) |
@@ -78,7 +78,7 @@
 - 출력 일부는 계산 결과를 흉내 낸 고정 값이다. `show ip ospf database`의 Age·Seq(show-routing.js 249행), `show ip protocols`의 EIGRP K 값·거리·최대 경로(show.js 426~433행), `show ip bgp summary`의 카운터(show.js 463행), `show vrrp`의 시간 값. 화면에서 이 숫자를 근거로 설명하지 않는다.
 - `debug`는 OSPF 인접 실패 사유 외에는 "debugging is on"만 나온다(`src/ios/cli.js` 93~97행).
 - 장애 전환(추적 경로, FHRP, 기본 경로 광고)은 즉시 일어나고 중간의 ping 실패가 재현되지 않는다.
-- 보유 랩은 다른 회사 이름과 주소를 쓰며 일부는 xShop 대역과 겹친다(예: `ccnp-01`의 10.10.x, `ccnp-09`의 10.10.0.0/16). 원고에서는 "같은 구조의 다른 회사 사례"로 소개한다(8절 3).
+- 보유 랩 13개는 누리마켓 주소 계획(SERIES.md 5절)으로 바꾸었다(2026-12-06). 장비 이름(R1, PE, DR1 등)과 랩 ID는 그대로 두었으므로, 원고에서는 각 랩 장비가 누리마켓 어느 위치(본사·부산·데이터센터·대전·인수한 회사)에 해당하는지 지문의 상황 설명으로 연결한다. 보유 랩 `nc-01a`(DC 영역 40 요약 10.40.0.0/16)·`nc-02a`(부산 NSSA 설비망)는 새 랩 1-2·2-2와 같은 대역을 쓰므로, 장 안에서 두 실습의 차이(요약 대상, 영역 종류)를 분명히 적는다.
 
 ## 7. 엔진에 더 있어야 하는 것(우선순위)
 
@@ -103,11 +103,11 @@
 
 ## 8. 소유자가 정할 것
 
-1. n3 제안 값(2절 공통 전제의 AS 번호, `HQ-R2`·`DC-R1`·`DC-R2`·`DJ-R1`·`AQ-*`·`BS-R2`·`HQ-V1`, 대전 10.60.0.0/16, 부산 설비 10.30.200.0/23, 협력사 172.16.10.0/24, OSPF 영역 번호, ISP IPv6 대역)을 SERIES.md 5절 주소 계획에 넣을지.
-2. PLAN.md 4절 개념 색인 조정: route-map·prefix-list를 NC 6에서 NC 4로(ccnp-04가 먼저 씀), ASBR·E2 최소 설명을 NC 1에도(ccnp-01이 이미 재분배함), key chain 인증·E1/E2·community·`distance`·MST 리전 경계·루트와 게이트웨이 정렬 추가.
-3. 보유 랩 13개를 xShop 주소·장비 이름으로 바꿀지(PLAN.md 6절 2). 바꾸지 않으면 원고에서 "같은 구조의 다른 회사 사례"로 소개한다.
+1. (정함, 2026-12-06) AS 번호, 대전 10.60.0.0/16, 부산 설비 10.30.200.0/23, 협력사 172.16.10.0/24, 장비 이름은 SERIES.md 5절에 들어갔다. OSPF 영역 번호, `HQ-R2` ISP2 링크 등 링크 주소, ISP IPv6 대역은 아직 제안 값이다. (원래 질문: n3 제안 값(2절 공통 전제의 AS 번호, `HQ-R2`·`DC-R1`·`DC-R2`·`DJ-R1`·`AQ-*`·`BS-R2`·`HQ-V1`, 대전 10.60.0.0/16, 부산 설비 10.30.200.0/23, 협력사 172.16.10.0/24, OSPF 영역 번호, ISP IPv6 대역)을 SERIES.md 5절 주소 계획에 넣을지.)
+2. PLAN.md 4절 개념 색인 조정: route-map·prefix-list를 NC 6에서 NC 4로(nc-04a가 먼저 씀), ASBR·E2 최소 설명을 NC 1에도(nc-01a이 이미 재분배함), key chain 인증·E1/E2·community·`distance`·MST 리전 경계·루트와 게이트웨이 정렬 추가.
+3. (정함, 2026-12-06) 보유 랩 13개를 누리마켓 주소로 바꾸었다(PLAN.md 6절 2). 장비 이름은 랩 그대로(R1, PE 등) 두었다.
 4. 강의편 주 화면: SERIES 4절은 시뮬레이션 모드를 주 화면으로 정했지만 NC는 제어 평면 장이 대부분이라 도식 중심이 된다. 이 예외를 SERIES에 적을지.
 5. 엔진 표기: SERIES 6절에 "코드는 있으나 시험 없음"을 나타내는 표기가 없다. 이 팩은 "엔진 코드만 있음(근거)"과 "저자 실행으로 확인"을 썼다. 표기를 정할지.
 6. 장애 전환을 자동 채점할지(7절 1순위 엔진 작업 필요), 자가 점검표로 둘지.
 7. 종합 평가를 장으로 둘지(NB는 10장이 종합) 팩 부록으로 둘지. 이 구성안은 부록으로 두었다.
-8. 12장 xShop 랩을 GRE 터널을 지나는 실제 n3 위에 둘지 축소판으로 둘지. 터널 위 음성 통화는 아직 실행해 보지 않았다.
+8. 12장 누리마켓 랩을 GRE 터널을 지나는 실제 n3 위에 둘지 축소판으로 둘지. 터널 위 음성 통화는 아직 실행해 보지 않았다.

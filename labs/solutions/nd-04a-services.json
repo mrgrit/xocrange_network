@@ -1,0 +1,58 @@
+{
+ "config": {
+  "CORE1": "interface vlan 10\n  ip helper-address 10.80.100.10\n  interface vlan 20\n  ip helper-address 10.80.100.10\n  ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications",
+  "CORE2": "interface vlan 10\n  ip helper-address 10.80.100.10\n  interface vlan 20\n  ip helper-address 10.80.100.10\n  ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications",
+  "ACC1": "ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications",
+  "ACC2": "ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications",
+  "ACC3": "ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications",
+  "EDGE": "interface gi0/0\n      ip nat inside\n      interface gi0/1\n      ip nat inside\n      interface gi0/2\n      ip address 203.0.113.2 255.255.255.252\n      ip nat outside\n      no shutdown\n      ip route 0.0.0.0 0.0.0.0 203.0.113.1\n      router ospf 1\n      default-information originate\n      ip access-list standard NAT-INSIDE\n      permit 10.80.0.0 0.0.255.255\n      ip nat inside source list NAT-INSIDE interface gi0/2 overload\n      ip nat inside source static tcp 10.80.100.20 80 interface gi0/2 80\n      ntp server 10.80.100.10\n  service timestamps log datetime msec\n  logging host 10.80.100.10\n  logging trap notifications"
+ },
+ "hosts": {
+  "PC-ST1": {
+   "dhcp": true
+  },
+  "PC-ST2": {
+   "dhcp": true
+  },
+  "PC-SU1": {
+   "dhcp": true
+  },
+  "PC-SU2": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV1": {
+   "dhcp": [
+    {
+     "name": "OFFICE",
+     "gateway": "10.80.10.1",
+     "dns": "10.80.100.10",
+     "start": "10.80.10.101",
+     "mask": "255.255.255.0",
+     "max": 100
+    },
+    {
+     "name": "WAREHOUSE",
+     "gateway": "10.80.20.1",
+     "dns": "10.80.100.10",
+     "start": "10.80.20.101",
+     "mask": "255.255.255.0",
+     "max": 100
+    }
+   ],
+   "dns": [
+    {
+     "name": "www.campus.nurimarket.example",
+     "value": "10.80.100.20"
+    },
+    {
+     "name": "srv1.campus.nurimarket.example",
+     "value": "10.80.100.10"
+    }
+   ],
+   "ntp": true,
+   "syslog": true
+  }
+ }
+}

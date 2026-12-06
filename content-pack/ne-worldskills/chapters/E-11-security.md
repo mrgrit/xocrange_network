@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 26쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/l2sec.test.js`(가짜 DHCP 서버 차단, 옵션 82, DAI와 ARP ACL, IP Source Guard·protected 포트, errdisable recovery), `test/mgmt.test.js`(RADIUS 로그인과 local 대체, TACACS+ SSH), ACL `established`(`src/engine/acl.js:75`, `:132` ACK 비트 확인), 검증(ccna-07-port-security), 검증(ccna-08-dhcp-snooping-dai), 검증(ccnp-12-aaa-ssh), 검증+(campus-4-security). 빈 곳: ZPF·ASA 방화벽(`zone-pair`·`ip inspect` 0건, `src/model.js:19-30` 장비 종류에 방화벽 없음), 802.1X 유선(`dot1x` 0건), `login block-for` 동작(`src/ios/config.js:328` 받아서 저장만)
+- 엔진: 엔진 있음 — `test/l2sec.test.js`(가짜 DHCP 서버 차단, 옵션 82, DAI와 ARP ACL, IP Source Guard·protected 포트, errdisable recovery), `test/mgmt.test.js`(RADIUS 로그인과 local 대체, TACACS+ SSH), ACL `established`(`src/engine/acl.js:75`, `:132` ACK 비트 확인), 검증(nh-02a-port-security), 검증(nh-03a-dhcp-snooping-dai), 검증(nh-05a-aaa-ssh), 검증+(nd-05a-security). 빈 곳: ZPF·ASA 방화벽(`zone-pair`·`ip inspect` 0건, `src/model.js:19-30` 장비 종류에 방화벽 없음), 802.1X 유선(`dot1x` 0건), `login block-for` 동작(`src/ios/config.js:328` 받아서 저장만)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. `established` ACL은 상태 기반 방화벽이 아니라 ACK 비트만 보는 필터라는 점을 해설 요점에서 짚는다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e11-security`. 주소·라우팅·서비스는 구성되어 있다. 접근 스위치 한 포트에 가짜 DHCP 서버(DHCP를 켠 서버)가 붙어 있다.
+- 준비: 새 랩 `ne-e11-security`. 주소·라우팅·서비스는 구성되어 있다. 접근 스위치 한 포트에 가짜 DHCP 서버(DHCP를 켠 서버)가 붙어 있다.
 - 완료 기준: PC가 정상 DHCP 서버에서만 주소를 받고, 허용되지 않은 단말 MAC이 포트에 붙으면 위반 처리되며, 관리 접속은 관리 VLAN에서 SSH·AAA로만 되고, 인터넷에서 내부로 새 연결은 막히되 내부에서 시작한 웹 접속은 된다. 채점 100%.
 
 ## 과제 구성
@@ -60,12 +60,12 @@
 - `established`는 ACK·RST가 켜진 TCP만 통과시킨다. 내부에서 시작한 UDP(DNS 등) 응답은 따로 허용해야 한다.
 
 ## 실습
-### 과제 E-11 (240분) — 새로 씀 `skills-e11-security`
+### 과제 E-11 (240분) — 새로 씀 `ne-e11-security`
 - 상황: 보안 점검에서 장비 접근, 접근 포트, 경계 필터가 모두 지적됐다. 한 번에 보강한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 짝 시험표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고). 방화벽 요구는 빈 곳.
+- 엔진: 엔진 있음(머리 참고).
 
 ## 채점
 - 쓸 검사(100점, 다섯 영역): 장비 접근(`config` 암호 형식·배너, `cli` 콘솔 로그인, `remote` ssh 허용·텔넷 거부), AAA(`remote` ssh RADIUS·TACACS+ 사용자, `show` aaa servers), 포트 보안(`show` port-security, `config` errdisable recovery·BPDU Guard), 스누핑·DAI(`hostIp` 정상 서버 서브넷, `show` ipconfig /all DHCP Servers, `show` 바인딩·DAI·verify source, `ping` 고정 주소 단말 허용), 경계(`tcp` expect false INET → 내부, `tcp` 허용 공개 웹·내부 → INET, `saved`).
@@ -74,7 +74,7 @@
 - 과제 풀이편(약 15분): 훅 — PC가 엉뚱한 게이트웨이 주소를 받아 인터넷이 안 되는 화면(가짜 DHCP 서버) → 세 층 짝 시험표 → 장비 접근과 AAA, 서버를 끈 뒤 local 대체 → 스누핑으로 가짜 서버 차단, 고정 주소 프린터가 DAI에 막히는 실패와 ARP ACL → 경계 `established` 짝 시험 → 채점 결과 → 다음 과제(고장 복구) 예고.
 
 ## 실제 장비와의 차이
-- ZPF·ASA가 없다. 대회 범위(대회 지정 시뮬레이터 기능 전부)에는 방화벽이 들어갈 수 있으므로 지금 과제는 `established` ACL로 대신하고, 방화벽 과제는 엔진이 들어온 뒤 E-11b로 따로 쓴다.
+- ZPF·ASA가 없다. 대회 범위(대회 지정 시뮬레이터 기능 전부)에는 방화벽이 들어갈 수 있으므로 이 과정에서는 범위 밖으로 두고(2026-12-06 결정) 경계 보호를 `established` ACL로 한다.
 - `login block-for`는 받아서 저장만 하고 로그인 실패 차단이 동작하지 않는다(`src/ios/config.js:328`).
 - `storm-control`은 설정 저장 시험만 있다(`test/l2sec.test.js` 설정 왕복 시험). 효과는 원고 쓸 때 확인한다.
 - ARP 위장·MAC 폭주 같은 공격 단말이 없다(`docs/content-pack-estimate.md` 4절 우선 1). 가짜 DHCP 서버는 DHCP를 켠 일반 서버로 만든다(`test/l2sec.test.js` 첫 시험과 같은 방식).
@@ -92,5 +92,5 @@
 - [4] Cisco, Zone-Based Policy Firewall Design and Application Guide (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. ZPF 또는 ASA는 엔진 빈 곳 우선 1(`docs/content-pack-estimate.md` 4절). PLAN.md 5절은 NE 제작을 그 뒤로 두었다. 방화벽 없는 이 판을 먼저 만들지 정한다(OUTLINE 9절 5).
+1. 방화벽(ZPF·ASA)은 범위 밖(2026-12-06 결정). 경계 보호는 `established` ACL로 한다.
 2. 802.1X 유선 인증은 엔진에 없다. 대회 설명서 "PEAP 인증"이 무선만 뜻하는지 공개과제로 확인한다.

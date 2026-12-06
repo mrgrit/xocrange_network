@@ -2,9 +2,9 @@
 
 - 팩: ND 캠퍼스망 설계·구축 · 장 1 / 전체 5
 - 선수: NA 3(VLSM), NA 4(VLAN), NA 5(SVI), NB 3(OSPF), NB 7(HSRP)
-- 시나리오: xShop 물류센터 신축 착수 → 요구사항 표, VLAN 표, 주소 계획표, 포트 배정표, 구성도가 생긴다
+- 시나리오: 누리마켓 물류센터 신축 착수 → 요구사항 표, VLAN 표, 주소 계획표, 포트 배정표, 구성도가 생긴다
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(grader `subnet`·`noOverlap` `src/grader/index.js:59-85`, `hostIp`의 `gwIface` `:157-165`, `ping`의 `toHost` `:45-55`. 같은 검사를 쓰는 검증(ccna-28-vlsm)) — 새 랩 1개
+- 엔진: 엔진 있음(grader `subnet`·`noOverlap` `src/grader/index.js:59-85`, `hostIp`의 `gwIface` `:157-165`, `ping`의 `toHost` `:45-55`. 같은 검사를 쓰는 검증(na-03b-vlsm)) — 새 랩 1개
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -26,12 +26,12 @@
 - /24 통일과 VLSM 촘촘한 배치의 장단점: 읽기 쉬움·성장 여유 대 주소 절약.
 
 ## 준비와 완료 기준
-- 준비: 요구사항 문서(랩 지문에 포함), 새 랩 `campus-0-addressing`.
-- 완료 기준: 주소 계획표가 채점 조건을 모두 만족해 `campus-0-addressing` 채점 100%. 자기 계획표와 보유 연작의 계획표(`labs/lib/campus.mjs` `TOPOLOGY_TEXT`)의 차이를 세 가지 이상 설명할 수 있다.
+- 준비: 요구사항 문서(랩 지문에 포함), 새 랩 `nd-01a-addressing`.
+- 완료 기준: 주소 계획표가 채점 조건을 모두 만족해 `nd-01a-addressing` 채점 100%. 자기 계획표와 보유 연작의 계획표(`labs/lib/campus.mjs` `TOPOLOGY_TEXT`)의 차이를 세 가지 이상 설명할 수 있다.
 
 ## 절 구성
 ### 1.1 물류센터 요구사항 읽기
-xShop 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 관리 장비, 인터넷 연결, 이중화, 보안 정책)를 먼저 보여 준다. 문장마다 사용자 집단·단말 수·닿아야 할 대상·막아야 할 대상을 표로 옮기고, 모호한 문장("빠르게", "안전하게")을 확인 가능한 문장으로 바꾼다. 이 표가 5장 인수 시험표의 원천이라는 것을 적어 둔다.
+누리마켓 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 관리 장비, 인터넷 연결, 이중화, 보안 정책)를 먼저 보여 준다. 문장마다 사용자 집단·단말 수·닿아야 할 대상·막아야 할 대상을 표로 옮기고, 모호한 문장("빠르게", "안전하게")을 확인 가능한 문장으로 바꾼다. 이 표가 5장 인수 시험표의 원천이라는 것을 적어 둔다.
 - 핵심 개념: 기능 요구, 비기능 요구, 확인 문장
 - 확인 명령: 없음(문서 작업)
 - 그림 후보: 표 1-1 요구사항 → 확인 문장, 표 1-2 사용자 집단과 단말 수
@@ -43,7 +43,7 @@ xShop 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 
 - 그림 후보: 도식 1-1 3계층과 축소 코어 비교, 화면 1-1 연작 토폴로지 캔버스
 
 ### 1.3 VLAN 설계
-사용자 집단을 VLAN으로 나누는 기준(정책이 다른 집단, 브로드캐스트 범위)과 번호·이름 규칙을 정한다. 관리 VLAN 99와 트렁크 전용 native VLAN 999를 따로 두는 이유를 VLAN 1을 쓰지 않는 관례와 함께 설명한다. 보유 연작의 VLAN 표(10 STAFF, 20 STUDENT, 30 SERVER, 99 MGMT, 999 NATIVE)를 예로 읽는다.
+사용자 집단을 VLAN으로 나누는 기준(정책이 다른 집단, 브로드캐스트 범위)과 번호·이름 규칙을 정한다. 관리 VLAN 99와 트렁크 전용 native VLAN 999를 따로 두는 이유를 VLAN 1을 쓰지 않는 관례와 함께 설명한다. 보유 연작의 VLAN 표(10 OFFICE, 20 WAREHOUSE, 99 MGMT, 100 SERVER, 999 NATIVE)를 누리마켓 주소 계획(사이트 80, VLAN v → `10.80.v.0/24`)과 함께 읽는다.
 - 핵심 개념: VLAN 번호 규칙, 관리 VLAN, 미사용 native VLAN
 - 확인 명령: 없음
 - 그림 후보: 표 1-3 VLAN 표
@@ -67,9 +67,9 @@ xShop 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 
 - 그림 후보: 화면 1-2 채점 결과의 subnet 실패 상세
 
 ## 실습
-### 실습 1-1 주소 계획을 세워 적용하기 (약 50분) — 새로 씀 `campus-0-addressing`
-- 상황: xShop 물류센터 요구사항 문서가 확정됐다. 연작 토폴로지에 L2 구성(STAGE1)이 끝난 상태에서, 배정 블록 하나로 사용자·서버·관리 VLAN과 코어–EDGE 링크의 주소를 설계해 넣는다.
-- 하는 일: 요구사항 표에서 VLAN별 필요 주소 수(여유 포함)를 구한다 → CORE1 콘솔 전역 설정 모드에서 `ip routing`, SVI 10·20·30·99에 각 서브넷의 첫 주소 → CORE1·CORE2 Gi0/1을 라우티드 포트로 바꿔 /30, EDGE Gi0/0·Gi0/1에 상대 주소 → PC마다 자기 VLAN 서브넷의 주소와 게이트웨이.
+### 실습 1-1 주소 계획을 세워 적용하기 (약 50분) — 새로 씀 `nd-01a-addressing`
+- 상황: 누리마켓 물류센터 요구사항 문서가 확정됐다. 연작 토폴로지에 L2 구성(STAGE1)이 끝난 상태에서, 배정 블록 하나로 사용자·서버·관리 VLAN과 코어–EDGE 링크의 주소를 설계해 넣는다.
+- 하는 일: 요구사항 표에서 VLAN별 필요 주소 수(여유 포함)를 구한다 → CORE1 콘솔 전역 설정 모드에서 `ip routing`, SVI 10·20·99·100에 각 서브넷의 첫 주소 → CORE1·CORE2 Gi0/1을 라우티드 포트로 바꿔 /30, EDGE Gi0/0·Gi0/1에 상대 주소 → PC마다 자기 VLAN 서브넷의 주소와 게이트웨이.
 - 확인: CORE1 `show ip interface brief`, PC `ipconfig`, PC-ST1 → PC-SU2 `ping`, CORE1 → EDGE `ping`.
 - 원상복구: 랩 다시 불러오기. 2장은 보유 연작 계획표로 시작하므로 이 결과를 넘기지 않는다.
 - 엔진: 엔진 있음(위 머리 참고).
@@ -82,7 +82,7 @@ xShop 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 
 - 엔진: 설명만.
 
 ## 채점
-- `campus-0-addressing`(새로 씀): `config`(CORE1 `ip routing`), `subnet`(CORE1 Vlan10·20·30·99, hosts = 요구사항의 필요 주소 수, block = 배정 블록, first), `subnet`(CORE1·CORE2 Gi0/1, hosts 2, first는 CORE 쪽만), `noOverlap`(SVI 4개와 링크 2개), `hostIp`(PC마다 `gwIface`로 자기 VLAN SVI), `ping`(`toHost`로 VLAN 간 PC, CORE1 → EDGE 링크).
+- `nd-01a-addressing`(새로 씀): `config`(CORE1 `ip routing`), `subnet`(CORE1 Vlan10·20·99·100, hosts = 요구사항의 필요 주소 수, block = 배정 블록, first), `subnet`(CORE1·CORE2 Gi0/1, hosts 2, first는 CORE 쪽만), `noOverlap`(SVI 4개와 링크 2개), `hostIp`(PC마다 `gwIface`로 자기 VLAN SVI), `ping`(`toHost`로 VLAN 간 PC, CORE1 → EDGE 링크).
 - HSRP를 넣기 전 단계라 `first`와 게이트웨이 관례가 충돌하지 않는다. 종합 평가에서는 충돌한다(열린 문제 2).
 
 ## 영상
@@ -108,6 +108,6 @@ xShop 물류센터의 요구사항 문서(사무 직원, 현장 단말, 서버, 
 - [5] Cisco, Enterprise Campus 3.0 Architecture: Overview and Framework (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 랩 빌더: `buildTopology`는 단말 주소와 ACC 관리 SVI 주소(172.16.x)를 미리 넣는다(`labs/lib/campus.mjs`). 다른 블록으로 설계하게 하려면 주소를 비운 변형 빌더가 필요하다.
+1. 랩 빌더: `buildTopology`는 단말 주소와 ACC 관리 SVI 주소(10.80.x)를 미리 넣는다(`labs/lib/campus.mjs`). 다른 블록으로 설계하게 하려면 주소를 비운 변형 빌더가 필요하다.
 2. `subnet`의 `first`는 인터페이스 실제 주소만 본다(`src/grader/index.js:69`). HSRP 관례(가상 .1)와 함께 쓰는 종합 평가에는 가상 주소 기준 옵션이 있어야 한다.
 3. 물류 캠퍼스 배정 블록과 VLAN 이름은 소유자 결정 사항(OUTLINE 7절 1·2).

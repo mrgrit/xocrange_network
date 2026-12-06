@@ -6,8 +6,8 @@ import { configureWireless } from '../src/wireless/config.js';
 import { parseOption43, assocOf, joinOf, clientsOf, scan } from '../src/engine/wireless.js';
 import { grade } from '../src/grader/index.js';
 import { buildLab, applySolution, kit } from '../tools/lab-kit.mjs';
-import soho from '../labs/src/ccna-22-wireless-soho.mjs';
-import ent from '../labs/src/ccna-23-wlc-enterprise.mjs';
+import soho from '../labs/src/na-08a-wireless-soho.mjs';
+import ent from '../labs/src/na-08b-wlc-enterprise.mjs';
 
 const cfg = (net, id, text) => runCommands(net, id, ['configure terminal', ...text.split('\n').map((x) => x.trim()).filter(Boolean), 'end']);
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -382,33 +382,33 @@ function solve(lab, mutate) {
 }
 const failsExactly = (r, ids) => assert.deepEqual([...r.failed].sort(), [...ids].sort());
 
-test('lab ccna-22: an alternative answer scores 100%', () => {
+test('lab na-08a: an alternative answer scores 100%', () => {
   const r = solve(soho, (s) => {
-    s.wireless.WR1.dhcp = { enabled: true, start: '192.168.50.100', count: 25, dns: '198.18.0.80' };
+    s.wireless.WR1.dhcp = { enabled: true, start: '10.20.10.100', count: 25, dns: '203.0.113.80' };
     delete s.wireless.WR1.wan; // WAN left at its DHCP default
-    s.wireless.Laptop2 = { ssid: 'MULBERRY-HOME', security: 'wpa2-psk', psk: 'Mulberry2026!' };
+    s.wireless.Laptop2 = { ssid: 'NURIMARKET-OFFICE', security: 'wpa2-psk', psk: 'NuriOffice2026!' };
   });
   assert.equal(r.percent, 100, r.failed.join());
   assert.equal(createNetwork(r.net.toJSON()) && grade(createNetwork(r.net.toJSON()), soho.checks).percent, 100);
 });
 
-test('lab ccna-22: leaving out each key setting fails its check', () => {
+test('lab na-08a: leaving out each key setting fails its check', () => {
   failsExactly(solve(soho, (s) => { s.wireless.WR1.radio.channel = 6; }), ['ssid']);
-  failsExactly(solve(soho, (s) => { s.wireless.Laptop1.psk = 'mulberry2026!'; }), ['l1-assoc', 'l1-ip', 'range', 'dns']);
+  failsExactly(solve(soho, (s) => { s.wireless.Laptop1.psk = 'nurioffice2026!'; }), ['l1-assoc', 'l1-ip', 'range', 'dns']);
   const open = solve(soho, (s) => { s.wireless.WR1.radio.security = 'open'; delete s.wireless.WR1.radio.psk; });
   for (const id of ['ssid', 'l1-assoc', 'l2-assoc', 'neighbor']) assert.ok(open.failed.includes(id), id);
   failsExactly(solve(soho, (s) => { s.wireless.WR1.nat = false; }), ['dns', 'l2-web', 'pc1-web']);
   failsExactly(solve(soho, (s) => { s.wireless.WR1.dhcp.dns = ''; }), ['dns']);
-  failsExactly(solve(soho, (s) => { s.wireless.WR1.dhcp.start = '192.168.50.20'; }), ['range']);
+  failsExactly(solve(soho, (s) => { s.wireless.WR1.dhcp.start = '10.20.10.20'; }), ['range']);
   failsExactly(solve(soho, (s) => { delete s.hosts.PC1; }), ['pc1-ip', 'pc1-web']);
 });
 
-test('lab ccna-23: an alternative answer (untagged management on native VLAN 10, other WLAN IDs) scores 100%', () => {
+test('lab na-08b: an alternative answer (untagged management on native VLAN 100, other WLAN IDs) scores 100%', () => {
   const r = solve(ent, (s) => {
     s.config.SW1 = `interface FastEthernet0/1
       switchport mode trunk
-      switchport trunk native vlan 10`;
-    s.config.R1 = s.config.R1.replace('option 43 hex f104.0a0a.0a05', 'option 43 hex f1040a0a0a05');
+      switchport trunk native vlan 100`;
+    s.config.R1 = s.config.R1.replace('option 43 hex f104.0a14.6405', 'option 43 hex f1040a146405');
     s.wireless.WLC1.mgmt.vlan = 0;
     s.wireless.WLC1.wlans = s.wireless.WLC1.wlans.map((w, k) => ({ ...w, id: 7 + k, profile: `P${k}` })).reverse();
   });
@@ -416,12 +416,12 @@ test('lab ccna-23: an alternative answer (untagged management on native VLAN 10,
   assert.equal(grade(createNetwork(r.net.toJSON()), ent.checks).percent, 100);
 });
 
-test('lab ccna-23: leaving out each key setting fails its check', () => {
+test('lab na-08b: leaving out each key setting fails its check', () => {
   failsExactly(solve(ent, (s) => { s.config.R1 = s.config.R1.replace(/option 43.*/, ''); }), ['lap1', 'lap2', 'opt43', 's1', 's2', 'g1', 's1-ip', 'g1-ip', 's2-srv', 'g1-web']);
   failsExactly(solve(ent, (s) => { s.config.SW1 = ''; }), ['lap1', 'lap2', 's1', 's2', 'g1', 's1-ip', 'g1-ip', 's2-srv', 'g1-web']);
   failsExactly(solve(ent, (s) => { s.wireless.WLC1.radius[0].secret = 'Radius#Key2'; }), ['s1', 's2', 's1-ip', 's2-srv']);
   failsExactly(solve(ent, (s) => { s.servers.SRV.aaa.users = s.servers.SRV.aaa.users.filter((u) => u.username !== 'kim'); }), ['s1', 's1-ip']);
   failsExactly(solve(ent, (s) => { s.wireless.WLC1.wlans[0].iface = 'management'; }), ['wlan-staff', 's1-ip', 's2-srv']);
-  failsExactly(solve(ent, (s) => { s.wireless['GUEST-1'].psk = 'guestpass2026'; }), ['g1', 'g1-ip', 'g1-web']);
-  failsExactly(solve(ent, (s) => { s.config.SW1 = s.config.SW1.replace('10,30,40', '10,40'); }), ['s1-ip', 's2-srv']);
+  failsExactly(solve(ent, (s) => { s.wireless['GUEST-1'].psk = 'nuriguest2026'; }), ['g1', 'g1-ip', 'g1-web']);
+  failsExactly(solve(ent, (s) => { s.config.SW1 = s.config.SW1.replace('10,40,100', '40,100'); }), ['s1-ip', 's2-srv']);
 });

@@ -2,37 +2,37 @@
 
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 엔진 근거의 기준 커밋 `54ab2e9`.
 - 선수 팩: NB 라우팅과 IP 서비스(NA 포함). NC는 필요 없다.
-- 시나리오: xShop n2(본사·부산 물류센터, OSPF·DHCP·NAT·ACL·HSRP) 위에서 매일 하는 운영 업무를 한다. 팩이 끝나면 모든 장비가 같은 시간·같은 로그 서버·같은 관리 접속 규칙을 쓰고, 장비별 백업 파일과 변경 기록이 관제 서버 NOC-SRV에 쌓인 상태가 된다.
-- 규모: 8장, 실습 16개(보유 3 / 목표 16). 보유 3개는 ccna-17-mgmt-services, ccna-20-backup-upgrade, ccna-21-password-recovery, 새로 쓸 13개는 아래 표에 있다.
+- 시나리오: 누리마켓 n2(본사·부산 물류센터, OSPF·DHCP·NAT·ACL·HSRP) 위에서 매일 하는 운영 업무를 한다. 팩이 끝나면 모든 장비가 같은 시간·같은 로그 서버·같은 관리 접속 규칙을 쓰고, 장비별 백업 파일과 변경 기록이 관제 서버 NOC-SRV에 쌓인 상태가 된다.
+- 규모: 8장, 실습 16개(보유 3 / 목표 16). 보유 3개는 nf-04a-mgmt-services, nf-02a-backup-upgrade, nf-03a-password-recovery, 새로 쓸 13개는 아래 표에 있다.
 - 형식: 운영 팩이므로 실습의 「상황」은 운영 티켓(번호, 요청자, 요청 내용, 완료 조건)으로 쓴다. 변경 실습은 백업 → 한 가지 변경 → 확인 → 저장 → 원상복구 순서를 지킨다(SERIES.md 3절).
 
 ## 1. 시나리오 주소(제안)
 
-PLAN.md 6절 2번(실습을 시나리오 주소로 바꿀지)이 정해지기 전이다. 새로 쓰는 13개 랩은 아래 주소를 쓰는 것으로 제안하고, 보유 3개 랩은 각자 주소를 그대로 쓴다.
+PLAN.md 6절 2번(실습을 시나리오 주소로 바꿀지)은 2026-12-06에 정했다(SERIES.md 5절). 보유 3개 랩은 누리마켓 주소로 바꿨다. nf-02a는 부산 BR1(LAN `10.30.10.0/24`, 본사와 링크 `10.255.0.0/30`)과 본사 서버 대역의 TFTP 서버 SRV `10.20.100.10`, nf-03a는 부산 경계 라우터 EDGE(LAN `10.30.10.0/24`, ISP2 `198.51.100.0/30`), nf-04a는 부산 OFFICE(LAN `10.30.10.0/24`)와 본사 관제 서버 NOC `10.20.100.20`(도메인 `nurimarket.example`)을 쓴다. 새로 쓰는 13개 랩은 아래 주소를 쓰는 것으로 제안한다.
 
 | 장비 | 역할 | 관리 주소 |
 |---|---|---|
-| NOC-SRV | 관제 서버(TFTP·FTP·Syslog·NTP·DNS) | `10.20.99.10/24` (관리 VLAN 99) |
-| HQ-R1 | 본사 경계 라우터 | 루프백 `10.0.0.1/32` |
+| NOC-SRV | 관제 서버(TFTP·FTP·Syslog·NTP·DNS) | `10.20.100.20/24` (본사 서버 대역, nf-04a의 NOC와 같은 주소) |
+| HQ-R1 | 본사 경계 라우터 | 루프백 `10.0.20.1/32` |
 | HQ-D1·HQ-D2 | 분배 L3 스위치 | `10.20.99.2`·`.3` |
 | HQ-A1·HQ-A2 | 접근 스위치 | `10.20.99.11`·`.12`, 기본 게이트웨이 `10.20.99.1` |
-| BS-R1 | 부산 물류센터 라우터 | 루프백 `10.0.0.11/32` |
+| BS-R1 | 부산 물류센터 라우터 | 루프백 `10.0.30.1/32` |
 | OPS-PC | 운영자 PC | `10.20.99.20/24` |
 
 ## 2. 장 표
 
 | 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 설정 파일과 백업·복원 | 새로 씀 `nf-01-backup-restore`, 새로 씀 `nf-02-unsaved-reload`, 참고 `ccna-20-backup-upgrade`(백업 단계) | 저장소를 확인하고 TFTP·FTP로 백업, startup-config 복원, 저장 누락 사고 복구 | 검증(ccna-20) / 엔진 있음(test/ops.test.js TFTP·FTP copy) |
-| 2 IOS 이미지 관리와 업그레이드 | `ccna-20-backup-upgrade`, 새로 씀 `nf-03-flash-space-upgrade` | 플래시 용량 계산, 옛 이미지 정리, 업그레이드와 boot system 예비 이미지 | 검증(ccna-20) / 엔진 있음(test/ops.test.js 공간 부족·delete) |
-| 3 암호 복구와 설정 레지스터 | `ccna-21-password-recovery`, 새로 씀 `nf-04-switch-password-recovery`, 새로 씀 `nf-05-rommon-image-restore` | 라우터·스위치 암호 복구, ROMMON에서 이미지 내려받기 | 검증+(ccna-21) / 엔진 있음(test/ops.test.js 스위치 복구·tftpdnld) |
-| 4 시간과 기록: NTP·Syslog | `ccna-17-mgmt-services`(NTP·Syslog 부분), 새로 씀 `nf-06-ntp-hierarchy`, 새로 씀 `nf-07-syslog-collection` | NTP 계층과 인증, 시간대, 로그 수준과 수집 서버 | 검증(ccna-17) / 엔진 있음(test/mgmt.test.js NTP·syslog) |
-| 5 장비와 이웃 감시: SNMP·CDP·LLDP | `ccna-17-mgmt-services`, 새로 씀 `nf-08-neighbor-discovery-docs`, 새로 씀 `nf-09-snmp-standard` | 이웃 발견으로 구성도·설명 복원, SNMP 설정 표준화 | 검증(ccna-17) / 빈 곳: SNMP 조회 도구·트랩 송신 |
-| 6 원격 관리: SSH·로컬 AAA·VTY 제한 | 새로 씀 `nf-10-ssh-mgmt-access` | 관리 VLAN, SSH v2, 로컬 계정, VTY 제한·시간 제한을 장비 전체에 표준으로 적용 | 엔진 있음(test/mgmt.test.js AAA·ssh, grader cli) |
-| 7 변경 절차와 문서화 | 새로 씀 `nf-11-change-window`, 새로 씀 `nf-12-config-rollback` | 변경 티켓 수행(전후 백업·확인·저장), 실패한 변경 되돌리기 | 엔진 있음(grader tftpFile·saved) / 빈 곳: archive·configure replace |
-| 8 운영 종합 | 새로 씀 `nf-13-ops-review` | 운영 요구사항 문서를 받아 백업·시간·로그·감시·접속 규칙을 한 번에 적용 | 엔진 있음(1~7장 근거) |
+| 1 설정 파일과 백업·복원 | 새로 씀 `nf-01a-backup-restore`, 새로 씀 `nf-01b-unsaved-reload`, 참고 `nf-02a-backup-upgrade`(백업 단계) | 저장소를 확인하고 TFTP·FTP로 백업, startup-config 복원, 저장 누락 사고 복구 | 검증(nf-02a) / 엔진 있음(test/ops.test.js TFTP·FTP copy) |
+| 2 IOS 이미지 관리와 업그레이드 | `nf-02a-backup-upgrade`, 새로 씀 `nf-02b-flash-space-upgrade` | 플래시 용량 계산, 옛 이미지 정리, 업그레이드와 boot system 예비 이미지 | 검증(nf-02a) / 엔진 있음(test/ops.test.js 공간 부족·delete) |
+| 3 암호 복구와 설정 레지스터 | `nf-03a-password-recovery`, 새로 씀 `nf-03b-switch-password-recovery`, 새로 씀 `nf-03c-rommon-image-restore` | 라우터·스위치 암호 복구, ROMMON에서 이미지 내려받기 | 검증+(nf-03a) / 엔진 있음(test/ops.test.js 스위치 복구·tftpdnld) |
+| 4 시간과 기록: NTP·Syslog | `nf-04a-mgmt-services`(NTP·Syslog 부분), 새로 씀 `nf-04b-ntp-hierarchy`, 새로 씀 `nf-04c-syslog-collection` | NTP 계층과 인증, 시간대, 로그 수준과 수집 서버 | 검증(nf-04a) / 엔진 있음(test/mgmt.test.js NTP·syslog) |
+| 5 장비와 이웃 감시: SNMP·CDP·LLDP | `nf-04a-mgmt-services`, 새로 씀 `nf-05b-neighbor-discovery-docs`, 새로 씀 `nf-05c-snmp-standard` | 이웃 발견으로 구성도·설명 복원, SNMP 설정 표준화 | 검증(nf-04a) / 빈 곳: SNMP 조회 도구·트랩 송신 |
+| 6 원격 관리: SSH·로컬 AAA·VTY 제한 | 새로 씀 `nf-06a-ssh-mgmt-access` | 관리 VLAN, SSH v2, 로컬 계정, VTY 제한·시간 제한을 장비 전체에 표준으로 적용 | 엔진 있음(test/mgmt.test.js AAA·ssh, grader cli) |
+| 7 변경 절차와 문서화 | 새로 씀 `nf-07a-change-window`, 새로 씀 `nf-07b-config-rollback` | 변경 티켓 수행(전후 백업·확인·저장), 실패한 변경 되돌리기 | 엔진 있음(grader tftpFile·saved) / 빈 곳: archive·configure replace |
+| 8 운영 종합 | 새로 씀 `nf-08a-ops-review` | 운영 요구사항 문서를 받아 백업·시간·로그·감시·접속 규칙을 한 번에 적용 | 엔진 있음(1~7장 근거) |
 
-## 3. 종합 평가 (`nf-13-ops-review`)
+## 3. 종합 평가 (`nf-08a-ops-review`)
 
 운영팀 인수 문서 한 장(장비 목록, 관제 서버 주소, 운영 표준)을 주고, 학습자가 n2 축소망(HQ-R1, HQ-D1, HQ-A1, BS-R1, NOC-SRV, OPS-PC)에 운영 표준을 적용한다. 시간 제한 90분.
 
@@ -56,7 +56,7 @@ PLAN.md 6절 2번(실습을 시나리오 주소로 바꿀지)이 정해지기 �
 ## 6. 실제 장비와 달라서 원고에 적어야 하는 것 (팩 공통)
 
 - 장비 시계는 브라우저 시계를 바탕으로 한다. NTP는 동기화 여부·stratum·기준 주소를 계산해서 보여 주고, 오프셋은 늘 0으로 나온다(`src/ios/show-mgmt.js`, test/mgmt.test.js).
-- 파일 전송은 순간에 끝난다. 전송 속도·시간 값은 계산한 값이다(ccna-20 지문의 출력, `src/ios/ops.js`).
+- 파일 전송은 순간에 끝난다. 전송 속도·시간 값은 계산한 값이다(nf-02a 지문의 출력, `src/ios/ops.js`).
 - IOS 이미지는 이름과 크기만 있는 가상 파일이다. 이미지 이름의 버전 문자열로 `show version`의 버전이 정해진다(test/ops.test.js 'reload boots the boot system image').
 - 로그는 링크·라인 프로토콜, OSPF·EIGRP·BGP 이웃, CDP native VLAN 불일치, 포트 보안·BPDU Guard, DHCP 스누핑 등 일부 사건에서만 만들어진다(`src/network.js` 220~268행 등). HSRP 상태 변화와 STP 토폴로지 변화는 로그가 없다.
 - `debug`는 OSPF(adj·hello·events) 말고는 "debugging is on" 한 줄만 낸다(`src/ios/cli.js` 93~126행).
@@ -77,7 +77,7 @@ PLAN.md 6절 2번(실습을 시나리오 주소로 바꿀지)이 정해지기 �
 ## 8. 소유자가 정할 것
 
 1. 새 랩 13개에 위 시나리오 주소를 쓸지(PLAN.md 6절 2번).
-2. 6장(원격 관리)의 범위. SSH·로컬 계정은 NA 1(ccna-01)에서, VTY access-class는 NB 6(ccna-14)에서 이미 다룬다. NF 6을 "장비 전체에 같은 규칙을 적용하는 운영 표준" 장으로 둘지, NH 1과 합칠지.
+2. 6장(원격 관리)의 범위. SSH·로컬 계정은 NA 1(na-01a)에서, VTY access-class는 NB 6(nb-06b)에서 이미 다룬다. NF 6을 "장비 전체에 같은 규칙을 적용하는 운영 표준" 장으로 둘지, NH 1과 합칠지.
 3. SNMP 조회 도구가 들어오기 전까지 5장 SNMP 절을 설정·확인만으로 둘지.
 4. 7장 되돌리기 실습을 `configure replace`가 들어온 뒤 다시 쓸지.
 5. 종합 평가 시간(90분 제안).

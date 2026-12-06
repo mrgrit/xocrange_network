@@ -1,10 +1,10 @@
 # 6장. 원격 관리: SSH·로컬 AAA·VTY 제한
 
 - 팩: NF 네트워크 일상 운영 · 장 6 / 전체 8
-- 선수: NA 1(SSH 기본 설정, ccna-01), NB 6(표준 ACL·`access-class`, ccna-14), NF 5(관리 VLAN 99 주소표)
-- 시나리오: xShop n2 → 모든 장비가 관리 VLAN 99 주소로만, OPS-PC·NOC-SRV에서만, SSH v2와 로컬 계정으로만 접속을 받는다
+- 선수: NA 1(SSH 기본 설정, na-01a), NB 6(표준 ACL·`access-class`, nb-06b), NF 5(관리 VLAN 99 주소표)
+- 시나리오: 누리마켓 n2 → 모든 장비가 관리 VLAN 99 주소로만, OPS-PC·NOC-SRV에서만, SSH v2와 로컬 계정으로만 접속을 받는다
 - 분량 목표: 교재 약 16쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(test/scenario.test.js 'SSH login from PC', test/mgmt.test.js 'AAA: TACACS+ server and ssh login'·'CLI extras: ... privilege levels', test/labs-a.test.js 'access-class out is kept apart from in', 커밋 54ab2e9에서 시뮬레이터로 확인: PC `ssh -l netops 10.0.0.1` 권한 15 진입, access-class 밖 주소 거부, `transport input ssh` 뒤 텔넷 거부)
+- 엔진: 엔진 있음(test/scenario.test.js 'SSH login from PC', test/mgmt.test.js 'AAA: TACACS+ server and ssh login'·'CLI extras: ... privilege levels', test/labs-a.test.js 'access-class out is kept apart from in', 커밋 54ab2e9에서 시뮬레이터로 확인: PC에서 라우터 루프백 주소로 `ssh -l netops` 권한 15 진입, access-class 밖 주소 거부, `transport input ssh` 뒤 텔넷 거부)
 
 ## 장의 질문
 모든 장비에 같은 관리 접속 규칙을 어떻게 적용하고 검사하는가?
@@ -22,7 +22,7 @@
 - (복습) RSA 키, SSH v2, `login local`, `access-class`는 NA 1·NB 6에서 배운 것을 표준으로 묶는 데 쓴다.
 
 ## 준비와 완료 기준
-- 준비: `nf-10-ssh-mgmt-access`(5장 끝 상태의 xShop n2 축소망, 장비마다 텔넷과 공용 vty 암호만 있는 상태로 시작). OPS-PC 10.20.99.20, NOC-SRV 10.20.99.10.
+- 준비: `nf-06a-ssh-mgmt-access`(5장 끝 상태의 누리마켓 n2 축소망, 장비마다 텔넷과 공용 vty 암호만 있는 상태로 시작). OPS-PC 10.20.99.20, NOC-SRV 10.20.100.20.
 - 완료 기준: OPS-PC에서 다섯 장비 모두 SSH로 들어가 권한 15를 얻고, 텔넷은 모두 거부되며, 사용자 VLAN의 PC에서는 SSH도 거부되고 채점이 100%다.
 
 ## 절 구성
@@ -45,7 +45,7 @@ HQ-A1에 `interface vlan 99`·주소·`no shutdown`과 `ip default-gateway 10.20
 - 그림 후보: 화면 6-1 OPS-PC에서 SSH 접속과 `show privilege`
 
 ### 6.4 출발지 제한과 유휴 시간
-표준 ACL `MGMT-ONLY`(10.20.99.10, 10.20.99.20 허용)를 vty에 `access-class MGMT-ONLY in`으로 붙이고 `exec-timeout 10 0`을 넣는다. 사용자 VLAN의 PC에서 SSH가 거부되는 것과 OPS-PC에서 되는 것을 둘 다 기록한다. 콘솔 줄에도 `login local`·`exec-timeout`을 맞춘다.
+표준 ACL `MGMT-ONLY`(NOC-SRV 10.20.100.20, OPS-PC 10.20.99.20 허용)를 vty에 `access-class MGMT-ONLY in`으로 붙이고 `exec-timeout 10 0`을 넣는다. 사용자 VLAN의 PC에서 SSH가 거부되는 것과 OPS-PC에서 되는 것을 둘 다 기록한다. 콘솔 줄에도 `login local`·`exec-timeout`을 맞춘다.
 - 핵심 개념: `access-class`, 유휴 세션 종료, 허용·거부 양쪽 시험
 - 확인 명령: `show access-lists`, `show running-config | section line`
 - 그림 후보: 표 6-2 출발지별 접속 시험 결과
@@ -57,7 +57,7 @@ HQ-A1에 `interface vlan 99`·주소·`no shutdown`과 `ip default-gateway 10.20
 - 그림 후보: 도식 6-2 공통 부분과 장비별 부분으로 나눈 설정 템플릿
 
 ## 실습
-### 실습 6-1 관리 접속 표준 적용 (약 45분) — 새로 씀 `nf-10-ssh-mgmt-access`
+### 실습 6-1 관리 접속 표준 적용 (약 45분) — 새로 씀 `nf-06a-ssh-mgmt-access`
 - 상황: 티켓 OPS-0601(요청: 보안 점검). "점검에서 텔넷과 공용 vty 암호가 지적되었다. 모든 장비를 SSH v2, 개인 계정, 관리망 출발지 제한, 10분 유휴 종료로 바꿔라. 사용자 PC에서 접속이 안 되는 것도 증명하라."
 - 하는 일: 현황 조사 → HQ-A1·HQ-A2 관리 SVI·기본 게이트웨이 → 장비마다 도메인·RSA 키·SSH v2·계정 두 개 → ACL `MGMT-ONLY` → vty·콘솔 줄 설정 → OPS-PC에서 SSH 시험 → 사용자 PC에서 거부 시험 → 저장.
 - 확인: OPS-PC `ssh -l netops <관리 주소>` 후 `show privilege`, 사용자 PC에서 `ssh`·`telnet` 거부, `show ip ssh`.
@@ -65,7 +65,7 @@ HQ-A1에 `interface vlan 99`·주소·`no shutdown`과 `ip default-gateway 10.20
 - 엔진: 엔진 있음(test/scenario.test.js 'SSH login from PC', src/ios/config.js:562-569 `transport input`·`access-class`·`exec-timeout`, src/ios/cli.js:207 `show ip ssh`)
 
 ## 채점
-- nf-10-ssh-mgmt-access: `cli`(OPS-PC에서 `ssh -l netops <주소>` 뒤 `show privilege`에 "level is 15", 장비마다), `cli`(readonly 계정은 "level is 1"), `remote`(OPS-PC → 장비 telnet, expect false), `remote`(사용자 PC → 장비 ssh, expect false), `show`(`show ip ssh`에 "version 2.0"), `config`(vty `exec-timeout 10 0`, `access-class MGMT-ONLY in`), `show`(HQ-A1 `show running-config`에 `ip default-gateway 10.20.99.1`), `saved`.
+- nf-06a-ssh-mgmt-access: `cli`(OPS-PC에서 `ssh -l netops <주소>` 뒤 `show privilege`에 "level is 15", 장비마다), `cli`(readonly 계정은 "level is 1"), `remote`(OPS-PC → 장비 telnet, expect false), `remote`(사용자 PC → 장비 ssh, expect false), `show`(`show ip ssh`에 "version 2.0"), `config`(vty `exec-timeout 10 0`, `access-class MGMT-ONLY in`), `show`(HQ-A1 `show running-config`에 `ip default-gateway 10.20.99.1`), `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 "사용자 PC에서 코어 스위치 텔넷이 열렸다" → 관리 접속 표준 표 → 관리 VLAN 도식 → SSH 설정 실제 화면 → 권한 1·15 비교 화면 → `access-class` 허용·거부 시험 → 스스로 잠김 사고와 예방 → 7장 떡밥("바꾸기 전에 무엇을 남겨야 했나").
@@ -89,6 +89,6 @@ HQ-A1에 `interface vlan 99`·주소·`no shutdown`과 `ip default-gateway 10.20
 - [3] Cisco, Network Security Baseline — 관리 평면 보호 장 (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- PLAN 개념 색인은 "SSH 키, 로컬 AAA, VTY 접근 제한"을 이 장에 두지만, SSH·로컬 계정은 ccna-01(NA 1)에서, `access-class`는 ccna-14(NB 6)에서 이미 실습한다. 이 장은 "여러 장비에 같은 표준을 적용하고 허용·거부 양쪽을 증명하는 운영 절차"를 새 내용으로 삼았다. NH 1·5(관리 평면 보안, AAA)와의 경계는 소유자가 정한다(OUTLINE 8절).
+- PLAN 개념 색인은 "SSH 키, 로컬 AAA, VTY 접근 제한"을 이 장에 두지만, SSH·로컬 계정은 na-01a(NA 1)에서, `access-class`는 nb-06b(NB 6)에서 이미 실습한다. 이 장은 "여러 장비에 같은 표준을 적용하고 허용·거부 양쪽을 증명하는 운영 절차"를 새 내용으로 삼았다. NH 1·5(관리 평면 보안, AAA)와의 경계는 소유자가 정한다(OUTLINE 8절).
 - `exec-timeout`이 실제로 세션을 끊게 되면 6.4에 "10분 뒤 끊김" 확인 단계를 넣을 수 있다.
 - RADIUS·TACACS+ 기반 AAA는 엔진에 있으나(test/mgmt.test.js 'AAA: TACACS+ server and ssh login') NH로 넘긴다.

@@ -2,9 +2,9 @@
 
 - 팩: NF 네트워크 일상 운영 · 장 3 / 전체 8
 - 선수: NF 1(startup-config, 백업), NF 2(boot system, 플래시)
-- 시나리오: xShop n2 → 퇴사자가 바꿔 둔 암호를 복구하고, 이미지가 지워진 장비를 ROMMON에서 살려 내 관리 권한이 운영팀으로 돌아온다
+- 시나리오: 누리마켓 n2 → 퇴사자가 바꿔 둔 암호를 복구하고, 이미지가 지워진 장비를 ROMMON에서 살려 내 관리 권한이 운영팀으로 돌아온다
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(ccna-21-password-recovery, test/ops.test.js 'lab ccna-21: another correct answer', 'leaving out each key step') / 엔진 있음(test/ops.test.js 'switch password recovery: Mode button, flash_init, rename config.text', 'rommon tftpdnld restores an image into an empty flash', 'Break is only accepted while booting')
+- 엔진: 검증+(nf-03a-password-recovery, test/ops.test.js 'lab nf-03a: another correct answer', 'leaving out each key step') / 엔진 있음(test/ops.test.js 'switch password recovery: Mode button, flash_init, rename config.text', 'rommon tftpdnld restores an image into an empty flash', 'Break is only accepted while booting')
 
 ## 장의 질문
 암호도 이미지도 없는 장비의 관리 권한을 어떻게 되찾는가?
@@ -23,7 +23,7 @@
 - tftpdnld: ROMMON 변수(IP_ADDRESS, TFTP_SERVER, TFTP_FILE 등)로 이미지를 받는 방법.
 
 ## 준비와 완료 기준
-- 준비: `ccna-21-password-recovery`, `nf-04-switch-password-recovery`, `nf-05-rommon-image-restore` 랩. CLI 창 위쪽의 「전원 껐다 켜기」·「Break」(스위치는 「Mode 단추」) 단추 위치를 확인한다.
+- 준비: `nf-03a-password-recovery`, `nf-03b-switch-password-recovery`, `nf-03c-rommon-image-restore` 랩. CLI 창 위쪽의 「전원 껐다 켜기」·「Break」(스위치는 「Mode 단추」) 단추 위치를 확인한다.
 - 완료 기준: 세 장비 모두 새 암호로 로그인되고 기존 설정이 살아 있으며, 레지스터가 0x2102이고 채점이 100%다.
 
 ## 절 구성
@@ -40,7 +40,7 @@
 - 그림 후보: 표 3-1 레지스터 값과 부팅 동작
 
 ### 3.3 라우터 암호 복구
-ccna-21 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기 설정 대화 건너뛰기 → `copy startup-config running-config`로 기존 설정 되살리기 → 인터페이스 `no shutdown` → 새 암호 → 레지스터 0x2102 → 저장. 순서를 바꾸면(저장 전 레지스터 미복구, `copy running-config startup-config` 먼저) 무엇이 망가지는지 표로 정리한다.
+nf-03a 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기 설정 대화 건너뛰기 → `copy startup-config running-config`로 기존 설정 되살리기 → 인터페이스 `no shutdown` → 새 암호 → 레지스터 0x2102 → 저장. 순서를 바꾸면(저장 전 레지스터 미복구, `copy running-config startup-config` 먼저) 무엇이 망가지는지 표로 정리한다.
 - 핵심 개념: 기존 설정 보존, 인터페이스 shutdown 상태, 레지스터 원복
 - 확인 명령: `copy startup-config running-config`, `show privilege`
 - 그림 후보: 도식 3-2 라우터 복구 절차, 표 3-2 흔한 실수와 결과
@@ -64,21 +64,21 @@ ccna-21 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기
 - 그림 후보: 없음
 
 ## 실습
-### 실습 3-1 지사 경계 라우터 암호 복구 (약 30분) — 랩 `ccna-21-password-recovery`
+### 실습 3-1 부산 물류센터 경계 라우터 암호 복구 (약 30분) — 랩 `nf-03a-password-recovery`
 - 상황: 티켓 OPS-0301(요청: 정보보호팀). "EDGE의 enable secret을 아는 사람이 퇴사했다. 운영 중인 설정을 살린 채 관리 권한을 되찾고 새 암호를 넣어라."
 - 하는 일: 전원 껐다 켜기 → Break → `confreg 0x2142` → `reset` → 초기 대화 no → `copy startup-config running-config` → 인터페이스 살리기 → 새 암호 → `config-register 0x2102` → 저장.
 - 확인: `show version` 마지막 줄, PC1 → 203.0.113.1 ping, 콘솔 재로그인.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccna-21-password-recovery)
+- 엔진: 검증+(nf-03a-password-recovery)
 
-### 실습 3-2 접근 스위치 암호 복구 (약 25분) — 새로 씀 `nf-04-switch-password-recovery`
+### 실습 3-2 접근 스위치 암호 복구 (약 25분) — 새로 씀 `nf-03b-switch-password-recovery`
 - 상황: 티켓 OPS-0302(요청: 본사 3층). "HQ-A2의 enable 암호가 맞지 않는다. VLAN과 포트 설정은 그대로 두고 암호만 바꿔라."
 - 하는 일: 전원 껐다 켜기 → Mode 단추 → `flash_init` → `rename flash:config.text flash:config.old` → `boot` → 설정 대화 건너뛰기 → 이름 되돌리기 → `copy flash:config.text system:running-config` → 새 enable secret → `write memory`.
 - 확인: `show vlan brief`(VLAN 유지), 콘솔에서 새 암호로 `enable`.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(test/ops.test.js 'switch password recovery')
 
-### 실습 3-3 플래시가 지워진 라우터 살리기 (약 25분) — 새로 씀 `nf-05-rommon-image-restore`
+### 실습 3-3 플래시가 지워진 라우터 살리기 (약 25분) — 새로 씀 `nf-03c-rommon-image-restore`
 - 상황: 티켓 OPS-0303(요청: 야간 작업자). "업그레이드 중 실수로 `erase flash:`를 했고 재시작하자 BS-R1이 rommon에서 멈췄다." NOC-SRV에는 2장에서 올려 둔 이미지가 있다.
 - 하는 일: BS-R1 ROMMON에서 `dir flash:` → 변수 설정(IP_ADDRESS, IP_SUBNET_MASK, DEFAULT_GATEWAY, TFTP_SERVER, TFTP_FILE) → `tftpdnld` → `reset` → `boot system` 확인 → 저장.
 - 확인: `show version`, `show flash:`, 창고 PC → 본사 ping.
@@ -86,9 +86,9 @@ ccna-21 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기
 - 엔진: 엔진 있음(test/ops.test.js 'rommon tftpdnld restores an image into an empty flash')
 
 ## 채점
-- ccna-21-password-recovery: `cli`(새 콘솔 암호와 enable secret으로 privilege 15), `show`(`show version` 레지스터), `config`(hostname·기본 경로·배너 복원), `ping`, `show`(startup-config에 옛 해시 absent, 0x2142 absent).
-- nf-04-switch-password-recovery: `cli`(새 enable 암호로 `show privilege` 15), `vlan`(기존 VLAN과 포트), `show`(startup-config에 새 secret), `saved`.
-- nf-05-rommon-image-restore: `flashFile`(이미지), `show`(`show version` 버전과 "System image file"), `ping`(창고 PC → 본사), `show`(`show version` 레지스터 0x2102).
+- nf-03a-password-recovery: `cli`(새 콘솔 암호와 enable secret으로 privilege 15), `show`(`show version` 레지스터), `config`(hostname·기본 경로·배너 복원), `ping`, `show`(startup-config에 옛 해시 absent, 0x2142 absent).
+- nf-03b-switch-password-recovery: `cli`(새 enable 암호로 `show privilege` 15), `vlan`(기존 VLAN과 포트), `show`(startup-config에 새 secret), `saved`.
+- nf-03c-rommon-image-restore: `flashFile`(이미지), `show`(`show version` 버전과 "System image file"), `ping`(창고 PC → 본사), `show`(`show version` 레지스터 0x2102).
 
 ## 영상
 - 강의편(약 10분): 훅 "암호를 몰라도 5분이면 라우터를 연다"(콘솔 앞 장면) → 부팅 순서 도식 → 레지스터 비트 슬라이드 → 실제 화면: Break가 부팅 뒤에는 무시되는 장면 → 라우터·스위치 절차 비교 표 → 물리 보안 한 줄 → 4장 떡밥("로그의 시각이 장비마다 다르다").

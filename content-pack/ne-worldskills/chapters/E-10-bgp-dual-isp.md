@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/routing-adv.test.js` "BGP: local-preference, prepend, weight, route reflector, aggregate", "route-map + prefix-list on redistribution, distribute-list in", `test/protocols.test.js` "multi-area OSPF, stub area, eBGP and PPP CHAP", `neighbor … next-hop-self`(`src/ios/config.js:677-681`, `src/engine/l3.js:1011`), `neighbor … prefix-list|route-map|default-originate`(`src/ios/config-routing.js:371`), 검증(ccnp-05-bgp-basics), 검증(ccnp-06-bgp-path-control), 검증(ccnp-07-bgp-route-reflector). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/routing-adv.test.js` "BGP: local-preference, prepend, weight, route reflector, aggregate", "route-map + prefix-list on redistribution, distribute-list in", `test/protocols.test.js` "multi-area OSPF, stub area, eBGP and PPP CHAP", `neighbor … next-hop-self`(`src/ios/config.js:677-681`, `src/engine/l3.js:1011`), `neighbor … prefix-list|route-map|default-originate`(`src/ios/config-routing.js:371`), 검증(nc-05a-bgp-basics), 검증(nc-06a-bgp-path-control), 검증(nc-07a-bgp-route-reflector). 이 과제의 랩은 새로 쓴다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 정책 하나마다 "어느 장비, 어느 이웃, 어느 방향, 어떤 속성"의 네 칸 표를 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e10-bgp`. ISP1·ISP2·인터넷 쪽 라우터(INET-R)와 INET 서버는 구성되어 있고 수정 금지. 내부 OSPF는 구성되어 있다.
+- 준비: 새 랩 `ne-e10-bgp`. ISP1·ISP2·인터넷 쪽 라우터(INET-R)와 INET 서버는 구성되어 있고 수정 금지. 내부 OSPF는 구성되어 있다.
 - 완료 기준: CE1·CE2의 BGP 이웃이 모두 Established, 회사 대역만 ISP에 광고되고 ISP 경로는 다른 ISP로 넘어가지 않으며, 정상 시 나가고 들어오는 경로가 ISP1을 지나고, ISP1 링크를 내리면 ISP2로 넘어간다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@
 - 나가는 광고 필터가 없으면 ISP1에서 받은 경로가 iBGP를 거쳐 ISP2로 다시 광고되어 중계 AS가 된다.
 
 ## 실습
-### 과제 E-10 (240분) — 새로 씀 `skills-e10-bgp`
+### 과제 E-10 (240분) — 새로 씀 `ne-e10-bgp`
 - 상황: 회사가 두 ISP와 계약하고 공인 대역을 받았다. 주 회선은 ISP1이다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.

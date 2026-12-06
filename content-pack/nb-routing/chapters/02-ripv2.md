@@ -2,9 +2,9 @@
 
 - 팩: NB 라우팅과 IP 서비스 · 장 2 / 전체 10
 - 선수: NB 1장(라우팅 표, 관리 거리, 기본 경로)
-- 시나리오: 없음(xShop은 3장에서 OSPF로 간다. 이 장은 동적 라우팅의 원리를 배우는 장이다)
+- 시나리오: 없음(누리마켓은 3장에서 OSPF로 간다. 이 장은 동적 라우팅의 원리를 배우는 장이다)
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(ccna-29-ripv2, test/labs-a.test.js 208행 다른 정답·오답 6종). 라우팅 갱신 과정은 시뮬레이션 모드에 기록되지 않음(빈 곳)
+- 엔진: 검증+(nb-02a-ripv2, test/labs-a.test.js 208행 다른 정답·오답 6종). 라우팅 갱신 과정은 시뮬레이션 모드에 기록되지 않음(빈 곳)
 
 ## 장의 질문
 라우터들이 이웃에게 들은 거리만으로 망 전체의 경로를 어떻게 배우고, 그 방식에는 어떤 약점이 있는가?
@@ -27,7 +27,7 @@
 - 루프 방지 장치: 스플릿 호라이즌, 최대 홉, 무한대까지 세기(설명만).
 
 ## 준비와 완료 기준
-- 준비: 1장 완료. 랩 `ccna-29-ripv2`를 불러온다.
+- 준비: 1장 완료. 랩 `nb-02a-ripv2`를 불러온다.
 - 완료 기준: R-CORE의 `show ip route rip`에 `172.16.1.0/24`, `172.16.2.0/25`, `172.16.3.0/24`가 따로 보이고 PC-A1 ↔ PC-B, PC-B → 198.51.100.1 ping이 성공하며 채점이 100%.
 
 ## 절 구성
@@ -44,13 +44,13 @@
 - 그림 후보: 도식 2-2 회차별 거리 표 변화(4대 일렬), 표 2-2 RIP 타이머(갱신·무효·홀드다운·삭제)
 
 ### 2.3 RIPv2 켜기
-`ccna-29`의 R-A에서 `router rip`, `version 2`, `network` 명령을 한 줄씩 넣는다. `network`는 클래스 단위 주소로 쓰고, 그 주소에 속한 인터페이스가 갱신을 주고받게 된다는 점을 `show ip protocols`의 "Routing for Networks"와 "Routing Information Sources"로 확인한다. RIPv1과 v2가 섞이면 받지 않는다는 오답 사례(R-B를 v1로 둔 경우 R-B 경로가 사라짐, labs-a 시험)를 짚는다.
+`nb-02a`의 R-A에서 `router rip`, `version 2`, `network` 명령을 한 줄씩 넣는다. `network`는 클래스 단위 주소로 쓰고, 그 주소에 속한 인터페이스가 갱신을 주고받게 된다는 점을 `show ip protocols`의 "Routing for Networks"와 "Routing Information Sources"로 확인한다. RIPv1과 v2가 섞이면 받지 않는다는 오답 사례(R-B를 v1로 둔 경우 R-B 경로가 사라짐, labs-a 시험)를 짚는다.
 - 핵심 개념: `router rip`, `version 2`, 클래스 단위 `network`, 갱신 상대
 - 확인 명령: `show ip protocols`, `show ip route rip`
 - 그림 후보: 화면 2-1 `show ip protocols` 칸 읽기, 표 2-3 RIPv1·v2 비교
 
 ### 2.4 자동 요약과 불연속 네트워크
-R-A와 R-B가 같은 `172.16.0.0` 대역을 쓰는데 사이를 `10.29.0.0` 링크가 가른다. 자동 요약이 켜진 상태에서 R-CORE의 표에 `172.16.0.0/16`이 어떻게 들어오고 왜 PC-A1 → PC-B가 실패하는지 보인 뒤, 클래스 경계에서 요약하는 규칙과 불연속 네트워크를 정의한다. `no auto-summary` 후 서브넷 세 개가 따로 보이는 것을 확인한다.
+R-A와 R-B가 같은 `172.16.0.0` 대역을 쓰는데 사이를 `10.255.0.0` 링크가 가른다. 자동 요약이 켜진 상태에서 R-CORE의 표에 `172.16.0.0/16`이 어떻게 들어오고 왜 PC-A1 → PC-B가 실패하는지 보인 뒤, 클래스 경계에서 요약하는 규칙과 불연속 네트워크를 정의한다. `no auto-summary` 후 서브넷 세 개가 따로 보이는 것을 확인한다.
 - 핵심 개념: 클래스 경계, 자동 요약, 불연속 네트워크, `no auto-summary`
 - 확인 명령: `show ip protocols`(Automatic network summarization 줄), `show ip route 172.16.0.0`
 - 그림 후보: 도식 2-3 불연속 네트워크 구성도, 화면 2-2 요약 전후의 R-CORE 표
@@ -74,14 +74,14 @@ PC만 있는 LAN으로 갱신을 내보낼 필요가 없다는 점에서 출발�
 - 그림 후보: 도식 2-5 실습 2-2 구성도와 RIP이 고른 경로
 
 ## 실습
-### 실습 2-1 RIPv2와 불연속 네트워크 (약 40분) — 랩 `ccna-29-ripv2`
-- 상황: 두 지점 LAN이 같은 `172.16.0.0` 대역을 나눠 쓰는 물류센터 망을 RIPv2로 묶는다.
+### 실습 2-1 RIPv2와 불연속 네트워크 (약 40분) — 랩 `nb-02a-ripv2`
+- 상황: 누리마켓이 인수한 소형 영업소 두 곳(A, B)이 예전부터 같은 `172.16.0.0` 대역을 나눠 쓰고 있다. 이 망을 본사 라우터 두 대와 함께 RIPv2로 묶는다.
 - 하는 일: (R-EDGE·R-CORE·R-A·R-B) `router rip`, `version 2`, 클래스 단위 `network` → 네 대 모두 `no auto-summary` → LAN 인터페이스 passive → (R-EDGE) 정적 기본 경로와 `default-information originate`.
 - 확인: R-CORE `show ip route rip`의 서브넷 세 줄 `[120/1]`, R-A의 `R* 0.0.0.0/0`, `show ip protocols`의 버전·요약·passive, PC 간 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccna-29-ripv2).
+- 엔진: 검증+(nb-02a-ripv2).
 
-### 실습 2-2 홉 수만 보는 경로 선택 (약 30분) — 새로 씀 `nb-02-rip-hopcount`(가칭)
+### 실습 2-2 홉 수만 보는 경로 선택 (약 30분) — 새로 씀 `nb-02b-rip-hopcount`(가칭)
 - 상황: 물류센터 두 곳을 잇는 망에서, 새로 깐 기가비트 회선이 있는데도 트래픽이 옛 직렬 회선으로 흐른다는 보고를 받았다.
 - 토폴로지: R1–R2–R3을 기가비트로 일렬 연결하고, R1–R3 사이에 직렬 회선을 하나 더 둔다. R4를 R1·R3 사이에 하나 더 넣어 R1→R3 2홉 경로가 둘이 되게 한다. R1·R3 뒤에 PC.
 - 시작 상태: 주소와 RIPv2(`no auto-summary`)가 모두 설정되어 있다.
@@ -91,12 +91,12 @@ PC만 있는 LAN으로 갱신을 내보낼 필요가 없다는 점에서 출발�
 - 엔진: 엔진 있음(RIP 홉 수·같은 홉 경로 `src/engine/l3.js` 769~880행, 관리 거리 비교 `selectRib`). 새로 씀.
 
 ## 채점
-- ccna-29-ripv2: `show`(`show ip protocols`의 버전 2·자동 요약 꺼짐·passive 목록), `show`(R-CORE `show ip route rip`의 서브넷 세 줄), `route` expect false(R-CORE `172.16.0.0/16`, `203.0.113.0/30`), `route`(R-EDGE `S*`, R-A `R*`), `ping`(PC 간, 인터넷 시험 주소). 17항목 22점.
-- nb-02-rip-hopcount: `show`(R1 `show ip route 10.2.3.0` → `Known via "static"`), `route`(R1의 다른 대역 코드 R), `show`(PC-R1 `tracert 10.2.3.10` 출력에 R2 주소), `config`(R3 쪽 돌아오는 정적 경로), `ping`.
+- nb-02a-ripv2: `show`(`show ip protocols`의 버전 2·자동 요약 꺼짐·passive 목록), `show`(R-CORE `show ip route rip`의 서브넷 세 줄), `route` expect false(R-CORE `172.16.0.0/16`, `203.0.113.0/30`), `route`(R-EDGE `S*`, R-A `R*`), `ping`(PC 간, 인터넷 시험 주소). 17항목 22점.
+- nb-02b-rip-hopcount: `show`(R1 `show ip route 10.2.3.0` → `Known via "static"`), `route`(R1의 다른 대역 코드 R), `show`(PC-R1 `tracert 10.2.3.10` 출력에 R2 주소), `config`(R3 쪽 돌아오는 정적 경로), `ping`.
 
 ## 영상
 - 강의편(약 10분): 훅 "R-CORE 표에 `172.16.0.0/16` 한 줄만 있으면 A 지점 PC는 B 지점에 닿지 않는다"(자동 요약을 켠 상태 재현, 15초) → 정적 경로 줄 수 세기 → 거리 벡터 회차별 도식 → `show ip route rip`의 `[120/1]` 읽기 → 자동 요약과 불연속 네트워크 도식 → 무한대까지 세기 도식(실제 장비 이야기라고 밝힘) → 홉 수의 한계 한 장면 → 정리: "RIP은 홉만 센다" → 다음 편 예고(링크 비용을 보는 OSPF).
-- 실습편(약 10분): `ccna-29` 초기화 → R-A·R-B만 RIP을 켜고 자동 요약을 둔 채 R-CORE 표를 보는 실패 장면 → 되감기 → `no auto-summary` → passive와 `show ip protocols` → 기본 경로 전파 → 채점 100% → 실습 2-2 결과(`tracert`가 직렬을 지나는 화면)만 보이고 3장 예고.
+- 실습편(약 10분): `nb-02a` 초기화 → R-A·R-B만 RIP을 켜고 자동 요약을 둔 채 R-CORE 표를 보는 실패 장면 → 되감기 → `no auto-summary` → passive와 `show ip protocols` → 기본 경로 전파 → 채점 100% → 실습 2-2 결과(`tracert`가 직렬을 지나는 화면)만 보이고 3장 예고.
 
 ## 실제 장비와의 차이
 - RIP 갱신·타이머가 없다. 경로는 설정을 바꾸는 즉시 전체 계산으로 정해진다(`src/engine/l3.js` 769~880행). `show ip protocols`의 "Sending updates every 30 seconds, next due in 12 seconds"는 고정 문자열이다(`src/ios/show.js` 437행).
@@ -118,6 +118,6 @@ PC만 있는 LAN으로 갱신을 내보낼 필요가 없다는 점에서 출발�
 ## 열린 문제
 - 엔진 빈 곳: RIP 갱신의 시간 진행과 시뮬레이션 모드 기록이 없어 2.2·2.6절을 화면으로 보일 수 없다. 도식으로 대신한다. 엔진에 넣는다면 "갱신 회차를 한 단계씩 진행" 모드가 강의에 가장 쓸모 있다.
 - 엔진 빈 곳: `show ip rip database`가 없고 `debug ip rip`은 "debugging is on"만 출력한다(`src/ios/cli.js` 93~97행).
-- 개념 색인: passive-interface는 색인상 3장이지만 `ccna-29`(이 장)가 먼저 요구한다. 2장으로 옮기자고 제안한다.
+- 개념 색인: passive-interface는 색인상 3장이지만 `nb-02a`(이 장)가 먼저 요구한다. 2장으로 옮기자고 제안한다.
 - 개념 색인: RIPv1·v2 차이와 기본 경로 전파(`default-information originate`)가 색인에 없다. 이 장에 넣는다.
-- 새 랩 1개(`nb-02-rip-hopcount`)를 써야 한다. 2장은 xShop 시나리오 밖이라 범용 주소(`10.2.x.0`)를 쓴다.
+- 새 랩 1개(`nb-02b-rip-hopcount`)를 써야 한다. 2장은 누리마켓 시나리오 밖이라 범용 주소(`10.2.x.0`)를 쓴다.

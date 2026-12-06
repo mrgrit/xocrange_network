@@ -1,0 +1,9 @@
+{
+ "config": {
+  "R1": "router eigrp AQ\n        address-family ipv4 unicast autonomous-system 50\n        network 10.255.0.0 0.0.255.255\n        network 10.50.0.0 0.0.255.255\n        af-interface g0/2\n        passive-interface\n        exit-af-interface\n        topology base\n        variance 2\n        exit-af-topology\n        exit-address-family",
+  "R2": "router eigrp AQ\n        address-family ipv4 unicast autonomous-system 50\n        network 10.255.0.0 0.0.255.255\n        network 10.50.0.0 0.0.255.255\n        exit-address-family",
+  "R3": "router eigrp AQ\n        address-family ipv4 unicast autonomous-system 50\n        network 10.255.0.0 0.0.255.255\n        network 10.50.0.0 0.0.255.255\n        exit-address-family",
+  "R4": "key chain BRANCH\n        key 1\n        key-string Nuri#50\n        exit\n        exit\n        router eigrp AQ\n        address-family ipv4 unicast autonomous-system 50\n        network 10.255.0.0 0.0.255.255\n        network 10.50.0.0 0.0.255.255\n        af-interface g0/2\n        authentication mode md5\n        authentication key-chain BRANCH\n        exit-af-interface\n        exit-address-family",
+  "R5": "key chain BRANCH\n        key 1\n        key-string Nuri#50\n        exit\n        exit\n        router eigrp AQ\n        address-family ipv4 unicast autonomous-system 50\n        network 10.255.0.16 0.0.0.3\n        network 10.50.20.0 0.0.3.255\n        eigrp stub\n        af-interface g0/1\n        passive-interface\n        exit-af-interface\n        af-interface g0/0\n        summary-address 10.50.20.0 255.255.252.0\n        authentication mode md5\n        authentication key-chain BRANCH\n        exit-af-interface\n        exit-address-family"
+ }
+}

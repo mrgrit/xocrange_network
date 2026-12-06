@@ -57,7 +57,7 @@
 </div>
 <script type="module">
   import { mount } from '../ui/embed-api.js';
-  const lab = await fetch('../../labs/ccna-03-router-on-a-stick.json').then((r) => r.json()).catch(() => null);
+  const lab = await fetch('../../labs/na-05a-router-on-a-stick.json').then((r) => r.json()).catch(() => null);
   const sim = mount(document.getElementById('netsim'), { lab, theme: 'light', assistant: false });
   const btn = document.getElementById('theme');
   btn.onclick = () => {

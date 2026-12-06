@@ -1,0 +1,5 @@
+{
+ "config": {
+  "PE": "vrf definition PT-A\n        rd 64500:1\n        address-family ipv4\n        exit-address-family\n        vrf definition PT-B\n        rd 64500:2\n        address-family ipv4\n        exit-address-family\n        interface g0/0\n        vrf forwarding PT-A\n        ip address 172.16.0.1 255.255.255.252\n        no shutdown\n        interface g0/1\n        vrf forwarding PT-B\n        ip address 172.16.0.1 255.255.255.252\n        no shutdown\n        interface g0/2\n        no shutdown\n        interface g0/2.110\n        encapsulation dot1Q 110\n        vrf forwarding PT-A\n        ip address 172.16.20.1 255.255.255.0\n        interface g0/2.120\n        encapsulation dot1Q 120\n        vrf forwarding PT-B\n        ip address 172.16.20.1 255.255.255.0\n        ip route vrf PT-A 172.16.10.0 255.255.255.0 172.16.0.2\n        router ospf 20 vrf PT-B\n        router-id 10.0.40.1\n        network 172.16.0.0 0.0.0.3 area 0\n        network 172.16.20.0 0.0.0.255 area 0\n        passive-interface g0/2.120"
+ }
+}

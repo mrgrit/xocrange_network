@@ -1,0 +1,8 @@
+{
+ "config": {
+  "DSW1": "spanning-tree mode mst\n        spanning-tree mst configuration\n        name NURI\n        revision 2\n        instance 1 vlan 10,20\n        instance 2 vlan 30,40\n        exit\n        spanning-tree mst 0-1 root primary\nspanning-tree mst 2 root secondary",
+  "DSW2": "spanning-tree mode mst\n        spanning-tree mst configuration\n        name NURI\n        revision 2\n        instance 1 vlan 10,20\n        instance 2 vlan 30,40\n        exit\n        spanning-tree mst 2 root primary\nspanning-tree mst 1 root secondary",
+  "ASW1": "spanning-tree mode mst\n        spanning-tree mst configuration\n        name NURI\n        revision 2\n        instance 1 vlan 10,20\n        instance 2 vlan 30,40\n        exit\n        ",
+  "ASW2": "spanning-tree mode mst\n        spanning-tree mst configuration\n        name NURI\n        revision 2\n        instance 1 vlan 10,20\n        instance 2 vlan 30,40\n        exit\n        "
+ }
+}

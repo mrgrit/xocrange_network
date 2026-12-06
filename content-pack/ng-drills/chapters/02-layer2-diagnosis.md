@@ -2,9 +2,9 @@
 
 - 팩: NG 장애 처리 드릴 · 장 2 / 방법론 3
 - 선수: NG 1, NA 2~6(VLAN·트렁크·STP·EtherChannel)
-- 시나리오: xShop n2 → 본사 스위치망 장애를 포트 → VLAN → 트렁크 → 묶음 → STP 순서의 점검표로 처리한다
+- 시나리오: 누리마켓 n2 → 본사 스위치망 장애를 포트 → VLAN → 트렁크 → 묶음 → STP 순서의 점검표로 처리한다
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-09-l2-troubleshoot) / 검증(ccna-30-ts-stp-etherchannel) / 엔진 있음(드릴 D-01~D-05 시뮬레이터 실행, 커밋 54ab2e9)
+- 엔진: 검증(ng-02a-l2-troubleshoot) / 검증(ng-02b-ts-stp-etherchannel) / 엔진 있음(드릴 D-01~D-05 시뮬레이터 실행, 커밋 54ab2e9)
 
 ## 장의 질문
 같은 VLAN끼리도 통신이 안 될 때 어느 포트부터 보는가?
@@ -23,7 +23,7 @@
 - MAC 주소 표로 위치 찾기: 단말 MAC이 어느 스위치 어느 포트에서 배워졌는지 따라가기.
 
 ## 준비와 완료 기준
-- 준비: `ccna-09-l2-troubleshoot`(고장 여러 개), `ccna-30-ts-stp-etherchannel`(고장 여러 개). 1장 보고서 양식.
+- 준비: `ng-02a-l2-troubleshoot`(고장 여러 개), `ng-02b-ts-stp-etherchannel`(고장 여러 개). 1장 보고서 양식.
 - 완료 기준: 두 랩 채점 100%, 랩마다 찾은 고장 수만큼 보고서 줄이 있다.
 
 ## 절 구성
@@ -52,23 +52,23 @@
 - 그림 후보: 표 2-3 LACP·PAgP 모드 조합, 도식 2-1 잘못된 루트와 차단 포트
 
 ## 실습
-### 실습 2-1 주말 작업 뒤 스위치망 (약 50분) — 랩 `ccna-09-l2-troubleshoot`
+### 실습 2-1 주말 작업 뒤 스위치망 (약 50분) — 랩 `ng-02a-l2-troubleshoot`
 - 상황: 티켓 INC-0201(신고: 여러 부서). "주말 외주 작업 뒤 월요일 아침부터 층마다 장애 신고가 들어온다. 게이트웨이 라우터는 정상이니 스위치만 고쳐라."
 - 하는 일: 신고를 증상 표로 정리 → 단말 포트부터 점검표 → access VLAN·VLAN 데이터베이스·트렁크 모드·native·shutdown 포트를 하나씩 찾아 고침 → 고칠 때마다 해당 증상 재확인 → 보고서.
 - 확인: 네 PC의 게이트웨이 `ping`, 각 스위치 `show interfaces trunk`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-09-l2-troubleshoot)
+- 엔진: 검증(ng-02a-l2-troubleshoot)
 
-### 실습 2-2 분배층 묶음과 루트 (약 50분) — 랩 `ccna-30-ts-stp-etherchannel`
+### 실습 2-2 분배층 묶음과 루트 (약 50분) — 랩 `ng-02b-ts-stp-etherchannel`
 - 상황: 티켓 INC-0202(신고: 네트워크 감시). "분배 스위치 사이 묶음 링크 하나가 한 가닥처럼 동작하고, 일부 VLAN이 엉뚱한 경로로 돈다. 한 접근 스위치는 업링크가 하나만 쓰인다."
 - 하는 일: `show etherchannel summary`로 묶음 확인 → 모드 조합 고침 → DTP 양쪽 auto 고침 → 루트 확인과 우선순위 정리 → 허용 VLAN 누락 고침 → 보고서.
 - 확인: `show etherchannel summary`, `show spanning-tree vlan 10`, `show interfaces trunk`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-30-ts-stp-etherchannel)
+- 엔진: 검증(ng-02b-ts-stp-etherchannel)
 
 ## 채점
-- ccna-09-l2-troubleshoot: 바탕 검사 13개(`vlan`, `trunk`, `iface`, `ping` 등, 랩 파일 그대로).
-- ccna-30-ts-stp-etherchannel: 바탕 검사 15개(`stpRoot`, `show` etherchannel summary, `trunk`, `ping` 등, 랩 파일 그대로).
+- ng-02a-l2-troubleshoot: 바탕 검사 13개(`vlan`, `trunk`, `iface`, `ping` 등, 랩 파일 그대로).
+- ng-02b-ts-stp-etherchannel: 바탕 검사 15개(`stpRoot`, `show` etherchannel summary, `trunk`, `ping` 등, 랩 파일 그대로).
 
 ## 영상
 - 강의편(약 10분): 훅 "같은 VLAN인데 안 된다" → 점검표 슬라이드 → `show interfaces trunk` 네 구역 실제 화면 → DTP·LACP 조합표 → 잘못된 루트 도식 → 드릴 D-01~D-05 예고.
@@ -93,4 +93,4 @@
 
 ## 열린 문제
 - 보유 랩 두 개는 고장이 4~5개씩 겹쳐 있어 학습자가 점검표를 끝까지 쓰게 된다. 단일 고장 드릴(D-01~D-05)을 먼저 풀게 할지 뒤에 풀게 할지는 수업 순서로 정한다. 지금 색인은 장 뒤에 드릴을 둔다.
-- ccna-09·ccna-30의 고장 목록은 랩 파일 주석에서 읽었다(`labs/src/ccna-30-ts-stp-etherchannel.mjs` 96~130행). 원고에서 고장 수를 지문에 밝힐지 정해야 한다.
+- ng-02a·ng-02b의 고장 목록은 랩 파일 주석에서 읽었다(`labs/src/ng-02b-ts-stp-etherchannel.mjs` 96~130행). 원고에서 고장 수를 지문에 밝힐지 정해야 한다.

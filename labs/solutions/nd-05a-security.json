@@ -1,0 +1,23 @@
+{
+ "config": {
+  "CORE1": "ip dhcp relay information trust-all\n  ip access-list extended WAREHOUSE-POLICY\n  deny ip 10.80.20.0 0.0.0.255 10.80.10.0 0.0.0.255\n  deny ip 10.80.20.0 0.0.0.255 10.80.99.0 0.0.0.255\n  permit ip any any\n  interface vlan 20\n  ip access-group WAREHOUSE-POLICY in\n  ip domain-name campus.nurimarket.example\n  username netadmin secret Campus2026\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.99.0 0.0.0.255\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in",
+  "CORE2": "ip dhcp relay information trust-all\n  ip access-list extended WAREHOUSE-POLICY\n  deny ip 10.80.20.0 0.0.0.255 10.80.10.0 0.0.0.255\n  deny ip 10.80.20.0 0.0.0.255 10.80.99.0 0.0.0.255\n  permit ip any any\n  interface vlan 20\n  ip access-group WAREHOUSE-POLICY in\n  ip domain-name campus.nurimarket.example\n  username netadmin secret Campus2026\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.99.0 0.0.0.255\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in",
+  "ACC1": "ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip arp inspection vlan 10,20\n  interface range fa0/1 - 20\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  switchport port-security violation restrict\n  spanning-tree bpduguard enable\n  interface range gi0/1 - 2\n  ip dhcp snooping trust\n  ip arp inspection trust\n  ip domain-name campus.nurimarket.example\n  username netadmin secret Campus2026\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.99.0 0.0.0.255\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in",
+  "ACC2": "ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip arp inspection vlan 10,20\n  interface range fa0/1 - 20\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  switchport port-security violation restrict\n  spanning-tree bpduguard enable\n  interface range gi0/1 - 2\n  ip dhcp snooping trust\n  ip arp inspection trust\n  ip domain-name campus.nurimarket.example\n  username netadmin secret Campus2026\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.99.0 0.0.0.255\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in",
+  "ACC3": "interface range fa0/1 - 10 , fa0/24\n      spanning-tree bpduguard enable\n      ip domain-name campus.nurimarket.example\n  username netadmin secret Campus2026\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.99.0 0.0.0.255\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in"
+ },
+ "hosts": {
+  "PC-ST1": {
+   "dhcp": true
+  },
+  "PC-ST2": {
+   "dhcp": true
+  },
+  "PC-SU1": {
+   "dhcp": true
+  },
+  "PC-SU2": {
+   "dhcp": true
+  }
+ }
+}

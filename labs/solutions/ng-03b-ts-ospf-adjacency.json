@@ -1,0 +1,9 @@
+{
+ "config": {
+  "R1": "interface GigabitEthernet0/0\n        ip address 10.255.1.2 255.255.255.252\n        router ospf 32\n        no network 10.255.1.0 0.0.0.7 area 1\n        network 10.255.1.0 0.0.0.3 area 0",
+  "R2": "interface GigabitEthernet0/0\n        no ip ospf hello-interval",
+  "R3": "interface GigabitEthernet0/0\n        no ip ospf message-digest-key 1\n        ip ospf message-digest-key 1 md5 Os32Md5",
+  "R4": "router ospf 32\n        no passive-interface Serial0/1/0",
+  "R5": "router ospf 32\n        router-id 10.0.80.1\n        end\n        clear ip ospf process\n        yes"
+ }
+}

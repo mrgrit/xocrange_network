@@ -2,7 +2,7 @@
 
 - 팩: NI AI 에이전트로 네트워크 운영 · 장 1 / 전체 6
 - 선수: NF 전체(운영 절차, `show` 읽기), NG 1장(장애 처리 절차)
-- 시나리오: xShop n3 → 운영팀이 시뮬레이터 안의 AI 어시스턴트를 처음 켜고, 무엇을 할 수 있는지 확인
+- 시나리오: 누리마켓 n3 → 운영팀이 시뮬레이터 안의 AI 어시스턴트를 처음 켜고, 무엇을 할 수 있는지 확인
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(`src/agent/index.js`, `src/agent/tools.js`, `test/agent.test.js` 16·41·64줄 — 가짜 모델 응답으로 검증). 빈 곳: 구독 세션 연결. 실제 모델 연결 시험은 원고 쓸 때 사용 환경에서 한다
 
@@ -24,7 +24,7 @@
 - 프록시: API 키를 서버에 두고 브라우저는 주소만 쓰는 방식
 
 ## 준비와 완료 기준
-- 준비: 로컬 모델 서버(학습자 PC의 Ollama, 또는 강사가 띄운 `tools/agent-proxy.js`와 로컬 모델 서버). 새 랩 ni-01-first-session, ni-02-tool-trace.
+- 준비: 로컬 모델 서버(학습자 PC의 Ollama, 또는 강사가 띄운 `tools/agent-proxy.js`와 로컬 모델 서버). 새 랩 ni-01a-first-session, ni-01b-tool-trace.
 - 완료 기준: "연결" 단추로 모델 목록을 받고, 에이전트에게 맡긴 작은 변경이 채점 100%이며, 도구 호출 기록표(도구 이름, 인자, 결과 요지, 답변 요약과 일치 여부)를 채웠다.
 
 ## 절 구성
@@ -59,14 +59,14 @@
 - 그림 후보: 화면 1-2 펼친 도구 실행 기록, 표 1-3 답변 문장 ↔ 근거 대조표
 
 ## 실습
-### 실습 1-1 첫 세션 (약 35분) — 랩 `ni-01-first-session` 새로 씀
-- 상황: 운영 티켓 「본사 분배 스위치 인터페이스 설명(description) 정비」. xShop n3의 HQ-D1·HQ-D2 업링크 네 개에 설명이 없다.
+### 실습 1-1 첫 세션 (약 35분) — 랩 `ni-01a-first-session` 새로 씀
+- 상황: 운영 티켓 「본사 분배 스위치 인터페이스 설명(description) 정비」. 누리마켓 n3의 HQ-D1·HQ-D2 업링크 네 개에 설명이 없다.
 - 하는 일: 모델 연결 → "현재 토폴로지를 설명해줘" → 답변을 `show`로 대조 → 티켓의 설명 문구 표를 붙여 넣고 설정 요청 → 도구 기록 확인 → 학습자가 `show interfaces description`으로 확인 → 채점.
 - 확인: 네 인터페이스의 설명이 표와 같음, 다른 설정이 바뀌지 않음.
 - 원상복구: 랩 다시 불러오기, 어시스턴트 "초기화".
 - 엔진: 엔진 있음(`src/agent/tools.js` run_cli, `src/ios/config-mgmt.js` 250줄 `show interfaces description`)
 
-### 실습 1-2 도구 호출 따라가기 (약 35분) — 랩 `ni-02-tool-trace` 새로 씀
+### 실습 1-2 도구 호출 따라가기 (약 35분) — 랩 `ni-01b-tool-trace` 새로 씀
 - 상황: 운영 티켓 「부산 물류센터 PC 세 대를 고정 주소에서 DHCP로 전환하고 주소를 받았는지 확인」.
 - 하는 일: 요청 전송 → 도구 기록표 작성(`set_host_ip` 세 번, PC의 `ipconfig` 또는 `ping`, `connectivity_matrix` 등 실제로 나온 순서대로) → 기록표의 결과와 답변 요약 대조 → 학습자가 PC 명령 프롬프트에서 `ipconfig /all` 확인 → 채점.
 - 확인: 세 PC가 물류센터 대역 주소, 게이트웨이 ping 성공, 기록표의 모든 줄에 근거 출력.
@@ -74,8 +74,8 @@
 - 엔진: 엔진 있음(`src/agent/tools.js` set_host_ip·ping, `test/agent.test.js` 16줄)
 
 ## 채점
-- ni-01-first-session: `show`(HQ-D1·HQ-D2 `show interfaces description`의 네 줄), `config`(다른 인터페이스 설정 유지 — 예: 트렁크 줄 그대로), `trunk`(업링크 트렁크 유지).
-- ni-02-tool-trace: `hostIp`(세 PC dhcp, 물류센터 서브넷), `ping`(세 PC → 게이트웨이).
+- ni-01a-first-session: `show`(HQ-D1·HQ-D2 `show interfaces description`의 네 줄), `config`(다른 인터페이스 설정 유지 — 예: 트렁크 줄 그대로), `trunk`(업링크 트렁크 유지).
+- ni-01b-tool-trace: `hostIp`(세 PC dhcp, 물류센터 서브넷), `ping`(세 PC → 게이트웨이).
 - 도구 기록표는 자동 채점하지 않는다(제출물).
 
 ## 영상

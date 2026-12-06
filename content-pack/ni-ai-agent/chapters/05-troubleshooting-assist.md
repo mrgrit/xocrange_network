@@ -2,9 +2,9 @@
 
 - 팩: NI AI 에이전트로 네트워크 운영 · 장 5 / 전체 6
 - 선수: 이 팩 4장, NG 1장(증상 → 가설 → 확인 명령 → 원인 → 조치 → 재발 확인), NG 3장(3계층·서비스 장애)
-- 시나리오: xShop n3 → 새벽 장애 티켓을 에이전트와 함께 처리하고, 진단 근거를 사람이 검증
+- 시나리오: 누리마켓 n3 → 새벽 장애 티켓을 에이전트와 함께 처리하고, 진단 근거를 사람이 검증
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(에이전트 run_cli·ping, NG 드릴과 같은 고장 주입 랩 방식 `labs/src/ccna-32-ts-ospf-adjacency.mjs`, `labs/src/ccna-31-ts-dhcp-nat.mjs`)
+- 엔진: 엔진 있음(에이전트 run_cli·ping, NG 드릴과 같은 고장 주입 랩 방식 `labs/src/ng-03b-ts-ospf-adjacency.mjs`, `labs/src/ng-03c-ts-dhcp-nat.mjs`)
 
 ## 장의 질문
 에이전트가 "원인은 이것이고 고쳤습니다"라고 말할 때, 그 진단의 근거 사슬을 어떻게 검증하는가?
@@ -21,7 +21,7 @@
 - 복합 장애: 고장 하나를 고치면 다른 증상이 드러나는 경우와 재발 확인의 역할까지
 
 ## 준비와 완료 기준
-- 준비: 새 랩 ni-09-ts-ospf(OSPF 인접 고장 두 가지), ni-10-ts-two-faults(DHCP 릴레이 누락 + ACL 순서 오류).
+- 준비: 새 랩 ni-05a-ts-ospf(OSPF 인접 고장 두 가지), ni-05b-ts-two-faults(DHCP 릴레이 누락 + ACL 순서 오류).
 - 완료 기준: 모든 증상이 사라지고, 장애 보고서의 근거 사슬이 학습자가 직접 확인한 출력으로 채워지고, 채점이 100%.
 
 ## 절 구성
@@ -50,23 +50,23 @@ DHCP 릴레이 누락을 고치면 주소는 받지만 ACL 순서 오류 때문�
 - 그림 후보: 도식 5-1 고장 두 개가 겹친 증상과 하나씩 벗겨지는 순서
 
 ## 실습
-### 실습 5-1 지사 OSPF 인접 장애 (약 40분) — 랩 `ni-09-ts-ospf` 새로 씀
+### 실습 5-1 지사 OSPF 인접 장애 (약 40분) — 랩 `ni-05a-ts-ospf` 새로 씀
 - 상황: 장애 티켓 「부산 물류센터 → 데이터센터 서버 접속 불가」. BS-R1과 데이터센터 라우터 사이에 hello 타이머 불일치, BS-R1 LAN 쪽 잘못 건 passive-interface를 심었다.
 - 하는 일: PC에서 증상 확인 → 증상 요청문 전송 → 도구 기록 재구성 → 원인 독립 확인 → (필요하면) 남은 원인 수정 요청 → 재발 확인 → 장애 보고서.
 - 확인: 인접 FULL, 데이터센터 라우터에 물류센터 LAN 경로, 물류센터 PC → 데이터센터 서버 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(NG 드릴 D-09·D-10과 같은 고장, `labs/src/ccna-32-ts-ospf-adjacency.mjs`)
+- 엔진: 엔진 있음(NG 드릴 D-09·D-10과 같은 고장, `labs/src/ng-03b-ts-ospf-adjacency.mjs`)
 
-### 실습 5-2 겹친 장애 (약 45분) — 랩 `ni-10-ts-two-faults` 새로 씀
+### 실습 5-2 겹친 장애 (약 45분) — 랩 `ni-05b-ts-two-faults` 새로 씀
 - 상황: 장애 티켓 「본사 증축 층 PC가 아침부터 업무 서버를 못 쓴다」. HQ-D1 VLAN 50 SVI의 `ip helper-address` 누락과 서버 VLAN ACL의 항목 순서 오류를 심었다.
 - 하는 일: 증상 확인(주소 없음) → 요청 → 에이전트가 릴레이를 고친 뒤 보고하는 내용 확인 → 재발 확인으로 남은 증상 발견 → 두 번째 요청 또는 직접 수정 → 재발 확인 → 장애 보고서.
 - 확인: PC가 VLAN 50 주소를 받고, 업무 서버 HTTP 접속 성공, ACL의 다른 차단 항목 유지.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(NG 드릴 D-12·D-17과 같은 고장, `labs/src/ccna-31-ts-dhcp-nat.mjs`, `labs/src/ccna-33-ts-acl-order.mjs`)
+- 엔진: 엔진 있음(NG 드릴 D-12·D-17과 같은 고장, `labs/src/ng-03c-ts-dhcp-nat.mjs`, `labs/src/ng-03d-ts-acl-order.mjs`)
 
 ## 채점
-- ni-09-ts-ospf: `ospfNeighbors`(BS-R1 이웃 수), `route`(데이터센터 라우터에 물류센터 LAN), `ping`(물류센터 PC → 데이터센터 서버), `config`(BS-R1 LAN 인터페이스 passive 해제 — 또는 `show ip ospf interface`로 판정).
-- ni-10-ts-two-faults: `hostIp`(PC VLAN 50 서브넷, dhcp), `tcp`(PC → 업무 서버 80), `ping`·`tcp`(ACL이 막아야 할 통신 expect false 유지).
+- ni-05a-ts-ospf: `ospfNeighbors`(BS-R1 이웃 수), `route`(데이터센터 라우터에 물류센터 LAN), `ping`(물류센터 PC → 데이터센터 서버), `config`(BS-R1 LAN 인터페이스 passive 해제 — 또는 `show ip ospf interface`로 판정).
+- ni-05b-ts-two-faults: `hostIp`(PC VLAN 50 서브넷, dhcp), `tcp`(PC → 업무 서버 80), `ping`·`tcp`(ACL이 막아야 할 통신 expect false 유지).
 - 장애 보고서는 제출물로 둔다.
 
 ## 영상

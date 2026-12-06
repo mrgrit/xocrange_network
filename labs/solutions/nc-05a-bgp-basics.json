@@ -1,0 +1,7 @@
+{
+ "config": {
+  "R1": "router bgp 64500\n        bgp router-id 10.0.20.1\n        neighbor 203.0.113.1 remote-as 64501\n        neighbor 10.0.40.1 remote-as 64500\n        neighbor 10.0.40.1 update-source Loopback0\n        neighbor 10.0.40.1 next-hop-self\n        neighbor 10.0.30.1 remote-as 64500\n        neighbor 10.0.30.1 update-source Loopback0\n        neighbor 10.0.30.1 next-hop-self\n        network 10.20.10.0 mask 255.255.255.0",
+  "R2": "router bgp 64500\n        bgp router-id 10.0.40.1\n        neighbor 10.0.20.1 remote-as 64500\n        neighbor 10.0.20.1 update-source Loopback0\n        neighbor 10.0.30.1 remote-as 64500\n        neighbor 10.0.30.1 update-source Loopback0\n        network 10.40.100.0 mask 255.255.255.0",
+  "R3": "router bgp 64500\n        bgp router-id 10.0.30.1\n        neighbor 10.0.20.1 remote-as 64500\n        neighbor 10.0.20.1 update-source Loopback0\n        neighbor 10.0.40.1 remote-as 64500\n        neighbor 10.0.40.1 update-source Loopback0\n        network 10.30.10.0 mask 255.255.255.0"
+ }
+}

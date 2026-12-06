@@ -1,0 +1,14 @@
+{
+ "config": {
+  "OFFICE": "ntp server 10.20.100.20\n        service timestamps log datetime msec\n        logging host 10.20.100.20\n        logging trap warnings\n        snmp-server community NocRead ro\n        snmp-server location Nurimarket-Busan-2F\n        snmp-server contact noc-team\n        interface GigabitEthernet0/1\n        no cdp enable\n        lldp run\n        ip domain-lookup\n        ip name-server 10.20.100.20",
+  "SW-OFF": "ntp server 10.20.100.20",
+  "CENTER": "lldp run"
+ },
+ "hosts": {
+  "PC-OPS": {
+   "ip": "10.30.10.10/24",
+   "gw": "10.30.10.1",
+   "dns": "10.20.100.20"
+  }
+ }
+}

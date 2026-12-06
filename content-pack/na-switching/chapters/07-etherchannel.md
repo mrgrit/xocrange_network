@@ -2,9 +2,9 @@
 
 - 팩: NA 네트워크 기초와 스위칭 · 장 7 / 전체 10
 - 선수: NA 1~6장
-- 시나리오: xShop n1 진행. 분배 스위치 `HQ-D1`·`HQ-D2` 사이에 링크를 하나 더 깔고 두 링크를 LACP로 묶어 Port-channel 1 트렁크로 쓴다. STP가 묶음을 링크 하나로 보는 것을 확인한다
+- 시나리오: 누리마켓 n1 진행. 분배 스위치 `HQ-D1`·`HQ-D2` 사이에 링크를 하나 더 깔고 두 링크를 LACP로 묶어 Port-channel 1 트렁크로 쓴다. STP가 묶음을 링크 하나로 보는 것을 확인한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-06-etherchannel), 엔진 있음(test/protocols.test.js "LACP EtherChannel bundles and carries a trunk; mismatch stays individual"), 빈 곳: 부하 분산 — 새 랩 1개
+- 엔진: 검증(na-07a-etherchannel), 엔진 있음(test/protocols.test.js "LACP EtherChannel bundles and carries a trunk; mismatch stays individual"), 빈 곳: 부하 분산 — 새 랩 1개
 
 ## 장의 질문
 두 스위치 사이에 링크를 여러 개 깔았는데 STP가 하나만 남기고 막는다면, 모두를 쓰려면 어떻게 묶고 묶음이 제대로 되었는지 어떻게 확인하는가?
@@ -22,7 +22,7 @@
 - 부하 분산: 흐름마다 출발지·목적지 MAC 또는 IP의 해시로 멤버 하나를 고르는 원리, 흐름 하나는 멤버 하나만 쓴다는 것, `port-channel load-balance`. 시뮬레이터에 없으므로 설명만 한다(열린 문제 1).
 
 ## 준비와 완료 기준
-- 준비: 랩 `ccna-06-etherchannel`, 새 랩 `na-07-channel-mismatch`(가칭, 6장 `na-06-root-cost` 끝 상태 + Fa0/24 링크).
+- 준비: 랩 `na-07a-etherchannel`, 새 랩 `na-07b-channel-mismatch`(가칭, 6장 `na-06b-root-cost` 끝 상태 + Fa0/24 링크).
 - 완료 기준: 묶음 양 끝이 `Po1(SU)`와 멤버 `(P)`로 보이고 Port-channel 위로 트렁크가 동작하며, 두 랩 채점 100%.
 
 ## 절 구성
@@ -57,16 +57,16 @@
 - 그림 후보: 도식 7-2 흐름별 해시로 멤버를 고르는 그림, 화면 7-5 `Po1` 줄이 보이는 `show spanning-tree`
 
 ## 실습
-### 실습 7-1 LACP·PAgP 이더채널 (약 40분) — 랩 `ccna-06-etherchannel`
-- 상황: 학교 본관 스위치 HUB와 도서관·체육관 스위치가 두 가닥씩 연결되어 있지만 STP가 한 가닥씩 막고 있다.
-- 하는 일: HUB Fa0/21-22 active, LIB-SW Fa0/21-22 passive로 채널 그룹 1 → HUB Fa0/23-24 desirable, GYM-SW Fa0/23-24 auto로 채널 그룹 2 → 네 Port-channel 인터페이스를 트렁크로 고정하고 VLAN 15·25만 허용.
+### 실습 7-1 LACP·PAgP 이더채널 (약 40분) — 랩 `na-07a-etherchannel`
+- 상황: 누리마켓 본사 분배 스위치 HUB와 1층(LIB-SW)·2층(GYM-SW) 스위치가 두 가닥씩 연결되어 있지만 STP가 한 가닥씩 막고 있다.
+- 하는 일: HUB Fa0/21-22 active, LIB-SW Fa0/21-22 passive로 채널 그룹 1 → HUB Fa0/23-24 desirable, GYM-SW Fa0/23-24 auto로 채널 그룹 2 → 네 Port-channel 인터페이스를 트렁크로 고정하고 VLAN 10·20만 허용.
 - 확인: HUB `show etherchannel summary`(Po1 LACP, Po2 PAgP, 멤버 P), `show interfaces trunk`, LIB-T ↔ GYM-T, LIB-S ↔ GYM-S ping과 LIB-T → GYM-S 차단.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-06-etherchannel)
+- 엔진: 검증(na-07a-etherchannel)
 
-### 실습 7-2 분배 스위치 사이 묶음 고치기 (약 30분) — 새 랩 `na-07-channel-mismatch`(가칭)
+### 실습 7-2 분배 스위치 사이 묶음 고치기 (약 30분) — 새 랩 `na-07b-channel-mismatch`(가칭)
 - 상황: 협력업체가 `HQ-D1`·`HQ-D2` 사이에 Fa0/24 링크를 추가하고 묶음 설정을 넣었는데, `show etherchannel summary`가 이상하다는 티켓이 왔다.
-- 토폴로지: 6장 `na-06-root-cost` 끝 상태에 `HQ-D1` Fa0/24 ↔ `HQ-D2` Fa0/24 추가.
+- 토폴로지: 6장 `na-06b-root-cost` 끝 상태에 `HQ-D1` Fa0/24 ↔ `HQ-D2` Fa0/24 추가.
 - 시작 상태: `HQ-D1` Fa0/23-24는 `channel-group 1 mode on`, `HQ-D2` Fa0/23-24는 `channel-group 1 mode passive`. 6장에서 Fa0/23에 준 STP 비용이 남아 있다.
 - 하는 일: 증상(`HQ-D1` 멤버 `(s)`, `HQ-D2` 멤버 `(I)`) 확인 → 7.2절 조합 표로 가설 → `HQ-D1`을 `mode active`로 바꿈 → Po1 트렁크(native 999, 허용 10,20,30,40,99) → `HQ-D2`의 VLAN 10 루트 포트가 층 스위치 쪽으로 옮겨 간 것을 발견하고 Port-channel 1에 비용 지정 → 재발 확인.
 - 확인: 양쪽 `show etherchannel summary`, `show interfaces trunk`, `HQ-D2` `show spanning-tree vlan 10`, PC 사이 ping.
@@ -74,12 +74,12 @@
 - 엔진: 엔진 있음(src/engine/l2.js 97~143행: `on`과 협상 모드가 만나면 `on` 쪽 `s`, 협상 쪽 `I`; 274~280행 Port-channel 비용 12). 랩은 새로 씀.
 
 ## 채점
-- ccna-06-etherchannel: `show`(HUB `show etherchannel summary`의 Po1(SU) LACP·Po2(SU) PAgP와 멤버 (P), LIB-SW·GYM-SW 같은 줄, HUB `show interfaces trunk` Po2 허용 15,25), `config`(LIB-SW `channel-group 1 mode passive`, GYM-SW `channel-group 2 mode auto`), `trunk`(HUB Fa0/21, GYM-SW Fa0/23 — 멤버로 묻으면 Port-channel 상태를 본다), `ping`(같은 VLAN 2쌍, 다른 VLAN expect:false).
-- na-07-channel-mismatch(새로 씀): `show`(`HQ-D1`·`HQ-D2` `show etherchannel summary`의 `Po1(SU) LACP Fa0/23(P) Fa0/24(P)`, `HQ-D2` `show spanning-tree vlan 10`의 `Po1 Root FWD`, `show interfaces trunk`의 Po1 native 999), `trunk`(`HQ-D1` Fa0/23), `config`(`HQ-D1` `channel-group 1 mode active`), `ping`(층·VLAN을 가로지르는 2쌍).
+- na-07a-etherchannel: `show`(HUB `show etherchannel summary`의 Po1(SU) LACP·Po2(SU) PAgP와 멤버 (P), LIB-SW·GYM-SW 같은 줄, HUB `show interfaces trunk` Po2 허용 10,20), `config`(LIB-SW `channel-group 1 mode passive`, GYM-SW `channel-group 2 mode auto`), `trunk`(HUB Fa0/21, GYM-SW Fa0/23 — 멤버로 묻으면 Port-channel 상태를 본다), `ping`(같은 VLAN 2쌍, 다른 VLAN expect:false).
+- na-07b-channel-mismatch(새로 씀): `show`(`HQ-D1`·`HQ-D2` `show etherchannel summary`의 `Po1(SU) LACP Fa0/23(P) Fa0/24(P)`, `HQ-D2` `show spanning-tree vlan 10`의 `Po1 Root FWD`, `show interfaces trunk`의 Po1 native 999), `trunk`(`HQ-D1` Fa0/23), `config`(`HQ-D1` `channel-group 1 mode active`), `ping`(층·VLAN을 가로지르는 2쌍).
 
 ## 영상
 - 강의편(약 10분): 훅 — "케이블을 두 배로 깔았는데 속도는 그대로입니다"(15초) → STP가 병렬 링크 하나를 막은 화면 → 묶음 도식 → LACP·PAgP 조합 표 → 정상·불일치 `show etherchannel summary` 나란히 → 해시 부하 분산 도식 → 정리와 다음 편(선 없는 접속) 예고
-- 실습편(약 10분): 랩 `na-07-channel-mismatch` 초기화 → `(s)`와 `(I)` 증상 → 처음엔 트렁크 설정을 의심해 `show interfaces trunk`를 봄(엉뚱한 곳) → 조합 표로 모드 불일치 확정 → active로 고쳐 `Po1(SU)` → STP 루트 포트가 엉뚱한 곳으로 간 것을 발견 → Po1 비용 지정 → 채점 100% → `ccna-06`의 PAgP 묶음 결과만 보임
+- 실습편(약 10분): 랩 `na-07b-channel-mismatch` 초기화 → `(s)`와 `(I)` 증상 → 처음엔 트렁크 설정을 의심해 `show interfaces trunk`를 봄(엉뚱한 곳) → 조합 표로 모드 불일치 확정 → active로 고쳐 `Po1(SU)` → STP 루트 포트가 엉뚱한 곳으로 간 것을 발견 → Po1 비용 지정 → 채점 100% → `na-07a`의 PAgP 묶음 결과만 보임
 
 ## 실제 장비와의 차이
 - 부하 분산이 없다. Port-channel로 나가는 프레임은 늘 첫 번째 묶인 멤버로 간다(src/engine/l2.js 464행). `port-channel load-balance` 명령과 `show etherchannel load-balance`가 없다.

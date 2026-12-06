@@ -1,0 +1,21 @@
+{
+ "config": {
+  "R1": "hostname HQ-R1\n        no ip domain-lookup\n        enable secret NuriEnable1\n        service password-encryption\n        banner motd #Unauthorized access is prohibited#\n        line con 0\n        password NuriCon1\n        login\n        ip domain-name hq.nurimarket.example\n        username netadmin secret NuriAdm1n\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line vty 0 15\n        login local\n        transport input ssh\n        ipv6 unicast-routing\n        interface g0/0\n        description Link to LAN-A\n        ip address 10.20.200.1 255.255.255.192\n        ipv6 address fe80::1 link-local\n        ipv6 address 2001:db8:20:200::1/64\n        no shutdown\n        interface g0/1\n        description Link to LAN-B\n        ip address 10.20.200.65 255.255.255.192\n        ipv6 address fe80::1 link-local\n        ipv6 address 2001:db8:20:201::1/64\n        no shutdown\n        do copy running-config startup-config",
+  "S1": "hostname HQ-S1\n        no ip domain-lookup\n        enable secret NuriEnable1\n        service password-encryption\n        banner motd #Unauthorized access is prohibited#\n        line con 0\n        password NuriCon1\n        login\n        ip domain-name hq.nurimarket.example\n        username netadmin secret NuriAdm1n\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line vty 0 15\n        login local\n        transport input ssh\n        interface vlan 1\n        ip address 10.20.200.2 255.255.255.192\n        no shutdown\n        ip default-gateway 10.20.200.1\n        do write memory",
+  "S2": "hostname HQ-S2\n        no ip domain-lookup\n        enable secret NuriEnable1\n        service password-encryption\n        banner motd #Unauthorized access is prohibited#\n        line con 0\n        password NuriCon1\n        login\n        ip domain-name hq.nurimarket.example\n        username netadmin secret NuriAdm1n\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line vty 0 15\n        login local\n        transport input ssh\n        interface vlan 1\n        ip address 10.20.200.66 255.255.255.192\n        no shutdown\n        ip default-gateway 10.20.200.65\n        do write memory"
+ },
+ "hosts": {
+  "PC-A": {
+   "ip": "10.20.200.62/26",
+   "gw": "10.20.200.1",
+   "ipv6": "2001:db8:20:200::10/64",
+   "gw6": "fe80::1"
+  },
+  "PC-B": {
+   "ip": "10.20.200.126/26",
+   "gw": "10.20.200.65",
+   "ipv6": "2001:db8:20:201::10/64",
+   "gw6": "fe80::1"
+  }
+ }
+}

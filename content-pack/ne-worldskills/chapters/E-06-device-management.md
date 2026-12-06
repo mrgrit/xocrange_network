@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/ops.test.js`(TFTP 복사와 IOS 대화, TFTP 경로의 ACL, FTP 계정, flash 삭제·이름 바꾸기, boot system과 reload, Break·rommon confreg 0x2142, rommon tftpdnld, 스위치 암호 복구 "Mode button, flash_init, rename config.text" `:222`), grader `tftpFile`·`flashFile`·`cli`(`src/grader/ops-checks.js`), `saved`, 검증(ccna-20-backup-upgrade), 검증(ccna-21-password-recovery), 검증(ccna-17-mgmt-services). 스위치 암호 복구 랩은 없다
+- 엔진: 엔진 있음 — `test/ops.test.js`(TFTP 복사와 IOS 대화, TFTP 경로의 ACL, FTP 계정, flash 삭제·이름 바꾸기, boot system과 reload, Break·rommon confreg 0x2142, rommon tftpdnld, 스위치 암호 복구 "Mode button, flash_init, rename config.text" `:222`), grader `tftpFile`·`flashFile`·`cli`(`src/grader/ops-checks.js`), `saved`, 검증(nf-02a-backup-upgrade), 검증(nf-03a-password-recovery), 검증(nf-04a-mgmt-services). 스위치 암호 복구 랩은 없다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 작업마다 "되돌릴 수 없는 단계"(flash 삭제, `erase`)를 표시하고 그 전에 백업을 확인하는 순서를 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e06-device-mgmt`. 라우터 한 대와 스위치 한 대는 암호를 모르는 상태로 시작한다.
+- 준비: 새 랩 `ne-e06-device-mgmt`. 라우터 한 대와 스위치 한 대는 암호를 모르는 상태로 시작한다.
 - 완료 기준: 서버에 요구된 이름의 백업 파일들이 있고, 업그레이드 대상 라우터가 새 이미지로 부팅되며, 잠긴 두 장비에 새 암호로 콘솔 로그인되고 원래 설정이 살아 있다. 설정 저장과 레지스터 복귀까지 마친다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@
 - TFTP 경로에 ACL이 있으면 UDP 69만 열어서는 부족하다(`test/ops.test.js` "port 69 alone is not enough").
 
 ## 실습
-### 과제 E-06 (240분) — 새로 씀 `skills-e06-device-mgmt`
+### 과제 E-06 (240분) — 새로 씀 `ne-e06-device-mgmt`
 - 상황: 장비 교체 주간. 백업, 이미지 교체, 잠긴 장비 복구를 한 번에 처리한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.

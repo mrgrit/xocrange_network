@@ -1,0 +1,17 @@
+{
+ "config": {
+  "CLASS-SW": "ip dhcp snooping\n        ip dhcp snooping vlan 10\n        ip arp inspection vlan 10\n        arp access-list NVR-STATIC\n        permit ip host 10.20.10.50 mac host 0032.7d62.2401\n        exit\n        ip arp inspection filter NVR-STATIC vlan 10\n        interface g0/1\n        ip dhcp snooping trust\n        ip arp inspection trust",
+  "EDU-GW": "interface g0/0\n        ip dhcp relay information trusted"
+ },
+ "hosts": {
+  "PC-01": {
+   "dhcp": true
+  },
+  "PC-02": {
+   "dhcp": true
+  },
+  "PC-03": {
+   "dhcp": true
+  }
+ }
+}

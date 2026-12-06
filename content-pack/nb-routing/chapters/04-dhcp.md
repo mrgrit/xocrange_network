@@ -1,10 +1,10 @@
 # 4장. DHCP와 DHCP 릴레이
 
 - 팩: NB 라우팅과 IP 서비스 · 장 4 / 전체 10
-- 선수: NA 2장(브로드캐스트 도메인, 시뮬레이션 모드), NA 5장(SVI), NB 1장, NB 3장(xShop OSPF, 루프백)
-- 시나리오: xShop 본사 OSPF → 부서 VLAN 10·20·30·40의 주소를 `HQ-R1`의 중앙 풀에서 나눠 주고, `HQ-D1`·`HQ-D2`가 릴레이한다
+- 선수: NA 2장(브로드캐스트 도메인, 시뮬레이션 모드), NA 5장(SVI), NB 1장, NB 3장(누리마켓 OSPF, 루프백)
+- 시나리오: 누리마켓 본사 OSPF → 부서 VLAN 10·20·30·40의 주소를 `HQ-R1`의 중앙 풀에서 나눠 주고, `HQ-D1`·`HQ-D2`가 릴레이한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-12-dhcp). 두 L3 스위치의 릴레이는 엔진 있음(campus-3-services). DHCP 4단계는 시뮬레이션 모드에 릴레이 구간까지 기록됨(`docs/sim-mode.md`). 새 랩 1개
+- 엔진: 검증(nb-04a-dhcp). 두 L3 스위치의 릴레이는 엔진 있음(nd-04a-services). DHCP 4단계는 시뮬레이션 모드에 릴레이 구간까지 기록됨(`docs/sim-mode.md`). 새 랩 1개
 
 ## 장의 질문
 주소가 없는 PC가 어떻게 주소·게이트웨이·DNS를 받아 오며, 라우터를 넘지 못하는 그 요청을 다른 대역의 서버까지 어떻게 보내는가?
@@ -25,8 +25,8 @@
 - 임대와 갱신: `ipconfig /release`, `/renew`. 임대 시간의 뜻(시뮬레이터에서는 만료가 없음).
 
 ## 준비와 완료 기준
-- 준비: 3장 실습 3-3의 결과(xShop OSPF). 랩 `ccna-12-dhcp`.
-- 완료 기준: `ccna-12`의 네 PC가 DHCP 주소를 받고 GW의 첫 임대가 `10.30.1.21`이며 PC-B1에서 `ping intra.mulberry.lab`이 되고 채점 100%. xShop 부서 PC가 각 VLAN 대역 주소를 받는다.
+- 준비: 3장 실습 3-3의 결과(누리마켓 OSPF). 랩 `nb-04a-dhcp`.
+- 완료 기준: `nb-04a`의 네 PC가 DHCP 주소를 받고 GW의 첫 임대가 `10.20.10.21`이며 PC-B1에서 `ping intra.nurimarket.example`이 되고 채점 100%. 누리마켓 부서 PC가 각 VLAN 대역 주소를 받는다.
 
 ## 절 구성
 ### 4.1 주소가 없는 PC의 첫 패킷
@@ -36,7 +36,7 @@ PC를 DHCP로 바꾸고 시뮬레이션 모드에서 `ipconfig /renew`를 실행
 - 그림 후보: 도식 4-1 DORA 시퀀스(주소 포함), 화면 4-1 시뮬레이션 모드 DHCP 이벤트 네 줄
 
 ### 4.2 라우터를 DHCP 서버로
-`ccna-12`의 GW에 `ip dhcp excluded-address`와 `ip dhcp pool FLOOR1`을 한 줄씩 넣는다. 풀 설정 모드의 `network`, `default-router`, `dns-server`가 PC의 `ipconfig /all` 어느 칸으로 가는지 연결하고, `show ip dhcp binding`의 첫 임대가 제외 범위 다음 주소(`.21`)인지 본다. `show ip dhcp pool`로 임대 수를 확인한다.
+`nb-04a`의 GW에 `ip dhcp excluded-address`와 `ip dhcp pool FLOOR1`을 한 줄씩 넣는다. 풀 설정 모드의 `network`, `default-router`, `dns-server`가 PC의 `ipconfig /all` 어느 칸으로 가는지 연결하고, `show ip dhcp binding`의 첫 임대가 제외 범위 다음 주소(`.21`)인지 본다. `show ip dhcp pool`로 임대 수를 확인한다.
 - 핵심 개념: 제외 범위, 풀, 기본 게이트웨이 옵션, DNS 옵션
 - 확인 명령: `show ip dhcp binding`, `show ip dhcp pool`, `show running-config | section dhcp`
 - 그림 후보: 표 4-1 풀 설정 줄 ↔ `ipconfig /all` 칸 대응, 화면 4-2 `show ip dhcp binding`
@@ -48,47 +48,47 @@ PC를 DHCP로 바꾸고 시뮬레이션 모드에서 `ipconfig /renew`를 실행
 - 그림 후보: 도식 4-2 169.254 주소를 봤을 때 확인 순서
 
 ### 4.4 라우터를 넘지 못하는 요청과 릴레이
-LAN-B의 PC가 주소를 못 받는 상태에서 시뮬레이션 모드로 DISCOVER가 GW의 Gi0/1에서 멈추는 것을 보인다. `ip helper-address 10.30.9.5`를 넣고 다시 재생해 GW가 요청을 서버로 유니캐스트로 넘기는 구간을 찾고, 릴레이와 giaddr를 정의한다. 서버가 giaddr(`10.30.2.1`)이 속한 풀을 고른다는 것을 PC-B1 주소 대역으로 확인한다.
+LAN-B의 PC가 주소를 못 받는 상태에서 시뮬레이션 모드로 DISCOVER가 GW의 Gi0/1에서 멈추는 것을 보인다. `ip helper-address 10.20.100.5`를 넣고 다시 재생해 GW가 요청을 서버로 유니캐스트로 넘기는 구간을 찾고, 릴레이와 giaddr를 정의한다. 서버가 giaddr(`10.30.2.1`)이 속한 풀을 고른다는 것을 PC-B1 주소 대역으로 확인한다.
 - 핵심 개념: 릴레이, `ip helper-address`, giaddr, 브로드캐스트 도메인
 - 확인 명령: `show ip interface <인터페이스>`(Helper address 줄)
 - 그림 후보: 도식 4-3 릴레이 전후 경로, 화면 4-3 릴레이 구간 이벤트
 
 ### 4.5 서버 장비의 DHCP와 DNS
-SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주소, 마스크, 최대 수)과 DNS 레코드를 입력한다. 화면 조작은 캡처와 함께 쓴다(SERIES.md 3절 GUI 예외). PC-B1의 `ipconfig /all`과 `ping intra.mulberry.lab`으로 두 서비스를 함께 확인한다.
+SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주소, 마스크, 최대 수)과 DNS 레코드를 입력한다. 화면 조작은 캡처와 함께 쓴다(SERIES.md 3절 GUI 예외). PC-B1의 `ipconfig /all`과 `ping intra.nurimarket.example`으로 두 서비스를 함께 확인한다.
 - 핵심 개념: 서버 장비 DHCP, DNS 레코드
 - 확인 명령: PC `nslookup`, `ping <이름>`
 - 그림 후보: 화면 4-4 SRV 서비스 화면의 DHCP 풀, 화면 4-5 DNS 레코드
 
-### 4.6 xShop: 부서 VLAN을 중앙 풀로
-`HQ-R1`에 VLAN 10·20·30·40 풀을 만들고 각 대역의 `.1`~`.10`을 제외한다(7장 HSRP의 `.1`·`.2`·`.3`을 미리 남겨 두는 판단). `HQ-D1`과 `HQ-D2`의 SVI에 `HQ-R1` 루프백으로 가는 helper를 넣는다. 루프백까지 경로가 OSPF로 있어야 릴레이가 된다는 점을 `show ip route 10.0.0.1`로 확인한다.
+### 4.6 누리마켓: 부서 VLAN을 중앙 풀로
+`HQ-R1`에 VLAN 10·20·30·40 풀을 만들고 각 대역의 `.1`~`.10`을 제외한다(7장 HSRP의 `.1`·`.2`·`.3`을 미리 남겨 두는 판단). `HQ-D1`과 `HQ-D2`의 SVI에 `HQ-R1` 루프백으로 가는 helper를 넣는다. 루프백(`10.0.20.1`)까지 경로가 OSPF로 있어야 릴레이가 된다는 점을 `show ip route 10.0.20.1`로 확인한다.
 - 핵심 개념: 중앙 DHCP, 릴레이 두 곳, 루프백 주소로 서비스하기
 - 확인 명령: `show ip dhcp binding`(HQ-R1), `show ip interface vlan 10`
-- 그림 후보: 도식 4-4 xShop DHCP 흐름(PC → SVI → HQ-R1 루프백)
+- 그림 후보: 도식 4-4 누리마켓 DHCP 흐름(PC → SVI → HQ-R1 루프백)
 
 ## 실습
-### 실습 4-1 라우터 DHCP와 DHCP 릴레이 (약 35분) — 랩 `ccna-12-dhcp`
-- 상황: 1층은 라우터가, 2층은 서버실 SRV가 주소를 나눠 준다. SRV는 사내 DNS도 맡는다.
+### 실습 4-1 라우터 DHCP와 DHCP 릴레이 (약 35분) — 랩 `nb-04a-dhcp`
+- 상황: 누리마켓 본사. 1층 영업 LAN(VLAN 10)은 라우터가, 2층 개발 LAN(VLAN 20)은 서버 대역의 SRV가 주소를 나눠 준다. SRV는 사내 DNS도 맡는다.
 - 하는 일: (GW 전역 설정) 제외 범위와 풀 FLOOR1 → (SRV 서비스 화면) 풀 FLOOR2와 DNS 레코드 → (GW Gi0/1) `ip helper-address` → (PC 네 대) DHCP로 전환.
-- 확인: PC `ipconfig /all`의 주소·게이트웨이·DNS, GW `show ip dhcp binding` 첫 줄 `10.30.1.21`, PC-B1 `ping intra.mulberry.lab`.
+- 확인: PC `ipconfig /all`의 주소·게이트웨이·DNS, GW `show ip dhcp binding` 첫 줄 `10.20.10.21`, PC-B1 `ping intra.nurimarket.example`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-12-dhcp).
+- 엔진: 검증(nb-04a-dhcp).
 
-### 실습 4-2 xShop 중앙 풀과 두 분배 스위치의 릴레이 (약 35분) — 새로 씀 `nb-04-xshop-dhcp-relay`(가칭)
+### 실습 4-2 누리마켓 중앙 풀과 두 분배 스위치의 릴레이 (약 35분) — 새로 씀 `nb-04b-dhcp-relay`(가칭)
 - 상황: 부서 PC 주소를 손으로 관리하다 충돌이 났다. 본사 PC를 모두 DHCP로 바꾼다.
 - 토폴로지: 3장 실습 3-3의 결과 + VLAN 30·40 PC.
 - 시작 상태: 3-3 정답. PC는 고정 주소.
-- 하는 일: (HQ-R1) VLAN 10·20·30·40 제외 범위와 풀(게이트웨이 `10.20.v.1`, DNS `198.51.100.200`) → (HQ-D1·HQ-D2 SVI 10·20·30·40) `ip helper-address 10.0.0.1` → PC를 DHCP로 → PC 한 대를 169.254 주소 상태로 만든 뒤(helper 하나 빼기) 원인을 찾아 되돌림.
+- 하는 일: (HQ-R1) VLAN 10·20·30·40 제외 범위와 풀(게이트웨이 `10.20.v.1`, DNS `203.0.113.200`) → (HQ-D1·HQ-D2 SVI 10·20·30·40) `ip helper-address 10.0.20.1`(HQ-R1 루프백) → PC를 DHCP로 → PC 한 대를 169.254 주소 상태로 만든 뒤(helper 하나 빼기) 원인을 찾아 되돌림.
 - 확인: PC별 `ipconfig /all`, `HQ-R1` `show ip dhcp binding`의 대역별 첫 주소 `.11`, PC → `203.0.113.2` ping.
 - 원상복구: 5장 실습 5-2의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(라우터 풀을 릴레이로 쓰기 `src/engine/forward.js` 487~498행, SVI 릴레이 `campus-3-services`). 새로 씀.
+- 엔진: 엔진 있음(라우터 풀을 릴레이로 쓰기 `src/engine/forward.js` 487~498행, SVI 릴레이 `nd-04a-services`). 새로 씀.
 
 ## 채점
-- ccna-12-dhcp: `config`(제외 범위, 풀 FLOOR1, GW Gi0/1 helper), `hostIp`(PC 네 대 dhcp·subnet), `show`(GW `show ip dhcp binding` `10.30.1.21`, PC `ipconfig /all`의 SRV 풀 주소·DNS), `show`(PC-B1 `ping intra.mulberry.lab`), `ping`. 12항목 18점.
-- nb-04-xshop-dhcp-relay: `hostIp`(VLAN 10·20·30·40 PC 각각 dhcp·subnet `10.20.v.0/24`), `show`(HQ-R1 `show ip dhcp binding`에 `10.20.10.11`), `config`(HQ-D1·HQ-D2 `interface Vlan10`의 `ip helper-address 10.0.0.1`), `show`(PC `ipconfig /all`의 Default Gateway `10.20.v.1`), `ping`.
+- nb-04a-dhcp: `config`(제외 범위, 풀 FLOOR1, GW Gi0/1 helper), `hostIp`(PC 네 대 dhcp·subnet), `show`(GW `show ip dhcp binding` `10.20.10.21`, PC `ipconfig /all`의 SRV 풀 주소·DNS), `show`(PC-B1 `ping intra.nurimarket.example`), `ping`. 12항목 18점.
+- nb-04b-dhcp-relay: `hostIp`(VLAN 10·20·30·40 PC 각각 dhcp·subnet `10.20.v.0/24`), `show`(HQ-R1 `show ip dhcp binding`에 `10.20.10.11`), `config`(HQ-D1·HQ-D2 `interface Vlan10`의 `ip helper-address 10.0.20.1`), `show`(PC `ipconfig /all`의 Default Gateway `10.20.v.1`), `ping`.
 
 ## 영상
 - 강의편(약 10분): 훅 "PC가 169.254로 시작하는 주소를 달고 있다. 서버는 멀쩡하다"(15초, helper 없는 상태 재현) → DORA 시뮬레이션 모드 재생 → 풀 설정 줄과 `ipconfig /all` 칸 대응 → 브로드캐스트가 라우터에서 멈추는 장면 → 릴레이와 giaddr 도식 → 169.254를 봤을 때 확인 순서 → 정리: "브로드캐스트는 라우터를 넘지 않는다, 그래서 릴레이가 있다" → 다음 편 예고(사설 주소로 인터넷에 나가는 NAT).
-- 실습편(약 10분): `ccna-12` 초기화 → 풀만 만들고 PC-B1이 169.254를 받는 장면 → 시뮬레이션 모드로 멈춘 곳 찾기 → helper 추가와 `/renew` → SRV 화면 설정 → `show ip dhcp binding` 읽기 → 채점 100% → 실습 4-2 결과(대역별 임대 목록) → 5장 예고.
+- 실습편(약 10분): `nb-04a` 초기화 → 풀만 만들고 PC-B1이 169.254를 받는 장면 → 시뮬레이션 모드로 멈춘 곳 찾기 → helper 추가와 `/renew` → SRV 화면 설정 → `show ip dhcp binding` 읽기 → 채점 100% → 실습 4-2 결과(대역별 임대 목록) → 5장 예고.
 
 ## 실제 장비와의 차이
 - 임대 시간이 없다. `lease` 명령은 저장만 하고(`src/ios/config.js` 726행) `show ip dhcp binding`의 만료 칸은 `--`이다(`src/ios/show.js` 518행).
@@ -114,5 +114,5 @@ SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주�
 ## 열린 문제
 - 엔진 빈 곳: 주소 충돌 검사와 `show ip dhcp conflict`. NG 드릴 D-13(제외 범위 누락으로 주소 충돌)은 실제 장비와 증상이 다르게 나온다. 드릴을 쓰기 전에 엔진에서 같은 주소 두 대가 어떻게 보이는지 확인해야 한다.
 - 엔진 빈 곳: 임대 시간·만료, `debug ip dhcp server events` 출력.
-- NA 8장 랩 `ccna-23-wlc-enterprise`가 DHCP 옵션 43을 이미 쓴다. NA 시놉시스에서 "명령만, DHCP는 NB 4장"으로 맞춰야 한다.
-- 새 랩 1개(`nb-04-xshop-dhcp-relay`)를 써야 한다. xShop의 DNS 서버를 `INET`(198.51.100.200)으로 둘지, 사내 서버를 둘지 소유자 결정.
+- NA 8장 랩 `na-08b-wlc-enterprise`가 DHCP 옵션 43을 이미 쓴다. NA 시놉시스에서 "명령만, DHCP는 NB 4장"으로 맞춰야 한다.
+- 새 랩 1개(`nb-04b-dhcp-relay`)를 써야 한다. 누리마켓의 DNS 서버를 `INET`(203.0.113.200)으로 둘지, 사내 서버(서버 대역 `10.20.100.0/24`)를 둘지 소유자 결정. 사내 서버를 두면 중앙 DHCP도 그 서버로 옮겨 helper를 서버 대역 주소로 바꾸는 안을 함께 검토한다.

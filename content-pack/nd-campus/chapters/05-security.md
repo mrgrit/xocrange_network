@@ -4,7 +4,7 @@
 - 선수: 4장, NB 6(ACL), NA 1(SSH 최소 설정)
 - 시나리오: 서비스가 도는 물류센터 → 접근 계층 L2 보안, 관리 접근 제한, 사용자 VLAN 간 정책을 걸고, 1장 요구사항으로 만든 인수 시험표를 통과해 개통한다
 - 분량 목표: 교재 약 34쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(campus-4-security) — 오답 검사 포함(`test/labs-b.test.js`). 옵션 82 동작은 엔진 있음(`test/l2sec.test.js` "option 82 from snooping breaks an IOS DHCP server …", "option 82 also hits an IOS relay agent"). 종합 평가 `campus-final`은 새로 씀, 쓰는 검사 종류는 모두 있음
+- 엔진: 검증+(nd-05a-security) — 오답 검사 포함(`test/labs-b.test.js`). 옵션 82 동작은 엔진 있음(`test/l2sec.test.js` "option 82 from snooping breaks an IOS DHCP server …", "option 82 also hits an IOS relay agent"). 종합 평가 `nd-05b-final`은 새로 씀, 쓰는 검사 종류는 모두 있음
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -14,7 +14,7 @@
 1. 접근 포트에 포트 보안(최대 2, sticky, restrict)과 BPDU Guard를 걸고 출력으로 확인한다.
 2. DHCP 스누핑과 DAI를 켜고, 스누핑이 넣는 옵션 82 때문에 릴레이가 요청을 버리는 문제를 두 가지 방법 중 하나로 푼다.
 3. 관리 접속을 SSH와 관리 VLAN으로 제한하고, 허용·거부 양쪽을 시험한다.
-4. 확장 이름 ACL로 STUDENT VLAN에서 STAFF·MGMT로 가는 트래픽을 막고 나머지는 허용한다.
+4. 확장 이름 ACL로 WAREHOUSE VLAN에서 OFFICE·MGMT로 가는 트래픽을 막고 나머지는 허용한다.
 5. 요구사항 문서를 인수 시험표(항목·명령·기대 결과·결과)로 바꾸고 종합 평가에서 설계부터 개통까지 혼자 한다.
 
 ## 새로 설명하는 개념
@@ -25,8 +25,8 @@
 - 포트 보안·DHCP 스누핑·DAI 개요: 개념 색인상 처음 설명은 NH 2·NH 3이다. 이 장에서는 설정과 확인에 필요한 만큼만 쓴다(열린 문제 1).
 
 ## 준비와 완료 기준
-- 준비: 랩 `campus-4-security`(4장 정답 상태, PC 네 대는 SRV1 임대 주소 사용), 새 랩 `campus-final`.
-- 완료 기준: 주소를 다시 받은 뒤 ACC1·ACC2마다 스누핑 바인딩이 2개, ADMIN에서 다섯 스위치로 SSH가 되고 사용자 VLAN에서는 거부, PC-SU1·PC-SU2가 STAFF·MGMT에 닿지 않으면서 WEB·인터넷은 그대로. `campus-4-security` 채점 100%, 인수 시험표 작성, `campus-final` 채점 100%.
+- 준비: 랩 `nd-05a-security`(4장 정답 상태, PC 네 대는 SRV1 임대 주소 사용), 새 랩 `nd-05b-final`.
+- 완료 기준: 주소를 다시 받은 뒤 ACC1·ACC2마다 스누핑 바인딩이 2개, ADMIN에서 다섯 스위치로 SSH가 되고 사용자 VLAN에서는 거부, PC-SU1·PC-SU2가 OFFICE·MGMT에 닿지 않으면서 WEB·인터넷은 그대로. `nd-05a-security` 채점 100%, 인수 시험표 작성, `nd-05b-final` 채점 100%.
 
 ## 절 구성
 ### 5.1 접근 포트 잠그기: 포트 보안과 BPDU Guard
@@ -50,39 +50,39 @@ VLAN 10·20에 Dynamic ARP Inspection을 켜고 업링크를 DAI 신뢰 포트�
 ### 5.4 관리 접근 제한
 다섯 스위치에 도메인 이름, 로컬 사용자, RSA 키, SSH 버전 2를 넣고 VTY 0-15를 로컬 로그인·SSH 전용으로 바꾼다. 표준 이름 ACL MGMT-ONLY를 VTY에 `access-class`로 걸고, ADMIN에서 SSH 허용, 텔넷 거부, PC-ST1에서 코어 SVI 주소로 SSH 거부를 짝으로 시험한다.
 - 핵심 개념: SSH v2, login local, transport input ssh, access-class
-- 확인 명령: `show ip ssh`, `show access-lists`, PC `ssh -l netadmin 172.16.99.2`
+- 확인 명령: `show ip ssh`, `show access-lists`, PC `ssh -l netadmin 10.80.99.2`
 - 그림 후보: 표 5-2 관리 접근 허용·거부 시험 짝
 
 ### 5.5 VLAN 간 정책 ACL
-확장 이름 ACL STUDENT-POLICY(STUDENT → STAFF·MGMT 거부, 그 밖 허용)를 두 코어의 SVI 20 in에 건다. 한 코어에만 걸면 HSRP Active가 넘어갈 때 정책이 빠진다는 것을 3장 장애 시험과 연결하고, `show access-lists`의 일치 횟수로 어느 줄이 걸렸는지 읽는다.
+확장 이름 ACL WAREHOUSE-POLICY(WAREHOUSE → OFFICE·MGMT 거부, 그 밖 허용)를 두 코어의 SVI 20 in에 건다. 한 코어에만 걸면 HSRP Active가 넘어갈 때 정책이 빠진다는 것을 3장 장애 시험과 연결하고, `show access-lists`의 일치 횟수로 어느 줄이 걸렸는지 읽는다.
 - 핵심 개념: 확장 이름 ACL, SVI in 방향, 양쪽 코어 적용, 일치 횟수
-- 확인 명령: `show access-lists STUDENT-POLICY`, `show ip interface vlan 20`
+- 확인 명령: `show access-lists WAREHOUSE-POLICY`, `show ip interface vlan 20`
 - 그림 후보: 도식 5-2 정책이 걸리는 위치
 
 ### 5.6 인수 시험과 개통
-1장의 요구사항 표를 인수 시험표로 바꾸고, 항목마다 실행 위치·명령·기대 결과를 적어 2~5장 결과로 채운다. 채점 100%와 인수 시험 통과의 차이(채점은 표본, 시험표는 요구사항 전부)를 적고, 모든 장비 `copy running-config startup-config`로 마감한다. 이어 종합 평가 `campus-final`의 요구사항 문서를 소개한다.
+1장의 요구사항 표를 인수 시험표로 바꾸고, 항목마다 실행 위치·명령·기대 결과를 적어 2~5장 결과로 채운다. 채점 100%와 인수 시험 통과의 차이(채점은 표본, 시험표는 요구사항 전부)를 적고, 모든 장비 `copy running-config startup-config`로 마감한다. 이어 종합 평가 `nd-05b-final`의 요구사항 문서를 소개한다.
 - 핵심 개념: 인수 시험표, 허용·거부 짝, 설정 저장 마감
 - 확인 명령: 2~5장 확인 명령 전체, `show startup-config`
 - 그림 후보: 표 5-3 인수 시험표 양식
 
 ## 실습
-### 실습 5-1 캠퍼스 보안 적용 (약 80분) — 랩 `campus-4-security`
-- 상황: 개통 전 보안 점검에서 접근 포트 무방비, 텔넷 허용, STUDENT → STAFF 통신이 지적됐다.
-- 하는 일: ACC1·ACC2 콘솔에서 포트 보안·BPDU Guard·스누핑·DAI → 옵션 82 대처(코어 또는 접근) → PC 네 대 `ipconfig /renew` → 다섯 스위치 SSH·MGMT-ONLY → 두 코어에 STUDENT-POLICY.
+### 실습 5-1 캠퍼스 보안 적용 (약 80분) — 랩 `nd-05a-security`
+- 상황: 개통 전 보안 점검에서 접근 포트 무방비, 텔넷 허용, WAREHOUSE → OFFICE 통신이 지적됐다.
+- 하는 일: ACC1·ACC2 콘솔에서 포트 보안·BPDU Guard·스누핑·DAI → 옵션 82 대처(코어 또는 접근) → PC 네 대 `ipconfig /renew` → 다섯 스위치 SSH·MGMT-ONLY → 두 코어에 WAREHOUSE-POLICY.
 - 확인: `show ip dhcp snooping binding`, ADMIN·PC에서 SSH 허용·거부, PC-SU1 → PC-ST1 `ping` 실패, PC-SU2 → WEB `curl` 성공.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(campus-4-security).
+- 엔진: 검증+(nd-05a-security).
 
-### 실습 5-2 팩 종합 평가 (약 150분) — 새로 씀 `campus-final`
-- 상황: xShop 물류센터 2단계로 사무동·창고동 두 건물을 잇는 새 망을 개통한다. 요구사항 문서와 배정 블록만 받는다.
+### 실습 5-2 팩 종합 평가 (약 150분) — 새로 씀 `nd-05b-final`
+- 상황: 누리마켓 물류센터 2단계로 사무동·창고동 두 건물을 잇는 새 망을 개통한다. 요구사항 문서와 배정 블록만 받는다.
 - 하는 일: 요구사항 표와 주소 계획표 작성 → 코어 2·접근 4·EDGE에 L2 → L3·HSRP·OSPF → 서버 서비스·NAT·NTP·Syslog → 보안 → 인수 시험표 → 설정 저장.
 - 확인: 학습자의 인수 시험표 전 항목.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(검사 종류는 모두 `src/grader/index.js`에 있음). 학습자가 고른 주소에서 HSRP 가상 게이트웨이를 확인하는 검사는 빈 곳(열린 문제 2).
 
 ## 채점
-- `campus-4-security`(100점, 다섯 영역): 포트 보안(`show` port-security 3건, `config` sticky·BPDU Guard 4건), 스누핑(`show` VLAN·신뢰·바인딩 6건, `hostIp` 재임대 2건), DAI(`show` 2건, `config` 신뢰 2건, `ping`, `tcp`), 관리(`remote` ssh 5건, `remote` expect false 3건, `config` vty·SSH v2 2건), 정책(`ping` expect false 2건, `tcp`·`ping` 허용 3건, `config` SVI 20 적용 2건).
-- `campus-final`(새로 씀): OUTLINE 2절 표. 주소는 `subnet`(first 없이)·`noOverlap`, 단말은 `hostIp`(dhcp, 서브넷은 학습자 설계라 지정하지 않음)와 `ping`의 `toHost`, 마감은 `saved`.
+- `nd-05a-security`(100점, 다섯 영역): 포트 보안(`show` port-security 3건, `config` sticky·BPDU Guard 4건), 스누핑(`show` VLAN·신뢰·바인딩 6건, `hostIp` 재임대 2건), DAI(`show` 2건, `config` 신뢰 2건, `ping`, `tcp`), 관리(`remote` ssh 5건, `remote` expect false 3건, `config` vty·SSH v2 2건), 정책(`ping` expect false 2건, `tcp`·`ping` 허용 3건, `config` SVI 20 적용 2건).
+- `nd-05b-final`(새로 씀): OUTLINE 2절 표. 주소는 `subnet`(first 없이)·`noOverlap`, 단말은 `hostIp`(dhcp, 서브넷은 학습자 설계라 지정하지 않음)와 `ping`의 `toHost`, 마감은 `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 — 스누핑을 켜고 `ipconfig /renew`를 하자 PC가 "DHCP request failed."와 함께 169.254 주소로 떨어지는 장면 → 옵션 82가 붙는 위치 도식 → 두 해결법 비교 슬라이드 → 관리 평면 분리 도식 → 정책 ACL을 한 코어에만 건 상태에서 HSRP가 넘어가면 정책이 빠지는 시뮬레이터 장면 → 인수 시험표 양식 → 교훈 "막은 것도 시험해야 막힌 것이다" → 팩 마무리와 종합 평가 예고.
@@ -96,7 +96,7 @@ VLAN 10·20에 Dynamic ARP Inspection을 켜고 업링크를 DAI 신뢰 포트�
 ## 확인 문제 후보
 - 스누핑을 켠 뒤 PC가 169.254 주소를 받았다. 확인할 명령 세 개를 순서대로 쓰고 원인을 고른다.
 - `trust-all`과 `no ip dhcp snooping information option`의 차이를 설정 위치와 영향 범위로 비교한다.
-- STUDENT-POLICY를 CORE1에만 걸었을 때 정책이 빠지는 조건을 쓴다.
+- WAREHOUSE-POLICY를 CORE1에만 걸었을 때 정책이 빠지는 조건을 쓴다.
 - 인수 시험표에서 "관리 접속은 관리 VLAN에서만"을 허용 시험 1개와 거부 시험 2개로 바꾼다.
 - `show port-security interface` 출력에서 위반 모드와 최대 주소 수를 읽는다.
 

@@ -1,0 +1,7 @@
+{
+ "config": {
+  "DIST-N": "spanning-tree mode rapid-pvst\n        spanning-tree vlan 200 root primary\n        spanning-tree vlan 201 root secondary",
+  "DIST-S": "spanning-tree mode rapid-pvst\n        spanning-tree vlan 201 root primary\n        spanning-tree vlan 200 root secondary",
+  "LINE-1": "spanning-tree mode rapid-pvst\n        interface range fa0/1 - 2\n        spanning-tree portfast\n        spanning-tree bpduguard enable"
+ }
+}

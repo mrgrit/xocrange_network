@@ -1,0 +1,105 @@
+{
+ "config": {
+  "SW1": "interface FastEthernet0/1\n        switchport mode trunk\n        switchport trunk allowed vlan 10,40,100",
+  "R1": "ip dhcp excluded-address 10.20.99.1 10.20.99.10\n        ip dhcp pool AP-POOL\n        network 10.20.99.0 255.255.255.0\n        default-router 10.20.99.1\n        option 43 hex f104.0a14.6405"
+ },
+ "wireless": {
+  "WLC1": {
+   "mgmt": {
+    "ip": "10.20.100.5/24",
+    "gateway": "10.20.100.1",
+    "vlan": 100
+   },
+   "ifaces": [
+    {
+     "name": "staff",
+     "vlan": 10,
+     "ip": "10.20.10.5/24",
+     "gateway": "10.20.10.1"
+    },
+    {
+     "name": "guest",
+     "vlan": 40,
+     "ip": "10.20.40.5/24",
+     "gateway": "10.20.40.1"
+    }
+   ],
+   "radius": [
+    {
+     "ip": "10.20.100.10",
+     "port": 1812,
+     "secret": "Radius#Key1"
+    }
+   ],
+   "wlans": [
+    {
+     "id": 1,
+     "profile": "STAFF",
+     "ssid": "NURI-STAFF",
+     "security": "wpa2-ent",
+     "iface": "staff"
+    },
+    {
+     "id": 2,
+     "profile": "GUEST",
+     "ssid": "NURI-GUEST",
+     "security": "wpa2-psk",
+     "psk": "NuriGuest2026",
+     "iface": "guest"
+    }
+   ]
+  },
+  "STAFF-1": {
+   "ssid": "NURI-STAFF",
+   "security": "wpa2-ent",
+   "user": "kim",
+   "password": "Kim#Pass1"
+  },
+  "STAFF-2": {
+   "ssid": "NURI-STAFF",
+   "security": "wpa2-ent",
+   "user": "lee",
+   "password": "Lee#Pass2"
+  },
+  "GUEST-1": {
+   "ssid": "NURI-GUEST",
+   "security": "wpa2-psk",
+   "psk": "NuriGuest2026"
+  }
+ },
+ "hosts": {
+  "STAFF-1": {
+   "dhcp": true
+  },
+  "STAFF-2": {
+   "dhcp": true
+  },
+  "GUEST-1": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "WLC1",
+      "ip": "10.20.100.5",
+      "key": "Radius#Key1",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "kim",
+      "password": "Kim#Pass1"
+     },
+     {
+      "username": "lee",
+      "password": "Lee#Pass2"
+     }
+    ]
+   }
+  }
+ }
+}

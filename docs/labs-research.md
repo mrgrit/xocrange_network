@@ -35,22 +35,22 @@
 
 | 주제 | 현재 실습 | 상태 |
 |---|---|---|
-| 기본 설정·암호·SSH | ccna-01 | 있음 |
-| VLAN·트렁크·VTP | ccna-02, ccna-26, skills | 있음 |
-| inter-VLAN (서브인터페이스, SVI) | ccna-03, ccna-04 | 있음 |
-| STP·EtherChannel | ccna-05, ccna-06, ccnp-11(MST) | 있음 |
-| 스위치 보안 | ccna-07, ccna-08 | 있음 |
-| 정적·OSPF·DHCP·NAT·ACL·IPv6·HSRP | ccna-10~16 | 있음 |
-| 관리(NTP·Syslog·SNMP·LLDP) | ccna-17 | SNMP는 설정만 |
-| 장애 처리 | ccna-09, ccna-18, ccna-30~33 | 6개 |
-| 종합 평가 | ccna-19, ptsa-1~3, campus-1~4, skills | 있음 |
-| CCNP 라우팅·BGP·VRF·FHRP·AAA | ccnp-01~13 | 있음 |
-| WAN: PPP CHAP, GRE | ccna-27 | 있음 |
-| RIPv2, VLSM | ccna-29, ccna-28 | 있음 |
-| IOS·설정 백업(TFTP·FTP), IOS 업그레이드, 암호 복구 | ccna-20, ccna-21 | 2026-12-06 시뮬레이터에 추가 |
-| 무선(공유기·AP·WLC·LAP, WPA2-PSK·Enterprise) | ccna-22, ccna-23 | 2026-12-06 추가(무선 장비는 GUI 설정만) |
-| VoIP(CUCME·IP 전화·CIPC·dial-peer) | ccna-24, ccnp-16 | 2026-12-06 추가 |
-| IPsec(crypto map, GRE over IPsec, VTI) | ccnp-14, ccnp-15 | 2026-12-06 추가, L2TP 없음 |
+| 기본 설정·암호·SSH | na-01a | 있음 |
+| VLAN·트렁크·VTP | na-04a, na-04c, skills | 있음 |
+| inter-VLAN (서브인터페이스, SVI) | na-05a, na-05b | 있음 |
+| STP·EtherChannel | na-06a, na-07a, nc-10b(MST) | 있음 |
+| 스위치 보안 | nh-02a, nh-03a | 있음 |
+| 정적·OSPF·DHCP·NAT·ACL·IPv6·HSRP | nb-01b, nb-03a, nb-04a, nb-05a, nb-06b, na-09b, nb-07a | 있음 |
+| 관리(NTP·Syslog·SNMP·LLDP) | nf-04a | SNMP는 설정만 |
+| 장애 처리 | ng-02a, ng-03a, ng-02b, ng-03b~ng-03d | 6개 |
+| 종합 평가 | nb-10a, na-10a·na-10b·nb-10b, nd-02a~nd-05a, ne-e01 | 있음 |
+| CCNP 라우팅·BGP·VRF·FHRP·AAA | nc-01a~nc-11a, nh-05a | 있음 |
+| WAN: PPP CHAP, GRE | nb-08a | 있음 |
+| RIPv2, VLSM | nb-02a, na-03b | 있음 |
+| IOS·설정 백업(TFTP·FTP), IOS 업그레이드, 암호 복구 | nf-02a, nf-03a | 2026-12-06 시뮬레이터에 추가 |
+| 무선(공유기·AP·WLC·LAP, WPA2-PSK·Enterprise) | na-08a, na-08b | 2026-12-06 추가(무선 장비는 GUI 설정만) |
+| VoIP(CUCME·IP 전화·CIPC·dial-peer) | nb-09a, nc-12a | 2026-12-06 추가 |
+| IPsec(crypto map, GRE over IPsec, VTI) | nh-06a, nh-06b | 2026-12-06 추가, L2TP 없음 |
 | QoS | — | 설정만, 효과 없음 |
 | 패킷 흐름 관찰(시뮬레이션 모드) | — | 2026-12-06 추가(`docs/sim-mode.md`) |
 

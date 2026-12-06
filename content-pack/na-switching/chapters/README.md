@@ -4,22 +4,22 @@
 
 | 장 | 제목 | 장의 질문 | 실습(랩) | 새 개념 | 엔진 상태 |
 |---|---|---|---|---|---|
-| 1 | [장비와 IOS 첫 설정](01-device-basics.md) | 새 장비에 무엇을 어떤 순서로 설정해야 안전하게 관리되고 재시작 뒤에도 남는가? | ccna-01-device-basics, (새) na-01-save-reload | 스위치·라우터 역할, 콘솔, IOS 모드, running/startup-config, 장비 암호, 관리 SVI, 텔넷·SSH | 검증, 엔진 있음 |
-| 2 | [패킷이 지나가는 길](02-packet-walk.md) | ping 하나에 PC와 스위치는 무엇을 보고 프레임을 어디로 보내는가? | (새) na-02-mac-arp, (새) na-02-broadcast-domain | 시뮬레이션 모드, ARP 흐름, MAC 주소 표·플러딩, 충돌·브로드캐스트 도메인 | 엔진 있음, 빈 곳: 문답형 채점·허브 |
-| 3 | [IPv4 주소 설계와 VLSM](03-ipv4-vlsm.md) | 블록 하나를 겹치지 않고 묶을 수 있게 어떻게 나누는가? | (새) na-03-subnet-split, ccna-28-vlsm | 서브넷 나누기, VLSM, `/30`·`/32`, 요약 접두사 계산 | 검증+, 엔진 있음 |
-| 4 | [VLAN, 트렁크, VTP](04-vlan-trunk-vtp.md) | 여러 스위치에 걸친 부서를 나누면서 같은 부서끼리는 잇는 방법은? | ccna-02-vlan-trunk, (새) na-04-dtp-native, ccna-26-vtp | VLAN, 액세스·트렁크, 802.1Q, native VLAN, DTP, VTP | 검증, 검증+, 엔진 있음 |
-| 5 | [VLAN 간 라우팅](05-inter-vlan.md) | 부서 VLAN 사이 통신을 라우터와 L3 스위치 중 무엇으로 어떻게 하는가? | ccna-03-router-on-a-stick, ccna-04-l3-switch-intervlan, (새) na-05-hq-svi | 하위 인터페이스, SVI, L3 스위치, 라우티드 포트 | 검증, 엔진 있음 |
-| 6 | [스패닝 트리](06-stp.md) | 이중 연결의 루프를 STP는 어떻게 끊고, 막을 링크를 어떻게 정하는가? | ccna-05-stp-tuning, (새) na-06-root-cost | 2계층 루프, STP·Rapid-PVST, 루트 브리지, 포트 역할, PortFast·BPDU Guard | 검증, 엔진 있음, 빈 곳: 폭주·수렴 과정 |
-| 7 | [EtherChannel](07-etherchannel.md) | 병렬 링크를 모두 쓰려면 어떻게 묶고 어떻게 확인하는가? | ccna-06-etherchannel, (새) na-07-channel-mismatch | 링크 묶음, LACP·PAgP, 부하 분산 | 검증, 엔진 있음, 빈 곳: 부하 분산 |
-| 8 | [무선 LAN](08-wireless.md) | 무선 노트북을 어느 VLAN에 어떤 인증으로 넣는가? | ccna-22-wireless-soho, ccna-23-wlc-enterprise | 802.11, SSID, 채널, WPA2-PSK·Enterprise, WLC·LAP, CAPWAP | 검증+, 빈 곳: 채널 간섭·무선 CLI |
-| 9 | [IPv6 기초와 이중 스택](09-ipv6.md) | IPv6 주소를 어떻게 읽고 나누며 PC는 어떻게 스스로 주소를 얻는가? | (새) na-09-slaac-linklocal, ccna-15-ipv6 | IPv6 표기, 접두사, 링크 로컬, EUI-64, SLAAC, NDP, 이중 스택 | 검증, 엔진 있음(L3 스위치 SVI 시험 필요), 빈 곳: RS·RA 기록 |
-| 10 | [스위칭 종합](10-switching-review.md) | 요구사항 문서만으로 사내망을 어떤 순서로 쌓고 확인하는가? | ptsa-1-basics, ptsa-2-switching, (새) na-10-hq-l2-build, (새) na-10-hq-l3-complete | 없음(구축 순서·점검표) | 검증+, 엔진 있음 |
+| 1 | [장비와 IOS 첫 설정](01-device-basics.md) | 새 장비에 무엇을 어떤 순서로 설정해야 안전하게 관리되고 재시작 뒤에도 남는가? | na-01a-device-basics, (새) na-01b-save-reload | 스위치·라우터 역할, 콘솔, IOS 모드, running/startup-config, 장비 암호, 관리 SVI, 텔넷·SSH | 검증, 엔진 있음 |
+| 2 | [패킷이 지나가는 길](02-packet-walk.md) | ping 하나에 PC와 스위치는 무엇을 보고 프레임을 어디로 보내는가? | (새) na-02a-mac-arp, (새) na-02b-broadcast-domain | 시뮬레이션 모드, ARP 흐름, MAC 주소 표·플러딩, 충돌·브로드캐스트 도메인 | 엔진 있음, 빈 곳: 문답형 채점·허브 |
+| 3 | [IPv4 주소 설계와 VLSM](03-ipv4-vlsm.md) | 블록 하나를 겹치지 않고 묶을 수 있게 어떻게 나누는가? | (새) na-03a-subnet-split, na-03b-vlsm | 서브넷 나누기, VLSM, `/30`·`/32`, 요약 접두사 계산 | 검증+, 엔진 있음 |
+| 4 | [VLAN, 트렁크, VTP](04-vlan-trunk-vtp.md) | 여러 스위치에 걸친 부서를 나누면서 같은 부서끼리는 잇는 방법은? | na-04a-vlan-trunk, (새) na-04b-dtp-native, na-04c-vtp | VLAN, 액세스·트렁크, 802.1Q, native VLAN, DTP, VTP | 검증, 검증+, 엔진 있음 |
+| 5 | [VLAN 간 라우팅](05-inter-vlan.md) | 부서 VLAN 사이 통신을 라우터와 L3 스위치 중 무엇으로 어떻게 하는가? | na-05a-router-on-a-stick, na-05b-l3-switch-intervlan, (새) na-05c-hq-svi | 하위 인터페이스, SVI, L3 스위치, 라우티드 포트 | 검증, 엔진 있음 |
+| 6 | [스패닝 트리](06-stp.md) | 이중 연결의 루프를 STP는 어떻게 끊고, 막을 링크를 어떻게 정하는가? | na-06a-stp-tuning, (새) na-06b-root-cost | 2계층 루프, STP·Rapid-PVST, 루트 브리지, 포트 역할, PortFast·BPDU Guard | 검증, 엔진 있음, 빈 곳: 폭주·수렴 과정 |
+| 7 | [EtherChannel](07-etherchannel.md) | 병렬 링크를 모두 쓰려면 어떻게 묶고 어떻게 확인하는가? | na-07a-etherchannel, (새) na-07b-channel-mismatch | 링크 묶음, LACP·PAgP, 부하 분산 | 검증, 엔진 있음, 빈 곳: 부하 분산 |
+| 8 | [무선 LAN](08-wireless.md) | 무선 노트북을 어느 VLAN에 어떤 인증으로 넣는가? | na-08a-wireless-soho, na-08b-wlc-enterprise | 802.11, SSID, 채널, WPA2-PSK·Enterprise, WLC·LAP, CAPWAP | 검증+, 빈 곳: 채널 간섭·무선 CLI |
+| 9 | [IPv6 기초와 이중 스택](09-ipv6.md) | IPv6 주소를 어떻게 읽고 나누며 PC는 어떻게 스스로 주소를 얻는가? | (새) na-09a-slaac-linklocal, na-09b-ipv6 | IPv6 표기, 접두사, 링크 로컬, EUI-64, SLAAC, NDP, 이중 스택 | 검증, 엔진 있음(L3 스위치 SVI 시험 필요), 빈 곳: RS·RA 기록 |
+| 10 | [스위칭 종합](10-switching-review.md) | 요구사항 문서만으로 사내망을 어떤 순서로 쌓고 확인하는가? | na-10a-basics-assessment, na-10b-switching-assessment, (새) na-10c-hq-l2-build, (새) na-10d-hq-l3-complete | 없음(구축 순서·점검표) | 검증+, 엔진 있음 |
 
 실습 합계: 보유 13 + 새로 씀 11 = 24.
 
 ## 학습 흐름
 
-1~2장은 장비 한 대를 다루는 법과 프레임 하나가 움직이는 모습을 먼저 보인다. 시나리오는 xShop n0(창업, 스위치 한 대 평면망)이다.
+1~2장은 장비 한 대를 다루는 법과 프레임 하나가 움직이는 모습을 먼저 보인다. 시나리오는 누리마켓 n0(창업, 스위치 한 대 평면망)이다.
 3장은 주소 계산을 따로 떼어 연습하고, n1의 주소 계획(`10.20.v.0/24`)이 왜 그렇게 정해졌는지 계산으로 확인한다.
 4~5장에서 본사가 2개 층으로 늘며 부서 VLAN과 트렁크가 생기고(n1 시작), 분배 L3 스위치 `HQ-D1`의 SVI가 부서 사이를 잇는다.
 6~7장은 `HQ-D2`를 더해 이중화하면서 생기는 루프를 STP로 끊고, 분배 스위치 사이 병렬 링크를 EtherChannel로 묶는다. 6장의 링크 비용 설정이 7장 묶음에서 다시 문제가 되도록 랩을 이어 놓았다.

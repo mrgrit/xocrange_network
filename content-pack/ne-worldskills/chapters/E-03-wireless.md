@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(ccna-22-wireless-soho), 검증(ccna-23-wlc-enterprise). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(na-08a-wireless-soho), 검증(na-08b-wlc-enterprise). 이 과제의 랩은 새로 쓴다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 무선 설정 화면 조작이 많아 풀이집은 화면 캡처 위주로 쓴다(SERIES.md 3절).
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e03-wireless`. 유선 코어(MLS·스위치·라우터)의 기본 L2·L3는 구성되어 있다.
+- 준비: 새 랩 `ne-e03-wireless`. 유선 코어(MLS·스위치·라우터)의 기본 L2·L3는 구성되어 있다.
 - 완료 기준: 매장·회의실·본사 노트북이 각자 SSID에 붙어 정해진 VLAN 주소를 받고, 직원은 내부 서버에, 손님은 인터넷에만 닿는다. LAP 두 대가 WLC에 붙어 있다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@
 - CAPWAP을 막는 ACL이 경로에 있으면 LAP가 붙지 않는다(`test/wireless.test.js` "CAPWAP blocked by an ACL").
 
 ## 실습
-### 과제 E-03 (240분) — 새로 씀 `skills-e03-wireless`
+### 과제 E-03 (240분) — 새로 씀 `ne-e03-wireless`
 - 상황: 본사·회의실·매장 무선을 한 번에 정비한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
@@ -92,4 +92,4 @@
 
 ## 열린 문제
 1. 무선 장비 CLI와 채널 간섭은 엔진 빈 곳(`docs/content-pack-estimate.md` 4절 우선 3).
-2. PEAP 등 EAP 방식 선택이 설명서 작업 항목에 있다. 엔진에 넣을지, 풀이집에서 차이로만 적을지 정한다.
+2. PEAP 등 EAP 방식 선택은 범위 밖(2026-12-06 결정). 풀이집 머리말에 대회 범위와의 차이로만 적는다.

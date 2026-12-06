@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/protocols.test.js`(STP 루트, LACP와 불일치, SVI·HSRP), `test/l2sec.test.js` MST 시험, `test/routing-adv.test.js` "VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static", HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, PAgP 모드 `src/ios/config.js:438`, 검증(ccna-05-stp-tuning), 검증(ccna-06-etherchannel), 검증(ccna-16-hsrp), 검증(ccnp-08-pbr-ipsla), 검증(ccnp-10-fhrp), 검증(ccnp-11-mst), 검증+(campus-1-l2·campus-2-l3). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/protocols.test.js`(STP 루트, LACP와 불일치, SVI·HSRP), `test/l2sec.test.js` MST 시험, `test/routing-adv.test.js` "VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static", HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, PAgP 모드 `src/ios/config.js:438`, 검증(na-06a-stp-tuning), 검증(na-07a-etherchannel), 검증(nb-07a-hsrp), 검증(nc-08a-pbr-ipsla), 검증(nc-10a-fhrp), 검증(nc-10b-mst), 검증+(nd-02a-layer2·nd-03a-layer3). 이 과제의 랩은 새로 쓴다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 이중화 요소를 "무엇이 빠지면 → 무엇이 감지하고 → 무엇이 바뀌는가" 표로 정리하는 방법을 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e09-redundancy`. 주소와 기본 라우팅(OSPF)은 구성되어 있다.
+- 준비: 새 랩 `ne-e09-redundancy`. 주소와 기본 라우팅(OSPF)은 구성되어 있다.
 - 완료 기준: 정상 상태 채점 항목을 모두 만족하고, 과제가 지정한 두 장애(주 ISP 링크 다운, 코어 업링크 다운)를 일으킨 상태에서 전환 항목을 만족한다. 채점은 과제 지시에 따라 장애를 건 상태에서 한다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@
 - track이 내려가면 주 정적 경로가 빠지고 플로팅 경로가 올라온다(`test/routing-adv.test.js` 195행 시험의 흐름).
 
 ## 실습
-### 과제 E-09 (240분) — 새로 씀 `skills-e09-redundancy`
+### 과제 E-09 (240분) — 새로 씀 `ne-e09-redundancy`
 - 상황: 무중단 요구가 있는 사내망의 이중화를 구성하고 장애 시험으로 증명한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.

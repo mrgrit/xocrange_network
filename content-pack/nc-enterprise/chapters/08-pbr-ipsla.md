@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 8 / 전체 12
 - 선수: NB 1장(플로팅 정적 경로), NB 6장(확장 ACL), NA 5장(VLAN 간 라우팅, 하위 인터페이스), NC 4장(route-map)
-- 시나리오: ISP1 회선은 링크가 살아 있는데 ISP1 내부 장애로 인터넷이 안 되는 사고가 났다. xShop은 IP SLA로 실제 도달 여부를 감시해 기본 경로를 ISP2로 넘기고, 손님 무선망(VLAN 40)은 평소에도 ISP2로 내보낸다
+- 시나리오: ISP1 회선은 링크가 살아 있는데 ISP1 내부 장애로 인터넷이 안 되는 사고가 났다. 누리마켓은 IP SLA로 실제 도달 여부를 감시해 기본 경로를 ISP2로 넘기고, 손님 무선망(VLAN 40)은 평소에도 ISP2로 내보낸다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-08-pbr-ipsla). PBR은 엔진 있음(routing-adv.test.js 'policy-based routing overrides the routing table'), IP SLA·track·추적 정적 경로는 엔진 있음(routing-adv.test.js 'VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static'). IP SLA는 주기 없이 계산 순간의 도달 여부로 상태를 정한다
+- 엔진: 검증(nc-08a-pbr-ipsla). PBR은 엔진 있음(routing-adv.test.js 'policy-based routing overrides the routing table'), IP SLA·track·추적 정적 경로는 엔진 있음(routing-adv.test.js 'VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static'). IP SLA는 주기 없이 계산 순간의 도달 여부로 상태를 정한다
 
 ## 장의 질문
 라우팅 표는 목적지만 보고 길을 고른다. 출발지에 따라 길을 바꾸거나, 링크는 살아 있지만 실제로는 갈 수 없는 길을 피하려면 어떻게 하는가?
@@ -17,24 +17,24 @@
 5. 회선 장애를 일부러 만들어 전환과 복귀를 `show track`, `show ip route static`, `show logging`, `tracert`로 검증한다.
 
 ## 새로 설명하는 개념
-- **정책 기반 라우팅(PBR)**: 구체적 대상(같은 공유기 뒤의 직원 PC와 방문객 PC가 같은 인터넷 출구를 쓰는 상황) → 정의(입력 인터페이스에서 route-map 조건에 맞는 패킷의 다음 홉을 라우팅 표와 다르게 정하는 기능) → 동작 원리(`ip policy route-map`이 붙은 인터페이스로 들어온 패킷만 대상, 조건에 안 맞으면 일반 라우팅, `set ip next-hop`과 `set ip default next-hop`의 차이) → 확인(시뮬레이션 모드의 "정책 라우팅(PBR) →" 결정 줄, `show route-map`).
+- **정책 기반 라우팅(PBR)**: 구체적 대상(같은 라우터 뒤의 영업 PC와 손님 단말이 같은 인터넷 출구를 쓰는 상황) → 정의(입력 인터페이스에서 route-map 조건에 맞는 패킷의 다음 홉을 라우팅 표와 다르게 정하는 기능) → 동작 원리(`ip policy route-map`이 붙은 인터페이스로 들어온 패킷만 대상, 조건에 안 맞으면 일반 라우팅, `set ip next-hop`과 `set ip default next-hop`의 차이) → 확인(시뮬레이션 모드의 "정책 라우팅(PBR) →" 결정 줄, `show route-map`).
 - **IP SLA**: 구체적 대상(ISP1 회선 링크는 up인데 인터넷이 안 되는 사고) → 정의(라우터가 스스로 시험 트래픽을 보내 결과를 기록하는 기능, 이 장에서는 icmp-echo만) → 동작 원리(대상·출발 인터페이스·주기·스케줄) → 확인(`show ip sla statistics`, `show ip sla configuration`).
 - **객체 추적(track)**: IP SLA 결과·인터페이스 상태·경로 존재를 Up/Down 객체로 만들어 정적 경로와 FHRP(10장)가 참조하게 하는 장치. 인터페이스 추적만으로는 이번 사고를 못 잡는 이유를 비교한다.
 - **추적 정적 경로와 조건부 기본 경로 전파**: `ip route ... track 1`이 객체가 Down이면 라우팅 표에서 빠지고, 플로팅 경로가 대신 오르는 과정, 그리고 OSPF `default-information originate`(always 없음)가 라우팅 표의 기본 경로가 사라지면 광고를 멈추는 연쇄를 설명한다.
 
 ## 준비와 완료 기준
-- 준비: 7장까지의 xShop 상태. 보유 랩 `ccnp-08-pbr-ipsla`.
-- 완료 기준: `ccnp-08`에서 track 1이 Up, 추적 기본 경로가 ISP1으로 설치, PC-STAFF는 ISP1, PC-GUEST는 ISP2를 거쳐 WEB에 닿고 채점 100%. xShop 랩에서 ISP1 상단 장애를 만들면 `HQ-D1`의 기본 경로가 `HQ-R2` 쪽으로 바뀌고, 장애를 풀면 돌아온다.
+- 준비: 7장까지의 누리마켓 상태. 보유 랩 `nc-08a-pbr-ipsla`.
+- 완료 기준: `nc-08a`에서 track 1이 Up, 추적 기본 경로가 ISP1으로 설치, PC-STAFF는 ISP1, PC-GUEST는 ISP2를 거쳐 WEB에 닿고 채점 100%. 누리마켓 랩에서 ISP1 상단 장애를 만들면 `HQ-D1`의 기본 경로가 `HQ-R2` 쪽으로 바뀌고, 장애를 풀면 돌아온다.
 
 ## 절 구성
 ### 8.1 목적지 말고 출발지로
-직원망과 방문객망이 같은 기본 경로를 쓰는 상황을 `tracert`로 보이고, 라우팅 표로는 출발지를 구분할 수 없다는 점에서 PBR의 필요를 끌어낸다. PBR이 적용되는 위치를 패킷 흐름 도식으로 그린다.
+영업망과 손님 무선망이 같은 기본 경로를 쓰는 상황을 `tracert`로 보이고, 라우팅 표로는 출발지를 구분할 수 없다는 점에서 PBR의 필요를 끌어낸다. PBR이 적용되는 위치를 패킷 흐름 도식으로 그린다.
 - 핵심 개념: PBR, 입력 인터페이스 적용
 - 확인 명령: `tracert`(PC)
 - 그림 후보: 도식 8-1 PBR 판정 위치, 화면 8-1 시뮬레이션 모드의 PBR 결정 줄
 
 ### 8.2 PBR 설정과 확인
-ACL 120으로 방문객망을 고르고 route-map `GUEST-ISP2`에서 `set ip next-hop`을 지정해 하위 인터페이스에 붙인다. `show route-map`의 적중 수와 `tracert` 두 번째 홉으로 결과를 확인하고, `set ip default next-hop`이었다면 어떻게 달랐을지 비교한다.
+ACL 120으로 손님 무선망을 고르고 route-map `GUEST-ISP2`에서 `set ip next-hop`을 지정해 하위 인터페이스에 붙인다. `show route-map`의 적중 수와 `tracert` 두 번째 홉으로 결과를 확인하고, `set ip default next-hop`이었다면 어떻게 달랐을지 비교한다.
 - 핵심 개념: `match ip address`, `set ip next-hop`, `set ip default next-hop`
 - 확인 명령: `show route-map <이름>`, `show ip policy`
 - 그림 후보: 화면 8-2 Policy routing matches, 표 8-1 next-hop과 default next-hop 비교
@@ -58,14 +58,14 @@ track 1을 IP SLA 1에 묶고 기본 경로 두 개(추적 경로, AD 10 플로�
 - 그림 후보: 도식 8-4 ISP1 장애 시 사내 기본 경로가 바뀌는 순서
 
 ## 실습
-### 실습 8-1 IP SLA 추적 기본 경로와 PBR (약 45분) — 랩 `ccnp-08-pbr-ipsla`
-- 상황: 랩 지문은 공유 오피스 사례다. 원고에서는 xShop 손님망 분리와 같은 구조로 소개한다(주소는 랩 그대로).
-- 하는 일: (R1) `ip sla 1` icmp-echo 100.64.1.1, source Gi0/0, frequency 5, 스케줄 → `track 1 ip sla 1 reachability` → 추적 기본 경로(ISP1)와 AD 10 플로팅 경로(ISP2) → ACL 120과 route-map `GUEST-ISP2`, Gi0/2.20에 `ip policy` → 연습으로 Gi0/0 shutdown·복구.
-- 확인: `show track 1`의 "Reachability is Up", `show ip route static`의 `S* 0.0.0.0/0 [1/0] via 100.64.1.1`, PC-STAFF·PC-GUEST `tracert` 2번째 홉 100.64.1.1·100.64.2.1, `show route-map GUEST-ISP2`의 적중 수.
+### 실습 8-1 IP SLA 추적 기본 경로와 PBR (약 45분) — 랩 `nc-08a-pbr-ipsla`
+- 상황: 누리마켓 본사 경계 라우터 R1이 ISP1(`203.0.113.0/30`, 주 회선)과 ISP2(`198.51.100.0/30`, 예비 회선)를 쓴다. 영업망(VLAN 10, `10.20.10.0/24`)은 주 회선, 손님 무선망(VLAN 40, `10.20.40.0/24`)은 PBR로 항상 ISP2로 보낸다. 외부 웹 서버는 `203.0.113.200`.
+- 하는 일: (R1) `ip sla 1` icmp-echo 203.0.113.1, source Gi0/0, frequency 5, 스케줄 → `track 1 ip sla 1 reachability` → 추적 기본 경로(ISP1)와 AD 10 플로팅 경로(ISP2) → ACL 120과 route-map `GUEST-ISP2`, Gi0/2.40에 `ip policy` → 연습으로 Gi0/0 shutdown·복구.
+- 확인: `show track 1`의 "Reachability is Up", `show ip route static`의 `S* 0.0.0.0/0 [1/0] via 203.0.113.1`, PC-STAFF·PC-GUEST `tracert` 2번째 홉 203.0.113.1·198.51.100.1, `show route-map GUEST-ISP2`의 적중 수.
 - 원상복구: 랩 다시 불러오기. 마지막 상태는 주 회선이 살아 있어야 채점된다.
-- 엔진: 검증(ccnp-08-pbr-ipsla)
+- 엔진: 검증(nc-08a-pbr-ipsla)
 
-### 실습 8-2 ISP1 상단 장애와 사내 기본 경로 전환 (약 45분) — 새로 씀 `nc-08-xshop-sla-default`(가칭)
+### 실습 8-2 ISP1 상단 장애와 사내 기본 경로 전환 (약 45분) — 새로 씀 `nc-08b-sla-default`(가칭)
 - 상황: 티켓 "어제 14시 ISP1 내부 장애로 30분간 인터넷 불통. 회선 링크는 계속 up이라 전환이 일어나지 않음. 재발 방지 조치 요청."
 - 토폴로지: BGP를 뺀 축소판. `HQ-R1`(ISP1), `HQ-R2`(ISP2), `HQ-D1`(사내, OSPF 영역 0), `ISP1`·`ISP2`·`INET`. `ISP1`의 `INET` 쪽 링크를 끊으면 `HQ-R1`–`ISP1` 링크는 up인 채로 인터넷만 끊긴다.
 - 시작 상태: `HQ-R1`·`HQ-R2` 모두 정적 기본 경로와 `default-information originate`가 있고 메트릭이 같다(`HQ-D1`은 두 경로를 같이 씀). IP SLA·track 없음.
@@ -75,12 +75,12 @@ track 1을 IP SLA 1에 묶고 기본 경로 두 개(추적 경로, AD 10 플로�
 - 엔진: 엔진 있음(routing-adv.test.js tracked static과 `%TRACK-6-STATE` 로그). 기본 경로가 사라지면 `default-information originate`가 멈추는 동작과 `metric` 옵션은 엔진 코드만 있음(`src/engine/l3.js` 565~570행, 시험 없음 → 랩과 함께 시험 추가)
 
 ## 채점
-- ccnp-08-pbr-ipsla: `config`(IP SLA 1 icmp-echo와 출발 인터페이스, 스케줄, 기본 경로의 track 1, AD 10 플로팅 경로, Gi0/2.20 `ip policy`), `show`(track 1 Up, 추적 기본 경로 설치, PC-STAFF·PC-GUEST `tracert`, route-map 적중), `ping`(두 PC → WEB).
-- nc-08-xshop-sla-default: `config`(HQ-R1 `ip sla` 스케줄, `ip route 0.0.0.0 0.0.0.0 ... track 1`), `show`(HQ-R1 `show track 1` Up, HQ-D1 `show ip route 0.0.0.0`의 다음 홉이 HQ-R1 쪽 한 줄, HQ-D1 `show ip ospf database external`에 기본 경로 두 줄), `ping`(사내 PC → INET). 장애 중 전환은 채점 순간에 만들 수 없으므로 학습자가 기록한 `show` 출력을 자가 점검표로 확인한다.
+- nc-08a-pbr-ipsla: `config`(IP SLA 1 icmp-echo와 출발 인터페이스, 스케줄, 기본 경로의 track 1, AD 10 플로팅 경로, Gi0/2.40 `ip policy`), `show`(track 1 Up, 추적 기본 경로 설치, PC-STAFF·PC-GUEST `tracert`, route-map 적중), `ping`(두 PC → WEB).
+- nc-08b-sla-default: `config`(HQ-R1 `ip sla` 스케줄, `ip route 0.0.0.0 0.0.0.0 ... track 1`), `show`(HQ-R1 `show track 1` Up, HQ-D1 `show ip route 0.0.0.0`의 다음 홉이 HQ-R1 쪽 한 줄, HQ-D1 `show ip ospf database external`에 기본 경로 두 줄), `ping`(사내 PC → INET). 장애 중 전환은 채점 순간에 만들 수 없으므로 학습자가 기록한 `show` 출력을 자가 점검표로 확인한다.
 
 ## 영상
 - 강의편(약 10분): 훅(회선 램프는 초록인데 인터넷이 안 되는 사고, `show ip interface brief` up/up 화면) → 목적지 라우팅의 한계 → PBR 판정 위치 도식과 시뮬레이션 모드의 PBR 결정 줄 → IP SLA와 track의 연쇄 도식 → track Down 순간의 라우팅 표 실제 화면 → 사내 전체로 퍼지는 기본 경로 전환 → 정리 한 줄과 9장 예고(주소가 겹치는 협력사).
-- 실습편(약 10분): 랩 `ccnp-08` 초기화 → 두 PC의 `tracert`가 같은 출구인 것 확인 → PBR 적용과 적중 수 → IP SLA·track → Gi0/0 shutdown으로 전환, `show logging` 확인 → 복구 → 채점 100% → 실습 8-2의 장애 전후 `HQ-D1` 기본 경로 화면 짧게 → 9장 예고.
+- 실습편(약 10분): 랩 `nc-08a` 초기화 → 두 PC의 `tracert`가 같은 출구인 것 확인 → PBR 적용과 적중 수 → IP SLA·track → Gi0/0 shutdown으로 전환, `show logging` 확인 → 복구 → 채점 100% → 실습 8-2의 장애 전후 `HQ-D1` 기본 경로 화면 짧게 → 9장 예고.
 
 ## 실제 장비와의 차이
 - IP SLA 탐침은 주기마다 보내지 않고 계산 순간의 도달 여부로 결과를 정한다. `frequency`·`timeout`·`threshold`는 설정에만 남고 `src/engine/track.js`에서 쓰지 않는다. 그래서 장애 후 전환까지 걸리는 시간이 없다. 영상과 교재에 전환 시간을 쓰지 않는다.
@@ -104,4 +104,4 @@ track 1을 IP SLA 1에 묶고 기본 경로 두 개(추적 경로, AD 10 플로�
 - 빈 곳: IP SLA 주기·임계값과 track delay에 따른 시간 동작. 전환 시간과 흔들림(flap) 억제를 실습할 수 없다.
 - 빈 곳: udp-jitter 등 다른 SLA 종류, `track list boolean`.
 - 채점 시점의 상태만 볼 수 있어서 "장애 중에 전환되었는가"는 자동 채점이 어렵다. 채점은 학습자의 망 그대로 검사한다(`src/grader/index.js` 252행 `grade`). `cli` 검사(`src/grader/ops-checks.js` 29~43행)로 `shutdown`을 넣으면 학습자의 망이 실제로 바뀌므로 쓸 수 없다. 망을 복제해 고장을 넣고 검사하는 채점 종류(예: `failover` {고장, 이어서 검사})가 있어야 한다.
-- n2의 손님 VLAN 40을 ISP2로 내보내는 PBR을 xShop 랩에 넣을지는 소유자가 정한다(실습 8-1이 같은 기능을 다룬다).
+- n2의 손님 VLAN 40을 ISP2로 내보내는 PBR을 누리마켓 랩에 넣을지는 소유자가 정한다(실습 8-1이 같은 기능을 다룬다).

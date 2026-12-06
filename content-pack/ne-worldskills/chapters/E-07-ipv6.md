@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/ipv6.test.js`(OSPFv3 영역 간 경로, router-id 필요, 이중 스택 ping·traceroute, SLAAC, `::/0`·링크 로컬 다음 홉·플로팅, IPv6 ACL, `default-information originate`·EIGRP for IPv6), 검증(ccna-15-ipv6), 검증(ccnp-13-ipv6-ospfv3). 빈 곳: DHCPv6(`src/ios/config6.js:161` 숨은 명령으로 받기만), DNS AAAA(`src/engine/forward.js:404-405` A·CNAME만), IPv6 HSRP(`src/ios/config.js:516` IPv4만)
+- 엔진: 엔진 있음 — `test/ipv6.test.js`(OSPFv3 영역 간 경로, router-id 필요, 이중 스택 ping·traceroute, SLAAC, `::/0`·링크 로컬 다음 홉·플로팅, IPv6 ACL, `default-information originate`·EIGRP for IPv6), 검증(na-09b-ipv6), 검증(nc-11a-ipv6-ospfv3). 빈 곳: DHCPv6(`src/ios/config6.js:161` 숨은 명령으로 받기만), DNS AAAA(`src/engine/forward.js:404-405` A·CNAME만), IPv6 HSRP(`src/ios/config.js:516` IPv4만)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@ IPv4로 돌고 있는 사내망에 IPv6을 한 벌 더 얹어, 주소 계획·�
 - 없음. EUI-64와 고정 링크 로컬(`fe80::1`)을 함께 쓰는 이유는 NA 9 범위로 보고 해설 요점에서만 짚는다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e07-ipv6`. IPv4 주소·OSPFv2·NAT는 구성되어 있다.
+- 준비: 새 랩 `ne-e07-ipv6`. IPv4 주소·OSPFv2·NAT는 구성되어 있다.
 - 완료 기준: 모든 PC가 SLAAC로 정해진 /64 주소를 얻고 다른 사이트 PC·서버·외부 IPv6 주소에 닿으며, IPv4 통신도 그대로이고, 손님 VLAN은 두 프로토콜 모두 서버 VLAN에 닿지 않는다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@ IPv4 표 옆에 IPv6 칸을 붙여 같은 VLAN·링크에 두 주소를 나란�
 - IPv6 ACL에서 ICMPv6를 통째로 막으면 이웃 탐색이 깨질 수 있다. 원고 쓸 때 시뮬레이터의 ND 처리를 확인하고 쓴다(`test/ipv6.test.js` "IPv6 ACL blocks ICMPv6 and counts matches").
 
 ## 실습
-### 과제 E-07 (240분) — 새로 씀 `skills-e07-ipv6`
+### 과제 E-07 (240분) — 새로 씀 `ne-e07-ipv6`
 - 상황: IPv4로만 돌던 사내망에 IPv6을 개통한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.

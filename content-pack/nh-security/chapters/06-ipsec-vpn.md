@@ -2,9 +2,9 @@
 
 - 팩: NH 네트워크 보안 · 장 6 / 전체 8
 - 선수: NB 5장(NAT·PAT), NB 8장(GRE 터널), NB 3장(OSPF), 이 팩 4장(바깥 ACL)
-- 시나리오: xShop n2 → 본사 HQ-R1과 부산 물류센터 BS-R1 사이 GRE가 인터넷 구간에서 평문이라는 감사 지적, 암호화로 보강
+- 시나리오: 누리마켓 n2 → 본사 HQ-R1과 부산 물류센터 BS-R1 사이 GRE가 인터넷 구간에서 평문이라는 감사 지적, 암호화로 보강
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(ccnp-14-ipsec-site-to-site, ccnp-15-gre-over-ipsec), 엔진 있음(`test/ipsec.test.js` 107~405줄 VTI 포함). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시
+- 엔진: 검증+(nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec), 엔진 있음(`test/ipsec.test.js` 107~405줄 VTI 포함). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시
 
 ## 장의 질문
 인터넷을 지나는 두 사업장 사이의 트래픽을 어떻게 암호화하고, 터널이 안 올라올 때 어느 단계에서 멈췄는지 어떻게 아는가?
@@ -24,7 +24,7 @@
 - IKEv2: IKEv1과 무엇이 달라졌는지 한 문단(설명만)
 
 ## 준비와 완료 기준
-- 준비: ccnp-14-ipsec-site-to-site, ccnp-15-gre-over-ipsec, 새 랩 nh-09-vti, nh-10-ipsec-troubleshoot.
+- 준비: nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, 새 랩 nh-06c-vti, nh-06d-ipsec-troubleshoot.
 - 완료 기준: 두 사이트 LAN 사이 ping이 성공하고 `show crypto ipsec sa`의 encaps·decaps가 늘며, ISP 라우터는 사설 대역 경로 없이도 트래픽을 전달하고, 인터넷 접속은 PAT로 계속되며 채점이 100%.
 
 ## 절 구성
@@ -59,28 +59,28 @@ crypto map은 멀티캐스트를 싣지 못해 터널 위 라우팅이 어렵다
 - 그림 후보: 표 6-2 증상 → 실패 단계 → 확인 명령 → 원인
 
 ## 실습
-### 실습 6-1 crypto map과 NAT 예외 (약 50분) — 랩 `ccnp-14-ipsec-site-to-site`
-- 상황: 본사·지사가 각자 PAT로 인터넷에 나가는 상태에서 LAN 사이를 IPsec으로 잇는다.
+### 실습 6-1 crypto map과 NAT 예외 (약 50분) — 랩 `nh-06a-ipsec-site-to-site`
+- 상황: 본사(LAN 10.20.10.0/24, ISP1 203.0.113.2)와 부산 물류센터(LAN 10.30.10.0/24, ISP2 198.51.100.2)가 각자 PAT로 인터넷에 나가는 상태에서 LAN 사이를 IPsec으로 잇는다. 인터넷 서버 WEB은 203.0.113.80이다.
 - 하는 일: HQ·BRANCH 라이선스 → 1단계 정책·키 → 변환 집합 → 대칭 crypto ACL → crypto map 적용 → NAT 예외 ACL로 PAT 교체 → BRANCH 바깥 ACL에 UDP 500·ESP 허용.
 - 확인: PC-HQ → PC-BR ping(첫 패킷 버려짐), QM_IDLE, encaps·decaps 증가, NAT 표에 VPN 항목 없음, WEB ping 유지.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccnp-14-ipsec-site-to-site, `test/ipsec.test.js` 430·487줄)
+- 엔진: 검증+(nh-06a-ipsec-site-to-site, `test/ipsec.test.js` 430·487줄)
 
-### 실습 6-2 GRE over IPsec (약 45분) — 랩 `ccnp-15-gre-over-ipsec`
-- 상황: ISP가 사설 대역을 모르는 상태에서 터널 위 OSPF로 경로를 배우고 IPsec으로 보호한다.
+### 실습 6-2 GRE over IPsec (약 45분) — 랩 `nh-06b-gre-over-ipsec`
+- 상황: ISP가 사설 대역을 모르는 상태에서 본사(10.20.10.0/24)와 부산(10.30.10.0/24) 사이에 GRE 터널(10.255.0.0/30)을 만들고, 터널 위 OSPF로 경로를 배우고 IPsec으로 보호한다.
 - 하는 일: Tunnel0 생성 → 터널·LAN만 OSPF 영역 0 → 1단계 정책·키 → 전송 모드 변환 집합 → IPsec 프로파일과 `tunnel protection`.
 - 확인: Tunnel0 너머 OSPF FULL, 상대 LAN이 O 경로, `show crypto ipsec sa`의 interface Tunnel0과 GRE 47 프록시, Transport.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccnp-15-gre-over-ipsec, `test/ipsec.test.js` 517·544줄)
+- 엔진: 검증+(nh-06b-gre-over-ipsec, `test/ipsec.test.js` 517·544줄)
 
-### 실습 6-3 xShop 본사·지사 VTI (약 40분) — 랩 `nh-09-vti` 새로 씀
+### 실습 6-3 누리마켓 본사·지사 VTI (약 40분) — 랩 `nh-06c-vti` 새로 씀
 - 상황: 감사 지적 15번. HQ-R1·BS-R1 사이 NB 8장의 GRE 터널을 VTI로 바꿔 암호화한다.
 - 하는 일: 기존 Tunnel0 설정 백업 확인 → 1단계 정책·키 → 터널 모드 변환 집합과 IPsec 프로파일 → Tunnel0에 `tunnel mode ipsec ipv4`와 `tunnel protection` → OSPF 인접 재확인.
 - 확인: Tunnel0 OSPF FULL, 본사 PC → 부산 PC ping, IPsec SA 계수 증가, 한쪽만 VTI로 바꾸면 인접이 깨지는 것 확인 후 양쪽 맞춤.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(`test/ipsec.test.js` 361·396~405줄 VTI)
 
-### 실습 6-4 고장 난 VPN 고치기 (약 45분) — 랩 `nh-10-ipsec-troubleshoot` 새로 씀
+### 실습 6-4 고장 난 VPN 고치기 (약 45분) — 랩 `nh-06d-ipsec-troubleshoot` 새로 씀
 - 상황: 장애 티켓. "협력 물류창고와의 VPN이 어제 변경 뒤로 안 된다." 1단계 DH 그룹 불일치, 비대칭 crypto ACL, NAT 예외 누락 세 가지를 차례로 심어 둔다.
 - 하는 일: 증상 기록 → `show crypto isakmp sa`로 1단계 실패 확인과 정책 맞춤 → QM_IDLE 뒤 IPsec SA가 없는 원인(ACL) → SA는 있으나 encaps가 늘지 않는 원인(NAT) → 재발 확인.
 - 확인: 각 단계의 상태 변화(MM_NO_STATE → QM_IDLE → encaps 증가), 최종 ping 성공.
@@ -88,14 +88,14 @@ crypto map은 멀티캐스트를 싣지 못해 터널 위 라우팅이 어렵다
 - 엔진: 엔진 있음(`test/ipsec.test.js` 149·165·195줄)
 
 ## 채점
-- ccnp-14-ipsec-site-to-site: `ping`(VPN 양방향, WEB), `ipsecSa`(HQ·BRANCH 피어별 encaps·decaps ≥ 1), `show`(QM_IDLE, 1단계 정책, 변환 집합·터널 모드, 라이선스), `config`(crypto map 적용, 바깥 ACL 유지).
-- ccnp-15-gre-over-ipsec: `ping`, `show`(OSPF Tunnel0 FULL, QM_IDLE, GRE 프록시, 전송 모드), `route`(상대 LAN O, ISP 구간 O expect false), `ipsecSa`, `config`(tunnel protection).
-- nh-09-vti: `ospfNeighbors`(HQ-R1 Tunnel0), `ping`(본사 → 부산), `ipsecSa`(HQ-R1 피어 BS-R1), `config`(`tunnel mode ipsec ipv4`, `tunnel protection ipsec profile`), `show`(`show crypto ipsec sa`의 interface Tunnel0).
-- nh-10-ipsec-troubleshoot: `ipsecSa`(encaps·decaps), `show`(QM_IDLE), `ping`(LAN 사이), `show`(`show ip nat translations`에 상대 LAN 주소 absent).
+- nh-06a-ipsec-site-to-site: `ping`(VPN 양방향, WEB), `ipsecSa`(HQ·BRANCH 피어별 encaps·decaps ≥ 1), `show`(QM_IDLE, 1단계 정책, 변환 집합·터널 모드, 라이선스), `config`(crypto map 적용, 바깥 ACL 유지).
+- nh-06b-gre-over-ipsec: `ping`, `show`(OSPF Tunnel0 FULL, QM_IDLE, GRE 프록시, 전송 모드), `route`(상대 LAN O, ISP 구간 O expect false), `ipsecSa`, `config`(tunnel protection).
+- nh-06c-vti: `ospfNeighbors`(HQ-R1 Tunnel0), `ping`(본사 → 부산), `ipsecSa`(HQ-R1 피어 BS-R1), `config`(`tunnel mode ipsec ipv4`, `tunnel protection ipsec profile`), `show`(`show crypto ipsec sa`의 interface Tunnel0).
+- nh-06d-ipsec-troubleshoot: `ipsecSa`(encaps·decaps), `show`(QM_IDLE), `ping`(LAN 사이), `show`(`show ip nat translations`에 상대 LAN 주소 absent).
 
 ## 영상
 - 강의편(약 10분): GRE 패킷 안의 사설 주소가 그대로 보이는 시뮬레이션 모드 화면으로 훅 → 1단계·2단계 도식 → ESP 헤더 배치 → NAT가 먼저라서 생기는 함정 → GRE over IPsec·VTI 비교표 → 실패 상태 표(MM_NO_STATE, QM_IDLE) → 정리, 다음 편(무선 보안) 예고.
-- 실습편(약 10분): ccnp-14 초기화 → crypto map까지 구성 → ping이 되는데 encaps가 0인 장면 → NAT 표로 원인 확인(NAT 예외 누락) → 예외 ACL 적용 → encaps 증가 → 채점 100%. nh-10은 실패 단계 표만 결과로 보인다.
+- 실습편(약 10분): nh-06a 초기화 → crypto map까지 구성 → ping이 되는데 encaps가 0인 장면 → NAT 표로 원인 확인(NAT 예외 누락) → 예외 ACL 적용 → encaps 증가 → 채점 100%. nh-10은 실패 단계 표만 결과로 보인다.
 
 ## 실제 장비와의 차이
 - IKEv1과 사전 공유 키만 있다. IKEv2, 인증서(rsa-sig), NAT-T, DMVPN이 없다(README 「아직 없는 것」).
@@ -119,5 +119,5 @@ crypto map은 멀티캐스트를 싣지 못해 터널 위 라우팅이 어렵다
 ## 열린 문제
 - 공격 단말이 들어오면: ISP 구간에 공격 단말을 두고 GRE 평문과 ESP를 엿보는 장면을 비교한다. 시뮬레이션 모드에 ESP 표시가 있어야 한다.
 - 빈 곳: IKEv2, 인증서 인증, NAT-T, 시뮬레이션 모드의 ESP 기록.
-- ccnp-14·15는 xShop 주소가 아니다. nh-09는 NB 8장의 xShop GRE 토폴로지를 이어받도록 쓴다.
-- 실습이 4개라 실습편 하나에 다 담을 수 없다. 실습편은 ccnp-14를 녹화하고 나머지는 결과만 보인다.
+- nh-06a·nh-06b는 2026-12-06 결정에 따라 누리마켓 주소(본사 ↔ 부산, ISP1·ISP2 대역)로 바꿨다. nh-09는 NB 8장의 누리마켓 GRE 토폴로지를 이어받도록 쓴다.
+- 실습이 4개라 실습편 하나에 다 담을 수 없다. 실습편은 nh-06a를 녹화하고 나머지는 결과만 보인다.

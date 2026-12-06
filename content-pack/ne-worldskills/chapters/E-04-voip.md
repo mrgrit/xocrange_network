@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/voip.test.js` "phone: voice VLAN from CDP …", "PoE: power inline never …", "CUCME: auto assign …", "CUCME: registration failure reasons", "dial-peer: inter-site calls, media path needs routes, codec mismatch, patterns", "soft phone (CIPC) …", 검증(ccna-24-voip-cucme), 검증(ccnp-16-voip-two-sites). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/voip.test.js` "phone: voice VLAN from CDP …", "PoE: power inline never …", "CUCME: auto assign …", "CUCME: registration failure reasons", "dial-peer: inter-site calls, media path needs routes, codec mismatch, patterns", "soft phone (CIPC) …", 검증(nb-09a-voip-cucme), 검증(nc-12a-voip-two-sites). 이 과제의 랩은 새로 쓴다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@ IP 전화가 전원을 받고 음성 VLAN 주소와 설정 서버를 얻어 CUCM
 - 없음. QoS(`auto qos voip`, `mls qos trust`)는 설정만 하고 효과를 보이지 않는다(실제 장비와의 차이).
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e04-voip`. 본사·지사 라우터 사이 WAN 링크 주소는 있다.
+- 준비: 새 랩 `ne-e04-voip`. 본사·지사 라우터 사이 WAN 링크 주소는 있다.
 - 완료 기준: 본사 전화 3대·지사 전화 2대·소프트폰 1대가 정해진 번호로 등록되고, 같은 사이트·다른 사이트 통화가 연결되며 통화 중인 번호로 걸면 busy가 나온다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@ CME 라우터 `show ephone registered`·`show ephone-dn summary`, 스위치 `sho
 - `max-ephones`·`max-dn`이 작으면 남는 전화가 등록되지 않는다.
 
 ## 실습
-### 과제 E-04 (240분) — 새로 씀 `skills-e04-voip`
+### 과제 E-04 (240분) — 새로 씀 `ne-e04-voip`
 - 상황: 본사와 지사에 IP 전화를 깔고 내선 통화를 연다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
@@ -90,4 +90,4 @@ CME 라우터 `show ephone registered`·`show ephone-dn summary`, 스위치 `sho
 
 ## 열린 문제
 1. 전화 상태 화면(`web/ui/phone.js`)이 대회 환경과 다를 수 있다. 원고 쓸 때 시뮬레이터 화면을 캡처해 대조한다.
-2. QoS 효과는 엔진 빈 곳(`docs/content-pack-estimate.md` 4절 우선 3). 범위 밖으로 둘지 정한다.
+2. QoS 효과는 범위 밖(2026-12-06 결정). 6단계의 `auto qos voip`는 대회 요구에 맞춰 설정만 하고 채점하지 않는다.

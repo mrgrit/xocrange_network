@@ -1,0 +1,6 @@
+{
+ "config": {
+  "SRVGW": "access-list 15 deny 10.20.40.0 0.0.0.255\n        access-list 15 permit any\n        interface GigabitEthernet0/1\n        ip access-group 15 out",
+  "CORE": "ip access-list extended SRV-POLICY\n        permit tcp any 10.20.100.0 0.0.0.255 eq www\n        permit tcp any 10.20.100.0 0.0.0.255 eq 443\n        permit udp any host 10.20.100.53 eq domain\n        deny ip any 10.20.100.0 0.0.0.255\n        permit ip any any\n        interface GigabitEthernet0/0\n        ip access-group SRV-POLICY in\n        interface GigabitEthernet0/1\n        ip access-group SRV-POLICY in\n        ip access-list standard MGMT-HOSTS\n        permit host 10.20.10.100\n        line vty 0 4\n        password Nuri!vty\n        login\n        transport input telnet\n        access-class MGMT-HOSTS in"
+ }
+}

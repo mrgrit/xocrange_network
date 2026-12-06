@@ -2,7 +2,7 @@
 
 - 팩: NH 네트워크 보안 · 장 8 / 전체 8
 - 선수: 이 팩 1~7장
-- 시나리오: xShop n2 → 감사 보고서의 지적 사항 전체를 조치하고 재감사를 받는 n2 보강판
+- 시나리오: 누리마켓 n2 → 감사 보고서의 지적 사항 전체를 조치하고 재감사를 받는 n2 보강판
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(1~7장 근거). 공격 단말 이후 공격 일지·탐지 대조로 확장
 
@@ -23,7 +23,7 @@
 - 설정 충돌: 한 기능이 다른 기능을 깨는 예(스누핑과 DHCP 서버, ACL과 IPsec·OSPF·DHCP)
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-13-security-audit(xShop n2 전체: HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP1, 서버·PC·AP), 감사 보고서(랩 지문 `meta.notes`에 넣음).
+- 준비: 새 랩 nh-08a-security-audit(누리마켓 n2 전체: HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP1, 서버·PC·AP), 감사 보고서(랩 지문 `meta.notes`에 넣음).
 - 완료 기준: 지적 사항 전부 조치, 통과·차단 시험표의 모든 줄이 기대 결과와 같고, 모든 장비 설정이 저장되며 채점이 100%(영역별 점수표).
 
 ## 절 구성
@@ -40,7 +40,7 @@
 - 그림 후보: 표 8-2 기능 조합별 충돌 증상과 확인 명령
 
 ### 8.3 통과·차단 시험표
-xShop의 보안 정책(관리 접근은 VLAN 99에서 SSH만, 손님은 인터넷만, 바깥에서 안쪽 연결 금지, 지사 사이는 암호화)을 시험표의 줄로 옮긴다. 줄마다 실행 위치·명령·기대 결과를 적고 실제 결과와 근거 출력을 채운다. 시험표가 채점 항목과 어떻게 대응하는지 보인다.
+누리마켓의 보안 정책(관리 접근은 VLAN 99에서 SSH만, 손님은 인터넷만, 바깥에서 안쪽 연결 금지, 지사 사이는 암호화)을 시험표의 줄로 옮긴다. 줄마다 실행 위치·명령·기대 결과를 적고 실제 결과와 근거 출력을 채운다. 시험표가 채점 항목과 어떻게 대응하는지 보인다.
 - 핵심 개념: 정책 → 시험 줄, 근거 출력
 - 확인 명령: PC의 `ping`·`ssh -l`·`telnet`·`curl`, `show crypto ipsec sa`
 - 그림 후보: 표 8-3 통과·차단 시험표 양식과 예시 다섯 줄
@@ -52,7 +52,7 @@ xShop의 보안 정책(관리 접근은 VLAN 99에서 SSH만, 손님은 인터�
 - 그림 후보: 표 8-4 재감사 보고서 양식
 
 ## 실습
-### 실습 8-1 xShop 사내망 보안 보강 (약 120분) — 랩 `nh-13-security-audit` 새로 씀(종합 평가)
+### 실습 8-1 누리마켓 사내망 보안 보강 (약 120분) — 랩 `nh-08a-security-audit` 새로 씀(종합 평가)
 - 상황: 감사 보고서 지적 사항 12건(장비 접근 3, 접근 포트 2, DHCP·ARP 2, 경계 ACL 2, 제어 평면 1, AAA 1, VPN 1). 모범 답안의 설정 순서는 지문에 쓰지 않는다.
 - 하는 일: 장비별 백업 확인 → 지적 사항 위험도·순서 결정 → 1~7장의 방법으로 조치(장비·기능 하나씩) → 기능마다 회귀 시험 → 통과·차단 시험표 작성 → 저장 → 재감사 보고서.
 - 확인: 시험표 모든 줄의 기대 결과 일치, 채점 영역별 점수.
@@ -60,7 +60,7 @@ xShop의 보안 정책(관리 접근은 VLAN 99에서 SSH만, 손님은 인터�
 - 엔진: 엔진 있음(1~7장 각 실습의 근거)
 
 ## 채점
-- nh-13-security-audit: 영역별 점수표(`scoreTable`, campus-4 방식). 장비 접근(`config`, `remote`, `cli`), 접근 포트(`show` port-security, `iface`, `config`), DHCP·ARP(`show` 스누핑·DAI, `hostIp`, `ping`), 경계 ACL(`tcp` 허용·expect false, `ping` 손님 차단), 제어 평면(`ospfNeighbors`, `show` absent), AAA(`show` test aaa, `cli`), VPN(`ipsecSa`, `ping`), 저장(`saved` 전 장비). 세부 표는 [../OUTLINE.md](../OUTLINE.md) 3절.
+- nh-08a-security-audit: 영역별 점수표(`scoreTable`, nd-05a 방식). 장비 접근(`config`, `remote`, `cli`), 접근 포트(`show` port-security, `iface`, `config`), DHCP·ARP(`show` 스누핑·DAI, `hostIp`, `ping`), 경계 ACL(`tcp` 허용·expect false, `ping` 손님 차단), 제어 평면(`ospfNeighbors`, `show` absent), AAA(`show` test aaa, `cli`), VPN(`ipsecSa`, `ping`), 저장(`saved` 전 장비). 세부 표는 [../OUTLINE.md](../OUTLINE.md) 3절.
 - 랩 검증에 "핵심 설정을 하나씩 뺀 오답 실패" 검사를 지적 사항마다 하나씩 넣는다(`docs/content-pack-estimate.md` 6절).
 
 ## 영상

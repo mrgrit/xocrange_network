@@ -334,13 +334,13 @@ const fresh = (l) => createNetwork(JSON.parse(JSON.stringify(buildLab(l).json)))
 const solved = (l) => { const net = fresh(l); applySolution(net, l.solution); return net; };
 const failedIds = (net, l) => grade(net, l.checks).results.filter((r) => !r.ok).map((r) => r.id);
 
-test('lab ccna-24: another correct answer scores 100% (auto qos, larger CME, other pool names)', () => {
-  const l = lab('ccna-24-voip-cucme');
+test('lab nb-09a: another correct answer scores 50% (auto qos, larger CME, other pool names)', () => {
+  const l = lab('nb-09a-voip-cucme');
   const net = fresh(l);
-  configure(net, 'SW1', `vlan 100
+  configure(net, 'SW1', `vlan 50
     name VOICE
     vlan 10
-    name DATA
+    name SALES
     interface GigabitEthernet0/1
     switchport trunk encapsulation dot1q
     switchport mode trunk
@@ -348,22 +348,22 @@ test('lab ccna-24: another correct answer scores 100% (auto qos, larger CME, oth
     interface FastEthernet0/1
     switchport mode access
     switchport access vlan 10
-    switchport voice vlan 100
+    switchport voice vlan 50
     auto qos voip cisco-phone
     interface FastEthernet0/2
     switchport mode access
     switchport access vlan 10
-    switchport voice vlan 100
+    switchport voice vlan 50
     interface FastEthernet0/3
     switchport mode access
-    switchport voice vlan 100
+    switchport voice vlan 50
     switchport access vlan 10`);
   configure(net, 'CME', `telephony-service
     max-ephones 10
     max-dn 20
-    ip source-address 10.24.100.1 port 2000
+    ip source-address 10.20.50.1 port 2000
     auto assign 1 to 10 type 7960
-    system message Mulberry Office
+    system message NuriMarket HQ
     ephone-dn 1 dual-line
     number 1001
     name Reception
@@ -371,22 +371,22 @@ test('lab ccna-24: another correct answer scores 100% (auto qos, larger CME, oth
     number 1002
     ephone-dn 3
     number 1003
-    ip dhcp excluded-address 10.24.100.1 10.24.100.9
-    ip dhcp excluded-address 10.24.10.1 10.24.10.9
-    ip dhcp pool VLAN100-PHONES
-    network 10.24.100.0 255.255.255.0
-    option 150 ip 10.24.100.1
-    default-router 10.24.100.1
+    ip dhcp excluded-address 10.20.50.1 10.20.50.9
+    ip dhcp excluded-address 10.20.10.1 10.20.10.9
+    ip dhcp pool VLAN50-PHONES
+    network 10.20.50.0 255.255.255.0
+    option 150 ip 10.20.50.1
+    default-router 10.20.50.1
     ip dhcp pool VLAN10-PCS
-    network 10.24.10.0 255.255.255.0
-    default-router 10.24.10.1
-    dns-server 10.24.10.1`);
+    network 10.20.10.0 255.255.255.0
+    default-router 10.20.10.1
+    dns-server 10.20.10.1`);
   assert.deepEqual(failedIds(net, l), []);
   assert.deepEqual(failedIds(createNetwork(net.toJSON()), l), []);
 });
 
-test('lab ccna-24: removing each key setting fails its check', () => {
-  const l = lab('ccna-24-voip-cucme');
+test('lab nb-09a: removing each key setting fails its check', () => {
+  const l = lab('nb-09a-voip-cucme');
   const cases = [
     ['SW1', 'interface fa0/3\nno switchport voice vlan', ['voice-vlan', 'ph3', 'call23', 'call31']],
     ['SW1', 'interface fa0/1\nno mls qos trust device cisco-phone', ['qos-trust']],
@@ -404,18 +404,18 @@ test('lab ccna-24: removing each key setting fails its check', () => {
   }
 });
 
-test('lab ccnp-16: static routes instead of OSPF, other dial-peer tags and patterns score 100%', () => {
-  const l = lab('ccnp-16-voip-two-sites');
+test('lab nc-12a: static routes instead of OSPF, other dial-peer tags and patterns score 100%', () => {
+  const l = lab('nc-12a-voip-two-sites');
   const net = fresh(l);
-  const side = (lo, v, num, pat, peer) => `ip dhcp pool PH
-    network 172.16.${v}.0 255.255.255.0
-    default-router 172.16.${v}.1
-    option 150 ip 172.16.${v}.1
-    ip dhcp excluded-address 172.16.${v}.1 172.16.${v}.9
+  const side = (lo, site, num, pat, peer) => `ip dhcp pool PH
+    network 10.${site}.50.0 255.255.255.0
+    default-router 10.${site}.50.1
+    option 150 ip 10.${site}.50.1
+    ip dhcp excluded-address 10.${site}.50.1 10.${site}.50.9
     telephony-service
     max-ephones 5
     max-dn 5
-    ip source-address 172.16.${v}.1 port 2000
+    ip source-address 10.${site}.50.1 port 2000
     auto assign 1 to 5
     ephone-dn 1
     number ${num}1
@@ -427,24 +427,24 @@ test('lab ccnp-16: static routes instead of OSPF, other dial-peer tags and patte
     session target ipv4:${peer}
     codec g711ulaw
     dtmf-relay h245-alphanumeric`;
-  configure(net, 'HQ', side('10.255.0.1', 110, '100', '200.', '10.255.0.2') + `
-    ip route 10.255.0.2 255.255.255.255 10.0.12.2
-    ip route 172.16.120.0 255.255.255.0 10.0.12.2`);
-  configure(net, 'BR', side('10.255.0.2', 120, '200', '100.', '10.255.0.1') + `
-    ip route 10.255.0.1 255.255.255.255 10.0.12.1
-    ip route 172.16.110.0 255.255.255.0 10.0.12.1`);
+  configure(net, 'HQ', side('10.0.20.1', 20, '100', '200.', '10.0.30.1') + `
+    ip route 10.0.30.1 255.255.255.255 10.255.0.2
+    ip route 10.30.50.0 255.255.255.0 10.255.0.2`);
+  configure(net, 'BR', side('10.0.30.1', 30, '200', '100.', '10.0.20.1') + `
+    ip route 10.0.20.1 255.255.255.255 10.255.0.1
+    ip route 10.20.50.0 255.255.255.0 10.255.0.1`);
   assert.deepEqual(failedIds(net, l), []);
   assert.deepEqual(failedIds(createNetwork(net.toJSON()), l), []);
 });
 
-test('lab ccnp-16: removing each key setting fails its check', () => {
-  const l = lab('ccnp-16-voip-two-sites');
+test('lab nc-12a: removing each key setting fails its check', () => {
+  const l = lab('nc-12a-voip-two-sites');
   const cases = [
     ['HQ', 'no dial-peer voice 10 voip', ['hq-dp', 'hq-codec', 'h1-b1']],
     ['BR', 'dial-peer voice 10 voip\nno codec', ['br-codec', 'h1-b1', 'b2-h2']],
-    ['HQ', 'router ospf 1\nno network 172.16.110.0 0.0.0.255 area 0', ['h1-b1', 'b2-h2']],
-    ['BR', 'router ospf 1\nno network 172.16.120.0 0.0.0.255 area 0', ['voice-route', 'h1-b1', 'b2-h2']],
-    ['HQ', 'router ospf 1\nno network 10.255.0.1 0.0.0.0 area 0', ['b2-h2']], // BR cannot reach HQ Lo0; HQ still reaches BR Lo0
+    ['HQ', 'router ospf 1\nno network 10.20.50.0 0.0.0.255 area 0', ['h1-b1', 'b2-h2']],
+    ['BR', 'router ospf 1\nno network 10.30.50.0 0.0.0.255 area 0', ['voice-route', 'h1-b1', 'b2-h2']],
+    ['HQ', 'router ospf 1\nno network 10.0.20.1 0.0.0.0 area 0', ['b2-h2']], // BR cannot reach HQ Lo0; HQ still reaches BR Lo0
     ['BR', 'ip dhcp pool VOICE-BR\nno option 150', ['br-opt150', 'b1', 'b2', 'h1-b1', 'b2-h2']],
     ['HQ', 'telephony-service\nno ip source-address', ['h1', 'h2', 'local', 'h1-b1', 'b2-h2']],
   ];

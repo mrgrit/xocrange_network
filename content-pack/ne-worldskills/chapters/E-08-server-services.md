@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(campus-3-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX
+- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(nd-04a-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 서비스별 포트와 망 장비 설정의 대응표(서비스 → 포트 → 릴레이/NAT/ACL 항목)를 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e08-servers`. 망 장비의 L2·L3와 서버 주소는 구성되어 있고 서비스는 꺼져 있다.
+- 준비: 새 랩 `ne-e08-servers`. 망 장비의 L2·L3와 서버 주소는 구성되어 있고 서비스는 꺼져 있다.
 - 완료 기준: 사용자 PC가 DHCP로 주소·DNS를 받고 이름으로 내부 웹·FTP에 닿으며, INET에서 공인 주소로 HTTP·HTTPS가 열리고 다른 포트는 막히며, 장비 백업이 서버에 남고, VTY 로그인이 RADIUS로 된다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@ PC `ipconfig /all`(DNS), `nslookup`·이름 `ping`, PC `curl http://www…/`, IN
 - CNAME은 A 레코드를 거쳐 해석된다(`src/engine/forward.js:405`).
 
 ## 실습
-### 과제 E-08 (240분) — 새로 씀 `skills-e08-servers`
+### 과제 E-08 (240분) — 새로 씀 `ne-e08-servers`
 - 상황: 서버실을 새로 꾸리고 서비스를 개통한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
@@ -74,7 +74,7 @@ PC `ipconfig /all`(DNS), `nslookup`·이름 `ping`, PC `curl http://www…/`, IN
 - 과제 풀이편(약 15분): 훅 — PC가 주소는 받았는데 이름 `ping`만 실패하는 장면 → 서비스 표로 과제 정리 → DNS 레코드와 DHCP 풀의 DNS 칸 → 릴레이 → 웹·FTP·TFTP → RADIUS 로그인과 서버를 끈 뒤 로컬 대체 → 경계 ACL 짝 시험 → 채점 결과 → 다음 과제(이중화) 예고.
 
 ## 실제 장비와의 차이
-- 이메일 서버가 없다. 설명서·PLAN.md의 이 과제 범위(DNS·HTTP·DHCP·TFTP·이메일) 중 이메일은 빠진다.
+- 이메일 서버가 없다. 대회 범위에는 있으나 이 과제에서는 범위 밖으로 둔다.
 - 웹 응답은 서버 이름만 담은 고정 페이지라 페이지 내용을 바꾸는 요구는 채점할 수 없다(`src/host/web.js:40`).
 - DNS는 A·CNAME만 해석하고 MX가 없다(`src/engine/forward.js:400-408`).
 
@@ -92,5 +92,5 @@ PC `ipconfig /all`(DNS), `nslookup`·이름 `ping`, PC `curl http://www…/`, IN
 - [5] RFC 5321, Simple Mail Transfer Protocol. https://www.rfc-editor.org/rfc/rfc5321
 
 ## 열린 문제
-1. 이메일 서버(SMTP·POP3)와 단말 메일 클라이언트는 엔진 빈 곳(`docs/content-pack-estimate.md` 4절 우선 2). 들어오면 과제에 메일 송수신 항목과 MX 레코드를 더한다.
+1. 이메일 서버는 범위 밖(2026-12-06 결정). 과제에 메일 항목을 넣지 않는다.
 2. 웹 페이지 편집을 넣으면 "WEB의 첫 화면에 지정 문구" 같은 요구를 채점할 수 있다.

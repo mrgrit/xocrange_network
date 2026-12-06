@@ -2,9 +2,9 @@
 
 - 팩: NF 네트워크 일상 운영 · 장 5 / 전체 8
 - 선수: NF 4(NTP·Syslog), NB 6(ACL), NA 2(스위치 인터페이스)
-- 시나리오: xShop n2 → 모든 장비 인터페이스에 이웃을 적은 설명이 붙고, ISP 쪽 CDP가 꺼지며, 모든 장비가 같은 SNMP 표준(읽기 전용 커뮤니티+ACL, 위치·담당자, 트랩 서버 NOC-SRV)을 갖는다
+- 시나리오: 누리마켓 n2 → 모든 장비 인터페이스에 이웃을 적은 설명이 붙고, ISP 쪽 CDP가 꺼지며, 모든 장비가 같은 SNMP 표준(읽기 전용 커뮤니티+ACL, 위치·담당자, 트랩 서버 NOC-SRV)을 갖는다
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-17-mgmt-services) / 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', src/ios/cli.js:199-200 `show cdp neighbors [detail]`·`show cdp`, src/ios/config-mgmt.js:239-250 `show snmp`·`show lldp`·`show interfaces description`) / 빈 곳: SNMP 조회(GET/WALK)와 트랩 전송
+- 엔진: 검증(nf-04a-mgmt-services) / 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', src/ios/cli.js:199-200 `show cdp neighbors [detail]`·`show cdp`, src/ios/config-mgmt.js:239-250 `show snmp`·`show lldp`·`show interfaces description`) / 빈 곳: SNMP 조회(GET/WALK)와 트랩 전송
 
 ## 장의 질문
 문서가 없는 망에서 무엇이 어디에 붙어 있는지 어떻게 알아내고 감시하는가?
@@ -23,7 +23,7 @@
 - 커뮤니티 ACL: 조회를 허용할 관리 서버 주소만 표준 ACL로 지정한다.
 
 ## 준비와 완료 기준
-- 준비: ccna-17은 4장에서 NTP·Syslog 항목까지 했다면 이어서, 아니면 처음부터 한다. `nf-08`·`nf-09`는 4장 끝 상태의 xShop n2 축소망(HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP, NOC-SRV)에서 시작한다.
+- 준비: nf-04a은 4장에서 NTP·Syslog 항목까지 했다면 이어서, 아니면 처음부터 한다. `nf-08`·`nf-09`는 4장 끝 상태의 누리마켓 n2 축소망(HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP, NOC-SRV)에서 시작한다.
 - 완료 기준: 모든 링크 인터페이스에 상대 장비·포트를 적은 `description`이 있고, HQ-R1의 ISP 쪽 CDP가 꺼져 있으며, 다섯 장비의 `show snmp community`가 같은 커뮤니티·ACL을 보이고 채점이 100%다.
 
 ## 절 구성
@@ -52,27 +52,27 @@
 - 그림 후보: 도식 5-2 SNMP GET과 TRAP의 흐름, 표 5-2 v1·v2c·v3 비교
 
 ### 5.5 SNMP 표준 설정
-`access-list 20 permit host 10.20.99.10`을 만들고 `snmp-server community <이름> ro 20`, `snmp-server location`, `snmp-server contact`, `snmp-server host 10.20.99.10 version 2c <이름>`, `snmp-server enable traps`를 넣는다. `show snmp community`의 access-list 항목과 `show snmp host`로 확인한다. 쓰기 커뮤니티(rw)를 두지 않는 이유를 함께 다룬다.
+`access-list 20 permit host 10.20.100.20`을 만들고 `snmp-server community <이름> ro 20`, `snmp-server location`, `snmp-server contact`, `snmp-server host 10.20.100.20 version 2c <이름>`, `snmp-server enable traps`를 넣는다. `show snmp community`의 access-list 항목과 `show snmp host`로 확인한다. 쓰기 커뮤니티(rw)를 두지 않는 이유를 함께 다룬다.
 - 핵심 개념: 읽기 전용 커뮤니티, 커뮤니티 ACL, 트랩 서버
 - 확인 명령: `show snmp`, `show snmp community`, `show snmp host`, `show running-config | include snmp`
 - 그림 후보: 화면 5-3 `show snmp community`
 
 ## 실습
-### 실습 5-1 지점 관리 서비스 마무리 (약 25분) — 랩 `ccna-17-mgmt-services`
-- 상황: 티켓 OPS-0501(요청: NOC). "다산 지점 OFFICE를 감시 대상에 넣어라. 커뮤니티 NocRead(읽기 전용), 위치·담당자 등록, 사용자 LAN 쪽 CDP는 끄고 센터 쪽은 LLDP로도 보이게 하라."
+### 실습 5-1 부산 물류센터 관리 서비스 마무리 (약 25분) — 랩 `nf-04a-mgmt-services`
+- 상황: 티켓 OPS-0501(요청: NOC). "부산 물류센터 OFFICE를 감시 대상에 넣어라. 커뮤니티 NocRead(읽기 전용), 위치(Nurimarket-Busan-2F)·담당자 등록, 사용자 LAN 쪽 CDP는 끄고 센터 쪽은 LLDP로도 보이게 하라."
 - 하는 일: SNMP 커뮤니티·위치·담당자 → 사용자 LAN 쪽 인터페이스 `no cdp enable` → 양쪽 `lldp run` → DNS 항목(4장에서 안 했으면 NTP·Syslog 포함) → 저장.
-- 확인: `show snmp`, `show snmp community`, `show cdp neighbors`, `show lldp neighbors`.
+- 확인: `show snmp`, `show snmp community`, `show cdp neighbors`, `show lldp neighbors`, PC-OPS에서 `ping noc.nurimarket.example`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-17-mgmt-services)
+- 엔진: 검증(nf-04a-mgmt-services)
 
-### 실습 5-2 이웃 조사로 구성도 복원 (약 35분) — 새로 씀 `nf-08-neighbor-discovery-docs`
+### 실습 5-2 이웃 조사로 구성도 복원 (약 35분) — 새로 씀 `nf-05b-neighbor-discovery-docs`
 - 상황: 티켓 OPS-0502(요청: 운영팀장). "인수받은 본사망의 구성도가 없다. 장비 이웃을 조사해 모든 링크 인터페이스에 설명을 달고, ISP에는 우리 장비 정보가 나가지 않게 하라."
 - 하는 일: HQ-R1에서 CDP 조사 시작 → `detail` 주소로 SSH 접속하며 확장 → 조사표 작성 → 각 장비 `description` → 모든 장비 `lldp run` → HQ-R1 ISP 쪽 `no cdp enable`·`no lldp transmit` → 저장.
 - 확인: 각 장비 `show interfaces description`, ISP에서 `show cdp neighbors`·`show lldp neighbors`(HQ-R1 없음).
 - 원상복구: 랩 다시 불러오기. 설명만 지우려면 인터페이스마다 `no description`.
 - 엔진: 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', config.js:543 `cdp enable`, config.js:338 `description`)
 
-### 실습 5-3 SNMP 감시 표준 적용 (약 25분) — 새로 씀 `nf-09-snmp-standard`
+### 실습 5-3 SNMP 감시 표준 적용 (약 25분) — 새로 씀 `nf-05c-snmp-standard`
 - 상황: 티켓 OPS-0503(요청: 보안 점검). "점검 결과 BS-R1에 `public rw` 커뮤니티가 남아 있다. 모든 장비를 감시 표준(읽기 전용+ACL, 위치·담당자, 트랩 서버 NOC-SRV)으로 맞춰라."
 - 하는 일: 각 장비 `show running-config | include snmp`로 현황 조사 → BS-R1 `no snmp-server community public` → ACL 20 → 표준 커뮤니티·위치·담당자·트랩 서버 → 저장.
 - 확인: `show snmp community`(access-list 20), `show snmp host`, `show snmp`.
@@ -80,9 +80,9 @@
 - 엔진: 엔진 있음(src/ios/config-mgmt.js:343-364 snmp-server 설정, :239-243 show) / 빈 곳: NOC-SRV에서 실제 조회·트랩 수신
 
 ## 채점
-- ccna-17-mgmt-services: `show`(NTP 상태, Syslog 서버·trap 수준, 커뮤니티, 위치·담당자, CDP 이웃 있음·없음, LLDP 이웃, DNS ping), `config`(타임스탬프).
-- nf-08-neighbor-discovery-docs: `show`(`show interfaces description`에서 링크마다 상대 장비 이름 match), `show`(ISP의 `show cdp neighbors`에 HQ-R1 absent, `show lldp neighbors`에 HQ-R1 absent), `show`(HQ-D1 `show lldp neighbors`에 HQ-R1 있음), `saved`.
-- nf-09-snmp-standard: `show`(장비마다 `show snmp community`의 표준 이름·read-only·access-list 20), `config`(public 커뮤니티 absent), `show`(`show snmp host`에 10.20.99.10), `show`(위치·담당자), `saved`.
+- nf-04a-mgmt-services: `show`(NTP 상태, Syslog 서버·trap 수준, 커뮤니티, 위치·담당자, CDP 이웃 있음·없음, LLDP 이웃, DNS ping), `config`(타임스탬프).
+- nf-05b-neighbor-discovery-docs: `show`(`show interfaces description`에서 링크마다 상대 장비 이름 match), `show`(ISP의 `show cdp neighbors`에 HQ-R1 absent, `show lldp neighbors`에 HQ-R1 absent), `show`(HQ-D1 `show lldp neighbors`에 HQ-R1 있음), `saved`.
+- nf-05c-snmp-standard: `show`(장비마다 `show snmp community`의 표준 이름·read-only·access-list 20), `config`(public 커뮤니티 absent), `show`(`show snmp host`에 10.20.100.20), `show`(위치·담당자), `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 "구성도 없는 망을 인수받았다" → `show cdp neighbors detail` 실제 화면으로 이웃 한 칸씩 넓히기 → CDP·LLDP 비교 슬라이드 → ISP 쪽 노출 도식 → SNMP GET·TRAP 흐름 도식 → 평문 커뮤니티 위험 → 6장 떡밥("조사하면서 텔넷으로 접속했다").

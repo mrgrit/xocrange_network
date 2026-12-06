@@ -2,9 +2,9 @@
 
 - 팩: NA 네트워크 기초와 스위칭 · 장 6 / 전체 10
 - 선수: NA 1~5장
-- 시나리오: xShop n1 진행. 분배 스위치 `HQ-D2`를 추가해 층 스위치마다 업링크가 두 개가 되면서 2계층 루프가 생긴다. Rapid-PVST로 VLAN 10·20·99는 `HQ-D1`, VLAN 30·40은 `HQ-D2`를 루트로 두고, 층 스위치 PC 포트를 보호한다
+- 시나리오: 누리마켓 n1 진행. 분배 스위치 `HQ-D2`를 추가해 층 스위치마다 업링크가 두 개가 되면서 2계층 루프가 생긴다. Rapid-PVST로 VLAN 10·20·99는 `HQ-D1`, VLAN 30·40은 `HQ-D2`를 루트로 두고, 층 스위치 PC 포트를 보호한다
 - 분량 목표: 교재 약 32쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-05-stp-tuning), 엔진 있음(test/protocols.test.js "STP blocks one port in a switch triangle and picks the configured root", test/l2sec.test.js "errdisable recovery re-enables a BPDU-guard port"), 빈 곳: 브로드캐스트 폭주 재현 — 새 랩 1개
+- 엔진: 검증(na-06a-stp-tuning), 엔진 있음(test/protocols.test.js "STP blocks one port in a switch triangle and picks the configured root", test/l2sec.test.js "errdisable recovery re-enables a BPDU-guard port"), 빈 곳: 브로드캐스트 폭주 재현 — 새 랩 1개
 
 ## 장의 질문
 스위치를 이중으로 이으면 생기는 루프를 STP는 어떻게 끊고, 어느 링크를 막을지를 관리자가 어떻게 정하는가?
@@ -24,7 +24,7 @@
 - PortFast와 BPDU Guard: PC 포트를 바로 전달 상태로 두는 설정과, 그 포트에 BPDU가 들어오면 err-disabled로 끊는 보호, err-disabled 해제 방법(`shutdown`/`no shutdown`).
 
 ## 준비와 완료 기준
-- 준비: 랩 `ccna-05-stp-tuning`, 새 랩 `na-06-root-cost`(가칭, 5장 `na-05-hq-svi` 끝 상태 + `HQ-D2`).
+- 준비: 랩 `na-06a-stp-tuning`, 새 랩 `na-06b-root-cost`(가칭, 5장 `na-05c-hq-svi` 끝 상태 + `HQ-D2`).
 - 완료 기준: VLAN마다 의도한 스위치가 루트이고 의도한 포트가 Altn BLK이며, PC 포트는 Edge로 표시되고 꽂힌 스위치 포트는 err-disabled. 두 랩 채점 100%.
 
 ## 절 구성
@@ -32,7 +32,7 @@
 `HQ-D2`를 추가해 층 스위치에서 분배 스위치로 가는 길이 둘이 된 구성도를 먼저 그린다. 브로드캐스트 프레임 하나가 루프를 돌며 복제되고, 스위치가 같은 출발지 MAC을 이 포트 저 포트에서 배워 MAC 표가 흔들리는 과정을 단계별 도식으로 설명한다. 시뮬레이터는 STP를 끈 상태에서도 폭주를 재현하지 않는다는 것을 밝히고(엔진 빈 곳), STP가 필요한 이유로 넘어간다.
 - 핵심 개념: 이중화, 2계층 루프, 브로드캐스트 폭주, MAC 표 흔들림
 - 확인 명령: 없음(설명 절)
-- 그림 후보: 도식 6-1 루프를 도는 브로드캐스트 복제 단계, 도식 6-2 xShop n1 이중 업링크 구성도
+- 그림 후보: 도식 6-1 루프를 도는 브로드캐스트 복제 단계, 도식 6-2 누리마켓 n1 이중 업링크 구성도
 
 ### 6.2 루트 브리지 뽑기
 `show spanning-tree vlan 10`의 Root ID와 Bridge ID 묶음에서 Priority·Address 칸을 읽고, 우선순위 32768에 VLAN 번호가 더해진 값(32778)이 보이는 이유를 sys-id-ext로 설명한다. 기본값에서는 MAC이 가장 낮은 스위치가 루트가 되고, 그것이 층 스위치일 수 있다는 것을 실습 랩에서 확인한다(어느 장비인지는 랩에서 실제로 본다). `spanning-tree vlan 10 root primary`와 `priority 24576`이 같은 결과를 내는지 비교한다.
@@ -59,14 +59,14 @@ PC 포트는 루프를 만들 일이 없으므로 PortFast로 바로 전달 상�
 - 그림 후보: 화면 6-2 err-disabled가 보이는 `show interfaces status`, 화면 6-3 BPDU Guard 로그
 
 ## 실습
-### 실습 6-1 Rapid-PVST 루트 조정과 엣지 포트 보호 (약 45분) — 랩 `ccna-05-stp-tuning`
-- 상황: 공장 생산동 스위치 세 대가 삼각형으로 연결되어 있고, MAC이 가장 낮은 라인 스위치 LINE-1이 모든 VLAN의 루트가 되어 분배 스위치 사이 링크가 막혀 있다.
-- 하는 일: 세 스위치 Rapid-PVST → VLAN 60은 DIST-N primary·DIST-S secondary, VLAN 70은 반대 → LINE-1 Fa0/1·Fa0/2에 PortFast와 BPDU Guard.
-- 확인: `show spanning-tree vlan 60`·`vlan 70`에서 루트와 LINE-1 Gi0/2(VLAN 60)·Gi0/1(VLAN 70) Altn BLK, Fa0/1 Edge, HMI-1 → MES-SRV·QC-PC → QC-SRV ping.
+### 실습 6-1 Rapid-PVST 루트 조정과 엣지 포트 보호 (약 45분) — 랩 `na-06a-stp-tuning`
+- 상황: 누리마켓 부산 물류센터 작업동 설비망(`10.30.200.0/23`) 스위치 세 대가 삼각형으로 연결되어 있고, MAC이 가장 낮은 라인 스위치 LINE-1이 모든 VLAN의 루트가 되어 분배 스위치 사이 링크가 막혀 있다.
+- 하는 일: 세 스위치 Rapid-PVST → VLAN 200은 DIST-N primary·DIST-S secondary, VLAN 201은 반대 → LINE-1 Fa0/1·Fa0/2에 PortFast와 BPDU Guard.
+- 확인: `show spanning-tree vlan 200`·`vlan 201`에서 루트와 LINE-1 Gi0/2(VLAN 200)·Gi0/1(VLAN 201) Altn BLK, Fa0/1 Edge, HMI-1 → MES-SRV·QC-PC → QC-SRV ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-05-stp-tuning)
+- 엔진: 검증(na-06a-stp-tuning)
 
-### 실습 6-2 xShop 본사 루트 배치와 링크 비용 (약 40분) — 새 랩 `na-06-root-cost`(가칭)
+### 실습 6-2 누리마켓 본사 루트 배치와 링크 비용 (약 40분) — 새 랩 `na-06b-root-cost`(가칭)
 - 상황: `HQ-D2`가 들어와 층 스위치마다 업링크가 둘이 됐다. 기본값 그대로 두었더니 층 스위치가 루트가 되거나 분배 스위치 사이 링크가 막혀 트래픽이 층 스위치를 거쳐 돈다는 지적이 나왔다. 회의실 포트에는 누군가 작은 스위치를 꽂아 두었다.
 - 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치)를 Fa0/23으로 직결, `HQ-A1`·`HQ-A2`는 Gi0/1 → `HQ-D1`, Gi0/2 → `HQ-D2`. `HQ-A1` Fa0/20에 회의실 스위치 MEET-SW(설정 없음)와 그 아래 PC 하나. 나머지는 `na-05` 끝 상태.
 - 시작 상태: STP 기본값(PVST), 새 링크는 트렁크로 설정됨, PortFast 없음.
@@ -76,12 +76,12 @@ PC 포트는 루프를 만들 일이 없으므로 PortFast로 바로 전달 상�
 - 엔진: 엔진 있음(src/engine/l2.js 267~390행 portCost·computeStp, 407~424행 applyBpduGuard). 기대 포트 역할(VLAN 10에서 `HQ-D2` Fa0/23이 Root, 층 스위치 Gi0/2가 Altn BLK)은 엔진 알고리즘으로 계산한 값이므로 원고 쓸 때 실제 출력으로 확인. 랩은 새로 씀.
 
 ## 채점
-- ccna-05-stp-tuning: `show`(LINE-1 `show spanning-tree vlan 60`의 `rstp`, DIST-S·DIST-N 백업 우선순위 28732·28742, LINE-1 Gi0/2·Gi0/1 Altn BLK, DIST-S Gi0/1 Root FWD, Fa0/1 `P2p Edge`), `config`(DIST-S `spanning-tree mode rapid-pvst`, LINE-1 Fa0/1·Fa0/2 bpduguard), `stpRoot`(VLAN 60 DIST-N, VLAN 70 DIST-S), `ping`(2쌍).
-- na-06-root-cost(새로 씀): `stpRoot`(VLAN 10·20·99 `HQ-D1`, VLAN 30·40 `HQ-D2`), `show`(`HQ-D2` `show spanning-tree vlan 10`의 Fa0/23 Root FWD, `HQ-A1` VLAN 10의 Gi0/2 Altn BLK, `HQ-A1` `show interfaces status`의 Fa0/20 err-disabled, 네 스위치 `rstp`), `config`(층 스위치 PC 포트 portfast·bpduguard 또는 전역 기본값), `ping`(층·VLAN을 가로지르는 2쌍).
+- na-06a-stp-tuning: `show`(LINE-1 `show spanning-tree vlan 200`의 `rstp`, DIST-S·DIST-N 백업 우선순위 28872·28873, LINE-1 Gi0/2·Gi0/1 Altn BLK, DIST-S Gi0/1 Root FWD, Fa0/1 `P2p Edge`), `config`(DIST-S `spanning-tree mode rapid-pvst`, LINE-1 Fa0/1·Fa0/2 bpduguard), `stpRoot`(VLAN 200 DIST-N, VLAN 201 DIST-S), `ping`(2쌍).
+- na-06b-root-cost(새로 씀): `stpRoot`(VLAN 10·20·99 `HQ-D1`, VLAN 30·40 `HQ-D2`), `show`(`HQ-D2` `show spanning-tree vlan 10`의 Fa0/23 Root FWD, `HQ-A1` VLAN 10의 Gi0/2 Altn BLK, `HQ-A1` `show interfaces status`의 Fa0/20 err-disabled, 네 스위치 `rstp`), `config`(층 스위치 PC 포트 portfast·bpduguard 또는 전역 기본값), `ping`(층·VLAN을 가로지르는 2쌍).
 
 ## 영상
 - 강의편(약 10분): 훅 — 케이블 하나 더 꽂았을 뿐인데 사무실 전체가 멈춘 브로드캐스트 폭주 이야기(도식, 15초) → 루프 복제 단계 도식 → 브리지 ID로 루트 뽑기 → 비용 계산이 적힌 구성도로 포트 역할 맞히기 → VLAN별 루트 두 장 비교 → BPDU Guard가 회의실 스위치를 끊는 장면(시뮬레이터 화면) → 정리와 다음 편(막힌 링크를 묶어서 쓰기) 예고
-- 실습편(약 10분): 랩 `na-06-root-cost` 초기화 → 기본값의 루트가 층 스위치인 것을 `show spanning-tree`로 발견 → 루트만 옮겼더니 분배 스위치 사이 링크가 여전히 막힘 → 비용 계산으로 원인 찾기 → `spanning-tree cost` 조정 후 Root·Altn 재확인 → BPDU Guard로 Fa0/20 err-disabled → 채점 100% → `ccna-05`의 VLAN 60·70 출력만 나란히 보임
+- 실습편(약 10분): 랩 `na-06b-root-cost` 초기화 → 기본값의 루트가 층 스위치인 것을 `show spanning-tree`로 발견 → 루트만 옮겼더니 분배 스위치 사이 링크가 여전히 막힘 → 비용 계산으로 원인 찾기 → `spanning-tree cost` 조정 후 Root·Altn 재확인 → BPDU Guard로 Fa0/20 err-disabled → 채점 100% → `na-06a`의 VLAN 60·70 출력만 나란히 보임
 
 ## 실제 장비와의 차이
 - STP는 설정을 바꾸는 즉시 수렴한다. Listening·Learning 상태와 Hello·Forward Delay 타이머가 없고 상태는 FWD·BLK 둘뿐이다(src/engine/l2.js 373행 `state: role === 'Altn' ? 'BLK' : 'FWD'`).

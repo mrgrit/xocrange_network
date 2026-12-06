@@ -2,7 +2,7 @@
 
 - 팩: NH 네트워크 보안 · 장 1 / 전체 8
 - 선수: NA 1장(IOS 모드, 장비 암호), NB 6장(ACL), NF 6장 권장(SSH·로컬 AAA·VTY 제한)
-- 시나리오: xShop n2 → 보안 감사 보고서 접수, 장비 접근 지적 사항(평문 암호, 텔넷 허용, 아무 데서나 VTY 접속) 조치
+- 시나리오: 누리마켓 n2 → 보안 감사 보고서 접수, 장비 접근 지적 사항(평문 암호, 텔넷 허용, 아무 데서나 VTY 접속) 조치
 - 분량 목표: 교재 약 22쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(`src/ios/config.js` 96~148·556~569줄, `test/mgmt.test.js` 293줄). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작
 
@@ -24,15 +24,15 @@
 - (NF 6장을 건너뛴 독자용 요약) SSH와 텔넷의 차이, RSA 키, `transport input`, `access-class`
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-01-device-passwords, nh-02-mgmt-access를 불러온다(xShop n2의 HQ-R1, HQ-D1, HQ-A1, ADMIN PC, 영업 PC).
+- 준비: 새 랩 nh-01a-device-passwords, nh-01b-mgmt-access를 불러온다(누리마켓 n2의 HQ-R1, HQ-D1, HQ-A1, ADMIN PC, 영업 PC).
 - 완료 기준: ADMIN(VLAN 99)에서 HQ-R1·HQ-D1로 SSH가 되고, 영업 PC에서는 SSH·텔넷이 모두 거부되며, running-config에 평문 암호가 없고 채점이 100%.
 
 ## 절 구성
 ### 1.1 보안 감사 보고서 읽기
-xShop이 받은 감사 보고서의 지적 사항 중 장비 접근 항목을 읽고, 근거로 붙은 출력을 시뮬레이터에서 다시 만들어 본다. 지적 사항 한 건을 근거 출력 → 위험 → 조치 → 확인 시험의 4칸으로 적는 형식을 정하고, 이 형식을 팩 끝까지 쓴다. 관리·제어·데이터 평면을 나눠 이 장이 관리 평면을 다룬다는 위치를 잡는다.
+누리마켓이 받은 감사 보고서의 지적 사항 중 장비 접근 항목을 읽고, 근거로 붙은 출력을 시뮬레이터에서 다시 만들어 본다. 지적 사항 한 건을 근거 출력 → 위험 → 조치 → 확인 시험의 4칸으로 적는 형식을 정하고, 이 형식을 팩 끝까지 쓴다. 관리·제어·데이터 평면을 나눠 이 장이 관리 평면을 다룬다는 위치를 잡는다.
 - 핵심 개념: 지적 사항, 관리 평면, 제어 평면, 데이터 평면
 - 확인 명령: `show running-config | include password|secret|username`, `show running-config | section line`
-- 그림 후보: 도식 1-1 세 평면과 xShop n2 장비의 대응, 표 1-1 지적 사항 4칸 기록 양식
+- 그림 후보: 도식 1-1 세 평면과 누리마켓 n2 장비의 대응, 표 1-1 지적 사항 4칸 기록 양식
 
 ### 1.2 콘솔과 특권 모드 잠그기
 `enable password`만 있는 HQ-A1에서 출력을 읽고, `enable secret`을 넣었을 때 어느 쪽이 쓰이는지 확인한다. 로컬 계정(`username … secret`)과 `login local`로 콘솔에 이름·암호를 요구하고, `service password-encryption`이 형식 7 난독화일 뿐 해시가 아니라는 점을 출력으로 보인다. 배너는 접근 경고 문구로 넣는다.
@@ -65,14 +65,14 @@ ISP 쪽 Gi0/1에서 CDP가 켜져 있으면 ISP1이 HQ-R1의 이름·플랫폼·
 - 그림 후보: 표 1-3 명령, 실제 장비의 동작, 시뮬레이터의 상태
 
 ## 실습
-### 실습 1-1 콘솔과 특권 모드 잠그기 (약 30분) — 랩 `nh-01-device-passwords` 새로 씀
+### 실습 1-1 콘솔과 특권 모드 잠그기 (약 30분) — 랩 `nh-01a-device-passwords` 새로 씀
 - 상황: 감사 지적 1·2번. HQ-A1·HQ-D1에 `enable password`가 평문으로 있고 콘솔에 암호가 없다.
 - 하는 일: HQ-A1 콘솔에서 running-config 백업 확인 → `enable secret` 설정과 `enable password` 제거 → 로컬 계정과 `login local`(line con 0) → `service password-encryption` → 배너 → 저장. HQ-D1에도 같게.
 - 확인: 콘솔 재접속 시 배너와 Username 질문, `show running-config`에 평문 암호 없음.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(`src/ios/config.js` 96~130·556~558줄, `test/mgmt.test.js` 293줄)
 
-### 실습 1-2 SSH 전용 VTY와 관리 출발지 제한 (약 40분) — 랩 `nh-02-mgmt-access` 새로 씀
+### 실습 1-2 SSH 전용 VTY와 관리 출발지 제한 (약 40분) — 랩 `nh-01b-mgmt-access` 새로 씀
 - 상황: 감사 지적 3·4·5번. 텔넷이 열려 있고, 영업 VLAN에서도 VTY에 접속할 수 있으며, ISP 쪽으로 CDP가 나간다.
 - 하는 일: HQ-R1·HQ-D1에 SSH 준비 → VTY `transport input ssh`, `login local` → 표준 ACL `MGMT-ONLY`(10.20.99.0/24)를 VTY에 적용 → HQ-R1 Gi0/1에서 `no cdp enable` → 통과·차단 시험표 작성.
 - 확인: ADMIN → HQ-R1 SSH 성공, 영업 PC → HQ-R1 SSH 거부, ADMIN → HQ-R1 텔넷 거부, ISP1의 CDP 이웃 목록에 HQ-R1 없음.
@@ -80,8 +80,8 @@ ISP 쪽 Gi0/1에서 CDP가 켜져 있으면 ISP1이 HQ-R1의 이름·플랫폼·
 - 엔진: 엔진 있음(`src/engine/forward.js` 368~375줄 access-class·SSH 판정, `src/ios/config.js` 543줄 `cdp enable`)
 
 ## 채점
-- nh-01-device-passwords: `config`(enable secret 있음, `enable password` absent, `username … secret`, `service password-encryption`, line con 0의 `login local`), `cli`(콘솔 세션에서 배너 문구와 `Username:` 출력, 맞는 계정으로 `>` 프롬프트), `saved`.
-- nh-02-mgmt-access: `remote`(ADMIN → HQ-R1·HQ-D1 ssh 성공, 영업 PC → ssh expect false, ADMIN → telnet expect false), `config`(VTY `access-class MGMT-ONLY in`, `ip ssh version 2`), `show`(ISP1 `show cdp neighbors`에 HQ-R1 absent).
+- nh-01a-device-passwords: `config`(enable secret 있음, `enable password` absent, `username … secret`, `service password-encryption`, line con 0의 `login local`), `cli`(콘솔 세션에서 배너 문구와 `Username:` 출력, 맞는 계정으로 `>` 프롬프트), `saved`.
+- nh-01b-mgmt-access: `remote`(ADMIN → HQ-R1·HQ-D1 ssh 성공, 영업 PC → ssh expect false, ADMIN → telnet expect false), `config`(VTY `access-class MGMT-ONLY in`, `ip ssh version 2`), `show`(ISP1 `show cdp neighbors`에 HQ-R1 absent).
 
 ## 영상
 - 강의편(약 10분): 감사 보고서 한 장, "텔넷 열림·평문 암호" 지적 → 세 평면 도식 → 형식 7 암호를 되돌릴 수 있다는 사실을 보이는 장면(출력 비교) → enable secret·로컬 계정 → SSH와 텔넷 → access-class 위치 → 받아들이지만 동작하지 않는 명령 표 → 정리, 다음 편 예고(포트 보안).
@@ -110,4 +110,4 @@ ISP 쪽 Gi0/1에서 CDP가 켜져 있으면 ISP1이 HQ-R1의 이름·플랫폼·
 - 빈 곳: `login block-for`·`login quiet-mode` 동작, 명령별 privilege 강제, `exec-timeout` 동작, 형식 8·9 secret.
 - 빈 곳(작음): `show line`, `show cdp interface`가 없다(`src/ios/cli.js` 193~209줄 show 목록). VTY 상태는 running-config로 확인한다.
 - NF 6장과 겹치는 SSH 설명의 분량(요약 1쪽 제안)을 소유자가 정한다.
-- 새 랩 2개를 써야 한다. 주소는 SERIES.md 5절 xShop 계획을 쓴다.
+- 새 랩 2개를 써야 한다. 주소는 SERIES.md 5절 누리마켓 계획을 쓴다.

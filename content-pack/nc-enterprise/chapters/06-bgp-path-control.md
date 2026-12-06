@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 6 / 전체 12
 - 선수: NC 5장(BGP 기초), NC 4장(route-map, prefix-list)
-- 시나리오: 두 ISP가 붙은 xShop이 "평소에는 ISP1로 나가고 들어오게, 데이터센터 대역은 데이터센터 회선으로 들어오게, 두 ISP 사이의 중계는 하지 않게"라는 정책을 세운다
+- 시나리오: 두 ISP가 붙은 누리마켓이 "평소에는 ISP1로 나가고 들어오게, 데이터센터 대역은 데이터센터 회선으로 들어오게, 두 ISP 사이의 중계는 하지 않게"라는 정책을 세운다
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-06-bgp-path-control). weight·local-preference·prepend는 엔진 있음(routing-adv.test.js 'BGP: local-preference, prepend, weight, ...'). MED와 neighbor prefix-list out은 엔진 코드만 있음(`src/engine/l3.js` 937행, 1002행, 저자 실행으로 MED 동작 확인, 시험 없음). community는 설정만 되고 보이거나 쓰이지 않는다
+- 엔진: 검증(nc-06a-bgp-path-control). weight·local-preference·prepend는 엔진 있음(routing-adv.test.js 'BGP: local-preference, prepend, weight, ...'). MED와 neighbor prefix-list out은 엔진 코드만 있음(`src/engine/l3.js` 937행, 1002행, 저자 실행으로 MED 동작 확인, 시험 없음). community는 설정만 되고 보이거나 쓰이지 않는다
 
 ## 장의 질문
 같은 목적지로 가는 BGP 경로가 여럿일 때 라우터는 무엇으로 하나를 고르고, 운영자는 그 선택을 어떻게 바꾸는가?
@@ -26,12 +26,12 @@
 - **BGP community(설명만)**: 경로에 붙이는 표시값과 well-known 값(no-export 등)의 역할을 소개한다. 시뮬레이터에서 보이지 않으므로 실습하지 않는다.
 
 ## 준비와 완료 기준
-- 준비: 5장 xShop 랩 정답 상태. 보유 랩 `ccnp-06-bgp-path-control`.
-- 완료 기준: `ccnp-06`에서 PC-HQ → WEB이 XA 경유, PC-LAB → WEB이 XB 직접, XB에서 연구소 대역 최적 경로가 XA 경유로 바뀌고 채점 100%. xShop 랩에서 ISP1이 데이터센터 대역을 데이터센터 회선으로 받고, ISP2의 BGP 표에 xShop을 거치는 ISP1 경로가 없다.
+- 준비: 5장 누리마켓 랩 정답 상태. 보유 랩 `nc-06a-bgp-path-control`.
+- 완료 기준: `nc-06a`에서 PC-HQ → WEB이 XA 경유, PC-LAB → WEB이 XB 직접, XB에서 연구소 대역 최적 경로가 XA 경유로 바뀌고 채점 100%. 누리마켓 랩에서 ISP1이 데이터센터 대역을 데이터센터 회선으로 받고, ISP2의 BGP 표에 누리마켓을 거치는 ISP1 경로가 없다.
 
 ## 절 구성
 ### 6.1 같은 목적지, 여러 경로
-`ccnp-06` 시작 상태에서 R1·R2의 `show ip bgp`를 읽고 지금 어느 경로가 왜 최적인지 선택 순서를 따라 판정한다. 정책과 다른 지점을 찾는다.
+`nc-06a` 시작 상태에서 R1·R2의 `show ip bgp`를 읽고 지금 어느 경로가 왜 최적인지 선택 순서를 따라 판정한다. 정책과 다른 지점을 찾는다.
 - 핵심 개념: 최적 경로(`>`), 경로 선택 순서
 - 확인 명령: `show ip bgp`, `show ip bgp <접두사>`
 - 그림 후보: 표 6-1 선택 순서, 화면 6-1 `show ip bgp <접두사>`의 "best #"
@@ -46,44 +46,44 @@ R1에서 XA에서 받는 경로에 local-preference 200을 붙이고 R2의 표�
 R2가 XB로 광고할 때 자기 AS를 두 번 더 붙이고 XB의 BGP 표에서 직접 경로가 세 번 반복된 AS로 보이며 최적에서 밀리는 것을 확인한다.
 - 핵심 개념: AS_PATH 길이, `set as-path prepend`, `neighbor ... route-map out`
 - 확인 명령: `show ip bgp`(XB), `show ip route 192.0.2.0`(XB)
-- 그림 후보: 화면 6-3 XB의 `65020 65020 65020 i`
+- 그림 후보: 화면 6-3 XB의 `64500 64500 64500 i`
 
 ### 6.4 들어오는 길: MED와 같은 ISP의 두 입구
-ISP1에 회선이 두 개(본사, 데이터센터)인 xShop 구성으로 넘어가 대역마다 다른 MED를 붙여 ISP1이 입구를 고르게 한다. 다른 AS에서 온 경로끼리는 MED를 비교하지 않는다는 조건을 ISP2 쪽 경로로 확인한다.
+ISP1에 회선이 두 개(본사, 데이터센터)인 누리마켓 구성으로 넘어가 대역마다 다른 MED를 붙여 ISP1이 입구를 고르게 한다. 다른 AS에서 온 경로끼리는 MED를 비교하지 않는다는 조건을 ISP2 쪽 경로로 확인한다.
 - 핵심 개념: MED, `set metric`, 같은 AS 비교 조건
 - 확인 명령: `show ip bgp <접두사>`(ISP1, metric 값과 best)
 - 그림 후보: 도식 6-2 ISP1의 두 입구와 MED, 화면 6-4 ISP1의 metric 10/50
 
 ### 6.5 중계 막기와 정책 확인
-아무 필터 없이 두 ISP와 BGP를 맺으면 ISP1에서 받은 경로를 ISP2에 다시 알려 xShop이 중계 AS가 될 수 있음을 ISP2의 BGP 표로 보인다. 자기 공인 대역만 허용하는 prefix-list를 두 ISP 방향 out에 걸고, 정책 전체를 점검표로 확인한다. community로 같은 일을 하는 방법은 설명만 한다.
+아무 필터 없이 두 ISP와 BGP를 맺으면 ISP1에서 받은 경로를 ISP2에 다시 알려 누리마켓이 중계 AS가 될 수 있음을 ISP2의 BGP 표로 보인다. 자기 공인 대역만 허용하는 prefix-list를 두 ISP 방향 out에 걸고, 정책 전체를 점검표로 확인한다. community로 같은 일을 하는 방법은 설명만 한다.
 - 핵심 개념: transit AS, `neighbor ... prefix-list out`, 정책 점검표
 - 확인 명령: `show ip bgp`(ISP2), `show ip prefix-list`
-- 그림 후보: 도식 6-3 transit이 생기는 경로, 표 6-2 xShop BGP 정책 점검표
+- 그림 후보: 도식 6-3 transit이 생기는 경로, 표 6-2 누리마켓 BGP 정책 점검표
 
 ## 실습
-### 실습 6-1 local-preference, weight, prepend (약 50분) — 랩 `ccnp-06-bgp-path-control`
-- 상황: 랩 지문은 온라인 쇼핑몰 사례다. 원고에서는 xShop과 비슷한 이중 연결 회사의 정책 적용으로 소개한다(주소·AS는 랩 그대로).
-- 하는 일: (R1) route-map `FROM-ISPA`로 local-preference 200, XA 이웃 in → (R2) XB 이웃 weight 300 → (R2) route-map `PREPEND-ISPB`로 `65020 65020` 덧붙이기, XB 이웃 out → 필요하면 `clear ip bgp *` → 각 장비 `show ip bgp`와 PC `tracert`.
-- 확인: R1 `100.52.0.0/24` 최적 경로 다음 홉 172.31.1.1, R2 `100.51.0.0/24` 최적 경로 Weight 300, XB `192.0.2.128/25` 최적 경로가 172.31.12.1(XA 경유), PC-HQ `tracert`의 2번째 홉 172.31.1.1.
+### 실습 6-1 local-preference, weight, prepend (약 50분) — 랩 `nc-06a-bgp-path-control`
+- 상황: 누리마켓(AS 64500)의 R1은 ISP1(XA, AS 64501, 링크 `203.0.113.0/30`), R2는 ISP2(XB, AS 64502, 링크 `198.51.100.0/30`)에 붙어 있다. 본사 공인 대역 `192.0.2.0/25`(R1)와 데이터센터 공인 대역 `192.0.2.128/25`(R2)를 광고하고, 두 ISP는 각자 `203.0.113.64/26`·`198.51.100.64/26`(WEB)을 광고한다.
+- 하는 일: (R1) route-map `FROM-ISPA`로 local-preference 200, XA 이웃 in → (R2) XB 이웃 weight 300 → (R2) route-map `PREPEND-ISPB`로 `64500 64500` 덧붙이기, XB 이웃 out → 필요하면 `clear ip bgp *` → 각 장비 `show ip bgp`와 PC `tracert`.
+- 확인: R1 `198.51.100.64/26` 최적 경로 다음 홉 203.0.113.1, R2 `203.0.113.64/26` 최적 경로 Weight 300, XB `192.0.2.128/25` 최적 경로가 203.0.113.5(XA 경유), PC-HQ `tracert`의 2번째 홉 203.0.113.1.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-06-bgp-path-control)
+- 엔진: 검증(nc-06a-bgp-path-control)
 
-### 실습 6-2 MED로 입구 정하기와 중계 막기 (약 50분) — 새로 씀 `nc-06-xshop-med-notransit`(가칭)
+### 실습 6-2 MED로 입구 정하기와 중계 막기 (약 50분) — 새로 씀 `nc-06b-med-notransit`(가칭)
 - 상황: 데이터센터에 ISP1 두 번째 회선(`DC-R1`)이 들어왔다. 데이터센터 대역은 데이터센터 회선으로, 본사 대역은 본사 회선으로 들어오게 하고, 두 ISP 사이 중계를 막으라는 보안 감사 지적을 반영한다.
-- 토폴로지: 실습 5-2 정답 + `DC-R1`(AS 65050, ISP1의 두 번째 라우터 `ISP1-B`와 eBGP). ISP1·ISP1-B는 서로 iBGP. 데이터센터 공인 대역(가칭 `192.0.2.16/28`).
-- 시작 상태: `HQ-R1`·`DC-R1` 모두 두 공인 대역을 MED 없이 ISP1에 광고한다. 두 경계 라우터에 out 필터가 없어 ISP2 BGP 표에 `65050 64501` 경로가 보인다.
+- 토폴로지: 실습 5-2 정답 + `DC-R1`(AS 64500, ISP1의 두 번째 라우터 `ISP1-B`와 eBGP). ISP1·ISP1-B는 서로 iBGP. 데이터센터 공인 대역(가칭 `192.0.2.16/28`).
+- 시작 상태: `HQ-R1`·`DC-R1` 모두 두 공인 대역을 MED 없이 ISP1에 광고한다. 두 경계 라우터에 out 필터가 없어 ISP2 BGP 표에 `64500 64501` 경로가 보인다.
 - 하는 일: (HQ-R1) 본사 대역 MED 10·데이터센터 대역 MED 50, (DC-R1) 그 반대로 route-map out → (ISP1·ISP1-B) `show ip bgp <접두사>`로 best 확인(관찰만) → (HQ-R1·HQ-R2·DC-R1) 회사 공인 대역만 허용하는 prefix-list를 ISP 방향 out에 적용 → (ISP2) BGP 표 재확인.
-- 확인: ISP1의 `192.0.2.16/28` best가 `DC-R1` 쪽 경로(metric 10), ISP2 `show ip bgp`에 `65050 64501` 경로 없음, 데이터센터 서버 → `INET` `tracert`가 데이터센터 회선 경유.
+- 확인: ISP1의 `192.0.2.16/28` best가 `DC-R1` 쪽 경로(metric 10), ISP2 `show ip bgp`에 `64500 64501` 경로 없음, 데이터센터 서버 → `INET` `tracert`가 데이터센터 회선 경유.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(코드 근거 l3.js 937행 MED 비교, 1002행 prefix-list out, 1066행 `set metric` → MED). MED는 저자 실행(같은 AS의 두 라우터에 MED 10/50)으로 best 선택을 확인했다. 시험 파일 없음 → 랩과 함께 시험 추가
 
 ## 채점
-- ccnp-06-bgp-path-control: `show`(R1 LocPrf 200 최적·예비 경로, R2 iBGP 경로 LocPrf 200, R2 Weight 300 최적, XB prepend와 XA 경유 최적, XB `show ip route 192.0.2.0`, PC-HQ·PC-LAB `tracert`), `config`(R2 weight), `ping`(PC-HQ·PC-LAB → WEB).
-- nc-06-xshop-med-notransit: `show`(ISP1 `show ip bgp 192.0.2.16`에서 best 줄의 metric, ISP1-B의 본사 대역 best, ISP2 `show ip bgp`에 `65050 64501` 없음 → `absent`, 데이터센터 서버 `tracert`), `config`(HQ-R2 prefix-list가 ISP2 이웃 out에 적용), `ping`(본사·데이터센터 서버 → INET).
+- nc-06a-bgp-path-control: `show`(R1 LocPrf 200 최적·예비 경로, R2 iBGP 경로 LocPrf 200, R2 Weight 300 최적, XB prepend와 XA 경유 최적, XB `show ip route 192.0.2.0`, PC-HQ·PC-LAB `tracert`), `config`(R2 weight), `ping`(PC-HQ·PC-LAB → WEB).
+- nc-06b-med-notransit: `show`(ISP1 `show ip bgp 192.0.2.16`에서 best 줄의 metric, ISP1-B의 본사 대역 best, ISP2 `show ip bgp`에 `64500 64501` 없음 → `absent`, 데이터센터 서버 `tracert`), `config`(HQ-R2 prefix-list가 ISP2 이웃 out에 적용), `ping`(본사·데이터센터 서버 → INET).
 
 ## 영상
 - 강의편(약 10분): 훅(설정 한 줄로 회사 전체의 인터넷 출구가 바뀌는 `tracert` 전후) → 같은 대역 두 줄의 `show ip bgp` → 경로 선택 순서 표 → 속성별 전달 범위 도식 → local-preference·weight 실제 화면 → prepend와 MED로 들어오는 길 → 중계 AS 도식 → 정리 한 줄("나가는 길은 내가, 들어오는 길은 상대가 정한다")과 7장 예고(iBGP 라우터가 늘어날 때).
-- 실습편(약 10분): 랩 `ccnp-06` 초기화 → 정책과 다른 현재 경로를 `tracert`로 확인 → 진행자가 weight를 R1에 넣어 R2가 안 바뀌는 실패 → 되감기, local-preference로 → R2 weight 예외 → prepend 후 XB 표 → 채점 100% → MED 실습 결과 화면 짧게 → 7장 예고.
+- 실습편(약 10분): 랩 `nc-06a` 초기화 → 정책과 다른 현재 경로를 `tracert`로 확인 → 진행자가 weight를 R1에 넣어 R2가 안 바뀌는 실패 → 되감기, local-preference로 → R2 weight 예외 → prepend 후 XB 표 → 채점 100% → MED 실습 결과 화면 짧게 → 7장 예고.
 
 ## 실제 장비와의 차이
 - community는 `set community`로 붙고 `send-community`가 있으면 전달되지만 `show ip bgp <접두사>`에 Community 줄이 없고, `ip community-list`·`match community`를 받지 않는다(l3.js 1068행에서 저장만, 저자 실행으로 확인). well-known community의 동작(no-export 등)도 없다.

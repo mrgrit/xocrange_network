@@ -2,9 +2,9 @@
 
 - 팩: NB 라우팅과 IP 서비스 · 장 3 / 전체 10
 - 선수: NB 1장(관리 거리, 기본 경로), NB 2장(동적 라우팅, passive-interface, 기본 경로 전파)
-- 시나리오: xShop n1 + `HQ-R1` → 본사 세 장비(`HQ-R1`, `HQ-D1`, `HQ-D2`)가 OSPF 영역 0으로 묶이고 정적 경로를 걷어 낸다
+- 시나리오: 누리마켓 n1 + `HQ-R1` → 본사 세 장비(`HQ-R1`, `HQ-D1`, `HQ-D2`)가 OSPF 영역 0으로 묶이고 정적 경로를 걷어 낸다
 - 분량 목표: 교재 약 34쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-11-ospf-single-area). SVI 위 OSPF는 엔진 있음(campus-2-l3). 이웃 실패 사유 `debug ip ospf`는 엔진 있음(test/labs-a.test.js). 새 랩 2개
+- 엔진: 검증(nb-03a-ospf-single-area). SVI 위 OSPF는 엔진 있음(nd-03a-layer3). 이웃 실패 사유 `debug ip ospf`는 엔진 있음(test/labs-a.test.js). 새 랩 2개
 
 ## 장의 질문
 라우터들이 링크의 상태와 비용을 서로 알려 각자 같은 지도를 갖게 되면, 경로를 어떻게 고르고 이웃 관계는 무엇으로 정해지는가?
@@ -27,8 +27,8 @@
 - passive-interface: 2장의 설명을 OSPF에 적용한다(hello를 보내지 않음).
 
 ## 준비와 완료 기준
-- 준비: 1장 실습 1-3의 결과(xShop + `HQ-R1`, 정적 경로). 랩 `ccna-11-ospf-single-area`.
-- 완료 기준: `ccna-11`에서 NORTH가 FULL 이웃 2개, EDGE에서 본 NORTH가 DR, PC-S → 203.0.113.99 ping 성공, 채점 100%. xShop에서 `HQ-R1`의 정적 경로가 없어도 부서 PC가 `HQ-R1` 바깥 주소에 닿는다.
+- 준비: 1장 실습 1-3의 결과(누리마켓 + `HQ-R1`, 정적 경로). 랩 `nb-03a-ospf-single-area`.
+- 완료 기준: `nb-03a`에서 NORTH가 FULL 이웃 2개, EDGE에서 본 NORTH가 DR, PC-S → 203.0.113.99 ping 성공, 채점 100%. 누리마켓에서 `HQ-R1`의 정적 경로가 없어도 부서 PC가 `HQ-R1` 바깥 주소에 닿는다.
 
 ## 절 구성
 ### 3.1 RIP이 고르지 못한 길
@@ -50,7 +50,7 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 - 그림 후보: 표 3-2 hello 필드와 일치해야 하는 항목, 도식 3-3 이웃 상태 7단계
 
 ### 3.4 DR과 BDR
-라우터 세 대가 스위치 하나에 물린 `ccna-11` 백본에서 모두가 모두와 인접하면 몇 개가 되는지 세고, DR/BDR을 정의한다. `ip ospf priority`로 NORTH 200, SOUTH 100, EDGE 0을 주고 `show ip ospf neighbor`의 `FULL/DR`, `FULL/BDR`, `FULL/DROTHER`, DROTHER끼리의 `2WAY/DROTHER`를 칸별로 읽는다. 실제 장비는 이미 뽑힌 DR을 바꾸지 않아 `clear ip ospf process`가 필요하지만 시뮬레이터는 바로 바뀐다는 차이를 밝힌다.
+라우터 세 대가 스위치 하나에 물린 `nb-03a` 백본에서 모두가 모두와 인접하면 몇 개가 되는지 세고, DR/BDR을 정의한다. `ip ospf priority`로 NORTH 200, SOUTH 100, EDGE 0을 주고 `show ip ospf neighbor`의 `FULL/DR`, `FULL/BDR`, `FULL/DROTHER`, DROTHER끼리의 `2WAY/DROTHER`를 칸별로 읽는다. 실제 장비는 이미 뽑힌 DR을 바꾸지 않아 `clear ip ospf process`가 필요하지만 시뮬레이터는 바로 바뀐다는 차이를 밝힌다.
 - 핵심 개념: DR, BDR, DROTHER, 우선순위, 선점하지 않는 선출
 - 확인 명령: `show ip ospf neighbor`, `clear ip ospf process`
 - 그림 후보: 도식 3-4 인접 수 비교(전부 연결 / DR 중심), 화면 3-2 EDGE의 `show ip ospf neighbor`
@@ -67,49 +67,49 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 - 확인 명령: `show ip ospf interface <인터페이스>`(Network Type 줄)
 - 그림 후보: 화면 3-4 broadcast와 POINT_TO_POINT 비교
 
-### 3.7 xShop: 정적 경로를 OSPF로 바꾸기
+### 3.7 누리마켓: 정적 경로를 OSPF로 바꾸기
 `HQ-R1`·`HQ-D1`·`HQ-D2`에 OSPF를 켜되 SVI는 passive로 두고, 루프백 주소를 라우터 ID로 쓴다. 1장의 정적 경로를 지우지 않으면 관리 거리 1이 110을 이겨 OSPF 경로가 표에 오르지 않는 것을 먼저 보이고, 정적 경로를 지운 뒤 `O` 경로가 오르는 것을 확인한다. `HQ-R1`의 `default-information originate`로 분배 스위치에 `O*E2` 기본 경로를 내린다(E2의 뜻은 NC 2장).
 - 핵심 개념: passive-interface default, 관리 거리 비교, `default-information originate`, `O*E2`
 - 확인 명령: `show ip route ospf`, `show ip ospf neighbor`
-- 그림 후보: 도식 3-5 xShop 본사 OSPF 영역 0(루프백·링크 주소), 화면 3-5 정적 경로를 지우기 전후의 `HQ-R1` 표
+- 그림 후보: 도식 3-5 누리마켓 본사 OSPF 영역 0(루프백·링크 주소), 화면 3-5 정적 경로를 지우기 전후의 `HQ-R1` 표
 
 ## 실습
-### 실습 3-1 단일 영역 OSPF와 DR/BDR 제어 (약 50분) — 랩 `ccna-11-ospf-single-area`
-- 상황: 백본 스위치에 함께 물린 라우터 세 대를 OSPF 영역 0으로 묶고 DR/BDR을 계획대로 정한다.
+### 실습 3-1 단일 영역 OSPF와 DR/BDR 제어 (약 50분) — 랩 `nb-03a-ospf-single-area`
+- 상황: 누리마켓 본사 백본 스위치에 함께 물린 라우터 세 대를 OSPF 영역 0으로 묶고 DR/BDR을 계획대로 정한다.
 - 하는 일: (NORTH·SOUTH·EDGE) 프로세스 20, 라우터 ID 지정 → 와일드카드 마스크 `network` 문 → LAN passive → 우선순위 200/100/0 → 참조 대역폭 10000 → (EDGE) 정적 기본 경로와 `default-information originate`.
-- 확인: NORTH 이웃 2개 FULL, EDGE에서 본 NORTH `FULL/DR`·SOUTH `FULL/BDR`, NORTH 표의 `192.168.40.64/26 [110/20]`, SOUTH의 `O*E2`, PC 간·외부 ping.
+- 확인: NORTH 이웃 2개 FULL, EDGE에서 본 NORTH `FULL/DR`·SOUTH `FULL/BDR`, NORTH 표의 `10.20.20.0/24 [110/20]`, SOUTH의 `O*E2`, PC 간·외부 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-11-ospf-single-area).
+- 엔진: 검증(nb-03a-ospf-single-area).
 
-### 실습 3-2 점대점 링크와 비용으로 경로 고르기 (약 30분) — 새로 씀 `nb-03-ospf-cost-p2p`(가칭)
+### 실습 3-2 점대점 링크와 비용으로 경로 고르기 (약 30분) — 새로 씀 `nb-03b-ospf-cost-p2p`(가칭)
 - 상황: 라우터 세 대가 삼각형으로 이어진 사옥 간 망. 한 링크는 임대 회선이라 평소에는 쓰지 않고 싶다.
-- 토폴로지: R1·R2·R3을 기가비트 이더넷으로 삼각형 연결, 각자 루프백 `10.0.0.n/32`와 LAN 하나.
+- 토폴로지: R1·R2·R3을 기가비트 이더넷으로 삼각형 연결, 각자 루프백 `10.0.20.n/32`(본사 루프백 계획 `10.0.s.n`, n = 1·2·3)와 LAN 하나.
 - 시작 상태: 인터페이스 주소만 있다.
 - 하는 일: (R1·R2·R3) 인터페이스 모드에서 `ip ospf 1 area 0`으로 OSPF 켜기 → 라우터 ID가 루프백에서 정해지는 것 확인 → 세 링크를 point-to-point로 → (R1·R3) 임대 회선 양쪽에 `ip ospf cost 100` → R1에서 R3 LAN이 R2 경유로 바뀌는 것 확인.
 - 확인: `show ip ospf neighbor`가 `FULL/  -`, `show ip protocols`의 Router ID가 루프백 주소, R1 `show ip route ospf`에서 R3 LAN이 R2 주소 경유.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(`ip ospf <pid> area` `src/ios/config.js` 496행, 네트워크 유형 492행, 비용 482행, 라우터 ID 선택 `src/engine/l3.js` `chooseRid`). 새로 씀.
 
-### 실습 3-3 xShop 본사 OSPF (약 35분) — 새로 씀 `nb-03-xshop-ospf`(가칭)
+### 실습 3-3 누리마켓 본사 OSPF (약 35분) — 새로 씀 `nb-03c-ospf-migration`(가칭)
 - 상황: 정적 경로로 묶은 본사망에 지사가 붙을 예정이라 동적 라우팅으로 바꾼다.
 - 토폴로지: 1장 실습 1-3의 결과.
 - 시작 상태: 1-3 정답(정적 경로 포함). 루프백이 설정되어 있다.
 - 하는 일: (HQ-R1·HQ-D1·HQ-D2) OSPF 프로세스 1, 라우터 ID = 루프백 → `passive-interface default` 후 상향 링크만 `no passive-interface` → OSPF 경로가 표에 없는 것을 보고 원인(관리 거리) 판단 → 정적 경로 삭제 → (HQ-R1) `default-information originate`.
 - 확인: `HQ-R1` 이웃 2개, `HQ-D1`의 `O*E2 0.0.0.0/0`, `HQ-R1`의 `10.20.10.0/24`가 `O` 코드로 다음 홉 두 개, PC → `203.0.113.2` ping.
 - 원상복구: 4장 실습 4-2의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(SVI·passive·OSPF `campus-2-l3` 랩). 새로 씀.
+- 엔진: 엔진 있음(SVI·passive·OSPF `nd-03a-layer3` 랩). 새로 씀.
 
 ## 채점
-- ccna-11-ospf-single-area: `show`(Router ID, DR·BDR·DROTHER 줄, passive "No Hellos", `[110/20]`, Reference bandwidth), `ospfNeighbors`(NORTH·EDGE 2개), `route`(SOUTH `O*E2`), `ping`. 12항목 19점.
-- nb-03-ospf-cost-p2p: `ospfNeighbors`(R1 2개), `show`(`show ip ospf neighbor`의 `FULL/  -`), `show`(`show ip protocols`의 Router ID 10.0.0.1), `show`(R1 `show ip route ospf`의 R3 LAN 다음 홉 = R2), `config`(임대 회선 양쪽 `ip ospf cost 100`), `ping`.
-- nb-03-xshop-ospf: `ospfNeighbors`(HQ-R1 2개), `route`(HQ-D1·HQ-D2 `0.0.0.0/0` `O*E2`), `route`(HQ-R1 `10.20.10.0/24` 코드 O), `config` absent(HQ-R1 `ip route 10.20.0.0 255.255.0.0`), `show`(HQ-D1 `show ip ospf neighbor`에 SVI 이웃 없음), `ping`.
+- nb-03a-ospf-single-area: `show`(Router ID, DR·BDR·DROTHER 줄, passive "No Hellos", `[110/20]`, Reference bandwidth), `ospfNeighbors`(NORTH·EDGE 2개), `route`(SOUTH `O*E2`), `ping`. 12항목 19점.
+- nb-03b-ospf-cost-p2p: `ospfNeighbors`(R1 2개), `show`(`show ip ospf neighbor`의 `FULL/  -`), `show`(`show ip protocols`의 Router ID 10.0.20.1), `show`(R1 `show ip route ospf`의 R3 LAN 다음 홉 = R2), `config`(임대 회선 양쪽 `ip ospf cost 100`), `ping`.
+- nb-03c-ospf-migration: `ospfNeighbors`(HQ-R1 2개), `route`(HQ-D1·HQ-D2 `0.0.0.0/0` `O*E2`), `route`(HQ-R1 `10.20.10.0/24` 코드 O), `config` absent(HQ-R1 `ip route 10.20.0.0 255.255.0.0`), `show`(HQ-D1 `show ip ospf neighbor`에 SVI 이웃 없음), `ping`.
 
 ## 영상
 - 강의편(약 10분): 훅 "hello 간격 하나가 달라서 이웃이 안 맺어진다. `debug ip ospf hello`가 이유를 찍는다"(15초) → RIP이 직렬을 고른 장면 회상 → 링크 상태 다섯 단계 도식 → 와일드카드 마스크 비트 대조 → 이웃 상태 도식과 hello 필드 표 → DR/BDR 인접 수 비교 → 비용 공식 계산 → 정리: "OSPF는 비용을 더하고, 이웃은 hello가 맞아야 맺는다" → 다음 편 예고(주소를 자동으로 나눠 주는 DHCP).
-- 실습편(약 10분): `ccna-11` 초기화 → `network` 문을 `/24` 마스크로 잘못 써서 LAN이 빠지는 실패 장면 → 되감기 → 라우터 ID·passive·우선순위 → `show ip ospf neighbor` 읽기 → 참조 대역폭으로 비용 20 확인 → 채점 100% → 실습 3-3 결과(정적 경로를 지우자 `O` 경로가 오르는 화면) → 4장 예고.
+- 실습편(약 10분): `nb-03a` 초기화 → `network` 문을 `/24` 마스크로 잘못 써서 LAN이 빠지는 실패 장면 → 되감기 → 라우터 ID·passive·우선순위 → `show ip ospf neighbor` 읽기 → 참조 대역폭으로 비용 20 확인 → 채점 100% → 실습 3-3 결과(정적 경로를 지우자 `O` 경로가 오르는 화면) → 4장 예고.
 
 ## 실제 장비와의 차이
-- DR/BDR 선출이 선점식으로 동작한다. 시뮬레이터는 변경 때마다 우선순위·라우터 ID로 다시 뽑는다(`src/engine/l3.js` 340~348행). `ccna-11` 지문의 `clear ip ospf process` 안내는 실제 장비 기준이며, 시뮬레이터에서는 하지 않아도 결과가 같다. 원고에는 실제 동작을 쓰고 차이를 밝힌다.
+- DR/BDR 선출이 선점식으로 동작한다. 시뮬레이터는 변경 때마다 우선순위·라우터 ID로 다시 뽑는다(`src/engine/l3.js` 340~348행). `nb-03a` 지문의 `clear ip ospf process` 안내는 실제 장비 기준이며, 시뮬레이터에서는 하지 않아도 결과가 같다. 원고에는 실제 동작을 쓰고 차이를 밝힌다.
 - 이웃 상태는 `FULL`과 `2WAY`만 나온다. Init·ExStart·Exchange·Loading 같은 중간 상태가 없다(`src/ios/show.js` 291~309행). Dead Time 칸은 고정값이다(304행).
 - hello·LSA 교환과 수렴 시간이 없다. 시뮬레이션 모드에도 기록되지 않는다(`docs/sim-mode.md`).
 - 라우터 ID는 실제 장비처럼 프로세스가 처음 뜰 때 정해지고 `clear ip ospf process`로 다시 정해진다(`src/engine/l3.js` 315행). 이 동작은 실제와 같다.
@@ -117,7 +117,7 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 
 ## 확인 문제 후보
 - 링크 상태 다섯 단계를 순서대로 놓고 각 단계에서 쓰는 확인 명령을 짝짓게 한다(목표 1).
-- `192.168.40.64/26`에 맞는 `network` 문을 쓰게 한다(목표 2).
+- `10.20.20.0/24`에 맞는 `network` 문을 쓰게 한다(목표 2).
 - `show ip ospf neighbor` 출력에서 이 라우터 자신의 역할을 추론하게 한다(DROTHER끼리의 2WAY, 목표 3).
 - 참조 대역폭 10000에서 기가비트 두 구간과 고속 이더넷 한 구간을 지나는 경로의 비용을 계산하게 한다(목표 4).
 - `debug ip ospf hello` 출력 한 줄을 주고 고칠 설정을 쓰게 한다(목표 5).
@@ -128,8 +128,8 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 - [3] Cisco, OSPF Neighbor States (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- 엔진 빈 곳: DR/BDR 비선점 선출. 3.4절의 핵심 동작을 화면으로 보일 수 없다. 넣으면 `ccna-11`에 "우선순위를 바꿨는데 DR이 그대로인 것을 보고 `clear ip ospf process`" 단계를 채점할 수 있다.
+- 엔진 빈 곳: DR/BDR 비선점 선출. 3.4절의 핵심 동작을 화면으로 보일 수 없다. 넣으면 `nb-03a`에 "우선순위를 바꿨는데 DR이 그대로인 것을 보고 `clear ip ospf process`" 단계를 채점할 수 있다.
 - 엔진 빈 곳: 이웃 중간 상태와 hello·LSA의 시뮬레이션 모드 기록.
 - 개념 색인: 와일드카드 마스크는 색인상 6장이지만 이 장의 `network` 명령이 먼저 요구한다. 3장으로 옮기고 6장은 ACL에서의 쓰임(host·any, 범위 매칭)만 맡기자고 제안한다.
-- 개념 색인: OSPF 네트워크 유형(point-to-point)이 색인에 없다. `ptsa-3`이 요구하므로 이 장에 넣는다.
-- 새 랩 2개(`nb-03-ospf-cost-p2p`, `nb-03-xshop-ospf`)를 써야 한다.
+- 개념 색인: OSPF 네트워크 유형(point-to-point)이 색인에 없다. `nb-10b`이 요구하므로 이 장에 넣는다.
+- 새 랩 2개(`nb-03b-ospf-cost-p2p`, `nb-03c-ospf-migration`)를 써야 한다.

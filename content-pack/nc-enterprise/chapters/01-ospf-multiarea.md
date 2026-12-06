@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 1 / 전체 12
 - 선수: NB 3장(단일 영역 OSPF), NA 3장(경로 요약의 기초)
-- 시나리오: xShop n2(단일 영역 OSPF로 묶인 `HQ-R1`·`HQ-D1`·`HQ-D2`·`BS-R1`) → 데이터센터(`DC-R1`, `10.40.0.0/16`)와 두 번째 지사(`DJ-R1`, 가칭 대전 지사)가 붙으면서 영역을 나누고 ABR에서 요약한다
+- 시나리오: 누리마켓 n2(단일 영역 OSPF로 묶인 `HQ-R1`·`HQ-D1`·`HQ-D2`·`BS-R1`) → 데이터센터(`DC-R1`, `10.40.0.0/16`)와 두 번째 지사(`DJ-R1`, 가칭 대전 지사)가 붙으면서 영역을 나누고 ABR에서 요약한다
 - 분량 목표: 교재 약 28쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-01-ospf-multiarea). 영역·stub·totally stubby·`area range`·`area default-cost`는 엔진 있음(protocols.test.js 'multi-area OSPF, stub area', config.js 624행). LSA 데이터베이스 출력은 계산 결과를 흉내 낸 것이다(아래 차이 참고)
+- 엔진: 검증(nc-01a-ospf-multiarea). 영역·stub·totally stubby·`area range`·`area default-cost`는 엔진 있음(protocols.test.js 'multi-area OSPF, stub area', config.js 624행). LSA 데이터베이스 출력은 계산 결과를 흉내 낸 것이다(아래 차이 참고)
 
 ## 장의 질문
 라우터가 늘어난 OSPF 망에서 각 라우터가 알아야 하는 경로를 어떻게 줄이는가?
@@ -25,21 +25,21 @@
 - **ABR 경로 요약**: `area range`가 영역 안 상세 경로를 하나의 Type 3으로 바꾸고 ABR에 Null0 폐기 경로를 만드는 것까지 설명한다.
 
 ## 준비와 완료 기준
-- 준비: NB 10장 xShop n2 종합의 정답 상태(단일 영역 OSPF). 보유 랩 `ccnp-01-ospf-multiarea`.
-- 완료 기준: `ccnp-01`에서 R5의 OSPF 경로가 기본 경로 한 줄이고, PC-N → SRV `tracert`가 R2(10.0.12.2)를 지나며 채점이 100%. xShop 랩에서 `HQ-R1`의 라우팅 표에 데이터센터 대역이 `O IA 10.40.0.0/16` 한 줄로 보인다.
+- 준비: NB 10장 누리마켓 n2 종합의 정답 상태(단일 영역 OSPF). 보유 랩 `nc-01a-ospf-multiarea`.
+- 완료 기준: `nc-01a`에서 R5의 OSPF 경로가 기본 경로 한 줄이고, PC-N → SRV `tracert`가 R2(10.255.0.2)를 지나며 채점이 100%. 누리마켓 랩에서 `HQ-R1`의 라우팅 표에 데이터센터 대역이 `O IA 10.40.0.0/16` 한 줄로 보인다.
 
 ## 절 구성
 ### 1.1 단일 영역이 커지면 생기는 일
 n2 망에 데이터센터와 지사를 붙인 구성도를 놓고 라우터마다 데이터베이스와 라우팅 표가 같이 커지는 것을 보인다. 링크 하나가 바뀌면 모든 라우터가 SPF를 다시 돈다는 점을 NB 3장의 링크 상태 설명에 이어 짚는다. 시뮬레이터는 제어 평면을 즉시 수렴시키므로 계산 부담은 도식으로만 보인다.
 - 핵심 개념: 링크 상태 데이터베이스 크기, SPF 재계산 범위
 - 확인 명령: `show ip ospf`(NB 3장 복습), `show ip route ospf`
-- 그림 후보: 도식 1-1 xShop n2 → n3 OSPF 구성도, 표 1-1 단일 영역의 라우터별 경로 수
+- 그림 후보: 도식 1-1 누리마켓 n2 → n3 OSPF 구성도, 표 1-1 단일 영역의 라우터별 경로 수
 
 ### 1.2 영역과 ABR
 영역 0을 중심으로 일반 영역을 붙이는 규칙과 ABR의 위치를 정한다. `network ... area` 명령에서 영역 번호를 바꾸는 것만으로 영역이 나뉘는 것을 보이고, `O`와 `O IA`가 무엇을 뜻하는지 라우팅 표에서 읽는다.
 - 핵심 개념: 백본 영역, ABR, 영역 간 경로(O IA)
 - 확인 명령: `show ip ospf`(ABR 표시 줄), `show ip ospf interface brief`
-- 그림 후보: 도식 1-2 영역 0과 영역 10·20, 화면 1-1 ABR의 `show ip ospf`
+- 그림 후보: 도식 1-2 영역 0과 영역 40·60, 화면 1-1 ABR의 `show ip ospf`
 
 ### 1.3 LSA 종류와 퍼지는 범위
 Type 1·2는 영역 안에만, Type 3은 ABR이 영역마다 새로 만들어 넣고, Type 5는 OSPF 전체로 퍼진다는 것을 도식으로 설명한다. `show ip ospf database`의 절(Router Link States, Net Link States, Summary Net Link States, Type-5 AS External Link States)을 찾아 읽는다. 시뮬레이터 출력의 나이·순서 번호는 고정값이라 읽지 않게 한다.
@@ -48,41 +48,41 @@ Type 1·2는 영역 안에만, Type 3은 ABR이 영역마다 새로 만들어 �
 - 그림 후보: 도식 1-3 LSA 종류별 범위, 표 1-2 LSA 종류와 생성 라우터
 
 ### 1.4 stub과 totally stubby
-출구가 하나인 지사에 외부 경로와 영역 간 경로를 모두 실을 필요가 없다는 데서 출발한다. `area 10 stub`, `area 20 stub no-summary`를 넣기 전후 R4·R5의 `show ip route ospf`를 비교하고, ABR이 기본 경로를 만들어 준다는 것을 확인한다. 한쪽만 stub으로 바꾸면 이웃이 끊기는 것도 보인다.
+출구가 하나인 지사에 외부 경로와 영역 간 경로를 모두 실을 필요가 없다는 데서 출발한다. `area 40 stub`, `area 60 stub no-summary`를 넣기 전후 R4·R5의 `show ip route ospf`를 비교하고, ABR이 기본 경로를 만들어 준다는 것을 확인한다. 한쪽만 stub으로 바꾸면 이웃이 끊기는 것도 보인다.
 - 핵심 개념: stub 플래그, `O*IA` 기본 경로, `area default-cost`
 - 확인 명령: `show ip ospf neighbor`(stub 불일치 시 사라짐), `debug ip ospf hello`(불일치 이유)
 - 그림 후보: 화면 1-2 R5 라우팅 표 전후, 도식 1-4 stub이 막는 LSA
 
 ### 1.5 ABR 요약과 비용 조정
-`area 10 range 10.10.0.0 255.255.252.0`으로 영역 10의 네 대역이 백본에 한 줄로 보이게 하고, ABR에 생기는 Null0 경로의 이유를 설명한다. 이어서 `ip ospf cost`로 R1–R3 직결 회선을 백업으로 돌리고 양방향 경로를 `show ip route <주소>`와 `tracert`로 확인한다.
+`area 40 range 10.40.0.0 255.255.0.0`으로 영역 40의 데이터센터 대역 세 개가 백본에 한 줄로 보이게 하고, ABR에 생기는 Null0 경로의 이유를 설명한다. 이어서 `ip ospf cost`로 R1–R3 직결 회선을 백업으로 돌리고 양방향 경로를 `show ip route <주소>`와 `tracert`로 확인한다.
 - 핵심 개념: 요약 경로, Null0 폐기 경로, 비대칭 경로
-- 확인 명령: `show ip route 10.10.0.0`, `tracert`(PC)
-- 그림 후보: 화면 1-3 R3의 `O IA 10.10.0.0/22`, 도식 1-5 비용 100 전후의 경로
+- 확인 명령: `show ip route 10.40.0.0`, `tracert`(PC)
+- 그림 후보: 화면 1-3 R3의 `O IA 10.40.0.0/16`, 도식 1-5 비용 100 전후의 경로
 
 ## 실습
-### 실습 1-1 영역 나누기와 stub·요약 (약 50분) — 랩 `ccnp-01-ospf-multiarea`
-- 상황: 랩 지문은 물류 회사 사례다. 원고에서는 xShop이 지역 센터를 붙이는 같은 구조로 소개한다(주소는 랩 그대로).
-- 하는 일: (R1~R5 전역 설정) OSPF 1과 라우터 ID, 영역별 `network` → (R3·R4·R5) LAN passive → (R3) Null0 정적 경로와 `redistribute static subnets` → (R1·R4) `area 10 stub`, (R2·R5) `area 20 stub`·`no-summary` → (R1) `area 10 range` → (R1 Gi0/1, R3 Gi0/0) `ip ospf cost 100`.
-- 확인: R4 `show ip route ospf`에 `O*IA`와 `O IA 172.30.0.0/24`만 있고 E2 없음, R5는 기본 경로 한 줄, R3에 `O IA 10.10.0.0/22`, PC-N `tracert 172.30.0.10`의 3번째 홉이 10.0.12.2.
+### 실습 1-1 영역 나누기와 stub·요약 (약 50분) — 랩 `nc-01a-ospf-multiarea`
+- 상황: 누리마켓 본사 백본(영역 0)에 데이터센터(R4, stub 영역 40)와 대전 지사(R5, totally stubby 영역 60)를 붙인다. 주소는 SERIES.md 5절 계획을 따른다(링크 `10.255.0.0/30`대, 본사 서버 `10.20.100.0/24`, 데이터센터 `10.40.100.0/24`~`10.40.102.0/24`, 대전 `10.60.10.0/24`, 재분배하는 인수 회사 대역 `10.50.0.0/16`).
+- 하는 일: (R1~R5 전역 설정) OSPF 1과 라우터 ID, 영역별 `network` → (R3·R4·R5) LAN passive → (R3) Null0 정적 경로와 `redistribute static subnets` → (R1·R4) `area 40 stub`, (R2·R5) `area 60 stub`·`no-summary` → (R1) `area 40 range` → (R1 Gi0/1, R3 Gi0/0) `ip ospf cost 100`.
+- 확인: R4 `show ip route ospf`에 `O*IA`와 `O IA 10.20.100.0/24`만 있고 E2 없음, R5는 기본 경로 한 줄, R3에 `O IA 10.40.0.0/16`, PC-N `tracert 10.20.100.10`의 3번째 홉이 10.255.0.2.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-01-ospf-multiarea)
+- 엔진: 검증(nc-01a-ospf-multiarea)
 
-### 실습 1-2 xShop 데이터센터와 지사 영역 설계 (약 50분) — 새로 씀 `nc-01-xshop-areas`(가칭)
+### 실습 1-2 누리마켓 데이터센터와 지사 영역 설계 (약 50분) — 새로 씀 `nc-01b-areas`(가칭)
 - 상황: 데이터센터와 대전 지사가 개통된다. 단일 영역을 유지하면 지사 라우터까지 데이터센터 서버 대역이 다 실린다는 운영팀 지적을 받고 영역을 나눈다.
-- 토폴로지: `HQ-R1`·`HQ-D1`(영역 0) + `DC-R1`(영역 40, 서버 LAN `10.40.10.0/24`·`10.40.20.0/24`, 루프백 몇 개) + `DJ-R1`(영역 60, 지사 LAN). 링크는 `10.255.x.y/30`, 루프백 `10.0.0.n/32`.
+- 토폴로지: `HQ-R1`·`HQ-D1`(영역 0) + `DC-R1`(영역 40, 서버 LAN `10.40.100.0/24`·`10.40.101.0/24`, 루프백 몇 개) + `DJ-R1`(영역 60, 지사 LAN). 링크는 `10.255.x.y/30`, 루프백 `10.0.s.n/32`.
 - 시작 상태: 모든 인터페이스가 영역 0인 단일 영역 OSPF(NB 정답 상태). 지사 PC와 데이터센터 서버 사이 ping은 된다.
 - 하는 일: (DC-R1·HQ-D1) 데이터센터 쪽 인터페이스를 영역 40으로 → (HQ-D1) `area 40 range 10.40.0.0 255.255.0.0` → (HQ-R1·DJ-R1) 영역 60을 totally stubby로, `area 60 default-cost 50` → 바꾸기 전후 `DJ-R1` 라우팅 표의 줄 수를 기록.
 - 확인: `HQ-R1`에 `O IA 10.40.0.0/16` 한 줄, `DJ-R1`의 OSPF 경로는 `O*IA` 한 줄, 지사 PC → 데이터센터 서버 ping 성공.
-- 원상복구: 랩 다시 불러오기. 정답 상태는 2장 xShop 랩의 시작 설정이 된다.
-- 엔진: 엔진 있음(protocols.test.js 'multi-area OSPF, stub area', ccnp-01의 `area range` 검사). `area default-cost`는 엔진 코드만 있음(l3.js 184행, 시험 없음 → 랩과 함께 시험 추가)
+- 원상복구: 랩 다시 불러오기. 정답 상태는 2장 누리마켓 랩의 시작 설정이 된다.
+- 엔진: 엔진 있음(protocols.test.js 'multi-area OSPF, stub area', nc-01a의 `area range` 검사). `area default-cost`는 엔진 코드만 있음(l3.js 184행, 시험 없음 → 랩과 함께 시험 추가)
 
 ## 채점
-- ccnp-01-ospf-multiarea: `ospfNeighbors`(R1·R2 각 3), `route`(R1 `O E2 198.51.100.0/24`, R4·R5 `O*IA 0.0.0.0/0`, R4 `O IA 172.30.0.0/24`, R3 `O IA 10.10.0.0/22`), `show`(R4 E2 없음, R5 기본 경로 하나뿐, R3 상세 경로 없음, R1·R3 경로가 R2 경유, PC-N `tracert`), `ping`(PC-S → SRV).
-- nc-01-xshop-areas: `ospfNeighbors`(HQ-D1), `route`(HQ-R1 `O IA 10.40.0.0/16`, DJ-R1 `O*IA 0.0.0.0/0`), `show`(HQ-R1 `show ip route ospf`에 `10.40.10.0/24` 없음, DJ-R1 기본 경로 메트릭이 default-cost를 반영), `config`(HQ-R1 `area 60 stub no-summary`), `ping`(지사 PC → 데이터센터 서버).
+- nc-01a-ospf-multiarea: `ospfNeighbors`(R1·R2 각 3), `route`(R1 `O E2 10.50.0.0/16`, R4·R5 `O*IA 0.0.0.0/0`, R4 `O IA 10.20.100.0/24`, R3 `O IA 10.40.0.0/16`), `show`(R4 E2 없음, R5 기본 경로 하나뿐, R3 상세 경로 없음, R1·R3 경로가 R2 경유, PC-N `tracert`), `ping`(PC-S → SRV).
+- nc-01b-areas: `ospfNeighbors`(HQ-D1), `route`(HQ-R1 `O IA 10.40.0.0/16`, DJ-R1 `O*IA 0.0.0.0/0`), `show`(HQ-R1 `show ip route ospf`에 `10.40.100.0/24` 없음, DJ-R1 기본 경로 메트릭이 default-cost를 반영), `config`(HQ-R1 `area 60 stub no-summary`), `ping`(지사 PC → 데이터센터 서버).
 
 ## 영상
 - 강의편(약 10분): 훅(지사 라우터 라우팅 표가 화면을 넘칠 만큼 긴 장면과 한 줄로 줄어든 장면을 나란히, 줄 수는 녹화 때 센 값) → 단일 영역이 커질 때의 문제 도식 → 영역과 ABR 슬라이드 → LSA 종류별 범위 도식 → `show ip ospf database` 실제 화면에서 절 이름 짚기 → stub이 막는 것 → 요약과 Null0 → 정리 한 줄과 2장 예고(stub인데 외부 경로를 들여야 하는 지사).
-- 실습편(약 10분): 랩 `ccnp-01` 초기화 → R4 라우팅 표에 E2가 있는 것부터 확인 → R4만 stub으로 바꿔 이웃이 끊기는 실패 장면 → 되감기, R1에도 넣고 `O*IA` 확인 → R5 totally stubby → R1 요약 후 R3 표 비교 → 비용 조정과 `tracert` → 채점 100% → xShop 랩 예고.
+- 실습편(약 10분): 랩 `nc-01a` 초기화 → R4 라우팅 표에 E2가 있는 것부터 확인 → R4만 stub으로 바꿔 이웃이 끊기는 실패 장면 → 되감기, R1에도 넣고 `O*IA` 확인 → R5 totally stubby → R1 요약 후 R3 표 비교 → 비용 조정과 `tracert` → 채점 100% → 누리마켓 랩 예고.
 
 ## 실제 장비와의 차이
 - LSA를 실제로 범람시키지 않고 경로를 직접 계산한다. `show ip ospf database`의 Age(42)·Seq#(0x80000003)·Checksum은 고정값이다(`src/ios/show-routing.js` 249행).
@@ -94,8 +94,8 @@ Type 1·2는 영역 안에만, Type 3은 ABR이 영역마다 새로 만들어 �
 ## 확인 문제 후보
 - 주어진 `show ip route ospf` 출력에서 이 라우터가 stub 영역 안에 있는지, totally stubby 영역 안에 있는지 판정하고 근거 줄을 짚는다.
 - 영역 3개짜리 구성도에서 Type 3 LSA를 만드는 라우터와 Type 5를 만드는 라우터를 고른다.
-- `area 10 range`를 넣은 ABR에 `10.10.0.0/22 is a summary ... Null0`이 생기는 이유를 설명한다.
-- 한쪽만 `area 20 stub`을 넣었을 때 `debug ip ospf hello`에 나오는 이유 줄을 읽고 조치를 쓴다.
+- `area 40 range`를 넣은 ABR에 `10.40.0.0/16 is a summary ... Null0`이 생기는 이유를 설명한다.
+- 한쪽만 `area 60 stub`을 넣었을 때 `debug ip ospf hello`에 나오는 이유 줄을 읽고 조치를 쓴다.
 - R1–R3 비용을 100으로 한쪽만 올렸을 때 왕복 경로가 어떻게 달라지는지 예측한다.
 
 ## 참고 자료
@@ -103,7 +103,7 @@ Type 1·2는 영역 안에만, Type 3은 ABR이 영역마다 새로 만들어 �
 - [2] Cisco, "IP Routing: OSPF Configuration Guide" 중 OSPF stub area·area range 절 (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- 개념 색인(PLAN.md 4절)은 ASBR을 NC 2에 두지만 보유 랩 `ccnp-01` 과제 3이 이미 정적 경로 재분배(O E2)를 요구한다. 1장에서는 외부 경로를 최소 설명만 하고, 색인에 "외부 경로(O E2) 맛보기: NC 1"을 넣을지 소유자가 정한다.
-- LSA 단위 상세 출력(`show ip ospf database router 1.1.1.1` 등)과 Type 4 절, `show ip ospf border-routers`가 없다. 1.3절을 출력 읽기로 쓰려면 엔진 보강이 필요하다(빈 곳: OSPF LSDB 상세 출력).
-- 대전 지사(`DJ-R1`)와 대역 `10.60.0.0/16`은 SERIES.md 5절 주소 계획에 없다. n3의 "지사 여러 곳"을 위해 이 팩에서 제안한 값이다.
+- 개념 색인(PLAN.md 4절)은 ASBR을 NC 2에 두지만 보유 랩 `nc-01a` 과제 3이 이미 정적 경로 재분배(O E2)를 요구한다. 1장에서는 외부 경로를 최소 설명만 하고, 색인에 "외부 경로(O E2) 맛보기: NC 1"을 넣을지 소유자가 정한다.
+- LSA 단위 상세 출력(`show ip ospf database router 10.0.20.1` 등)과 Type 4 절, `show ip ospf border-routers`가 없다. 1.3절을 출력 읽기로 쓰려면 엔진 보강이 필요하다(빈 곳: OSPF LSDB 상세 출력).
+- 대전 지사(`DJ-R1`)와 대역 `10.60.0.0/16`은 이 팩에서 제안했고 SERIES.md 5절 주소 계획(2026-12-06 확정)에 들어갔다. 보유 랩 `nc-01a`도 이 계획으로 주소를 바꾸면서 데이터센터 영역 40(요약 `10.40.0.0/16`)과 대전 영역 60을 쓰게 되었다. 실습 1-2(`nc-01b`)와 겹치는 부분(영역 40 요약)을 어떻게 나눌지 정해야 한다.
 - 시뮬레이션 모드는 OSPF hello·LSA를 기록하지 않는다(`docs/sim-mode.md` 동작 방식). 강의편의 LSA 흐름은 코드로 그린 도식으로 만든다.

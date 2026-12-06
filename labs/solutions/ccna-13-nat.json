@@ -1,5 +1,0 @@
-{
- "config": {
-  "BORDER": "ip route 0.0.0.0 0.0.0.0 198.51.100.1\n        interface GigabitEthernet0/0\n        ip nat inside\n        interface GigabitEthernet0/1\n        ip nat outside\n        ip nat inside source static 192.168.77.80 203.0.113.20\n        access-list 1 permit 192.168.77.0 0.0.0.255\n        ip nat inside source list 1 interface GigabitEthernet0/1 overload"
- }
-}

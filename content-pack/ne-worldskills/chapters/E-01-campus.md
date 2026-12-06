@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간. 보유 랩은 120분판이므로 4시간판 확장 항목을 함께 제안한다
-- 엔진: 검증(skills-2026-campus) — `test/labs.test.js`의 기본 세 검사만 있고 다른 정답·오답 검사는 없다
+- 엔진: 검증(ne-e01-campus) — `test/labs.test.js`의 기본 세 검사만 있고 다른 정답·오답 검사는 없다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 모든 기술은 전제 팩에서 설명했다. 이 과제에서 처음 다루는 것은 과제 문서를 작업 목록으로 바꾸는 절차와 시간 배분이며, 해설 1편과 함께 쓴다.
 
 ## 준비와 완료 기준
-- 준비: 랩 `skills-2026-campus`. ISP 라우터와 WEB(8.8.8.8)은 구성되어 있고 수정 금지. PC 네 대는 DHCP로 설정되어 있다.
+- 준비: 랩 `ne-e01-campus`. ISP 라우터와 WEB(8.8.8.8)은 구성되어 있고 수정 금지. PC 네 대는 DHCP로 설정되어 있다.
 - 완료 기준: 모든 PC가 DHCP 주소를 받고 `www.skills.kr`로 `ping`, SRV1 → R1 SSH 성공, PC1 → R1 SSH 거부. 채점 100%(120분판 52점 만점).
 
 ## 과제 구성
@@ -61,15 +61,15 @@
 - 포트 보안 범위 Fa0/1-19에는 VLAN 20 포트도 들어간다.
 
 ## 실습
-### 과제 E-01 (120분, 4시간판 제안) — 랩 `skills-2026-campus`
+### 과제 E-01 (120분, 4시간판 제안) — 랩 `ne-e01-campus`
 - 상황: 지방기능경기 모의과제. 사내 네트워크를 처음부터 구축한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(skills-2026-campus).
+- 엔진: 검증(ne-e01-campus).
 
 ## 채점
-- `skills-2026-campus`(17항목 52점): `show` VLAN 이름, `vlan` VTP로 받은 VLAN 20 ENG·access 포트, `trunk` SW1 Gi0/1, `show` Po1 LACP, `stpRoot` MLS1 VLAN 10, `ospfNeighbors` R1 2개, `route` MLS1 O*E2, `hostIp` PC1·PC4 DHCP, `show` PC1 → 192.168.20.11 ping, `show` PC2 이름 ping, `show` R2 PAT, `remote` SSH 허용·거부·텔넷 거부, `config` SW1 포트 보안.
+- `ne-e01-campus`(17항목 52점): `show` VLAN 이름, `vlan` VTP로 받은 VLAN 20 ENG·access 포트, `trunk` SW1 Gi0/1, `show` Po1 LACP, `stpRoot` MLS1 VLAN 10, `ospfNeighbors` R1 2개, `route` MLS1 O*E2, `hostIp` PC1·PC4 DHCP, `show` PC1 → 192.168.20.11 ping, `show` PC2 이름 ping, `show` R2 PAT, `remote` SSH 허용·거부·텔넷 거부, `config` SW1 포트 보안.
 - 4시간판 추가 제안: `stpRoot` VLAN 1·20·99, `config` DHCP 제외 범위, `show` SW1 VTP 모드·도메인, `config` SW1 Fa0/11 포트 보안, `hostIp` PC2·PC3, `saved` 전 장비, 그리고 확장 요구 항목. 100점으로 다시 배분한다.
 
 ## 영상
@@ -93,6 +93,6 @@
 
 ## 열린 문제
 1. 4시간판 확장: 장비 기본 보안(호스트 이름, enable secret, 콘솔 암호, 배너, `service password-encryption`)을 전 장비에, SRV1로 NTP·Syslog, SW2 포트 보안, 전 장비 설정 저장을 추가하는 안. 소유자 결정(OUTLINE 9절 3).
-2. `intervlan` 검사는 PC1에서 고정 주소 192.168.20.11로 `ping`한다(`labs/src/skills-2026-campus.mjs` checks). 이 주소는 임대 순서에 따라 PC2나 PC4가 받으므로 `ping`의 `toHost`(`src/grader/index.js:47-50`)로 바꾸는 것이 안전하다.
+2. `intervlan` 검사는 PC1에서 고정 주소 192.168.20.11로 `ping`한다(`labs/src/ne-e01-campus.mjs` checks). 이 주소는 임대 순서에 따라 PC2나 PC4가 받으므로 `ping`의 `toHost`(`src/grader/index.js:47-50`)로 바꾸는 것이 안전하다.
 3. 다른 정답·오답 검사가 없다. `test/labs-b-alt.mjs` 방식의 다른 정답(예: MLS1을 VTP 클라이언트로 두는 풀이)과 핵심 설정을 뺀 오답을 더해 검증+로 올린다.
 4. 과제 지문에 "MLS1은 VLAN 1,10,20,99 루트"라고 했지만 채점은 VLAN 10만 본다. 4시간판에서 맞춘다.

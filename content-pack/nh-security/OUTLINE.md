@@ -2,30 +2,30 @@
 
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 `54ab2e9`.
 - 선수 팩: NA, NB (NF 권장. NF 6장의 SSH·VTY 제한을 건너뛴 독자는 1장의 요약 절로 보충한다)
-- 시나리오: xShop n2(본사·부산 물류센터, OSPF, DHCP, NAT, ACL, HSRP, GRE) → 보안 감사 지적 사항을 모두 고친 n2 보강판
+- 시나리오: 누리마켓 n2(본사·부산 물류센터, OSPF, DHCP, NAT, ACL, HSRP, GRE) → 보안 감사 지적 사항을 모두 고친 n2 보강판
 - 장·실습: 8장, 실습 보유 5 / 목표 18 (새로 씀 13, 종합 평가 1 포함)
 - 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장 색인: [chapters/README.md](chapters/README.md)
 
 ## 1. 쓰는 방식
 
-SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 공격 단말이 엔진에 들어온 뒤 적용한다. 그전까지 이 팩은 **방어 설정 → 통과 시험(허용해야 할 통신이 되는지) → 차단 시험(막아야 할 통신이 막히는지) → 계수기·로그 확인** 순서로 쓴다. 차단 시험의 상대는 지금 엔진으로 만들 수 있는 것만 쓴다: 불법 DHCP 서버(서버 장비의 DHCP 서비스, ccna-08의 ROGUE), 주소를 고정으로 바꾼 PC, 인증 키가 없는 라우터, 허가되지 않은 사용자 계정, 허가되지 않은 출발지 주소. 장마다 「열린 문제」에 공격 단말이 들어오면 무엇을 더 보일 수 있는지를 적는다.
+SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 공격 단말이 엔진에 들어온 뒤 적용한다. 그전까지 이 팩은 **방어 설정 → 통과 시험(허용해야 할 통신이 되는지) → 차단 시험(막아야 할 통신이 막히는지) → 계수기·로그 확인** 순서로 쓴다. 차단 시험의 상대는 지금 엔진으로 만들 수 있는 것만 쓴다: 불법 DHCP 서버(서버 장비의 DHCP 서비스, nh-03a의 ROGUE), 주소를 고정으로 바꾼 PC, 인증 키가 없는 라우터, 허가되지 않은 사용자 계정, 허가되지 않은 출발지 주소. 장마다 「열린 문제」에 공격 단말이 들어오면 무엇을 더 보일 수 있는지를 적는다.
 
 ## 2. 장 표
 
 | 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 장비 접근 보안 | nh-01-device-passwords(새로 씀), nh-02-mgmt-access(새로 씀) | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 엔진 있음(config.js 96~148·556~569, mgmt.test.js). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작 |
-| 2 포트 보안 | ccna-07-port-security, nh-03-access-edge-hardening(새로 씀) | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(ccna-07), 엔진 있음(l2sec.test.js 140·229). 빈 곳: MAC 폭주 공격, port-security aging |
-| 3 DHCP 스누핑·DAI·IP Source Guard | ccna-08-dhcp-snooping-dai, nh-04-ip-source-guard(새로 씀), nh-05-snooping-relay(새로 씀) | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(ccna-08), 엔진 있음(l2sec.test.js 42~140). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
-| 4 ACL 심화 | nh-06-acl-established(새로 씀), nh-07-control-plane-auth(새로 씀) | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 엔진 있음(acl.js 71~132, config.js 493~495, mgmt.test.js 21). 빈 곳: time-range, object-group, ACL log 메시지 |
-| 5 AAA와 RADIUS·TACACS+ | ccnp-12-aaa-ssh, nh-08-tacacs-fallback(새로 씀) | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(ccnp-12), 엔진 있음(mgmt.test.js 110·150). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
-| 6 IPsec 사이트 간 VPN과 GRE over IPsec | ccnp-14-ipsec-site-to-site, ccnp-15-gre-over-ipsec, nh-09-vti(새로 씀), nh-10-ipsec-troubleshoot(새로 씀) | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(ccnp-14, ccnp-15), 엔진 있음(ipsec.test.js 107~405). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
-| 7 무선 보안 | nh-11-wlan-enterprise(새로 씀, ccna-23 확장), nh-12-guest-isolation(새로 씀) | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 엔진 있음(wireless.test.js 90·136, ccna-23). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X |
-| 8 보안 종합 | nh-13-security-audit(새로 씀, 종합 평가) | 감사 보고서의 지적 사항을 읽고 우선순위를 정해 xShop n2 전체를 보강, 통과·차단 시험표 제출 | 엔진 있음(위 장들의 근거). 공격 단말 이후 공격 일지·탐지 대조로 확장 |
+| 1 장비 접근 보안 | nh-01a-device-passwords(새로 씀), nh-01b-mgmt-access(새로 씀) | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 엔진 있음(config.js 96~148·556~569, mgmt.test.js). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작 |
+| 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening(새로 씀) | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 엔진 있음(l2sec.test.js 140·229). 빈 곳: MAC 폭주 공격, port-security aging |
+| 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard(새로 씀), nh-03c-snooping-relay(새로 씀) | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 엔진 있음(l2sec.test.js 42~140). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
+| 4 ACL 심화 | nh-04a-acl-established(새로 씀), nh-04b-control-plane-auth(새로 씀) | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 엔진 있음(acl.js 71~132, config.js 493~495, mgmt.test.js 21). 빈 곳: time-range, object-group, ACL log 메시지 |
+| 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback(새로 씀) | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 엔진 있음(mgmt.test.js 110·150). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
+| 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti(새로 씀), nh-06d-ipsec-troubleshoot(새로 씀) | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b), 엔진 있음(ipsec.test.js 107~405). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
+| 7 무선 보안 | nh-07a-wlan-enterprise(새로 씀, na-08b 확장), nh-07b-guest-isolation(새로 씀) | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 엔진 있음(wireless.test.js 90·136, na-08b). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X |
+| 8 보안 종합 | nh-08a-security-audit(새로 씀, 종합 평가) | 감사 보고서의 지적 사항을 읽고 우선순위를 정해 누리마켓 n2 전체를 보강, 통과·차단 시험표 제출 | 엔진 있음(위 장들의 근거). 공격 단말 이후 공격 일지·탐지 대조로 확장 |
 
-## 3. 종합 평가 (nh-13-security-audit)
+## 3. 종합 평가 (nh-08a-security-audit)
 
-학습자에게 「xShop 사내망 보안 감사 보고서」(지적 사항 12건 안팎, 근거 출력 포함)와 n2 토폴로지를 준다. 학습자는 지적 사항마다 위험도와 조치를 정리하고, 1~7장의 방법으로 고친 뒤, 허용해야 할 통신과 막아야 할 통신을 표로 만들어 직접 시험한다. 채점은 영역별 점수표(`scoreTable`, campus-4와 같은 방식)로 낸다.
+학습자에게 「누리마켓 사내망 보안 감사 보고서」(지적 사항 12건 안팎, 근거 출력 포함)와 n2 토폴로지를 준다. 학습자는 지적 사항마다 위험도와 조치를 정리하고, 1~7장의 방법으로 고친 뒤, 허용해야 할 통신과 막아야 할 통신을 표로 만들어 직접 시험한다. 채점은 영역별 점수표(`scoreTable`, nd-05a와 같은 방식)로 낸다.
 
 | 영역 | 채점 항목(검사 종류) |
 |---|---|
@@ -44,7 +44,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 ## 5. 교재
 
-3권 「네트워크 운영·장애·보안」의 NH 부(PLAN.md 3절). NF·NG 부와 같은 xShop n2 토폴로지를 쓴다.
+3권 「네트워크 운영·장애·보안」의 NH 부(PLAN.md 3절). NF·NG 부와 같은 누리마켓 n2 토폴로지를 쓴다.
 
 ## 6. 실제 장비와 달라서 원고에 적어야 하는 것 (팩 공통)
 
@@ -76,6 +76,6 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 1. 공격 단말을 넣기 전에 이 팩을 먼저 낼지(통과·차단 시험판), 공격 단말 이후에 한 번에 낼지. `docs/content-pack-estimate.md` 5절은 후자다.
 2. 공격 단말의 범위와 공격 실습의 법적 범위 안내 문구(보안 교재 원칙 2).
-3. 새 랩 id 규칙(`nh-NN-<요약>`으로 제안)과 xShop 주소를 랩에 그대로 쓸지(PLAN.md 6절 2).
+3. 새 랩 id 규칙(`nh-NN-<요약>`으로 제안). 누리마켓 주소를 랩에 쓰는 것은 2026-12-06에 정했고(SERIES.md 5절), 보유 랩 nh-02a·03a·05a·06a·06b는 이미 바꿨다.
 4. 명령은 받아들이지만 동작하지 않는 기능(6절 목록)을 원고에서 다룰지, 엔진에 동작을 넣은 뒤 다룰지.
 5. 1장과 NF 6장(SSH·로컬 AAA·VTY 제한)의 겹침 처리.

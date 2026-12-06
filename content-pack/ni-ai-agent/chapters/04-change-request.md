@@ -2,7 +2,7 @@
 
 - 팩: NI AI 에이전트로 네트워크 운영 · 장 4 / 전체 6
 - 선수: 이 팩 3장, NF 1장(설정 백업·복원), NF 4장(NTP·Syslog), NF 7장(변경 절차), NB 6장(ACL)
-- 시나리오: xShop n3 → 변경 관리 절차(범위 → 백업 → 변경 → 확인 → 저장 → 기록)를 지키며 변경 티켓을 에이전트에게 처리시킴
+- 시나리오: 누리마켓 n3 → 변경 관리 절차(범위 → 백업 → 변경 → 확인 → 저장 → 기록)를 지키며 변경 티켓을 에이전트에게 처리시킴
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(에이전트 run_cli, TFTP 백업 `test/ops.test.js` 63줄, Syslog `test/mgmt.test.js` 53줄). 빈 곳: 변경 전 승인 단계, 설정 되돌리기(archive·configure replace)
 
@@ -22,7 +22,7 @@
 - 대화형 명령: `copy` 같은 명령이 질문을 던질 때 도구 입력으로 답을 넘겨야 한다는 것까지
 
 ## 준비와 완료 기준
-- 준비: 새 랩 ni-07-change-acl, ni-08-change-backup. NF 1장의 TFTP 서버가 n3 관리 VLAN에 있다.
+- 준비: 새 랩 ni-04a-change-acl, ni-04b-change-backup. NF 1장의 TFTP 서버가 n3 관리 VLAN에 있다.
 - 완료 기준: 협력사 대역에 HTTPS만 열리고 다른 통신은 그대로이며, 변경 전 설정이 TFTP 서버에 백업되고 변경 뒤 저장되었고, 변경 기록이 채워지고 채점이 100%.
 
 ## 절 구성
@@ -51,14 +51,14 @@ NF 1장의 `copy running-config tftp:`를 상기하고, 이 명령이 주소·�
 - 그림 후보: 표 4-2 변경 기록 양식
 
 ## 실습
-### 실습 4-1 협력사 HTTPS 허용 변경 (약 40분) — 랩 `ni-07-change-acl` 새로 씀
+### 실습 4-1 협력사 HTTPS 허용 변경 (약 40분) — 랩 `ni-04a-change-acl` 새로 씀
 - 상황: 변경 티켓 「협력사 정산 서버(10.40.50.10)로 본사 경영지원 VLAN 30에서 HTTPS(TCP 443)만 허용. 기존 ACL `DC-IN`의 다른 항목은 유지」.
 - 하는 일: 계획서 작성 → 계획만 요청 → 검토(순번 위치, 기존 항목 보존) → 실행 요청 → `show access-lists`로 결과와 위치 확인 → TCP 443 허용·80 차단 시험 → 회귀 시험 → 변경 기록.
 - 확인: VLAN 30 PC → 정산 서버 443 성공, 80 실패, 기존 허용 통신 유지, `DC-IN`의 기존 항목 그대로.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(`src/grader/index.js` tcp 검사, 이름 ACL 순번 `src/ios/config.js` 701줄)
 
-### 실습 4-2 백업 뒤 관리 서비스 변경 (약 40분) — 랩 `ni-08-change-backup` 새로 씀
+### 실습 4-2 백업 뒤 관리 서비스 변경 (약 40분) — 랩 `ni-04b-change-backup` 새로 씀
 - 상황: 변경 티켓 「본사 라우터 세 대에 새 Syslog 서버 10.20.99.20 추가, NTP 서버를 10.20.99.21로 변경. 변경 전 running-config를 TFTP 서버에 `<호스트명>-before.cfg`로 백업하고 변경 뒤 저장」.
 - 하는 일: 계획서 작성 → 계획만 요청 → 실행 요청 → TFTP 파일·NTP 상태·Syslog 수신 확인 → 저장 확인 → 변경 기록.
 - 확인: 세 장비의 백업 파일 존재, NTP 동기화, Syslog 서버에 각 장비 메시지 도착, startup-config가 running-config와 같음.
@@ -66,8 +66,8 @@ NF 1장의 `copy running-config tftp:`를 상기하고, 이 명령이 주소·�
 - 엔진: 엔진 있음(`src/grader/ops-checks.js` tftpFile, `src/grader/index.js` syslog·saved)
 
 ## 채점
-- ni-07-change-acl: `tcp`(VLAN 30 PC → 10.40.50.10:443 성공, :80 expect false), `ping`·`tcp`(회귀: 기존 허용 통신 두세 줄), `config`(`DC-IN`의 기존 항목 유지 정규식, 인터페이스 적용 유지).
-- ni-08-change-backup: `tftpFile`(장비별 `-before.cfg` 존재와 hostname 포함, 새 Syslog 서버 줄은 없어야 함 — 변경 전 백업인지 확인), `syslog`(세 장비 → 새 서버), `show`(`show ntp status` synchronized), `saved`(세 장비).
+- ni-04a-change-acl: `tcp`(VLAN 30 PC → 10.40.50.10:443 성공, :80 expect false), `ping`·`tcp`(회귀: 기존 허용 통신 두세 줄), `config`(`DC-IN`의 기존 항목 유지 정규식, 인터페이스 적용 유지).
+- ni-04b-change-backup: `tftpFile`(장비별 `-before.cfg` 존재와 hostname 포함, 새 Syslog 서버 줄은 없어야 함 — 변경 전 백업인지 확인), `syslog`(세 장비 → 새 서버), `show`(`show ntp status` synchronized), `saved`(세 장비).
 - 변경 계획서와 변경 기록은 제출물로 둔다.
 
 ## 영상

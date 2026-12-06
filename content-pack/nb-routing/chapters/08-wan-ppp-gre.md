@@ -2,9 +2,9 @@
 
 - 팩: NB 라우팅과 IP 서비스 · 장 8 / 전체 10
 - 선수: NB 1장(직렬 인터페이스, 기본 경로), NB 3장(OSPF, 점대점 네트워크 유형), NB 5장(PAT)
-- 시나리오: xShop 본사 HSRP → 부산 물류센터 `BS-R1`이 ISP와 PPP CHAP 직렬 회선으로 연결되고, 본사 `HQ-R1`과 GRE 터널 위 OSPF로 사설망이 이어진다
+- 시나리오: 누리마켓 본사 HSRP → 부산 물류센터 `BS-R1`이 ISP와 PPP CHAP 직렬 회선으로 연결되고, 본사 `HQ-R1`과 GRE 터널 위 OSPF로 사설망이 이어진다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(ccna-27-ppp-chap-gre, test/labs-a.test.js 110행 다른 정답·오답 4종). 터널 위 OSPF는 엔진 있음(test/labs-a.test.js "OSPF forms an adjacency over a GRE tunnel"). GRE 캡슐화는 시뮬레이션 모드에 기록됨. 새 랩 1개
+- 엔진: 검증+(nb-08a-ppp-chap-gre, test/labs-a.test.js 110행 다른 정답·오답 4종). 터널 위 OSPF는 엔진 있음(test/labs-a.test.js "OSPF forms an adjacency over a GRE tunnel"). GRE 캡슐화는 시뮬레이션 모드에 기록됨. 새 랩 1개
 
 ## 장의 질문
 멀리 떨어진 지사를 통신사 회선과 인터넷 위로 이을 때, 회선 위에서는 상대를 어떻게 확인하고, 사설 주소는 공인망을 어떻게 건너가는가?
@@ -25,12 +25,12 @@
 - 재귀 경로: 터널 목적지로 가는 경로가 터널 자신을 가리키는 상태.
 
 ## 준비와 완료 기준
-- 준비: 7장 실습 7-2의 결과(xShop HSRP). 랩 `ccna-27-ppp-chap-gre`.
-- 완료 기준: `ccna-27`에서 HQ Se0/1/0 up/up(LCP Open), PC-HQ ↔ PC-BR ping 성공, ISP에 사설 경로 없음, 채점 100%. xShop 부산 PC가 본사 PC와 `INET`에 닿는다.
+- 준비: 7장 실습 7-2의 결과(누리마켓 HSRP). 랩 `nb-08a-ppp-chap-gre`.
+- 완료 기준: `nb-08a`에서 HQ Se0/1/0 up/up(LCP Open), PC-HQ ↔ PC-BR ping 성공, ISP에 사설 경로 없음, 채점 100%. 누리마켓 부산 PC가 본사 PC와 `INET`에 닿는다.
 
 ## 절 구성
 ### 8.1 지사를 잇는 두 가지 길
-본사·지사를 잇는 방법을 통신사 전용 회선(직렬)과 인터넷 위 터널로 나눠 비용·관리 범위를 비교한다. `ccna-27`의 구성(HQ는 ISP와 직렬, BR은 이더넷)을 보며 ISP가 사설 대역을 라우팅하지 않는다는 조건을 ISP의 `show ip route`로 확인한다. 이 장은 회선 구간(PPP)과 그 위의 사설망 구간(GRE)을 차례로 다룬다.
+본사·지사를 잇는 방법을 통신사 전용 회선(직렬)과 인터넷 위 터널로 나눠 비용·관리 범위를 비교한다. `nb-08a`의 구성(HQ는 ISP와 직렬, BR은 이더넷)을 보며 ISP가 사설 대역을 라우팅하지 않는다는 조건을 ISP의 `show ip route`로 확인한다. 이 장은 회선 구간(PPP)과 그 위의 사설망 구간(GRE)을 차례로 다룬다.
 - 핵심 개념: WAN, 전용 회선, 인터넷 위 터널
 - 확인 명령: ISP `show ip route`
 - 그림 후보: 도식 8-1 회선 구간과 터널 구간을 겹쳐 그린 구성도
@@ -54,32 +54,32 @@ PC-HQ에서 PC-BR로 ping을 보내면 ISP가 사설 목적지를 모르므로 �
 - 그림 후보: 도식 8-3 GRE 캡슐화 헤더 구조, 화면 8-2 GRE 이벤트 상세
 
 ### 8.5 터널 인터페이스 만들기
-HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또는 주소), `tunnel destination`(상대 공인 주소)을 넣는다. `show interfaces tunnel 0`의 Tunnel source·destination·protocol 줄을 읽고, 터널 건너편 주소(`172.31.255.2`)로 ping 한다. 출발지·목적지를 서로 맞춰야 한다는 조건을 목적지 오타 오답(labs-a)으로 보인다.
+HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또는 주소), `tunnel destination`(상대 공인 주소)을 넣는다. `show interfaces tunnel 0`의 Tunnel source·destination·protocol 줄을 읽고, 터널 건너편 주소(`10.255.0.2`)로 ping 한다. 출발지·목적지를 서로 맞춰야 한다는 조건을 목적지 오타 오답(labs-a)으로 보인다.
 - 핵심 개념: 터널 인터페이스, `tunnel source`, `tunnel destination`, 전송 경로(기본 경로)
 - 확인 명령: `show interfaces tunnel 0`, `show ip interface brief`(Tunnel0 줄)
 - 그림 후보: 화면 8-3 `show interfaces tunnel 0`
 
 ### 8.6 터널 위로 경로 보내기와 재귀 경로
-정적 경로(다음 홉 = 터널 건너편 주소)로 두 LAN을 잇고 `show ip route 10.20.0.0`의 `via Tunnel0`를 확인한다. 같은 일을 터널과 LAN만 넣은 OSPF로 하는 다른 정답을 보이고, 터널이 점대점 유형이라 DR 선출이 없다는 것을 3장과 연결한다. 공인 인터페이스까지 OSPF에 넣으면 터널 목적지를 터널로 배우는 재귀 경로가 된다는 것을 도식으로 설명하고, PC `tracert`에 ISP 주소가 보이지 않는 이유를 정리한다.
+정적 경로(다음 홉 = 터널 건너편 주소)로 두 LAN을 잇고 `show ip route 10.30.10.0`의 `via Tunnel0`를 확인한다. 같은 일을 터널과 LAN만 넣은 OSPF로 하는 다른 정답을 보이고, 터널이 점대점 유형이라 DR 선출이 없다는 것을 3장과 연결한다. 공인 인터페이스까지 OSPF에 넣으면 터널 목적지를 터널로 배우는 재귀 경로가 된다는 것을 도식으로 설명하고, PC `tracert`에 ISP 주소가 보이지 않는 이유를 정리한다.
 - 핵심 개념: 터널 위 정적 경로, 터널 위 OSPF, 재귀 경로, 홉 수에서 사라지는 ISP
 - 확인 명령: `show ip route <주소>`, `show ip ospf neighbor`(Tunnel0), PC `tracert`
 - 그림 후보: 도식 8-4 재귀 경로가 생기는 과정, 화면 8-4 `tracert` 결과
 
-### 8.7 xShop: 부산 물류센터 연결
+### 8.7 누리마켓: 부산 물류센터 연결
 `BS-R1`의 직렬 회선을 ISP 조건(PPP, CHAP)대로 올리고, `HQ-R1`과 `BS-R1` 사이에 GRE 터널(`10.255.1.0/30`)을 만들어 기존 OSPF 영역 0에 터널과 부산 LAN을 넣는다. 부산 PC의 인터넷은 `BS-R1`에서 직접 PAT로 나가게 하여(5장) 본사를 거치지 않는다는 설계 판단을 다룬다. `HQ-D1` 표에 `10.30.10.0/24`가 OSPF로 들어오는 것으로 본사 전체에 지사 경로가 퍼진 것을 확인한다.
 - 핵심 개념: 지사 회선 + 터널 + 동적 라우팅의 조합, 지사 인터넷 직접 출구
 - 확인 명령: `show ip route ospf`(HQ-D1), `show ip nat translations`(BS-R1)
-- 그림 후보: 도식 8-5 xShop n2 본사·부산 구성도(주소 포함)
+- 그림 후보: 도식 8-5 누리마켓 n2 본사·부산 구성도(주소 포함)
 
 ## 실습
-### 실습 8-1 PPP CHAP 인증과 GRE 터널로 지사 연결 (약 45분) — 랩 `ccna-27-ppp-chap-gre`
-- 상황: 본사는 통신사와 직렬 회선으로, 지사는 이더넷으로 연결되어 있다. 통신사는 사설 주소를 라우팅하지 않는다.
+### 실습 8-1 PPP CHAP 인증과 GRE 터널로 지사 연결 (약 45분) — 랩 `nb-08a-ppp-chap-gre`
+- 상황: 누리마켓 본사(HQ)는 통신사(ISP1)와 직렬 회선으로, 부산 물류센터 지사(BR)는 이더넷으로 연결되어 있다. 통신사는 사설 주소를 라우팅하지 않는다.
 - 하는 일: (HQ Se0/1/0) PPP와 CHAP, `username ISP password …` → (HQ·BR) ISP 쪽 기본 경로 → (HQ·BR) Tunnel0 주소·출발지·목적지 → 정적 경로 또는 OSPF로 두 LAN 잇기(공인 인터페이스는 OSPF에 넣지 않음).
-- 확인: `show interfaces serial 0/1/0`의 LCP Open, HQ → `172.31.255.2` ping, HQ `show ip route 10.20.0.0`의 `172.31.255.2, via Tunnel0`, PC-HQ ↔ PC-BR ping, `tracert`에 ISP 주소 없음.
+- 확인: `show interfaces serial 0/1/0`의 LCP Open, HQ → `10.255.0.2` ping, HQ `show ip route 10.30.10.0`의 `10.255.0.2, via Tunnel0`, PC-HQ ↔ PC-BR ping, `tracert`에 ISP 주소 없음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccna-27-ppp-chap-gre).
+- 엔진: 검증+(nb-08a-ppp-chap-gre).
 
-### 실습 8-2 xShop 부산 물류센터 연결 (약 45분) — 새로 씀 `nb-08-xshop-branch-gre`(가칭)
+### 실습 8-2 누리마켓 부산 물류센터 연결 (약 45분) — 새로 씀 `nb-08b-branch-gre`(가칭)
 - 상황: 부산 물류센터가 문을 연다. 통신사가 직렬 회선(PPP, CHAP)을 깔아 주었고, 본사와는 인터넷 위 터널로 잇는다.
 - 토폴로지: 7장 실습 7-2의 결과 + `BS-R1`, 부산 LAN(`10.30.10.0/24`, PC 두 대). `ISP1`의 Se0/1/0이 DCE이고 `username BS-R1 password …`와 CHAP이 설정되어 있다.
 - 시작 상태: 7-2 정답. `BS-R1`은 인터페이스 주소만 있다.
@@ -89,12 +89,12 @@ HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또
 - 엔진: 엔진 있음(PPP CHAP `src/engine/l2.js` 74~95행, 터널 위 OSPF test/labs-a.test.js, PAT `src/engine/acl.js`). 새로 씀.
 
 ## 채점
-- ccna-27-ppp-chap-gre: `iface`(HQ Se0/1/0 up), `show`(Encapsulation PPP), `config`(HQ `ppp authentication chap`), `show`(HQ·BR 기본 경로, Tunnel0 up/up, 터널 경유 경로), `ping`(HQ → 터널 건너편, PC 간), `show` absent(ISP `show ip route`에 `10.10.0.0`·`10.20.0.0` 없음). 13항목 20점.
-- nb-08-xshop-branch-gre: `iface`(BS-R1 Serial0/1/0 up), `show`(BS-R1 `show interfaces serial 0/1/0`의 `LCP Open`), `ospfNeighbors`(HQ-R1 3개), `show`(HQ-D1 `show ip route 10.30.10.0`의 `Known via "ospf 1"`), `show`(PC-BS1 `tracert 10.20.10.11`에 `10.255.1.1`), `show` absent(같은 출력에 `198.51.100.1` 없음), `ping`(PC-BS1 → VLAN 10 PC, PC-BS1 → INET), `show` absent(ISP1 `show ip route`에 `10.30.` 없음).
+- nb-08a-ppp-chap-gre: `iface`(HQ Se0/1/0 up), `show`(Encapsulation PPP), `config`(HQ `ppp authentication chap`), `show`(HQ·BR 기본 경로, Tunnel0 up/up, 터널 경유 경로), `ping`(HQ → 터널 건너편, PC 간), `show` absent(ISP `show ip route`에 `10.10.0.0`·`10.20.0.0` 없음). 13항목 20점.
+- nb-08b-branch-gre: `iface`(BS-R1 Serial0/1/0 up), `show`(BS-R1 `show interfaces serial 0/1/0`의 `LCP Open`), `ospfNeighbors`(HQ-R1 3개), `show`(HQ-D1 `show ip route 10.30.10.0`의 `Known via "ospf 1"`), `show`(PC-BS1 `tracert 10.20.10.11`에 `10.255.1.1`), `show` absent(같은 출력에 `198.51.100.1` 없음), `ping`(PC-BS1 → VLAN 10 PC, PC-BS1 → INET), `show` absent(ISP1 `show ip route`에 `10.30.` 없음).
 
 ## 영상
 - 강의편(약 10분): 훅 "본사와 지사는 서로 ping이 되는데 중간의 통신사 라우터는 우리 주소를 하나도 모른다"(15초, ISP `show ip route` 화면) → 전용 회선·터널 비교 → 캡슐화 불일치로 line protocol down 장면 → CHAP 3단계 도식 → GRE 헤더 구조 도식 → 시뮬레이션 모드의 GRE 역캡슐화 줄 → 재귀 경로 도식 → 정리: "회선 위에서는 인증, 그 위에서는 포장" → 다음 편 예고(같은 케이블로 전화도 쓴다).
-- 실습편(약 10분): `ccna-27` 초기화 → `username … secret`으로 넣어 회선이 안 올라오는 실패 장면 → 되감기 → `password`로 고치고 LCP Open 확인 → 기본 경로 → 터널 설정과 `show interfaces tunnel 0` → 정적 경로 → PC 간 `tracert` → 채점 100% → 실습 8-2 결과(부산 PC의 `tracert`) → 9장 예고.
+- 실습편(약 10분): `nb-08a` 초기화 → `username … secret`으로 넣어 회선이 안 올라오는 실패 장면 → 되감기 → `password`로 고치고 LCP Open 확인 → 기본 경로 → 터널 설정과 `show interfaces tunnel 0` → 정적 경로 → PC 간 `tracert` → 채점 100% → 실습 8-2 결과(부산 PC의 `tracert`) → 9장 예고.
 
 ## 실제 장비와의 차이
 - 터널 인터페이스는 출발지와 목적지만 있으면 up/up이 된다(`src/engine/l2.js` 34~38행). 실제 IOS는 터널 목적지로 가는 경로가 없거나 출발지 인터페이스가 down이면 line protocol이 down이다. 이 차이 때문에 `show ip interface brief`만으로는 전송 경로 문제를 볼 수 없다. 원고는 터널 건너편 ping으로 확인하게 쓴다.
@@ -121,4 +121,4 @@ HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또
 - 엔진 빈 곳: 터널 line protocol이 전송 경로를 따르지 않는다. NG 드릴 D-16(GRE 출발지·목적지 오류)의 증상이 실제와 달라질 수 있다.
 - 엔진 확인 필요: 공인 대역을 OSPF에 넣었을 때 재귀 경로가 엔진에서 어떻게 나타나는지(이웃이 사라지는지, 경로가 흔들리는지) 시험이 없다. 실습 8-2의 관찰 단계는 확인 뒤에 확정한다.
 - 개념 색인: 직렬 링크의 DCE·`clock rate`는 1장으로 옮기자고 제안했다(1장 열린 문제). 이 장은 캡슐화·PPP·CHAP을 맡는다.
-- 새 랩 1개(`nb-08-xshop-branch-gre`)를 써야 한다. `ISP1`의 CHAP 암호는 랩 파일에만 두고 원고·영상에서는 랩이 준 값을 쓴다.
+- 새 랩 1개(`nb-08b-branch-gre`)를 써야 한다. `ISP1`의 CHAP 암호는 랩 파일에만 두고 원고·영상에서는 랩이 준 값을 쓴다.

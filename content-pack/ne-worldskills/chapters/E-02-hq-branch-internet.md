@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — PPP CHAP·GRE 검증(ccna-27-ppp-chap-gre), OSPF 검증(ccna-11-ospf-single-area), NAT 검증(ccna-13-nat), ACL 검증(ccna-14-acl), 정적 NAT·OSPF·ACL 묶음 검증+(ptsa-3-routing-security). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — PPP CHAP·GRE 검증(nb-08a-ppp-chap-gre), OSPF 검증(nb-03a-ospf-single-area), NAT 검증(nb-05a-nat), ACL 검증(nb-06b-acl), 정적 NAT·OSPF·ACL 묶음 검증+(nb-10b-routing-security-assessment). 이 과제의 랩은 새로 쓴다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 터널 출발지·목적지와 OSPF 경로가 엉켜 터널이 오르내리는 현상(재귀 라우팅)은 NB 8 범위로 보고 해설 요점에서만 짚는다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e02-hq-branch`. ISP·INET은 구성되어 있고 수정 금지.
+- 준비: 새 랩 `ne-e02-hq-branch`. ISP·INET은 구성되어 있고 수정 금지.
 - 완료 기준: 두 지사 PC가 DHCP 주소를 받고 본사 서버·INET에 닿으며, INET에서 본사 웹의 공인 주소로 HTTP가 열리고, 지사에서 본사 관리 VLAN과 장비 VTY에는 닿지 않는다. 채점 100%.
 
 ## 과제 구성
@@ -60,7 +60,7 @@
 - 지사 → 본사 관리 VLAN 차단은 출발지에 가까운 지사 라우터 LAN 인터페이스 in이 기본안이다. 본사 쪽에 걸면 터널·직렬 두 곳에 걸어야 한다.
 
 ## 실습
-### 과제 E-02 (240분) — 새로 씀 `skills-e02-hq-branch`
+### 과제 E-02 (240분) — 새로 씀 `ne-e02-hq-branch`
 - 상황: 지사 두 곳을 개설한다. 한 곳은 전용 직렬선, 다른 곳은 인터넷 회선뿐이다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.

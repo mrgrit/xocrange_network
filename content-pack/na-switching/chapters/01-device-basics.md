@@ -2,9 +2,9 @@
 
 - 팩: NA 네트워크 기초와 스위칭 · 장 1 / 전체 10
 - 선수: 없음(TCP/IP 기초)
-- 시나리오: xShop n0 창업 → 사무실 스위치 `HQ-A1`에 이름·암호·관리 주소가 들어가고 설정이 저장된 상태
+- 시나리오: 누리마켓 n0 창업 → 사무실 스위치 `HQ-A1`에 이름·암호·관리 주소가 들어가고 설정이 저장된 상태
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-01-device-basics), 엔진 있음(test/ops.test.js "reload boots the boot system image … keeps startup-config") — 새 랩 1개
+- 엔진: 검증(na-01a-device-basics), 엔진 있음(test/ops.test.js "reload boots the boot system image … keeps startup-config") — 새 랩 1개
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -27,8 +27,8 @@
 - 원격 접속: VTY 회선, 텔넷(평문)과 SSH(암호화)의 차이, SSH에 필요한 최소 설정(도메인 이름, RSA 키, 로컬 사용자, `transport input ssh`). SSH 키 관리·로컬 AAA·VTY 접근 제한은 NF 6장, 배너·암호 정책은 NH 1장에서 넓힌다(열린 문제 1 참고).
 
 ## 준비와 완료 기준
-- 준비: 랩 `ccna-01-device-basics`, 새 랩 `na-01-save-reload`(가칭)를 불러온다.
-- 완료 기준: ADMIN PC에서 R1·SW1에 SSH로 접속되고 텔넷은 거부되며 `ccna-01` 채점 100%. `HQ-A1`을 `reload`한 뒤에도 이름·암호·관리 주소가 남아 있고 `na-01` 채점 100%.
+- 준비: 랩 `na-01a-device-basics`, 새 랩 `na-01b-save-reload`(가칭)를 불러온다.
+- 완료 기준: ADMIN PC에서 R1·SW1에 SSH로 접속되고 텔넷은 거부되며 `na-01a` 채점 100%. `HQ-A1`을 `reload`한 뒤에도 이름·암호·관리 주소가 남아 있고 `na-01` 채점 100%.
 
 ## 절 구성
 ### 1.1 스위치와 라우터는 무엇을 하는가
@@ -62,21 +62,21 @@ L2 스위치의 물리 포트에는 IP 주소를 줄 수 없고 `interface vlan 
 - 그림 후보: 도식 1-3 RAM과 NVRAM 사이의 저장·적재, 화면 1-5 reload 부팅 메시지
 
 ### 1.6 원격 접속: 텔넷과 SSH
-VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호까지 평문으로 오가고 SSH는 암호화한다는 차이를 설명한다. 도메인 이름 → RSA 키 생성 → 로컬 사용자 → `login local`·`transport input ssh` 순서로 설정하고, 호스트 이름이 기본값이면 키 생성이 거부되는 메시지를 읽는다. ADMIN PC 명령 프롬프트에서 `ssh -l admin 192.168.10.1`이 되고 `telnet`이 거부되는지 확인한다.
+VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호까지 평문으로 오가고 SSH는 암호화한다는 차이를 설명한다. 도메인 이름 → RSA 키 생성 → 로컬 사용자 → `login local`·`transport input ssh` 순서로 설정하고, 호스트 이름이 기본값이면 키 생성이 거부되는 메시지를 읽는다. ADMIN PC 명령 프롬프트에서 `ssh -l admin 10.20.10.1`이 되고 `telnet`이 거부되는지 확인한다.
 - 핵심 개념: VTY, 텔넷, SSH, RSA 키, 로컬 사용자
 - 확인 명령: `show ip ssh`, `show users`
 - 그림 후보: 도식 1-4 콘솔·VTY 접속 경로, 화면 1-6 PC에서 SSH 접속
 
 ## 실습
-### 실습 1-1 장비 기본 설정과 SSH 원격 관리 (약 30분) — 랩 `ccna-01-device-basics`
-- 상황: xShop이 쓸 장비를 받아 기본 보안을 갖추는 연습. 실습 랩은 자체 주소(192.168.10.0/24)를 쓴다.
+### 실습 1-1 장비 기본 설정과 SSH 원격 관리 (약 30분) — 랩 `na-01a-device-basics`
+- 상황: 누리마켓이 쓸 장비를 받아 기본 보안을 갖추는 연습. 랩은 창업 초기 사무실 평면망(10.20.10.0/24)이다.
 - 하는 일: R1·SW1 콘솔에서 호스트 이름과 enable secret·콘솔 암호 → 암호 암호화와 배너 → 도메인·사용자·RSA 키·SSH 버전 2 → VTY를 `login local`·`transport input ssh`로 → SW1 `interface vlan 1` 주소와 `ip default-gateway` → ADMIN PC 주소 설정.
-- 확인: R1·SW1 `show running-config`, SW1 `show ip interface brief`의 Vlan1 up/up, ADMIN PC `ssh -l admin 192.168.10.1` 성공과 `telnet 192.168.10.1` 거부.
+- 확인: R1·SW1 `show running-config`, SW1 `show ip interface brief`의 Vlan1 up/up, ADMIN PC `ssh -l admin 10.20.10.1` 성공과 `telnet 10.20.10.1` 거부.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-01-device-basics)
+- 엔진: 검증(na-01a-device-basics)
 
-### 실습 1-2 설정을 저장하고 재시작해도 남게 하기 (약 20분) — 새 랩 `na-01-save-reload`(가칭)
-- 상황: xShop 사무실에 들인 스위치 `HQ-A1`이 정전 뒤 공장 초기값으로 돌아갔다는 가정. 이번에는 저장까지 한다.
+### 실습 1-2 설정을 저장하고 재시작해도 남게 하기 (약 20분) — 새 랩 `na-01b-save-reload`(가칭)
+- 상황: 누리마켓 사무실에 들인 스위치 `HQ-A1`이 정전 뒤 공장 초기값으로 돌아갔다는 가정. 이번에는 저장까지 한다.
 - 토폴로지: 스위치 `HQ-A1` 1대, PC1~PC3(Fa0/1~3). n0 평면망 주소 `10.20.10.0/24`(4장에서 VLAN 10으로 이어짐, 열린 문제 4).
 - 시작 상태: `HQ-A1`은 `hostname Switch`, startup-config 없음. PC 주소는 들어 있음.
 - 하는 일: `show startup-config` 확인 → 호스트 이름 `HQ-A1`, enable secret, 콘솔 암호와 `login` → `interface vlan 1`에 관리 주소 → `copy running-config startup-config` → `reload` 후 `show running-config`로 확인 → 저장 안 한 변경 하나가 사라지는 것 관찰.
@@ -85,12 +85,12 @@ VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호�
 - 엔진: 엔진 있음(test/ops.test.js reload·startup-config 시험, src/ios/ops.js 부팅 순서). 랩은 새로 씀.
 
 ## 채점
-- ccna-01-device-basics: `config`(hostname R1·SW1, `enable secret 5`, `service password-encryption`, 콘솔 `password 7`과 `login`, 배너, `ip default-gateway`), `show`(SW1 `show ip interface brief`의 Vlan1 up/up), `remote`(ADMIN → R1·SW1 SSH 성공, R1 텔넷 거부 expect:false).
-- na-01-save-reload(새로 씀): `config`(hostname HQ-A1, enable secret), `cli`(콘솔 로그인에서 암호 입력 후 `enable`까지, `User Access Verification` 일치), `show`(`show ip interface brief` Vlan1 up/up), `ping`(PC1 → 관리 주소), `saved`(startup-config = running-config).
+- na-01a-device-basics: `config`(hostname R1·SW1, `enable secret 5`, `service password-encryption`, 콘솔 `password 7`과 `login`, 배너, `ip default-gateway`), `show`(SW1 `show ip interface brief`의 Vlan1 up/up), `remote`(ADMIN → R1·SW1 SSH 성공, R1 텔넷 거부 expect:false).
+- na-01b-save-reload(새로 씀): `config`(hostname HQ-A1, enable secret), `cli`(콘솔 로그인에서 암호 입력 후 `enable`까지, `User Access Verification` 일치), `show`(`show ip interface brief` Vlan1 up/up), `ping`(PC1 → 관리 주소), `saved`(startup-config = running-config).
 
 ## 영상
 - 강의편(약 10분): 훅 — 정전 뒤 다시 켠 스위치 프롬프트가 `Switch>`로 돌아가 있는 장면(15초) → 스위치·라우터 역할 도식 → IOS 모드 이동을 프롬프트로 따라가기 → running/startup 도식과 `reload` 장면 → 텔넷과 SSH 차이 도식 → 정리: "설정은 저장해야 남는다"와 다음 편(패킷이 실제로 지나가는 길) 예고
-- 실습편(약 10분): 랩 `na-01-save-reload` 초기화 → `show startup-config`가 비어 있음을 확인 → 설정 후 저장 없이 `reload`해 설정이 사라지는 실패 장면 → 되감기 → 저장 후 `reload`, 로그인 프롬프트와 `show running-config` 확인 → 채점 100% → `ccna-01`은 SSH 접속 결과만 짧게 보임
+- 실습편(약 10분): 랩 `na-01b-save-reload` 초기화 → `show startup-config`가 비어 있음을 확인 → 설정 후 저장 없이 `reload`해 설정이 사라지는 실패 장면 → 되감기 → 저장 후 `reload`, 로그인 프롬프트와 `show running-config` 확인 → 채점 100% → `na-01a`은 SSH 접속 결과만 짧게 보임
 
 ## 실제 장비와의 차이
 - enable secret은 `5 $1$…` 형태로 보이지만 실제 Cisco 알고리즘이 아니고, 타입 7도 자체 난독화라 실제 장비 값과 호환되지 않는다(src/ios/secrets.js 1~3행). 최신 IOS는 enable secret을 타입 9로 저장하는 경우가 많다는 것을 원고에 적는다.
@@ -100,7 +100,7 @@ VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호�
 
 ## 확인 문제 후보
 - 프롬프트 `SW1(config-line)#`에서 특권 EXEC로 한 번에 돌아가는 명령과, `exit`를 쓸 때와의 차이는?
-- `show running-config`에 `enable password class`와 `enable secret 5 …`가 함께 있을 때 `enable` 입력 뒤 어느 암호를 묻는가?
+- `show running-config`에 `enable password NuriEnable`와 `enable secret 5 …`가 함께 있을 때 `enable` 입력 뒤 어느 암호를 묻는가?
 - `service password-encryption`을 켠 뒤에도 콘솔 암호를 안전하다고 볼 수 없는 이유는?
 - `show ip interface brief`에서 Vlan1이 `administratively down down`이다. 원인과 고치는 명령은?
 - 설정 후 `reload`했더니 호스트 이름이 `Switch`로 돌아갔다. 빠뜨린 단계는?
@@ -114,7 +114,7 @@ VTY 회선이 원격 접속 창구라는 것을 정의하고, 텔넷은 암호�
 - [5] Cisco, "Configuring Secure Shell" (IOS Security Configuration Guide, 원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 개념 색인 충돌: `ccna-01`과 `ptsa-1`은 SSH·로컬 사용자·배너·`service password-encryption`을 요구하는데, PLAN.md 4절은 SSH 키·로컬 AAA·VTY 제한을 NF 6장, 암호 암호화·배너를 NH 1장에 둔다. 이 장에서 "실습에 필요한 최소 설정"까지 설명하고 NF 6·NH 1은 심화로 둘지 소유자가 정한다(색인 수정 필요).
-2. 새 랩 `na-01-save-reload`: "저장 안 한 변경이 사라짐"은 채점할 수 없다(채점은 최종 상태만 본다). 관찰 단계로 두고 채점은 `saved`·`cli`로 한다.
+1. 개념 색인 충돌: `na-01a`과 `na-10a`은 SSH·로컬 사용자·배너·`service password-encryption`을 요구하는데, PLAN.md 4절은 SSH 키·로컬 AAA·VTY 제한을 NF 6장, 암호 암호화·배너를 NH 1장에 둔다. 이 장에서 "실습에 필요한 최소 설정"까지 설명하고 NF 6·NH 1은 심화로 둘지 소유자가 정한다(색인 수정 필요).
+2. 새 랩 `na-01b-save-reload`: "저장 안 한 변경이 사라짐"은 채점할 수 없다(채점은 최종 상태만 본다). 관찰 단계로 두고 채점은 `saved`·`cli`로 한다.
 3. 녹화: 채점 단추에 안정 꼬리표(`data-*`)가 없다(web/ui/app.js 104행, `title`만 있음). 실습편 끝 장면 자동 녹화 전에 꼬리표가 필요하다.
 4. n0 평면망 주소를 `10.20.10.0/24`로 시작해 4장에서 VLAN 10으로 이어 쓸지(SERIES.md 5절 주소 계획에 n0 주소가 없음).

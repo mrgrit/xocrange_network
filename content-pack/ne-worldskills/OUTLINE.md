@@ -17,18 +17,18 @@
 
 | 과제 | 랩 | 학습자가 하는 일 | 전제 팩 | 엔진 |
 |---|---|---|---|---|
-| E-01 사내 네트워크 구축 | `skills-2026-campus` | VLAN·VTP·트렁크·LACP·STP, L3 스위치, DHCP 릴레이, OSPF, PAT, DNS, SSH, 포트 보안 | NA, NB | 검증(skills-2026-campus) |
-| E-02 본사·지사 라우팅과 인터넷 | 새로 씀 `skills-e02-hq-branch` | 지사 둘을 PPP CHAP·GRE로 잇고 OSPF, 지사 DHCP, PAT·정적 NAT, 표준·확장·이름 ACL | NA, NB | 엔진 있음 |
-| E-03 무선 LAN 통합 | 새로 씀 `skills-e03-wireless` | SOHO 공유기, 자율 AP 두 SSID·트렁크, WLC·LAP, WPA2-Enterprise(RADIUS), 손님망 격리 | NA 8, NB 4·6, NH 7 권장 | 엔진 있음 |
-| E-04 IP 전화 구축 | 새로 씀 `skills-e04-voip` | 음성 VLAN·PoE·option 150, CUCME 두 곳, 소프트폰, dial-peer 사이트 간 통화 | NB 9, NC 12 | 엔진 있음 |
-| E-05 VPN으로 지사 연결 | 새로 씀 `skills-e05-vpn` | crypto map과 NAT 제외, GRE over IPsec 위 OSPF, VTI | NB 5·8, NH 6 | 엔진 있음, 빈 곳: L2TP·원격 접속 VPN |
-| E-06 장비 관리 | 새로 씀 `skills-e06-device-mgmt` | TFTP·FTP 백업, IOS 업그레이드와 boot system, 라우터·스위치 암호 복구, NTP·Syslog | NF 1~5 | 엔진 있음 |
-| E-07 IPv6 이중 스택 | 새로 씀 `skills-e07-ipv6` | 이중 스택 주소, SLAAC, OSPFv3·기본 경로, IPv6 ACL | NA 9, NC 11 | 엔진 있음, 빈 곳: DHCPv6·AAAA·IPv6 HSRP |
-| E-08 서버 서비스 | 새로 씀 `skills-e08-servers` | DNS·DHCP·HTTP/HTTPS·FTP·TFTP·NTP·Syslog·AAA 서버, 정적 NAT, 서비스 ACL | NB 4~6, NF 1·4 | 엔진 있음, 빈 곳: 이메일·웹 페이지 편집 |
-| E-09 이중화 | 새로 씀 `skills-e09-redundancy` | VLAN별 루트·MST, LACP·PAgP, HSRP 추적·VRRP, IP SLA로 ISP 이중 기본 경로 | NA 6·7, NB 7, NC 8·10 | 엔진 있음 |
-| E-10 ISP 이중 연결과 BGP | 새로 씀 `skills-e10-bgp` | eBGP 두 ISP, iBGP next-hop-self, 광고 필터, local-preference·AS-path prepend | NC 5~7 | 엔진 있음 |
-| E-11 보안 | 새로 씀 `skills-e11-security` | 장비 접근 보안, AAA, 포트 보안, 스누핑·DAI·IP Source Guard, established ACL, (방화벽) | NF 6, NH 1~5 | 엔진 있음, 빈 곳: ZPF·ASA, 802.1X |
-| E-12 고장 난 망 복구 | 새로 씀 `skills-e12-troubleshoot` | 고장 12개가 주입된 망을 복구하고 장애 보고서 작성 | NG 1~3, NA, NB | 엔진 있음 |
+| E-01 사내 네트워크 구축 | `ne-e01-campus` | VLAN·VTP·트렁크·LACP·STP, L3 스위치, DHCP 릴레이, OSPF, PAT, DNS, SSH, 포트 보안 | NA, NB | 검증(ne-e01-campus) |
+| E-02 본사·지사 라우팅과 인터넷 | 새로 씀 `ne-e02-hq-branch` | 지사 둘을 PPP CHAP·GRE로 잇고 OSPF, 지사 DHCP, PAT·정적 NAT, 표준·확장·이름 ACL | NA, NB | 엔진 있음 |
+| E-03 무선 LAN 통합 | 새로 씀 `ne-e03-wireless` | SOHO 공유기, 자율 AP 두 SSID·트렁크, WLC·LAP, WPA2-Enterprise(RADIUS), 손님망 격리 | NA 8, NB 4·6, NH 7 권장 | 엔진 있음 |
+| E-04 IP 전화 구축 | 새로 씀 `ne-e04-voip` | 음성 VLAN·PoE·option 150, CUCME 두 곳, 소프트폰, dial-peer 사이트 간 통화 | NB 9, NC 12 | 엔진 있음 |
+| E-05 VPN으로 지사 연결 | 새로 씀 `ne-e05-vpn` | crypto map과 NAT 제외, GRE over IPsec 위 OSPF, VTI | NB 5·8, NH 6 | 엔진 있음 |
+| E-06 장비 관리 | 새로 씀 `ne-e06-device-mgmt` | TFTP·FTP 백업, IOS 업그레이드와 boot system, 라우터·스위치 암호 복구, NTP·Syslog | NF 1~5 | 엔진 있음 |
+| E-07 IPv6 이중 스택 | 새로 씀 `ne-e07-ipv6` | 이중 스택 주소, SLAAC, OSPFv3·기본 경로, IPv6 ACL | NA 9, NC 11 | 엔진 있음, 빈 곳: DHCPv6·AAAA·IPv6 HSRP |
+| E-08 서버 서비스 | 새로 씀 `ne-e08-servers` | DNS·DHCP·HTTP/HTTPS·FTP·TFTP·NTP·Syslog·AAA 서버, 정적 NAT, 서비스 ACL | NB 4~6, NF 1·4 | 엔진 있음, 빈 곳: 웹 페이지 편집 |
+| E-09 이중화 | 새로 씀 `ne-e09-redundancy` | VLAN별 루트·MST, LACP·PAgP, HSRP 추적·VRRP, IP SLA로 ISP 이중 기본 경로 | NA 6·7, NB 7, NC 8·10 | 엔진 있음 |
+| E-10 ISP 이중 연결과 BGP | 새로 씀 `ne-e10-bgp` | eBGP 두 ISP, iBGP next-hop-self, 광고 필터, local-preference·AS-path prepend | NC 5~7 | 엔진 있음 |
+| E-11 보안 | 새로 씀 `ne-e11-security` | 장비 접근 보안, AAA, 포트 보안, 스누핑·DAI·IP Source Guard, established ACL | NF 6, NH 1~5 | 엔진 있음 |
+| E-12 고장 난 망 복구 | 새로 씀 `ne-e12-troubleshoot` | 고장 12개가 주입된 망을 복구하고 장애 보고서 작성 | NG 1~3, NA, NB | 엔진 있음 |
 
 ## 3. 종합 평가 운영
 
@@ -64,18 +64,16 @@
 
 | 우선 | 항목 | 근거 | 과제 |
 |---|---|---|---|
-| 1 | ZPF 또는 ASA 방화벽 | `zone-pair`·`ip inspect` 0건, `src/model.js:19-30` 장비 종류에 방화벽 없음 | E-11 |
-| 2 | 이메일 서버(SMTP·POP3), DNS MX | 서비스 없음(`src/engine/acl.js:5`의 포트 이름만), `src/engine/forward.js:400-408` | E-08 |
 | 2 | 웹 페이지 편집 | `src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답 | E-08 |
-| 2 | L2TP, 원격 접속 VPN, IKEv2 | `l2tp`·`ikev2` 0건, IKEv1 `crypto isakmp`만(`src/ios/config-crypto.js:66`) | E-05 |
 | 2 | DHCPv6, DNS AAAA, IPv6 HSRP | `ipv6 nd managed-config-flag` 등은 숨은 명령으로 받기만 함(`src/ios/config6.js:161`), `standby … ip`는 IPv4만(`src/ios/config.js:516`) | E-07 |
 | 2 | 장애 주입 검사, BGP·HSRP 전용 검사, IPv6 `hostIp`, `iface`의 관리자 down 판정 | 검사 목록 `src/grader/index.js:45-239`, `hostIp`는 IPv4만(`:149-167`), `iface`는 `up/up`·`down/down`만(`:179-183`) | E-09, E-10, E-07 |
 | 3 | 4시간 시험 모드(남은 시간, 제출 후 채점) | `web/ui`에 시험 타이머 없음(`web/ui/sim.js`의 timer는 시뮬레이션 단계용) | 전 과제 |
-| 3 | 802.1X 유선 인증, `login block-for` 동작 | `dot1x` 0건, `login …`은 받아서 저장만(`src/ios/config.js:328`) | E-11 |
+| 3 | `login block-for` 동작 | `dot1x` 0건, `login …`은 받아서 저장만(`src/ios/config.js:328`) | E-11 |
 | 3 | 고장 자동 생성기 | `docs/content-pack-estimate.md` 4절 | E-12 |
-| 3 | QoS 효과, 프레임릴레이 | QoS 설정만, `frame-relay` 0건 | 범위 밖으로 둘지 결정 |
 
 ## 8. 설명서 작업 항목과 과제의 대응
+
+범위 밖 (2026-12-06 소유자 결정: 범위 밖): 엔진에 없는 프레임 릴레이, L2TP, 원격 접속 VPN(VPN 서버), PEAP 등 EAP 방식 선택, QoS 효과, 방화벽(ZPF·ASA), 이메일 서버. 과제에 넣지 않고, 풀이집 머리말에 대회 범위와의 차이로 한 번 적는다.
 
 | 설명서 작업 항목(`docs/labs-research.md` 2절) | 과제 |
 |---|---|
@@ -83,20 +81,20 @@
 | IOS 파일 시스템, TFTP 백업·업그레이드, 암호 복구 | E-06 |
 | 표준·확장·이름 ACL | E-02, E-11 |
 | 시뮬레이션 모드 트래픽 관찰, SNMP 감시 | 해설 2, E-06(SNMP는 설정만) |
-| 무선 파라미터·인프라, 보안 무선, PEAP | E-03 |
+| 무선 파라미터·인프라, 보안 무선(PEAP은 범위 밖) | E-03 |
 | STP·VTP, 고속 LAN 스위치, VLAN, inter-VLAN, NAT/PAT | E-01, E-09 |
-| CIPC·VoIP, QoS | E-04(QoS는 설정만) |
+| CIPC·VoIP(QoS는 범위 밖) | E-04 |
 | IPv6 | E-07 |
-| IPsec·L2TP, VPN 서버 | E-05(L2TP·VPN 서버는 빈 곳) |
+| IPsec(L2TP·VPN 서버는 범위 밖) | E-05 |
 | RADIUS·TACACS+, AAA | E-08, E-11 |
-| 프레임릴레이(구형) | 다루지 않음(엔진 없음) |
+| 프레임 릴레이 | 범위 밖 |
 
 ## 9. 소유자가 정할 것
 
 1. 공개과제 파일 입수(사람이 마이스터넷에서 받아야 함). 받으면 과제 요지와 배점 경향을 맞춘다.
 2. 상용 시뮬레이터 이름 표기. SERIES.md 7절은 상용 시뮬레이터 이름·화면을 쓰지 않는다고 정했는데, 대회 안내에는 그 이름이 필요하다. 이 팩에서는 「대회 지정 시뮬레이터」로 썼다.
 3. E-01을 4시간판으로 늘릴지(지금 120분, 52점), 2시간 모의과제로 두고 E-01b를 따로 쓸지.
-4. 새 과제 랩 id 규칙(`skills-eNN-…` 제안)과 track 값.
-5. 제작 순서: PLAN.md 5절은 NE를 ASA/ZPF 이후로 두었다. E-08·E-11을 빈 곳 없이 먼저 쓸 수 있는 범위로 줄여 먼저 만들지.
+4. (결정됨) 과제 랩 id는 `ne-eNN-…`, track은 「NE 기능경기」.
+5. (결정됨) 방화벽·이메일이 범위 밖이 되어 E-08·E-11은 지금 엔진으로 만들 수 있다.
 6. 과제 풀이 영상 길이와 4시간 풀이 중 녹화할 구간.
-7. 프레임릴레이·QoS 효과처럼 엔진에 없고 구형인 항목을 범위 밖으로 선언할지.
+7. (결정됨) 8절 머리의 항목은 범위 밖.

@@ -2,9 +2,9 @@
 
 - 팩: NF 네트워크 일상 운영 · 장 4 / 전체 8
 - 선수: NF 1(NOC-SRV), NB 6(ACL), NB 3(OSPF 이웃 — 로그 사례)
-- 시나리오: xShop n2 → 모든 장비가 NOC-SRV 기준 시간(KST)으로 맞고, 장비 로그가 밀리초 타임스탬프와 함께 NOC-SRV에 모인다
+- 시나리오: 누리마켓 n2 → 모든 장비가 NOC-SRV 기준 시간(KST)으로 맞고, 장비 로그가 밀리초 타임스탬프와 함께 NOC-SRV에 모인다
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-17-mgmt-services, NTP·Syslog 항목) / 엔진 있음(test/mgmt.test.js 'NTP: syncs to a server through the network, not when an ACL drops UDP 123', 'syslog: messages reach the server and the trap level filters them', 'clock set, timezone and timestamps', grader `syslog`)
+- 엔진: 검증(nf-04a-mgmt-services, NTP·Syslog 항목) / 엔진 있음(test/mgmt.test.js 'NTP: syncs to a server through the network, not when an ACL drops UDP 123', 'syslog: messages reach the server and the trap level filters them', 'clock set, timezone and timestamps', grader `syslog`)
 
 ## 장의 질문
 여러 장비의 로그를 한 줄의 시간 순서로 읽으려면 무엇을 맞춰야 하는가?
@@ -24,7 +24,7 @@
 - 로그 출발지 인터페이스: 서버가 보는 장비 주소를 루프백으로 고정하는 이유.
 
 ## 준비와 완료 기준
-- 준비: `nf-06-ntp-hierarchy`(HQ-R1, HQ-D1, HQ-A1, BS-R1, NOC-SRV). ccna-17은 5장에서 끝까지 한다.
+- 준비: `nf-04b-ntp-hierarchy`(HQ-R1, HQ-D1, HQ-A1, BS-R1, NOC-SRV). nf-04a은 5장에서 끝까지 한다.
 - 완료 기준: HQ-R1이 stratum 2, 스위치가 stratum 3으로 동기화되고(인증 사용), NOC-SRV Syslog 탭에 네 장비의 로그가 타임스탬프와 함께 들어오며 채점이 100%다.
 
 ## 절 구성
@@ -38,7 +38,7 @@
 NOC-SRV(stratum 1) → HQ-R1(2) → 스위치(3) 계층을 만들고 `show ntp associations`의 별표·물결표 표시와 `show ntp status`의 stratum·기준 주소를 읽는다. 경로 ACL이 UDP 123을 막으면 unsynchronized, stratum 16이 되는 것을 보인다.
 - 핵심 개념: stratum, 서버·클라이언트, `ntp server`, `ntp master`, UDP 123
 - 확인 명령: `show ntp associations`, `show ntp status`
-- 그림 후보: 도식 4-1 xShop NTP 계층, 표 4-1 associations 표시 기호
+- 그림 후보: 도식 4-1 누리마켓 NTP 계층, 표 4-1 associations 표시 기호
 
 ### 4.3 NTP 인증과 시간대
 HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 틀리게 넣어 동기화가 풀리는 것을 확인한 뒤 고친다. `clock timezone KST 9`로 표시 시각을 바꾸고 `show clock`과 로그 시각에서 확인한다.
@@ -50,7 +50,7 @@ HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 �
 `show logging`의 각 줄(콘솔·버퍼·trap 수준, 로그 호스트)을 읽고 메시지 형식을 해석한다. 버퍼 로그와 콘솔 로그의 차이, `logging buffered` 크기를 다룬다.
 - 핵심 개념: 심각도 0~7, 메시지 형식, 버퍼 로그
 - 확인 명령: `show logging`, `terminal monitor`
-- 그림 후보: 표 4-3 심각도와 xShop 사용 기준, 도식 4-2 메시지 형식 분해
+- 그림 후보: 표 4-3 심각도와 누리마켓 사용 기준, 도식 4-2 메시지 형식 분해
 
 ### 4.5 로그 수집 서버
 `logging host`, `logging trap`, `logging source-interface`, `service timestamps log datetime msec`를 넣고 NOC-SRV Syslog 탭에서 도착한 로그를 본다. trap 수준을 warnings로 낮추면 링크 변경(심각도 5) 로그가 서버에 오지 않는 것을 확인한다.
@@ -65,21 +65,21 @@ HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 �
 - 그림 후보: 표 4-4 장애 경과표 양식
 
 ## 실습
-### 실습 4-1 지사 장비를 관제 서버에 붙이기 (약 20분) — 랩 `ccna-17-mgmt-services`(과제 1·2)
-- 상황: 티켓 OPS-0401(요청: 관제팀). "OFFICE·SW-OFF의 시간을 NOC에 맞추고 OFFICE 로그를 NOC로 보내라." SNMP·CDP·DNS 과제는 5장에서 한다.
+### 실습 4-1 부산 물류센터 장비를 관제 서버에 붙이기 (약 20분) — 랩 `nf-04a-mgmt-services`(과제 1·2)
+- 상황: 티켓 OPS-0401(요청: 관제팀). "부산 OFFICE·SW-OFF의 시간을 본사 서버 대역의 NOC(10.20.100.20)에 맞추고 OFFICE 로그를 NOC로 보내라." SNMP·CDP·DNS 과제는 5장에서 한다.
 - 하는 일: OFFICE·SW-OFF `ntp server` → OFFICE 타임스탬프·로그 호스트·trap warnings.
-- 확인: `show ntp status`(stratum 2, 기준 10.17.9.20), `show logging`.
+- 확인: `show ntp status`(stratum 2, 기준 10.20.100.20), `show logging`.
 - 원상복구: 5장에서 이어서 한다.
-- 엔진: 검증(ccna-17-mgmt-services)
+- 엔진: 검증(nf-04a-mgmt-services)
 
-### 실습 4-2 xShop NTP 계층과 인증 (약 30분) — 새로 씀 `nf-06-ntp-hierarchy`
+### 실습 4-2 누리마켓 NTP 계층과 인증 (약 30분) — 새로 씀 `nf-04b-ntp-hierarchy`
 - 상황: 티켓 OPS-0402(요청: 정보보호팀). "감사에서 장비 시각이 서로 다르다는 지적을 받았다. NOC-SRV를 기준으로 계층을 만들고 인증을 걸어라. 스위치는 NOC-SRV가 아니라 HQ-R1에서 시간을 받는다."
 - 하는 일: HQ-R1·BS-R1 → NOC-SRV(키 1) → HQ-D1·HQ-A1 → HQ-R1(키 1) → 시간대 KST → 키 하나를 틀려 보고 고치기.
 - 확인: 장비마다 `show ntp status`의 stratum과 기준 주소, `show clock`.
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(test/mgmt.test.js NTP 인증·`ntp master` 계층, 3단 계층은 시뮬레이터에서 stratum 3 확인)
 
-### 실습 4-3 로그 수집과 경과 재구성 (약 30분) — 새로 씀 `nf-07-syslog-collection`
+### 실습 4-3 로그 수집과 경과 재구성 (약 30분) — 새로 씀 `nf-04c-syslog-collection`
 - 상황: 티켓 OPS-0403(요청: 운영팀장). "어젯밤 물류센터 연결이 3분 끊겼다는데 아무도 이유를 모른다. 앞으로는 모든 장비 로그가 NOC-SRV에 모이게 하고, 같은 일을 재현해 경과를 남겨라."
 - 하는 일: 네 장비에 타임스탬프·로그 호스트·trap informational·출발지 루프백 → 지정된 링크를 내렸다 올리기 → NOC-SRV에서 경과표 작성 → 링크 원상복구 → 저장.
 - 확인: NOC-SRV Syslog 탭, `show logging`의 Logging to 줄.
@@ -87,9 +87,9 @@ HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 �
 - 엔진: 엔진 있음(test/mgmt.test.js syslog, grader `syslog`)
 
 ## 채점
-- ccna-17-mgmt-services(과제 1·2 항목): `show`(show ntp status), `config`(service timestamps), `show`(show logging 호스트·trap).
-- nf-06-ntp-hierarchy: `show`(장비마다 `show ntp status`의 stratum과 기준 주소), `config`(`ntp authenticate`, `ntp trusted-key 1`, `clock timezone KST 9`), `show`(`show clock`에 KST).
-- nf-07-syslog-collection: `syslog`(장비 4대 → NOC-SRV, sev 5), `show`(`show logging`에 trap informational, Logging Source-Interface), `config`(service timestamps log datetime msec), `iface`(내렸던 링크 up), `saved`. 경과표는 채점하지 않고 보고서로 제출한다.
+- nf-04a-mgmt-services(과제 1·2 항목): `show`(show ntp status), `config`(service timestamps), `show`(show logging 호스트·trap).
+- nf-04b-ntp-hierarchy: `show`(장비마다 `show ntp status`의 stratum과 기준 주소), `config`(`ntp authenticate`, `ntp trusted-key 1`, `clock timezone KST 9`), `show`(`show clock`에 KST).
+- nf-04c-syslog-collection: `syslog`(장비 4대 → NOC-SRV, sev 5), `show`(`show logging`에 trap informational, Logging Source-Interface), `config`(service timestamps log datetime msec), `iface`(내렸던 링크 up), `saved`. 경과표는 채점하지 않고 보고서로 제출한다.
 
 ## 영상
 - 강의편(약 10분): 훅 "같은 장애, 두 장비의 로그가 7시간 차이 난다" → stratum 계층 도식 → 시뮬레이션 모드의 NTP 패킷 흐름 → 심각도 0~7 슬라이드 → 실제 화면: trap warnings에서 링크 로그가 서버에 오지 않는 장면 → 경과표 양식 → 5장 떡밥("구성도가 없다").

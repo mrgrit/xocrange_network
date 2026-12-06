@@ -1,0 +1,6 @@
+{
+ "config": {
+  "R2": "ip prefix-list NO-TESTNET seq 5 deny 10.20.200.0/24\n        ip prefix-list NO-TESTNET seq 10 permit 0.0.0.0/0 le 32\n        route-map OSPF-TO-EIGRP deny 10\n        match tag 90\n        route-map OSPF-TO-EIGRP permit 20\n        match ip address prefix-list NO-TESTNET\n        set tag 110\n        route-map EIGRP-TO-OSPF deny 10\n        match tag 110\n        route-map EIGRP-TO-OSPF permit 20\n        set tag 90\n        router eigrp 50\n        redistribute ospf 1 metric 10000 100 255 1 1500 route-map OSPF-TO-EIGRP\n        router ospf 1\n        redistribute eigrp 50 subnets route-map EIGRP-TO-OSPF",
+  "R3": "ip prefix-list NO-TESTNET seq 5 deny 10.20.200.0/24\n        ip prefix-list NO-TESTNET seq 10 permit 0.0.0.0/0 le 32\n        route-map OSPF-TO-EIGRP deny 10\n        match tag 90\n        route-map OSPF-TO-EIGRP permit 20\n        match ip address prefix-list NO-TESTNET\n        set tag 110\n        route-map EIGRP-TO-OSPF deny 10\n        match tag 110\n        route-map EIGRP-TO-OSPF permit 20\n        set tag 90\n        router eigrp 50\n        redistribute ospf 1 metric 10000 100 255 1 1500 route-map OSPF-TO-EIGRP\n        router ospf 1\n        redistribute eigrp 50 subnets route-map EIGRP-TO-OSPF"
+ }
+}

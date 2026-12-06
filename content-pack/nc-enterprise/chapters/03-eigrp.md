@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 3 / 전체 12
 - 선수: NB 2장(거리 벡터), NB 3장(링크 상태와 비교 대상), NC 1장(경로 요약)
-- 시나리오: xShop이 온라인 가구 유통사를 인수했다. 인수한 회사망(`10.50.0.0/16`)은 EIGRP를 쓴다. 4장에서 OSPF와 잇기 전에 그 망을 읽고 손본다
+- 시나리오: 누리마켓이 온라인 가구 유통사를 인수했다. 인수한 회사망(`10.50.0.0/16`)은 EIGRP를 쓴다. 4장에서 OSPF와 잇기 전에 그 망을 읽고 손본다
 - 분량 목표: 교재 약 28쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-03-eigrp-named). feasible successor·variance·stub·인터페이스 요약은 엔진 있음(routing-adv.test.js 'EIGRP feasible successor, variance, stub, interface summary'). 이웃 불일치(AS·인증·서브넷) 판정은 엔진 코드만 있음(l3.js 629~639행, 시험 없음)
+- 엔진: 검증(nc-03a-eigrp-named). feasible successor·variance·stub·인터페이스 요약은 엔진 있음(routing-adv.test.js 'EIGRP feasible successor, variance, stub, interface summary'). 이웃 불일치(AS·인증·서브넷) 판정은 엔진 코드만 있음(l3.js 629~639행, 시험 없음)
 
 ## 장의 질문
 거리 벡터 방식이면서 루프 없이 빠르게 대체 경로로 넘어가는 EIGRP는 무엇을 기억하고 어떻게 고르는가?
@@ -27,8 +27,8 @@
 - **EIGRP 인증(key chain)**: 보유 랩 과제 5가 요구하므로 key chain·key·key-string 구조와 MD5 인증을 여기서 설명한다(개념 색인에 없음, 열린 문제 참고).
 
 ## 준비와 완료 기준
-- 준비: NB 2장 거리 벡터 설명. 보유 랩 `ccnp-03-eigrp-named`.
-- 완료 기준: `ccnp-03`에서 R1의 `172.16.4.0/24`가 두 다음 홉을 갖고, 지점 대역이 `D 10.70.0.0/22` 한 줄이며, R4 이웃이 3개(인증 포함), 채점 100%. xShop 진단 랩에서 인수한 회사 라우터 4대가 모두 이웃을 맺고 본사 쪽 경계 라우터에서 모든 LAN이 `D`로 보인다.
+- 준비: NB 2장 거리 벡터 설명. 보유 랩 `nc-03a-eigrp-named`.
+- 완료 기준: `nc-03a`에서 R1의 `10.50.10.0/24`가 두 다음 홉을 갖고, 지점 대역이 `D 10.50.20.0/22` 한 줄이며, R4 이웃이 3개(인증 포함), 채점 100%. 누리마켓 진단 랩에서 인수한 회사 라우터 4대가 모두 이웃을 맺고 본사 쪽 경계 라우터에서 모든 LAN이 `D`로 보인다.
 
 ## 절 구성
 ### 3.1 인수한 회사망 읽기
@@ -52,7 +52,7 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 ### 3.4 stub과 요약
 지점 라우터 R5를 stub으로 만들고, 지점 대역 세 개를 R4 쪽 인터페이스에서 `/22`로 요약한다. R1의 라우팅 표가 한 줄로 줄고 R5에 Null0 경로가 생기는 것을 확인한다.
 - 핵심 개념: stub, 인터페이스 요약, Null0
-- 확인 명령: `show ip route 10.70.0.0`
+- 확인 명령: `show ip route 10.50.20.0`
 - 그림 후보: 화면 3-4 R1 표 전후, 도식 3-3 stub 라우터가 경유지에서 빠지는 모습
 
 ### 3.5 named mode와 인증
@@ -68,14 +68,14 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 - 그림 후보: 표 3-3 증상별 확인 명령
 
 ## 실습
-### 실습 3-1 named mode, 요약, stub, variance, 인증 (약 50분) — 랩 `ccnp-03-eigrp-named`
-- 상황: 랩 지문은 가구 유통사 사례다. 원고에서는 xShop이 인수한 회사의 망을 정리한다는 틀로 소개한다(주소는 랩 그대로).
-- 하는 일: (R1~R5) named mode `MIRAE`, AS 200, `network` → (R1·R5) LAN passive → (R5) `eigrp stub` → (R5 Gi0/0) `summary-address 10.70.0.0 255.255.252.0` → (R4·R5) key chain `BRANCH`와 MD5 → (R1) 토폴로지 표에서 계산한 최소 `variance`.
-- 확인: R1 `show ip eigrp topology`의 `172.16.4.0/24`에 두 경로, R1 `show ip route eigrp`에 다음 홉 두 개와 `D 10.70.0.0/22` 한 줄, R5 `show ip route 10.70.0.0`에 Null0.
+### 실습 3-1 named mode, 요약, stub, variance, 인증 (약 50분) — 랩 `nc-03a-eigrp-named`
+- 상황: 누리마켓이 인수한 회사의 망(`10.50.0.0/16`, 링크 `10.255.0.0/30`대)을 named mode로 다시 구성한다. 본사 서버 LAN `10.50.100.0/24`, 물류 거점 `10.50.10.0/24`, 지점 대역 `10.50.21.0/24`~`10.50.23.0/24`.
+- 하는 일: (R1~R5) named mode `AQ`, AS 50, `network` → (R1·R5) LAN passive → (R5) `eigrp stub` → (R5 Gi0/0) `summary-address 10.50.20.0 255.255.252.0` → (R4·R5) key chain `BRANCH`와 MD5 → (R1) 토폴로지 표에서 계산한 최소 `variance`.
+- 확인: R1 `show ip eigrp topology`의 `10.50.10.0/24`에 두 경로, R1 `show ip route eigrp`에 다음 홉 두 개와 `D 10.50.20.0/22` 한 줄, R5 `show ip route 10.50.20.0`에 Null0.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-03-eigrp-named)
+- 엔진: 검증(nc-03a-eigrp-named)
 
-### 실습 3-2 인수한 회사망 이웃 진단 (약 40분) — 새로 씀 `nc-03-acquired-eigrp-ts`(가칭)
+### 실습 3-2 인수한 회사망 이웃 진단 (약 40분) — 새로 씀 `nc-03b-acquired-eigrp-ts`(가칭)
 - 상황: 티켓 "인수 회사 지점 두 곳이 본사 서버에 접속하지 못함. 인수 회사 IT 담당자가 퇴사해 설정 근거 없음."
 - 토폴로지: `AQ-R1`(인수 회사 코어) + `AQ-R2`·`AQ-R3`·`AQ-R4`(지점), 지점마다 LAN과 PC, `AQ-R1` 뒤에 서버. 주소는 `10.50.0.0/16` 안에서 정한다. classic mode EIGRP AS 50.
 - 시작 상태(주입한 고장): `AQ-R2`는 AS 55로 설정됨, `AQ-R3`–`AQ-R1` 링크는 key-string이 서로 다름, `AQ-R4`는 `AQ-R1` 쪽 인터페이스가 passive, `AQ-R1`–`AQ-R4` 링크 한쪽 마스크가 /29.
@@ -85,12 +85,12 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 - 엔진: 엔진 있음(코드 근거 l3.js 629~639행: 같은 AS·같은 서브넷·인증 일치일 때만 이웃, passive 제외). 시험 파일 없음 → 랩과 함께 시험 추가
 
 ## 채점
-- ccnp-03-eigrp-named: `config`(R1 named mode, R4·R5 MD5 인증, R5 stub), `eigrpNeighbors`(R1 2, R4 3), `route`(R1 `D 10.70.0.0/22`), `show`(R1 상세 경로 없음, R5 Null0, R1 토폴로지 표 두 경로, R1 다음 홉 두 개), `ping`(PC-B → SRV).
-- nc-03-acquired-eigrp-ts: `eigrpNeighbors`(AQ-R1 3, 지점마다 1), `route`(AQ-R1 지점 LAN 세 개 `D`), `ping`(지점 PC 세 대 → 서버). 고치는 방법이 여럿이므로 `config` 검사는 쓰지 않는다.
+- nc-03a-eigrp-named: `config`(R1 named mode, R4·R5 MD5 인증, R5 stub), `eigrpNeighbors`(R1 2, R4 3), `route`(R1 `D 10.50.20.0/22`), `show`(R1 상세 경로 없음, R5 Null0, R1 토폴로지 표 두 경로, R1 다음 홉 두 개), `ping`(PC-B → SRV).
+- nc-03b-acquired-eigrp-ts: `eigrpNeighbors`(AQ-R1 3, 지점마다 1), `route`(AQ-R1 지점 LAN 세 개 `D`), `ping`(지점 PC 세 대 → 서버). 고치는 방법이 여럿이므로 `config` 검사는 쓰지 않는다.
 
 ## 영상
 - 강의편(약 10분): 훅(링크 하나를 끊어도 EIGRP 라우터가 즉시 다른 경로를 쓰는 장면을 토폴로지 표의 예비 경로로 설명) → 인수한 회사망 소개 → 메트릭 손계산 슬라이드 → FD·RD 판정 도식 → 토폴로지 표 실제 화면 → variance와 stub → named mode 계층 → 정리 한 줄과 4장 예고(OSPF와 EIGRP를 어떻게 잇나).
-- 실습편(약 10분): 진단 랩 초기화 → 이웃이 하나뿐인 증상 → 엉뚱하게 라우팅 표부터 보는 시도 → `show ip eigrp interfaces`의 Peers 0으로 범위 좁히기 → AS 번호, 인증, passive, 마스크를 하나씩 찾아 고치기 → 이웃 3개와 ping → 채점 100% → `ccnp-03` 결과 화면만 짧게 → 4장 예고.
+- 실습편(약 10분): 진단 랩 초기화 → 이웃이 하나뿐인 증상 → 엉뚱하게 라우팅 표부터 보는 시도 → `show ip eigrp interfaces`의 Peers 0으로 범위 좁히기 → AS 번호, 인증, passive, 마스크를 하나씩 찾아 고치기 → 이웃 3개와 ping → 채점 100% → `nc-03a` 결과 화면만 짧게 → 4장 예고.
 
 ## 실제 장비와의 차이
 - DUAL을 즉시 계산한다. 토폴로지 표는 항상 `P`(passive)이고 Active·query·SIA 상태가 나오지 않는다(`src/ios/show-routing.js` 293~316행).
@@ -102,7 +102,7 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 ## 확인 문제 후보
 - 주어진 `show ip eigrp topology` 출력에서 feasible successor가 있는 경로와 없는 경로를 고르고 근거(RD < FD)를 적는다.
 - 두 경로의 메트릭이 주어졌을 때 둘 다 쓰게 하는 최소 variance를 계산한다.
-- stub 라우터가 있을 때와 없을 때 R2의 `10.0.13.0/24` 경로가 어떻게 다른지 예측한다.
+- stub 라우터가 있을 때와 없을 때 R2의 `10.255.0.4/30`(R1–R3 회선) 경로가 어떻게 다른지 예측한다.
 - classic mode 설정 몇 줄을 named mode로 옮겨 쓴다.
 - 이웃이 맺어지지 않는 상황 네 가지에 대해 각각 먼저 볼 명령과 그 출력의 어느 칸을 볼지 쓴다.
 

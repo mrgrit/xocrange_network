@@ -1,0 +1,29 @@
+{
+ "config": {
+  "R-MAIN": "interface GigabitEthernet0/0\n        ip address 10.20.200.1 255.255.255.0\n        no shutdown\n        interface GigabitEthernet0/1\n        ip address 10.20.201.1 255.255.255.128\n        no shutdown\n        interface Serial0/1/0\n        ip address 10.20.201.241 255.255.255.252\n        no shutdown\n        interface Serial0/1/1\n        ip address 10.20.201.245 255.255.255.252\n        no shutdown\n        router ospf 1\n        network 10.20.200.0 0.0.1.255 area 0",
+  "R-EAST": "interface GigabitEthernet0/0\n        ip address 10.20.201.129 255.255.255.192\n        no shutdown\n        interface GigabitEthernet0/1\n        ip address 10.20.201.193 255.255.255.224\n        no shutdown\n        interface Serial0/1/0\n        ip address 10.20.201.242 255.255.255.252\n        no shutdown\n        router ospf 1\n        network 10.20.200.0 0.0.1.255 area 0",
+  "R-WEST": "interface GigabitEthernet0/0\n        ip address 10.20.201.225 255.255.255.240\n        no shutdown\n        interface Serial0/1/0\n        ip address 10.20.201.246 255.255.255.252\n        no shutdown\n        router ospf 1\n        network 10.20.200.0 0.0.1.255 area 0"
+ },
+ "hosts": {
+  "PC-A": {
+   "ip": "10.20.200.254/24",
+   "gw": "10.20.200.1"
+  },
+  "PC-B": {
+   "ip": "10.20.201.126/25",
+   "gw": "10.20.201.1"
+  },
+  "PC-C": {
+   "ip": "10.20.201.190/26",
+   "gw": "10.20.201.129"
+  },
+  "PC-D": {
+   "ip": "10.20.201.222/27",
+   "gw": "10.20.201.193"
+  },
+  "PC-E": {
+   "ip": "10.20.201.238/28",
+   "gw": "10.20.201.225"
+  }
+ }
+}

@@ -2,9 +2,9 @@
 
 - 팩: NB 라우팅과 IP 서비스 · 장 1 / 전체 10
 - 선수: NA 1장(IOS 모드, 설정 파일), NA 3장(VLSM, 경로 요약의 기초), NA 5장(SVI, L3 스위치)
-- 시나리오: xShop n1 → 본사 경계 라우터 `HQ-R1`이 생기고, 분배 스위치와 `HQ-R1` 사이가 정적 경로로 이어진다
+- 시나리오: 누리마켓 n1 → 본사 경계 라우터 `HQ-R1`이 생기고, 분배 스위치와 `HQ-R1` 사이가 정적 경로로 이어진다
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-10-static-routing). 플로팅 경로 넘김은 엔진 있음(test/protocols.test.js 120행). 새 랩 2개
+- 엔진: 검증(nb-01b-static-routing). 플로팅 경로 넘김은 엔진 있음(test/protocols.test.js 120행). 새 랩 2개
 
 ## 장의 질문
 라우터는 목적지 주소 하나를 보고 어느 인터페이스, 어느 다음 홉으로 패킷을 보낼지 어떻게 정하는가?
@@ -29,7 +29,7 @@
 
 ## 준비와 완료 기준
 - 준비: NA 10장까지의 n1(본사 VLAN, `HQ-D1`·`HQ-D2`). 실습 1-1은 새 랩을 불러온다.
-- 완료 기준: `ccna-10-static-routing`에서 PC-HQ ↔ PC-WH, PC-WH → WEB ping이 성공하고 채점이 100%. xShop 랩에서 부서 PC가 `HQ-R1`의 바깥 주소 `203.0.113.2`에 ping이 된다.
+- 완료 기준: `nb-01b-static-routing`에서 PC-HQ ↔ PC-WH, PC-WH → WEB ping이 성공하고 채점이 100%. 누리마켓 랩에서 부서 PC가 `HQ-R1`의 바깥 주소 `203.0.113.2`에 ping이 된다.
 
 ## 절 구성
 ### 1.1 라우터가 패킷을 받으면 하는 일
@@ -39,7 +39,7 @@ PC1에서 다른 대역의 PC로 ping을 보내고 시뮬레이션 모드에서 
 - 그림 후보: 도식 1-1 패킷 한 개가 라우터 셋을 지나며 바뀌는 MAC·TTL, 화면 1-1 시뮬레이션 모드 "장비 안 결정"
 
 ### 1.2 연결 경로, 로컬 경로, 직렬 인터페이스
-`ccna-10`의 HQ에서 `show ip route`를 먼저 읽는다. 코드 표, Gateway of last resort 줄, `C`·`L` 줄이 무엇인지 칸별로 짚고, 인터페이스 하나를 `shutdown` 하면 그 `C`·`L` 줄이 사라지는 것을 보인다. 예비 회선이 직렬 인터페이스이므로 DCE·DTE와 `clock rate`를 이 절에서 필요한 만큼만 설명하고, PPP 같은 캡슐화는 8장으로 넘긴다.
+`nb-01b`의 HQ에서 `show ip route`를 먼저 읽는다. 코드 표, Gateway of last resort 줄, `C`·`L` 줄이 무엇인지 칸별로 짚고, 인터페이스 하나를 `shutdown` 하면 그 `C`·`L` 줄이 사라지는 것을 보인다. 예비 회선이 직렬 인터페이스이므로 DCE·DTE와 `clock rate`를 이 절에서 필요한 만큼만 설명하고, PPP 같은 캡슐화는 8장으로 넘긴다.
 - 핵심 개념: 연결 경로, 로컬 경로(/32), 경로 코드, DCE·DTE, `clock rate`
 - 확인 명령: `show ip route connected`, `show ip interface brief`, `show controllers serial 0/1/0`
 - 그림 후보: 표 1-1 `show ip route` 칸 읽는 법, 화면 1-2 HQ의 첫 라우팅 표
@@ -57,7 +57,7 @@ PC1에서 다른 대역의 PC로 ping을 보내고 시뮬레이션 모드에서 
 - 그림 후보: 표 1-2 목적지별 후보 경로와 선택 결과, 도식 1-3 겹치는 대역의 수직선 그림
 
 ### 1.5 관리 거리와 플로팅 경로
-같은 목적지에 출처가 다른 경로가 둘 있을 때 무엇이 표에 오르는지 정의하고, 관리 거리 값(연결 0, 정적 1, OSPF 110, RIP 120)을 표로 정리한다. `ccna-10`에서 예비 회선 쪽 요약 경로에 관리 거리 20을 붙여 넣고 `show ip route static`에 오르지 않는 것을 확인한 뒤, 주 회선을 `shutdown` 해서 `[1/0]`이 `[20/0] via 10.20.0.6`으로 바뀌는 것을 본다. `show running-config`에는 두 줄이 다 있고 표에는 하나만 있다는 차이를 강조한다.
+같은 목적지에 출처가 다른 경로가 둘 있을 때 무엇이 표에 오르는지 정의하고, 관리 거리 값(연결 0, 정적 1, OSPF 110, RIP 120)을 표로 정리한다. `nb-01b`에서 예비 회선 쪽 요약 경로에 관리 거리 20을 붙여 넣고 `show ip route static`에 오르지 않는 것을 확인한 뒤, 주 회선을 `shutdown` 해서 `[1/0]`이 `[20/0] via 10.255.0.6`으로 바뀌는 것을 본다. `show running-config`에는 두 줄이 다 있고 표에는 하나만 있다는 차이를 강조한다.
 - 핵심 개념: 관리 거리, 메트릭, 플로팅 정적 경로, 설정과 표의 차이
 - 확인 명령: `show running-config | include ip route`
 - 그림 후보: 표 1-3 관리 거리 값, 화면 1-4 넘김 전후의 `show ip route static`
@@ -68,15 +68,15 @@ PC1에서 다른 대역의 PC로 ping을 보내고 시뮬레이션 모드에서 
 - 확인 명령: `show ip route` (Gateway of last resort 줄)
 - 그림 후보: 도식 1-4 HQ·DC·ISP의 경로 방향 지도
 
-### 1.7 같은 비용 경로와 xShop 경계 라우터
+### 1.7 같은 비용 경로와 누리마켓 경계 라우터
 n1에 `HQ-R1`을 붙이고 `HQ-D1`·`HQ-D2` 양쪽으로 `10.20.0.0/16` 정적 경로를 하나씩 넣으면 `show ip route 10.20.10.0`에 다음 홉이 두 줄 나오는 것을 보인다. 엔진은 흐름마다 하나를 고르므로(`src/engine/forward.js` 48행) PC 여러 대의 `tracert` 결과가 갈릴 수 있음을 확인한다. 부서 PC가 ISP 너머로는 아직 못 나가는 것을 보이고 5장 NAT로 넘긴다.
 - 핵심 개념: ECMP, 경계 라우터, 경로 대칭
 - 확인 명령: `show ip route <주소>`(설명 블록 두 개), PC `tracert`
-- 그림 후보: 도식 1-5 xShop n1 + `HQ-R1` 구성도(주소 포함)
+- 그림 후보: 도식 1-5 누리마켓 n1 + `HQ-R1` 구성도(주소 포함)
 
 ## 실습
-### 실습 1-1 라우팅 표 읽기와 최장 일치 (약 30분) — 새로 씀 `nb-01-route-lookup`(가칭)
-- 상황: xShop 망 관리를 맡기 전에, 앞 담당자가 정적 경로를 여러 겹 넣어 둔 시험 라우터에서 표 읽는 연습을 한다.
+### 실습 1-1 라우팅 표 읽기와 최장 일치 (약 30분) — 새로 씀 `nb-01a-route-lookup`(가칭)
+- 상황: 누리마켓 망 관리를 맡기 전에, 앞 담당자가 정적 경로를 여러 겹 넣어 둔 시험 라우터에서 표 읽는 연습을 한다.
 - 토폴로지: 가운데 R1에 R2·R3·R4가 붙고, 각 라우터 뒤에 PC가 하나씩 있다. R1에는 `10.1.0.0/16 → R2`, `10.1.4.0/22 → R3`, `10.1.5.128/25 → R4`, 기본 경로 `→ R2`가 들어 있다.
 - 시작 상태: R1의 경로는 다 있고, R3에 R1 쪽 LAN으로 돌아오는 경로가 빠져 있다. `10.9.0.0/24`(R3·R4 뒤 공용 대역)로 가는 경로는 없다.
 - 하는 일: (R1 특권 모드) 목적지 4개의 다음 홉을 표로 예측한 뒤 `show ip route <주소>`로 확인한다 → PC-R1에서 PC-R3로 ping이 실패하는 원인을 갈 때·올 때로 나눠 찾는다 → R3에 돌아오는 경로를 넣는다 → R1에 `10.9.0.0/24`를 R3·R4 두 다음 홉으로 넣는다.
@@ -84,33 +84,33 @@ n1에 `HQ-R1`을 붙이고 `HQ-D1`·`HQ-D2` 양쪽으로 `10.20.0.0/16` 정적 �
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(최장 일치 `src/ios/show.js` 249행, ECMP `src/engine/l3.js` `selectRib`·`src/engine/forward.js` 48행). 새로 씀.
 
-### 실습 1-2 정적 경로와 플로팅 백업 경로 (약 40분) — 랩 `ccna-10-static-routing`
-- 상황: 본사(HQ)와 물류센터(DC)를 전용선과 예비 직렬 회선으로 잇고, 동적 라우팅 없이 통신시킨다(랩 지문의 회사명은 원고에서 xShop 물류센터로 바꿀지 소유자 결정, PLAN.md 6절 2).
+### 실습 1-2 정적 경로와 플로팅 백업 경로 (약 40분) — 랩 `nb-01b-static-routing`
+- 상황: 누리마켓 본사(HQ)와 부산 물류센터(DC)를 전용선과 예비 직렬 회선으로 잇고, 동적 라우팅 없이 통신시킨다. 부산 대역은 `10.30.0.0/16` 요약 경로 하나로 가리킨다.
 - 하는 일: (HQ·DC) 직렬 인터페이스 주소와 `clock rate` → (HQ) `/23` 요약 경로와 관리 거리 20의 플로팅 요약 경로 → (HQ) ISP 쪽 기본 경로 → (DC) 기본 경로와 플로팅 기본 경로.
-- 확인: HQ `show ip route static`에서 `S 172.20.32.0/23 [1/0] via 10.20.0.2`. PC-HQ ↔ PC-WH, PC-OF → PC-HQ, PC-WH → WEB ping. (선택) HQ Gi0/1 `shutdown` 후 `[20/0] via 10.20.0.6`, 다시 `no shutdown`.
+- 확인: HQ `show ip route static`에서 `S 10.30.0.0/16 [1/0] via 10.255.0.2`. PC-HQ ↔ PC-WH, PC-OF → PC-HQ, PC-WH → WEB ping. (선택) HQ Gi0/1 `shutdown` 후 `[20/0] via 10.255.0.6`, 다시 `no shutdown`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-10-static-routing).
+- 엔진: 검증(nb-01b-static-routing).
 
-### 실습 1-3 xShop 경계 라우터 붙이기 (약 35분) — 새로 씀 `nb-01-xshop-edge`(가칭)
+### 실습 1-3 누리마켓 경계 라우터 붙이기 (약 35분) — 새로 씀 `nb-01c-hq-edge`(가칭)
 - 상황: 인터넷 회선을 받을 `HQ-R1`이 들어왔다. 분배 스위치와 `HQ-R1`을 잇고 본사 대역이 `HQ-R1`까지 닿게 한다.
 - 토폴로지: n1 축소판(`HQ-D1`·`HQ-D2`, `HQ-A1`, VLAN 10·20 PC) + `HQ-R1` + `ISP1` + `INET`. 링크 주소는 OUTLINE.md 2절.
 - 시작 상태: `HQ-R1` 인터페이스 주소만 있다. `HQ-D1`·`HQ-D2`에 기본 경로가 없다.
 - 하는 일: (HQ-D1·HQ-D2 전역 설정) `HQ-R1` 쪽 기본 경로 → (HQ-R1) `10.20.0.0/16`을 `10.255.0.2`·`10.255.0.6` 두 다음 홉으로 → (HQ-R1) `ISP1`(203.0.113.1) 쪽 기본 경로 → PC에서 `HQ-R1` 바깥 주소와 `INET`으로 ping.
 - 확인: `HQ-R1` `show ip route 10.20.10.0`에 다음 홉 두 개. PC-10 → `203.0.113.2` 성공, PC-10 → `INET` 실패(ISP에 사설 대역 경로가 없음, 5장 예고).
 - 원상복구: 다음 장(3장 실습 3-3)의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(L3 스위치 정적 경로 `ccna-04-l3-switch-intervlan`, ECMP `src/engine/l3.js` `selectRib`). 새로 씀.
+- 엔진: 엔진 있음(L3 스위치 정적 경로 `na-05b-l3-switch-intervlan`, ECMP `src/engine/l3.js` `selectRib`). 새로 씀.
 
 ## 채점
-- nb-01-route-lookup: `show`(R1 `show ip route 10.1.5.130` → R4 주소), `show`(`show ip route 10.9.0.0`에 `*` 줄 두 개), `route`(R3에 돌아오는 경로 코드 S), `ping`(PC-R1 → PC-R3, PC-R1 → PC-R4).
-- ccna-10-static-routing: `iface`(HQ Se0/1/0 up), `ping`(HQ → 10.20.0.6), `route`(HQ `172.20.32.0/23` S), `show`(`show ip route static`의 `[1/0] via 10.20.0.2`, DC 기본 경로), `config`(플로팅 경로 두 줄의 관리 거리 20), `ping`(PC 간, PC-WH → WEB). 11항목 19점.
-- nb-01-xshop-edge: `route`(HQ-D1·HQ-D2 `0.0.0.0/0` S*), `show`(HQ-R1 `show ip route 10.20.10.0`의 다음 홉 두 개), `route`(HQ-R1 기본 경로), `ping`(PC → 203.0.113.2), `ping` expect false(PC → INET).
+- nb-01a-route-lookup: `show`(R1 `show ip route 10.1.5.130` → R4 주소), `show`(`show ip route 10.9.0.0`에 `*` 줄 두 개), `route`(R3에 돌아오는 경로 코드 S), `ping`(PC-R1 → PC-R3, PC-R1 → PC-R4).
+- nb-01b-static-routing: `iface`(HQ Se0/1/0 up), `ping`(HQ → 10.255.0.6), `route`(HQ `10.30.0.0/16` S), `show`(`show ip route static`의 `[1/0] via 10.255.0.2`, DC 기본 경로), `config`(플로팅 경로 두 줄의 관리 거리 20), `ping`(PC 간, PC-WH → WEB). 11항목 19점.
+- nb-01c-hq-edge: `route`(HQ-D1·HQ-D2 `0.0.0.0/0` S*), `show`(HQ-R1 `show ip route 10.20.10.0`의 다음 홉 두 개), `route`(HQ-R1 기본 경로), `ping`(PC → 203.0.113.2), `ping` expect false(PC → INET).
 
 ## 영상
 - 강의편(약 10분): 훅 "HQ의 회선 하나를 내리자 라우팅 표 한 줄이 `[1/0]`에서 `[20/0]`으로 바뀐다"(15초) → 시뮬레이션 모드에서 라우터가 표를 찾는 장면 → `show ip route` 칸 읽기 도식 → 돌아오는 경로가 없어 실패하는 ping 재생 → 최장 일치 퀴즈(목적지 3개) → 관리 거리 표 → 정리: "라우터는 목적지만 보고, 가장 긴 접두사를 고른다" → 다음 편 예고(경로를 자동으로 배우는 RIP).
-- 실습편(약 10분): `ccna-10` 초기화 → HQ `show ip route`로 빠진 것 찾기 → 직렬 회선 올리기 → 요약 경로를 넣었는데 PC-WH에서 실패(DC 기본 경로 누락)하는 장면을 먼저 보이고 되감기 → DC 기본 경로 → 플로팅 경로와 `shutdown` 넘김 → 채점 100% → 실습 1-3 결과만 보이고 3장 예고.
+- 실습편(약 10분): `nb-01b` 초기화 → HQ `show ip route`로 빠진 것 찾기 → 직렬 회선 올리기 → 요약 경로를 넣었는데 PC-WH에서 실패(DC 기본 경로 누락)하는 장면을 먼저 보이고 되감기 → DC 기본 경로 → 플로팅 경로와 `shutdown` 넘김 → 채점 100% → 실습 1-3 결과만 보이고 3장 예고.
 
 ## 실제 장비와의 차이
-- 직렬 링크는 DCE 쪽 `clock rate`가 없어도 올라온다(`src/network.js` 22행 `strictClockRate: false`, `src/engine/l2.js` 56행). `ccna-10`도 `clock rate`를 채점하지 않는다. 원고는 실제 장비 기준으로 넣게 쓴다.
+- 직렬 링크는 DCE 쪽 `clock rate`가 없어도 올라온다(`src/network.js` 22행 `strictClockRate: false`, `src/engine/l2.js` 56행). `nb-01b`도 `clock rate`를 채점하지 않는다. 원고는 실제 장비 기준으로 넣게 쓴다.
 - 플로팅 경로 넘김이 즉시 일어난다. 실제 장비에서는 인터페이스가 down으로 인식되는 시간(이더넷은 거의 즉시, 중간 스위치를 낀 경우에는 감지 못 함)이 있다.
 - `ip route … permanent`는 저장·표시만 하고 동작에 반영하지 않는다(`src/ios/config.js` 834행, `src/engine/l3.js` `staticCandidates`).
 - ECMP는 흐름 키로 다음 홉을 고른다(`src/engine/forward.js` 48행). 실제 IOS의 CEF 부하 분산 방식(출발지·목적지 해시)과 결과가 다를 수 있다.
@@ -129,8 +129,8 @@ n1에 `HQ-R1`을 붙이고 `HQ-D1`·`HQ-D2` 양쪽으로 `10.20.0.0/16` 정적 �
 - [4] Cisco, What Is Administrative Distance? (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- 개념 색인: 직렬 인터페이스·DCE·`clock rate`는 색인상 8장이지만 `ccna-10`(이 장)과 `ccna-29`(2장)가 먼저 요구한다. 1장으로 옮기고 8장은 PPP·CHAP만 맡기자고 제안한다.
+- 개념 색인: 직렬 인터페이스·DCE·`clock rate`는 색인상 8장이지만 `nb-01b`(이 장)과 `nb-02a`(2장)가 먼저 요구한다. 1장으로 옮기고 8장은 PPP·CHAP만 맡기자고 제안한다.
 - 개념 색인: ECMP가 색인에 없다. 1장에 넣는다(NC 3장의 variance와 구분).
-- NA 9장 랩 `ccna-15-ipv6`이 IPv6 정적·기본 경로를, NA 5장 랩 `ccna-04`가 기본 경로를 이미 쓴다. 이 장은 "처음 정식으로 설명"하는 장이 되므로 NA 시놉시스에서 해당 부분을 "명령만 따라 쓰기, 원리는 NB 1장"으로 맞춰야 한다.
-- 채점 빈 곳: 넘김 동작(주 회선 down → 예비 경로)을 채점하는 검사가 없다(`src/grader/index.js`). `ccna-10`의 넘김 확인은 "(선택)"으로 남는다.
-- 새 랩 2개(`nb-01-route-lookup`, `nb-01-xshop-edge`)를 써야 한다. xShop 랩은 n1 게이트웨이 배치 가정(OUTLINE.md 2절)을 NA와 맞춘 뒤 쓴다.
+- NA 9장 랩 `na-09b-ipv6`이 IPv6 정적·기본 경로를, NA 5장 랩 `na-05b`가 기본 경로를 이미 쓴다. 이 장은 "처음 정식으로 설명"하는 장이 되므로 NA 시놉시스에서 해당 부분을 "명령만 따라 쓰기, 원리는 NB 1장"으로 맞춰야 한다.
+- 채점 빈 곳: 넘김 동작(주 회선 down → 예비 경로)을 채점하는 검사가 없다(`src/grader/index.js`). `nb-01b`의 넘김 확인은 "(선택)"으로 남는다.
+- 새 랩 2개(`nb-01a-route-lookup`, `nb-01c-hq-edge`)를 써야 한다. 누리마켓 랩은 n1 게이트웨이 배치 가정(OUTLINE.md 2절)을 NA와 맞춘 뒤 쓴다.

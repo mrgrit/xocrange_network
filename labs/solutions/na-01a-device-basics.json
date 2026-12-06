@@ -1,0 +1,12 @@
+{
+ "config": {
+  "R1": "hostname R1\n        enable secret NuriEnable\n        service password-encryption\n        banner motd #Authorized access only#\n        ip domain-name nurimarket.example\n        username admin secret Adm1nPass\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line con 0\n        password NuriCon\n        login\n        line vty 0 15\n        login local\n        transport input ssh\n        interface g0/0\n        ip address 10.20.10.1 255.255.255.0\n        no shutdown",
+  "SW1": "hostname SW1\n        enable secret NuriEnable\n        service password-encryption\n        banner motd #Authorized access only#\n        ip domain-name nurimarket.example\n        username admin secret Adm1nPass\n        crypto key generate rsa modulus 1024\n        ip ssh version 2\n        line con 0\n        password NuriCon\n        login\n        line vty 0 15\n        login local\n        transport input ssh\n        interface vlan 1\n        ip address 10.20.10.2 255.255.255.0\n        no shutdown\n        ip default-gateway 10.20.10.1"
+ },
+ "hosts": {
+  "ADMIN": {
+   "ip": "10.20.10.100/24",
+   "gw": "10.20.10.1"
+  }
+ }
+}

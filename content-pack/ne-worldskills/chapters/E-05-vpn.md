@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/ipsec.test.js`(crypto map 첫 패킷, NAT 제외, 1·2단계 실패, pfs 불일치, GRE 위 OSPF와 tunnel protection, VTI `tunnel mode ipsec ipv4` `:331-402`, grader `ipsecSa`), 검증(ccnp-14-ipsec-site-to-site), 검증(ccnp-15-gre-over-ipsec). 빈 곳: L2TP·원격 접속 VPN 서버·IKEv2(`l2tp`·`ikev2` 0건, IKEv1 `crypto isakmp`만 `src/ios/config-crypto.js:66`)
+- 엔진: 엔진 있음 — `test/ipsec.test.js`(crypto map 첫 패킷, NAT 제외, 1·2단계 실패, pfs 불일치, GRE 위 OSPF와 tunnel protection, VTI `tunnel mode ipsec ipv4` `:331-402`, grader `ipsecSa`), 검증(nh-06a-ipsec-site-to-site), 검증(nh-06b-gre-over-ipsec). 빈 곳: L2TP·원격 접속 VPN 서버·IKEv2(`l2tp`·`ikev2` 0건, IKEv1 `crypto isakmp`만 `src/ios/config-crypto.js:66`)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,7 +22,7 @@
 - 없음. 세 방식의 비교표(트래픽 선택 방법, 라우팅 프로토콜 가능 여부, NAT 제외 필요 여부)를 해설 요점에서 정리한다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `skills-e05-vpn`. ISP와 각 사이트의 인터넷 쪽 주소·기본 경로는 구성되어 있다.
+- 준비: 새 랩 `ne-e05-vpn`. ISP와 각 사이트의 인터넷 쪽 주소·기본 경로는 구성되어 있다.
 - 완료 기준: 세 지사 PC가 본사 서버에 닿고 그 트래픽이 ESP로만 ISP를 지나며(SA 암호화 계수 증가), 본사·지사 PC의 인터넷 접속은 PAT로 그대로 된다. 채점 100%.
 
 ## 과제 구성
@@ -59,7 +59,7 @@
 - GRE over IPsec과 VTI는 경로로 트래픽을 고르므로 crypto ACL이 없다. 터널 목적지를 터널 위 경로로 배우지 않게 한다.
 
 ## 실습
-### 과제 E-05 (240분) — 새로 씀 `skills-e05-vpn`
+### 과제 E-05 (240분) — 새로 씀 `ne-e05-vpn`
 - 상황: 인터넷 회선만 있는 지사 세 곳을 본사와 암호화 터널로 잇는다.
 - 하는 일: 위 풀이 단계 1~7.
 - 확인: 자가 채점표 전 항목.
@@ -90,5 +90,5 @@
 - [4] RFC 2784, Generic Routing Encapsulation (GRE). https://www.rfc-editor.org/rfc/rfc2784
 
 ## 열린 문제
-1. L2TP·원격 접속 VPN·IKEv2는 엔진 빈 곳. 설명서 항목이므로 우선순위를 정한다(OUTLINE 7절).
+1. L2TP·원격 접속 VPN은 범위 밖(2026-12-06 결정). IKEv2는 NH에서 필요하면 따로 정한다.
 2. 과제에 원격 접속 항목을 넣지 못하므로 지금 과제는 사이트 간만 다룬다.

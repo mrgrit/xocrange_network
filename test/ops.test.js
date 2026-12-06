@@ -6,8 +6,8 @@ import { grade } from '../src/grader/index.js';
 import { buildLab, applySolution, kit, runStep } from '../tools/lab-kit.mjs';
 import { tftpStore, ftpStore, findFlash } from '../src/engine/storage.js';
 import { runningConfig } from '../src/ios/runconfig.js';
-import backupLab from '../labs/src/ccna-20-backup-upgrade.mjs';
-import recoveryLab from '../labs/src/ccna-21-password-recovery.mjs';
+import backupLab from '../labs/src/nf-02a-backup-upgrade.mjs';
+import recoveryLab from '../labs/src/nf-03a-password-recovery.mjs';
 
 const NEW = 'c2900-universalk9-mz.SPA.155-3.M4a.bin';
 const OLD = 'c2900-universalk9-mz.SPA.151-4.M4.bin';
@@ -262,24 +262,24 @@ function solved(lab, steps) {
 }
 const failedIds = (net, lab) => grade(net, lab.checks).results.filter((r) => !r.ok).map((r) => r.id);
 
-test('lab ccna-20: another correct answer scores 100% (URLs, write memory, power cycle)', () => {
+test('lab nf-02a: another correct answer scores 100% (URLs, write memory, power cycle)', () => {
   const steps = [
-    { device: 'HQ', config: 'ip access-list extended DC-OUT\n 5 permit udp any host 10.20.10.10' },
-    { device: 'SW-BR', exec: ['copy startup-config tftp://10.20.10.10/SW-BR-confg', '', ''] },
-    { device: 'BR1', exec: ['copy running-config tftp://10.20.10.10/BR1-confg', '', ''] },
-    { device: 'BR1', exec: [`copy tftp://10.20.10.10/${NEW} flash:`, '', '', ''] },
+    { device: 'HQ', config: 'ip access-list extended DC-OUT\n 5 permit udp any host 10.20.100.10' },
+    { device: 'SW-BR', exec: ['copy startup-config tftp://10.20.100.10/SW-BR-confg', '', ''] },
+    { device: 'BR1', exec: ['copy running-config tftp://10.20.100.10/BR1-confg', '', ''] },
+    { device: 'BR1', exec: [`copy tftp://10.20.100.10/${NEW} flash:`, '', '', ''] },
     { device: 'BR1', config: `boot system flash:${NEW}\nboot system flash:${OLD}` },
-    { device: 'BR1', exec: ['copy tftp://10.20.10.10/BR1-update.cfg running-config', '', '', ''] },
+    { device: 'BR1', exec: ['copy tftp://10.20.100.10/BR1-update.cfg running-config', '', '', ''] },
     { device: 'BR1', exec: ['write memory'] },
     { device: 'BR1', action: 'power-cycle' },
-    { device: 'BR1', exec: ['copy running-config tftp:', '10.20.10.10', 'BR1-after.cfg'] },
+    { device: 'BR1', exec: ['copy running-config tftp:', '10.20.100.10', 'BR1-after.cfg'] },
   ];
   const net = solved(backupLab, steps);
   assert.deepEqual(failedIds(net, backupLab), []);
   assert.deepEqual(failedIds(createNetwork(net.toJSON()), backupLab), []);
 });
 
-test('lab ccna-20: leaving out each key step fails its check', () => {
+test('lab nf-02a: leaving out each key step fails its check', () => {
   const ref = backupLab.solution.steps;
   const without = (pred) => ref.filter((s) => !pred(s));
   const cases = [
@@ -302,7 +302,7 @@ test('lab ccna-20: leaving out each key step fails its check', () => {
   for (const id of ['boot-order', 'merge-domain', 'merge-ntp', 'saved', 'version']) assert.ok(failed.includes(id), `${id} should fail without saving; failed: ${failed.join(',')}`);
 });
 
-test('lab ccna-21: another correct answer scores 100% (boot, configure memory, reload check)', () => {
+test('lab nf-03a: another correct answer scores 100% (boot, configure memory, reload check)', () => {
   const steps = [
     { device: 'EDGE', action: 'power-cycle' },
     { device: 'EDGE', action: 'break' },
@@ -316,7 +316,7 @@ test('lab ccna-21: another correct answer scores 100% (boot, configure memory, r
   assert.deepEqual(failedIds(createNetwork(net.toJSON()), recoveryLab), []);
 });
 
-test('lab ccna-21: leaving out each key step fails its check', () => {
+test('lab nf-03a: leaving out each key step fails its check', () => {
   const ref = recoveryLab.solution.steps;
   const last = ref[ref.length - 1].input;
   const drop = (...cmds) => [...ref.slice(0, -1), { device: 'EDGE', input: last.filter((c, k) => !cmds.some((x) => (typeof x === 'number' ? x === k : x === c))) }];
@@ -336,7 +336,7 @@ test('lab ccna-21: leaving out each key step fails its check', () => {
   }
 });
 
-test('lab ccna-21 starts with unknown passwords', () => {
+test('lab nf-03a starts with unknown passwords', () => {
   const { json } = buildLab(recoveryLab);
   const net = createNetwork(JSON.parse(JSON.stringify(json)));
   const s = session(net, 'EDGE', ['Con21', 'Con21', 'Con21']);

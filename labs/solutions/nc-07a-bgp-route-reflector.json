@@ -1,0 +1,8 @@
+{
+ "config": {
+  "R1": "router bgp 64500\n        bgp router-id 10.0.40.1\n        neighbor 10.255.0.2 remote-as 64500\n        neighbor 10.255.0.2 route-reflector-client\n        neighbor 10.255.0.3 remote-as 64500\n        neighbor 10.255.0.3 route-reflector-client\n        neighbor 10.255.0.4 remote-as 64500\n        neighbor 10.255.0.4 route-reflector-client\n        network 10.40.99.0 mask 255.255.255.0",
+  "R2": "router bgp 64500\n        bgp router-id 10.0.40.2\n        neighbor 10.255.0.1 remote-as 64500\n        neighbor 10.255.0.1 next-hop-self\n        neighbor 203.0.113.1 remote-as 64501\n        aggregate-address 10.40.0.0 255.255.0.0 summary-only",
+  "R3": "router bgp 64500\n        bgp router-id 10.0.40.3\n        neighbor 10.255.0.1 remote-as 64500\n        network 10.40.100.0 mask 255.255.255.0",
+  "R4": "router bgp 64500\n        bgp router-id 10.0.40.4\n        neighbor 10.255.0.1 remote-as 64500\n        network 10.40.101.0 mask 255.255.255.0"
+ }
+}

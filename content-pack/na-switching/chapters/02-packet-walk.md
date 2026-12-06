@@ -2,7 +2,7 @@
 
 - 팩: NA 네트워크 기초와 스위칭 · 장 2 / 전체 10
 - 선수: NA 1장
-- 시나리오: xShop n0 → 평면망 사무실에서 PC 사이 통신이 어떻게 이루어지는지 확인하고, 2층 확장을 앞두고 브로드캐스트 도메인의 범위를 잰다
+- 시나리오: 누리마켓 n0 → 평면망 사무실에서 PC 사이 통신이 어떻게 이루어지는지 확인하고, 2층 확장을 앞두고 브로드캐스트 도메인의 범위를 잰다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
 - 엔진: 엔진 있음(test/sim.test.js "switch floods a broadcast and an unknown unicast, forwards a known one", "routed ping: ARP before ICMP …"), 보유 랩 없음 — 새 랩 2개
 
@@ -23,7 +23,7 @@ PC1이 같은 사무실의 PC3에 `ping`을 보낼 때, PC와 스위치는 각�
 - 명령 줄임형: `sh ip int br` 같은 줄임이 통한다는 것을 한 번 소개한다. 본문은 전체 형태를 쓴다(SERIES.md 7절).
 
 ## 준비와 완료 기준
-- 준비: 1장 `na-01-save-reload`를 마친 `HQ-A1`. 새 랩 `na-02-mac-arp`, `na-02-broadcast-domain`(가칭).
+- 준비: 1장 `na-01b-save-reload`를 마친 `HQ-A1`. 새 랩 `na-02a-mac-arp`, `na-02b-broadcast-domain`(가칭).
 - 완료 기준: 시뮬레이션 모드에서 PC1 → PC3 ping의 ARP 요청·응답과 ICMP 이벤트를 순서대로 설명할 수 있고, 두 랩 채점 100%.
 
 ## 절 구성
@@ -58,8 +58,8 @@ PC의 기본 게이트웨이 설정을 보고, 다른 네트워크로 갈 때 PC
 - 그림 후보: 도식 2-4 홉마다 바뀌는 L2 머리글, 화면 2-5 라우터 이벤트의 들어온·나간 계층
 
 ## 실습
-### 실습 2-1 평면망에서 ARP와 MAC 주소 표 관찰 (약 30분) — 새 랩 `na-02-mac-arp`(가칭)
-- 상황: xShop n0 사무실. PC3과만 통신이 안 된다는 문의가 들어왔다.
+### 실습 2-1 평면망에서 ARP와 MAC 주소 표 관찰 (약 30분) — 새 랩 `na-02a-mac-arp`(가칭)
+- 상황: 누리마켓 n0 사무실. PC3과만 통신이 안 된다는 문의가 들어왔다.
 - 토폴로지: `HQ-A1` 1대, PC1~PC4(Fa0/1~4), 프린터 서버 PRN1(Fa0/10). 주소 `10.20.10.0/24`.
 - 시작 상태: PC3은 주소 `10.20.10.33`에 마스크가 /28로 틀려 PC1(`10.20.10.11`)을 다른 네트워크로 판단하고, 게이트웨이도 없다. PC4는 주소가 없다. `HQ-A1` MAC 표는 비어 있다.
 - 하는 일: PC1 → PRN1 ping을 시뮬레이션 모드로 재생해 ARP와 학습을 읽음 → PC1 → PC3 실패 이벤트에서 ARP는 오갔지만 PC3이 에코 응답을 보내지 못하는 지점을 찾아 원인 추론(결정 문장은 원고 쓸 때 실제 출력으로 확인) → PC3 마스크 수정, PC4 주소 설정 → 다시 재생해 `show mac address-table`에 다섯 장비가 학습되는지 확인.
@@ -67,7 +67,7 @@ PC의 기본 게이트웨이 설정을 보고, 다른 네트워크로 갈 때 PC
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 엔진 있음(test/sim.test.js 플러딩·학습 시험, src/engine/trace.js 284~295행 결정 문장). 랩은 새로 씀.
 
-### 실습 2-2 브로드캐스트 도메인 나누기 (약 25분) — 새 랩 `na-02-broadcast-domain`(가칭)
+### 실습 2-2 브로드캐스트 도메인 나누기 (약 25분) — 새 랩 `na-02b-broadcast-domain`(가칭)
 - 상황: 2층 확장 시험. 2층 스위치 `HQ-A2`를 1층에 그대로 이었을 때와 실습용 라우터로 나눴을 때 브로드캐스트가 어디까지 가는지 비교한다(라우터는 시나리오 밖 실습 장비).
 - 토폴로지: `HQ-A1`(PC1·PC2), `HQ-A2`(PC5·PC6), 실습용 라우터 R1(Gi0/0 ↔ `HQ-A1`, Gi0/1 ↔ `HQ-A2`), 그리고 `HQ-A1`–`HQ-A2` 직결 링크(shutdown 상태로 제공).
 - 시작 상태: R1 인터페이스에 주소가 없고 shutdown. 2층 PC는 `10.20.20.0/24` 주소만 있고 게이트웨이가 없다.
@@ -77,12 +77,12 @@ PC의 기본 게이트웨이 설정을 보고, 다른 네트워크로 갈 때 PC
 - 엔진: 엔진 있음(test/sim.test.js "routed ping: ARP before ICMP, routing and TTL decisions, reply delivered"). 랩은 새로 씀.
 
 ## 채점
-- na-02-mac-arp(새로 씀): `hostIp`(PC3·PC4가 `10.20.10.0/24` 안의 주소), `show`(PC3 `ipconfig`의 Subnet Mask 255.255.255.0 — 라우터가 없어 hostIp의 gwIface로 마스크를 볼 수 없다), `ping`(PC1 → PC3, PC4 → PRN1), `show`(`HQ-A1` `show mac address-table`에 Fa0/3·Fa0/4 항목 — ping 검사 뒤에 두어 채점 중 ping으로 표가 찬 상태를 본다, 열린 문제 2).
-- na-02-broadcast-domain(새로 씀): `show`(R1 `show ip interface brief`의 Gi0/0·Gi0/1 up/up), `hostIp`(gwIface로 PC 게이트웨이 = R1 인터페이스 주소), `ping`(PC1 → PC5, PC6 → PC2), `config`(`HQ-A1` 직결 포트에 `shutdown`이 다시 들어갔는지. `iface` 검사는 status:down일 때 down/down만 맞다고 보므로 관리상 shutdown은 `config`나 `show interfaces status`의 disabled로 본다).
+- na-02a-mac-arp(새로 씀): `hostIp`(PC3·PC4가 `10.20.10.0/24` 안의 주소), `show`(PC3 `ipconfig`의 Subnet Mask 255.255.255.0 — 라우터가 없어 hostIp의 gwIface로 마스크를 볼 수 없다), `ping`(PC1 → PC3, PC4 → PRN1), `show`(`HQ-A1` `show mac address-table`에 Fa0/3·Fa0/4 항목 — ping 검사 뒤에 두어 채점 중 ping으로 표가 찬 상태를 본다, 열린 문제 2).
+- na-02b-broadcast-domain(새로 씀): `show`(R1 `show ip interface brief`의 Gi0/0·Gi0/1 up/up), `hostIp`(gwIface로 PC 게이트웨이 = R1 인터페이스 주소), `ping`(PC1 → PC5, PC6 → PC2), `config`(`HQ-A1` 직결 포트에 `shutdown`이 다시 들어갔는지. `iface` 검사는 status:down일 때 down/down만 맞다고 보므로 관리상 shutdown은 `config`나 `show interfaces status`의 disabled로 본다).
 
 ## 영상
 - 강의편(약 10분): 훅 — "ping 한 번 쳤는데 프레임은 몇 개 오갔을까요?" 이벤트 목록이 주르륵 늘어나는 장면(15초) → ARP 요청·응답 도식 → 시뮬레이션 모드로 ARP 브로드캐스트 복사본이 한 단계에 퍼지는 장면 → MAC 표가 빈 상태와 찬 상태의 전달 비교 → 충돌·브로드캐스트 도메인 도식 → 라우터에서 멈춘 ARP → 정리와 다음 편(주소를 어떻게 나눌지) 예고
-- 실습편(약 10분): 랩 `na-02-mac-arp` 초기화 → PC1 → PC3 실패 → 이벤트에서 ARP는 성공했는데 PC3의 응답이 나가지 않는 지점을 찾아 가설 → PC3 `ipconfig`로 마스크 확인 → 수정 후 재생 성공, `show mac address-table` 읽기 → 채점 100% → `na-02-broadcast-domain`은 라우터에서 멈춘 ARP 장면만 보임
+- 실습편(약 10분): 랩 `na-02a-mac-arp` 초기화 → PC1 → PC3 실패 → 이벤트에서 ARP는 성공했는데 PC3의 응답이 나가지 않는 지점을 찾아 가설 → PC3 `ipconfig`로 마스크 확인 → 수정 후 재생 성공, `show mac address-table` 읽기 → 채점 100% → `na-02b-broadcast-domain`은 라우터에서 멈춘 ARP 장면만 보임
 
 ## 실제 장비와의 차이
 - MAC 주소 노화가 없다. 학습한 항목은 링크가 내려가거나 `clear mac address-table`을 할 때까지 남는다(src/network.js 208~219행 flushTables). 실제 기본 노화 시간은 300초다.

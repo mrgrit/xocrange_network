@@ -1,0 +1,39 @@
+{
+ "config": {
+  "GW": "ip dhcp excluded-address 10.20.10.1 10.20.10.20\n        ip dhcp pool FLOOR1\n        network 10.20.10.0 255.255.255.0\n        default-router 10.20.10.1\n        dns-server 10.20.100.5\n        interface GigabitEthernet0/1\n        ip helper-address 10.20.100.5"
+ },
+ "hosts": {
+  "PC-A1": {
+   "dhcp": true
+  },
+  "PC-A2": {
+   "dhcp": true
+  },
+  "PC-B1": {
+   "dhcp": true
+  },
+  "PC-B2": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV": {
+   "dhcp": [
+    {
+     "name": "FLOOR2",
+     "gateway": "10.20.20.1",
+     "dns": "10.20.100.5",
+     "start": "10.20.20.100",
+     "mask": "255.255.255.0",
+     "max": 50
+    }
+   ],
+   "dns": [
+    {
+     "name": "intra.nurimarket.example",
+     "value": "10.20.100.5"
+    }
+   ]
+  }
+ }
+}

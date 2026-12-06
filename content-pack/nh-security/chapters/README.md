@@ -4,20 +4,20 @@
 
 | 장 | 제목 | 장의 질문 | 실습(랩) | 새 개념 | 엔진 상태 |
 |---|---|---|---|---|---|
-| 1 | [장비 접근 보안](01-device-access.md) | 누가, 어디에서, 어떤 방법으로 장비의 설정 모드에 들어올 수 있는가? | nh-01-device-passwords(새), nh-02-mgmt-access(새) | 감사 지적 4칸 기록, 세 평면, enable secret·형식 7, 배너, CDP 노출 | 엔진 있음. 빈 곳: login block-for, 명령별 privilege, exec-timeout |
-| 2 | [포트 보안](02-port-security.md) | 허가하지 않은 장비가 꽂히면 스위치는 무엇을 할 수 있는가? | ccna-07-port-security, nh-03-access-edge-hardening(새) | 포트 보안, 위반 모드, err-disabled, 주차 VLAN, protected port, MAC 폭주(설명) | 검증, 엔진 있음. 빈 곳: MAC 폭주, aging |
-| 3 | [DHCP 스누핑·DAI·IP Source Guard](03-dhcp-snooping-dai.md) | 스위치는 어떤 근거로 DHCP·ARP·출발지를 믿거나 버리는가? | ccna-08-dhcp-snooping-dai, nh-04-ip-source-guard(새), nh-05-snooping-relay(새) | DHCP 위장과 스누핑, 옵션 82, ARP 위장과 DAI, IP Source Guard | 검증, 엔진 있음. 빈 곳: ARP·IP 위장, 속도 제한 |
-| 4 | [ACL 심화](04-acl-advanced.md) | ACL만으로 어디까지 막고, 라우터끼리의 정보는 어떻게 믿는가? | nh-06-acl-established(새), nh-07-control-plane-auth(새) | 순번 편집, established, 상태 기반 방화벽(설명), OSPF·NTP 인증 | 엔진 있음. 빈 곳: time-range, object-group, ACL log, ZPF |
-| 5 | [AAA와 RADIUS·TACACS+](05-aaa.md) | 계정을 어디에 두고, 서버가 응답하지 않으면 어떻게 들어가는가? | ccnp-12-aaa-ssh, nh-08-tacacs-fallback(새) | AAA, 방식 목록, RADIUS, TACACS+, 비상 계정 | 검증, 엔진 있음. 빈 곳: authorization·accounting |
-| 6 | [IPsec 사이트 간 VPN과 GRE over IPsec](06-ipsec-vpn.md) | 두 사업장 사이를 어떻게 암호화하고, 어디서 멈췄는지 어떻게 아는가? | ccnp-14-ipsec-site-to-site, ccnp-15-gre-over-ipsec, nh-09-vti(새), nh-10-ipsec-troubleshoot(새) | SA, IKE 1·2단계, ESP, 변환 집합, crypto map, NAT 예외, IPsec 프로파일, VTI | 검증+, 엔진 있음. 빈 곳: IKEv2·인증서·NAT-T, ESP 표시 |
-| 7 | [무선 보안](07-wireless-security.md) | 누가 어느 무선망에 붙을 수 있는지를 무엇으로 정하는가? | nh-11-wlan-enterprise(새), nh-12-guest-isolation(새) | 802.1X 세 역할, PSK 운영 위험, 손님망 분리, WPA3(설명) | 엔진 있음. 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X |
-| 8 | [보안 종합](08-security-review.md) | 무엇부터 고치고, 고쳤다는 것을 무엇으로 증명하는가? | nh-13-security-audit(새, 종합 평가) | 위험도 분류, 통과·차단 시험표, 심층 방어, 설정 충돌 | 엔진 있음. 공격 단말 이후 확장 |
+| 1 | [장비 접근 보안](01-device-access.md) | 누가, 어디에서, 어떤 방법으로 장비의 설정 모드에 들어올 수 있는가? | nh-01a-device-passwords(새), nh-01b-mgmt-access(새) | 감사 지적 4칸 기록, 세 평면, enable secret·형식 7, 배너, CDP 노출 | 엔진 있음. 빈 곳: login block-for, 명령별 privilege, exec-timeout |
+| 2 | [포트 보안](02-port-security.md) | 허가하지 않은 장비가 꽂히면 스위치는 무엇을 할 수 있는가? | nh-02a-port-security, nh-02b-access-edge-hardening(새) | 포트 보안, 위반 모드, err-disabled, 주차 VLAN, protected port, MAC 폭주(설명) | 검증, 엔진 있음. 빈 곳: MAC 폭주, aging |
+| 3 | [DHCP 스누핑·DAI·IP Source Guard](03-dhcp-snooping-dai.md) | 스위치는 어떤 근거로 DHCP·ARP·출발지를 믿거나 버리는가? | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard(새), nh-03c-snooping-relay(새) | DHCP 위장과 스누핑, 옵션 82, ARP 위장과 DAI, IP Source Guard | 검증, 엔진 있음. 빈 곳: ARP·IP 위장, 속도 제한 |
+| 4 | [ACL 심화](04-acl-advanced.md) | ACL만으로 어디까지 막고, 라우터끼리의 정보는 어떻게 믿는가? | nh-04a-acl-established(새), nh-04b-control-plane-auth(새) | 순번 편집, established, 상태 기반 방화벽(설명), OSPF·NTP 인증 | 엔진 있음. 빈 곳: time-range, object-group, ACL log, ZPF |
+| 5 | [AAA와 RADIUS·TACACS+](05-aaa.md) | 계정을 어디에 두고, 서버가 응답하지 않으면 어떻게 들어가는가? | nh-05a-aaa-ssh, nh-05b-tacacs-fallback(새) | AAA, 방식 목록, RADIUS, TACACS+, 비상 계정 | 검증, 엔진 있음. 빈 곳: authorization·accounting |
+| 6 | [IPsec 사이트 간 VPN과 GRE over IPsec](06-ipsec-vpn.md) | 두 사업장 사이를 어떻게 암호화하고, 어디서 멈췄는지 어떻게 아는가? | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti(새), nh-06d-ipsec-troubleshoot(새) | SA, IKE 1·2단계, ESP, 변환 집합, crypto map, NAT 예외, IPsec 프로파일, VTI | 검증+, 엔진 있음. 빈 곳: IKEv2·인증서·NAT-T, ESP 표시 |
+| 7 | [무선 보안](07-wireless-security.md) | 누가 어느 무선망에 붙을 수 있는지를 무엇으로 정하는가? | nh-07a-wlan-enterprise(새), nh-07b-guest-isolation(새) | 802.1X 세 역할, PSK 운영 위험, 손님망 분리, WPA3(설명) | 엔진 있음. 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X |
+| 8 | [보안 종합](08-security-review.md) | 무엇부터 고치고, 고쳤다는 것을 무엇으로 증명하는가? | nh-08a-security-audit(새, 종합 평가) | 위험도 분류, 통과·차단 시험표, 심층 방어, 설정 충돌 | 엔진 있음. 공격 단말 이후 확장 |
 
 실습 18개(보유 5, 새로 씀 13). 영상 17편(강의 8, 실습 8, 소개 1).
 
 ## 학습 흐름
 
-팩 전체가 xShop이 받은 보안 감사 보고서 한 부를 따라간다. 지적 사항 17건을 장마다 나눠 조치하고(1장 1~5, 2장 6~8, 3장 9, 4장 10~13, 5장 14, 6장 15, 7장 16·17), 8장 종합 평가에서 그중 12건을 다시 망가뜨린 n2 토폴로지로 학습자가 처음부터 고친다.
+팩 전체가 누리마켓이 받은 보안 감사 보고서 한 부를 따라간다. 지적 사항 17건을 장마다 나눠 조치하고(1장 1~5, 2장 6~8, 3장 9, 4장 10~13, 5장 14, 6장 15, 7장 16·17), 8장 종합 평가에서 그중 12건을 다시 망가뜨린 n2 토폴로지로 학습자가 처음부터 고친다.
 순서는 장비 자체(1장, 관리 평면) → 접근 포트(2장) → 같은 VLAN 안의 위조(3장, 2계층) → 경계와 라우터 사이의 믿음(4장, 3계층·제어 평면) → 계정(5장) → 사업장 사이(6장) → 무선(7장)으로, 장비 안쪽에서 바깥쪽으로 넓어진다.
 1장에서 정한 4칸 기록(근거 출력 → 위험 → 조치 → 확인 시험)과 통과·차단 시험을 모든 장에서 쓰고, 8장에서 시험표와 재감사 보고서로 모은다.
 5장의 RADIUS는 7장의 WPA2-Enterprise에서 다시 쓰고, 4장의 바깥 ACL은 6장 IPsec(UDP 500·ESP 허용)과 8장 충돌 사례에서 다시 나온다.

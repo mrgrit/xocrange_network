@@ -1,0 +1,6 @@
+{
+ "config": {
+  "R1": "route-map FROM-ISPA permit 10\n        set local-preference 200\n        router bgp 64500\n        neighbor 203.0.113.1 route-map FROM-ISPA in",
+  "R2": "route-map PREPEND-ISPB permit 10\n        set as-path prepend 64500 64500\n        router bgp 64500\n        neighbor 198.51.100.1 weight 300\n        neighbor 198.51.100.1 route-map PREPEND-ISPB out"
+ }
+}

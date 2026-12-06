@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ": "crypto isakmp policy 10\n        encryption aes 256\n        authentication pre-share\n        group 14\n        crypto isakmp key Gre0verIpsec address 198.51.100.2\n        crypto ipsec transform-set GRE-TS esp-aes 256 esp-sha-hmac\n        mode transport\n        crypto ipsec profile GRE-PROF\n        set transform-set GRE-TS\n        interface Tunnel0\n        ip address 10.255.0.1 255.255.255.252\n        tunnel source GigabitEthernet0/1\n        tunnel destination 198.51.100.2\n        tunnel protection ipsec profile GRE-PROF\n        router ospf 1\n        network 10.255.0.0 0.0.0.3 area 0\n        network 10.20.10.0 0.0.0.255 area 0",
+  "BRANCH": "crypto isakmp policy 10\n        encryption aes 256\n        authentication pre-share\n        group 14\n        crypto isakmp key Gre0verIpsec address 203.0.113.2\n        crypto ipsec transform-set GRE-TS esp-aes 256 esp-sha-hmac\n        mode transport\n        crypto ipsec profile GRE-PROF\n        set transform-set GRE-TS\n        interface Tunnel0\n        ip address 10.255.0.2 255.255.255.252\n        tunnel source GigabitEthernet0/1\n        tunnel destination 203.0.113.2\n        tunnel protection ipsec profile GRE-PROF\n        router ospf 1\n        network 10.255.0.0 0.0.0.3 area 0\n        network 10.30.10.0 0.0.0.255 area 0"
+ }
+}

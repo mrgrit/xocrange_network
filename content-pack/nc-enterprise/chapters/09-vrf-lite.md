@@ -2,9 +2,9 @@
 
 - 팩: NC 엔터프라이즈 라우팅 심화 · 장 9 / 전체 12
 - 선수: NA 5장(VLAN 간 라우팅, 802.1Q 하위 인터페이스), NB 1장(정적 경로), NC 1장(OSPF), NC 3장(EIGRP 명명 모드), NC 8장(IP SLA·track)
-- 시나리오: xShop 본사가 물류 협력사 두 곳(PT-A, PT-B)과 전용 회선을 연결한다. 두 협력사 모두 사내망으로 172.16.10.0/24를 쓰고, 어느 쪽도 주소를 바꿀 생각이 없다. 협력사끼리, 협력사와 xShop 사내망은 서로 보이면 안 된다
+- 시나리오: 누리마켓 본사가 물류 협력사 두 곳(PT-A, PT-B)과 전용 회선을 연결한다. 두 협력사 모두 사내망으로 172.16.10.0/24를 쓰고, 어느 쪽도 주소를 바꿀 생각이 없다. 협력사끼리, 협력사와 누리마켓 사내망은 서로 보이면 안 된다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-09-vrf-lite). VRF별 정적 경로·OSPF·`ping vrf`·`show vrf`는 엔진 있음(routing-adv.test.js 'VRF-lite keeps overlapping customers apart'). EIGRP 명명 모드의 VRF 주소 계열과 IP SLA `vrf`는 엔진 코드만 있음(`src/ios/config-routing.js` 332·227행, `src/engine/l3.js` 611행, 저자 실행으로 동작 확인, 시험 없음)
+- 엔진: 검증(nc-09a-vrf-lite). VRF별 정적 경로·OSPF·`ping vrf`·`show vrf`는 엔진 있음(routing-adv.test.js 'VRF-lite keeps overlapping customers apart'). EIGRP 명명 모드의 VRF 주소 계열과 IP SLA `vrf`는 엔진 코드만 있음(`src/ios/config-routing.js` 332·227행, `src/engine/l3.js` 611행, 저자 실행으로 동작 확인, 시험 없음)
 
 ## 장의 질문
 주소가 겹치는 두 네트워크를 라우터 한 대에 붙이면 라우팅 표에 같은 목적지가 두 번 들어간다. 라우터는 어떻게 둘을 섞지 않고 각자의 길로 보내는가?
@@ -23,8 +23,8 @@
 - **VRF를 아는 운영 명령**: `ping vrf`, `show ip route vrf`, IP SLA의 `vrf` 지정처럼, 운영 명령도 어느 표를 쓸지 지정해야 한다는 점을 정리한다. VRF 사이 경로 누출(route leaking)은 개념만 소개한다.
 
 ## 준비와 완료 기준
-- 준비: 8장까지의 xShop 상태(IP SLA·track 사용 가능). 보유 랩 `ccnp-09-vrf-lite`.
-- 완료 기준: `ccnp-09`에서 두 VRF의 표가 분리되고 같은 고객 두 거점 PC 사이 ping 성공, 다른 고객 대역으로는 실패, 채점 100%. xShop 랩에서 `HQ-R1`의 전역 표에 협력사 경로가 없고, `ping vrf PT-A`·`ping vrf PT-B`가 같은 주소에 각각 성공한다.
+- 준비: 8장까지의 누리마켓 상태(IP SLA·track 사용 가능). 보유 랩 `nc-09a-vrf-lite`.
+- 완료 기준: `nc-09a`에서 두 VRF의 표가 분리되고 같은 고객 두 거점 PC 사이 ping 성공, 다른 고객 대역으로는 실패, 채점 100%. 누리마켓 랩에서 `HQ-R1`의 전역 표에 협력사 경로가 없고, `ping vrf PT-A`·`ping vrf PT-B`가 같은 주소에 각각 성공한다.
 
 ## 절 구성
 ### 9.1 표가 하나라서 생기는 문제
@@ -40,7 +40,7 @@
 - 그림 후보: 화면 9-2 `show vrf`, 표 9-1 `ip vrf`와 `vrf definition` 비교
 
 ### 9.3 VRF 안의 정적 경로와 OSPF
-`ip route vrf`와 `router ospf 20 vrf BRAVO`를 설정하고, 전역 표에는 아무것도 들어가지 않는 것을 확인한다. `ping`과 `ping vrf`의 결과가 다른 이유를 표 조회 위치로 설명한다.
+`ip route vrf`와 `router ospf 20 vrf PT-B`를 설정하고, 전역 표에는 아무것도 들어가지 않는 것을 확인한다. `ping`과 `ping vrf`의 결과가 다른 이유를 표 조회 위치로 설명한다.
 - 핵심 개념: VRF별 정적 경로, VRF별 OSPF 프로세스
 - 확인 명령: `ping vrf <이름> <주소>`, `show ip ospf neighbor`
 - 그림 후보: 화면 9-3 같은 목적지가 두 VRF 표에 각각 있는 모습
@@ -52,35 +52,35 @@ EIGRP 명명 모드에서 VRF 주소 계열을 여는 방법을 보인다. 정�
 - 그림 후보: 도식 9-2 HQ-R1 안의 전역·PT-A·PT-B 세 표
 
 ### 9.5 VRF 사이를 잇고 싶을 때
-협력사가 xShop 주문 서버 하나에만 접근해야 하는 요구를 예로 VRF 사이 경로 누출과 NAT의 역할을 개념으로 설명한다. 실습은 하지 않고 다음 단계(MPLS L3VPN, BGP VPNv4)로 이어지는 위치를 정리한다.
+협력사가 누리마켓 주문 서버 하나에만 접근해야 하는 요구를 예로 VRF 사이 경로 누출과 NAT의 역할을 개념으로 설명한다. 실습은 하지 않고 다음 단계(MPLS L3VPN, BGP VPNv4)로 이어지는 위치를 정리한다.
 - 핵심 개념: route leaking, route-target(개념)
 - 확인 명령: 없음(설명만)
 - 그림 후보: 도식 9-3 VRF 사이 누출 개념도
 
 ## 실습
-### 실습 9-1 VRF-lite로 겹치는 고객망 분리 (약 50분) — 랩 `ccnp-09-vrf-lite`
-- 상황: 랩 지문은 IDC가 두 입주 고객을 한 PE 라우터에 붙이는 사례다. 원고에서는 xShop 협력사 연결과 같은 구조로 소개한다(주소는 랩 그대로).
-- 하는 일: (PE) VRF ALPHA(rd 65100:1)·BRAVO(rd 65100:2) → Gi0/0·Gi0/2.110은 ALPHA, Gi0/1·Gi0/2.120은 BRAVO → ALPHA는 `ip route vrf`로 10.10.1.0/24 → BRAVO는 `router ospf 20 vrf BRAVO`(Gi0/2.120 passive).
-- 확인: `show vrf`, `show ip route vrf ALPHA`·`BRAVO`, `ping vrf ALPHA 10.10.1.10`, `ping vrf BRAVO 172.20.0.1`, 같은 고객의 두 거점 PC 사이 ping, PC-A2 → 172.20.0.1 실패, 전역 표에 고객 경로 없음.
+### 실습 9-1 VRF-lite로 겹치는 고객망 분리 (약 50분) — 랩 `nc-09a-vrf-lite`
+- 상황: 누리마켓 데이터센터의 PE 라우터 한 대에 두 협력사(PT-A, PT-B)를 붙인다. 두 협력사 모두 `172.16.0.0/16`(1거점 `172.16.10.0/24`, 2거점 `172.16.20.0/24`, PE–CE 링크 `172.16.0.0/30`)을 쓰고, PT-B의 CE는 루프백 `172.16.99.0/24`를 OSPF로 알린다.
+- 하는 일: (PE) VRF PT-A(rd 64500:1)·PT-B(rd 64500:2) → Gi0/0·Gi0/2.110은 PT-A, Gi0/1·Gi0/2.120은 PT-B → PT-A는 `ip route vrf`로 172.16.10.0/24 → PT-B는 `router ospf 20 vrf PT-B`(Gi0/2.120 passive).
+- 확인: `show vrf`, `show ip route vrf PT-A`·`PT-B`, `ping vrf PT-A 172.16.10.10`, `ping vrf PT-B 172.16.99.1`, 같은 협력사의 두 거점 PC 사이 ping, PC-A2 → 172.16.99.1 실패, 전역 표에 협력사 경로 없음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-09-vrf-lite)
+- 엔진: 검증(nc-09a-vrf-lite)
 
-### 실습 9-2 xShop 협력사 두 곳 연결 (약 45분) — 새로 씀 `nc-09-xshop-partner-vrf`(가칭)
+### 실습 9-2 누리마켓 협력사 두 곳 연결 (약 45분) — 새로 씀 `nc-09b-partner-vrf`(가칭)
 - 상황: 티켓 "물류 협력사 PT-A(EIGRP 사용), PT-B(정적 경로만 가능) 연결 요청. 두 회사 모두 172.16.10.0/24. PT-B 회선은 협력사 쪽 장비가 자주 멈추므로 멈추면 경로를 거둘 것."
 - 토폴로지: `HQ-R1`, `PT-A`(라우터, 172.16.10.0/24), `PT-B`(라우터, 172.16.10.0/24), 각 협력사 PC 하나, 사내 `HQ-D1`과 사내 PC. 링크 주소도 두 협력사 모두 10.255.10.0/30으로 같다(제안 값).
 - 시작 상태: 협력사 라우터는 설정 완료(PT-A는 EIGRP AS 10, PT-B는 기본 경로만). `HQ-R1`의 협력사 쪽 인터페이스는 주소 없음.
-- 하는 일: (HQ-R1) `vrf definition PT-A`·`PT-B`와 RD → 인터페이스를 VRF에 넣고 주소 → `router eigrp XSHOP` 아래 `address-family ipv4 unicast vrf PT-A autonomous-system 10` → `ip sla 5`(icmp-echo, `vrf PT-B`)와 track 5 → `ip route vrf PT-B 172.16.10.0 255.255.255.0 10.255.10.2 track 5` → (연습) PT-B 인터페이스 shutdown으로 경로가 빠지는지 확인.
+- 하는 일: (HQ-R1) `vrf definition PT-A`·`PT-B`와 RD → 인터페이스를 VRF에 넣고 주소 → `router eigrp NURI` 아래 `address-family ipv4 unicast vrf PT-A autonomous-system 10` → `ip sla 5`(icmp-echo, `vrf PT-B`)와 track 5 → `ip route vrf PT-B 172.16.10.0 255.255.255.0 10.255.10.2 track 5` → (연습) PT-B 인터페이스 shutdown으로 경로가 빠지는지 확인.
 - 확인: `show vrf`, `show ip route vrf PT-A`의 `D 172.16.10.0/24`, `show ip route vrf PT-B`의 `S 172.16.10.0/24`, `ping vrf PT-A 172.16.10.1`·`ping vrf PT-B 172.16.10.1` 성공, 전역 `show ip route`에 172.16.10.0 없음, 사내 PC → 172.16.10.10 실패, `show track 5` Up.
 - 원상복구: 랩 다시 불러오기. 채점은 PT-B 회선을 살린 상태에서 한다.
 - 엔진: EIGRP VRF 주소 계열·IP SLA `vrf`·VRF 추적 정적 경로는 저자가 실행해 확인했다(D·S 경로 설치, `ping vrf` 성공, PT-B shutdown 시 track Down과 경로 제거). 시험이 없으므로 랩과 함께 시험을 추가한다
 
 ## 채점
-- ccnp-09-vrf-lite: `show`(`show vrf`의 VRF·RD·인터페이스, `show ip route vrf`의 S·O 경로, `ping vrf` 성공률, 전역 표에 고객 대역이 없음을 `absent`로), `route`(CE-B가 10.10.2.0/24를 O로 받음), `ping`(같은 고객 두 거점, 다른 고객 대역은 `expect: false`).
-- nc-09-xshop-partner-vrf: `show`(`show vrf`에 PT-A·PT-B, `show ip route vrf PT-A`의 D 경로, `show ip route vrf PT-B`의 S 경로, `ping vrf` 두 개, 전역 `show ip route`에 172.16.10을 `absent`, `show track 5` Up), `config`(IP SLA 5 아래 `vrf PT-B`, 정적 경로의 `track 5`), `ping`(협력사 PC → 사내 PC는 `expect: false`).
+- nc-09a-vrf-lite: `show`(`show vrf`의 VRF·RD·인터페이스, `show ip route vrf`의 S·O 경로, `ping vrf` 성공률, 전역 표에 협력사 대역이 없음을 `absent`로), `route`(CE-B가 172.16.20.0/24를 O로 받음), `ping`(같은 협력사 두 거점, 다른 협력사 대역은 `expect: false`).
+- nc-09b-partner-vrf: `show`(`show vrf`에 PT-A·PT-B, `show ip route vrf PT-A`의 D 경로, `show ip route vrf PT-B`의 S 경로, `ping vrf` 두 개, 전역 `show ip route`에 172.16.10을 `absent`, `show track 5` Up), `config`(IP SLA 5 아래 `vrf PT-B`, 정적 경로의 `track 5`), `ping`(협력사 PC → 사내 PC는 `expect: false`).
 
 ## 영상
 - 강의편(약 10분): 훅(같은 주소 172.16.10.1에 ping을 두 번 보내 서로 다른 협력사가 응답하는 화면) → 표가 하나일 때의 충돌 → VRF 정의와 인터페이스 소속 도식 → 세 개의 표를 나란히 보여 주는 화면 → `ping`과 `ping vrf`의 차이 → VRF 안의 프로토콜과 감시 → 누출은 다음 단계라는 정리와 10장 예고(본사 분배 계층 이중화).
-- 실습편(약 10분): 랩 `ccnp-09` 초기화 → VRF 만들기와 주소 삭제 메시지 → 정적 경로와 OSPF → `show ip route vrf` 두 개 → PC 사이 ping 성공·실패 → 채점 100% → 실습 9-2에서 IP SLA `vrf`를 빠뜨렸을 때 track Down인 화면과 고친 뒤 화면 → 10장 예고.
+- 실습편(약 10분): 랩 `nc-09a` 초기화 → VRF 만들기와 주소 삭제 메시지 → 정적 경로와 OSPF → `show ip route vrf` 두 개 → PC 사이 ping 성공·실패 → 채점 100% → 실습 9-2에서 IP SLA `vrf`를 빠뜨렸을 때 track Down인 화면과 고친 뒤 화면 → 10장 예고.
 
 ## 실제 장비와의 차이
 - VRF 사이 경로 누출이 없다. 정적 경로의 `global` 지정과 `route-target import/export`에 의한 누출은 동작하지 않는다(route-target은 저장만, `src/ios/config-routing.js` 179행).
@@ -94,7 +94,7 @@ EIGRP 명명 모드에서 VRF 주소 계열을 여는 방법을 보인다. 정�
 - `ping 172.16.10.1`이 실패하고 `ping vrf PT-A 172.16.10.1`이 성공하는 이유를 표 조회 위치로 설명한다.
 - VRF-lite에서 RD를 두 VRF에 같은 값으로 주면 동작에 문제가 생기는지 MPLS VPN과 비교해 쓴다.
 - IP SLA에 `vrf`를 빠뜨렸을 때 track 상태와 경로가 어떻게 되는지 예측한다.
-- 협력사가 xShop 서버 하나에만 접근해야 할 때 쓸 수 있는 방법 두 가지를 쓴다.
+- 협력사가 누리마켓 서버 하나에만 접근해야 할 때 쓸 수 있는 방법 두 가지를 쓴다.
 
 ## 참고 자료
 - [1] Cisco, "IP Routing: Protocol-Independent Configuration Guide" 중 VRF-lite 관련 절 (원고 쓸 때 URL 확인)
@@ -105,4 +105,4 @@ EIGRP 명명 모드에서 VRF 주소 계열을 여는 방법을 보인다. 정�
 - 빈 곳: VRF 사이 경로 누출(정적 `global`, route-target import/export). 9.5절은 설명만으로 둔다.
 - 빈 곳: VRF별 EIGRP 이웃 표시(`show ip eigrp vrf ...`).
 - 빈 곳: EIGRP 명명 모드 VRF 주소 계열과 IP SLA `vrf`에 대한 시험. 실습 9-2와 함께 추가해야 SERIES 6절 "검증"으로 올릴 수 있다.
-- 시나리오 주소 계획에 협력사 대역과 링크 주소가 없다. 172.16.10.0/24와 10.255.10.0/30은 제안 값이므로 소유자가 확정한다.
+- 협력사 대역 172.16.10.0/24(VRF 안에서만)는 SERIES.md 5절 주소 계획에 들어갔다. 실습 9-2의 링크 주소 10.255.10.0/30은 제안 값이다. 보유 랩 `nc-09a`도 같은 이름(PT-A·PT-B)과 대역을 데이터센터 PE에서 쓰므로, 9-2와는 붙이는 위치(본사 `HQ-R1`)와 프로토콜(EIGRP, 추적 정적 경로)로 구분한다.

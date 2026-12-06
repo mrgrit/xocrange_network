@@ -2,9 +2,9 @@
 
 - 팩: NF 네트워크 일상 운영 · 장 2 / 전체 8
 - 선수: NF 1(백업·TFTP), NB 6(ACL)
-- 시나리오: xShop n2 → 부산 물류센터 라우터가 새 IOS로 동작하고, 옛 이미지가 예비 부팅 이미지로 남는다
+- 시나리오: 누리마켓 n2 → 부산 물류센터 라우터가 새 IOS로 동작하고, 옛 이미지가 예비 부팅 이미지로 남는다
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(ccna-20-backup-upgrade, test/ops.test.js에 다른 정답·오답 검사) / 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase and local copies on flash', 'reload boots the boot system image, falls back to the first image')
+- 엔진: 검증+(nf-02a-backup-upgrade, test/ops.test.js에 다른 정답·오답 검사) / 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase and local copies on flash', 'reload boots the boot system image, falls back to the first image')
 
 ## 장의 질문
 이미지를 바꾸다 장비가 켜지지 않는 일을 어떻게 막는가?
@@ -21,7 +21,7 @@
 - 플래시 용량 계획: 총량·사용량·남은 용량, 업그레이드 전에 옛 이미지를 지울지 남길지 판단.
 
 ## 준비와 완료 기준
-- 준비: 1장 실습 1-3에서 시작한 `ccna-20-backup-upgrade`를 이어서 한다.
+- 준비: 1장 실습 1-3에서 시작한 `nf-02a-backup-upgrade`를 이어서 한다.
 - 완료 기준: BR1이 15.5(3)M4a로 동작하고(`show version`), 옛 이미지가 두 번째 `boot system`으로 남고, 작업 전후 백업이 서버에 있으며 채점이 100%다.
 
 ## 절 구성
@@ -56,14 +56,14 @@
 - 그림 후보: 표 2-2 업그레이드 작업 계획서 양식
 
 ## 실습
-### 실습 2-1 지사 라우터 IOS 업그레이드 (약 40분) — 랩 `ccna-20-backup-upgrade`
-- 상황: 티켓 OPS-0201(요청: 보안 점검). "BR1의 IOS 15.1(4)M4는 지원이 끝났다. 15.5(3)M4a로 올리고 작업 전후 설정을 SRV에 남겨라."
+### 실습 2-1 부산 물류센터 라우터 IOS 업그레이드 (약 40분) — 랩 `nf-02a-backup-upgrade`
+- 상황: 티켓 OPS-0201(요청: 보안 점검). "BR1의 IOS 15.1(4)M4는 지원이 끝났다. 15.5(3)M4a로 올리고 작업 전후 설정을 본사 서버 대역의 SRV(10.20.100.10)에 남겨라."
 - 하는 일: HQ ACL에 UDP 허용(1장에서 했으면 생략) → BR1·SW-BR 백업 → 새 이미지 내려받기 → 본사 공통 설정 병합 → `boot system` 두 줄 → 저장 → 재시작 → 작업 후 백업.
 - 확인: `show flash:`, 재시작 후 `show version`, SRV TFTP 탭의 세 파일.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(ccna-20-backup-upgrade)
+- 엔진: 검증+(nf-02a-backup-upgrade)
 
-### 실습 2-2 플래시가 모자란 스위치·라우터 업그레이드 (약 30분) — 새로 씀 `nf-03-flash-space-upgrade`
+### 실습 2-2 플래시가 모자란 스위치·라우터 업그레이드 (약 30분) — 새로 씀 `nf-02b-flash-space-upgrade`
 - 상황: 티켓 OPS-0202(요청: 운영팀). "HQ-R1을 새 이미지로 올리려는데 `copy tftp: flash:`가 'Not enough space on device'로 실패한다." 시작 상태에서 HQ-R1 플래시에 옛 이미지와 시험용 이미지가 차 있다.
 - 하는 일: HQ-R1 `show flash:`로 용량 계산 → 지울 파일 고르기(동작 중 이미지는 남김) → 지울 파일을 NOC-SRV로 백업 → `delete` → 새 이미지 받기 → `boot system` 두 줄 → 저장·재시작.
 - 확인: `show flash:`의 남은 용량, `show version`, NOC-SRV TFTP 탭의 백업한 이미지.
@@ -71,8 +71,8 @@
 - 엔진: 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase')
 
 ## 채점
-- ccna-20-backup-upgrade: `show`(ACL UDP 허용), `tftpFile`(BR1-confg, SW-BR-confg, BR1-after.cfg), `flashFile`(새 이미지, 옛 이미지), `config`(병합 줄, boot system 순서), `show`(startup-config, `show version` 버전·이미지).
-- nf-03-flash-space-upgrade: `flashFile`(새 이미지 있음, 시험용 이미지 absent, 동작 이미지 있음), `tftpFile`(지운 이미지의 백업, 크기는 `detail`로 확인), `config`(boot system 순서), `show`(`show version`의 새 버전), `saved`.
+- nf-02a-backup-upgrade: `show`(ACL UDP 허용), `tftpFile`(BR1-confg, SW-BR-confg, BR1-after.cfg), `flashFile`(새 이미지, 옛 이미지), `config`(병합 줄, boot system 순서), `show`(startup-config, `show version` 버전·이미지).
+- nf-02b-flash-space-upgrade: `flashFile`(새 이미지 있음, 시험용 이미지 absent, 동작 이미지 있음), `tftpFile`(지운 이미지의 백업, 크기는 `detail`로 확인), `config`(boot system 순서), `show`(`show version`의 새 버전), `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 "업그레이드 다음 날 장비가 ROMMON에서 멈췄다"(새 이미지만 남기고 지운 사고를 말로 설정) → 이미지 이름 분해 슬라이드 → `show flash:` 용량 계산 실제 화면 → boot system 순서 도식 → 예비 이미지로 부팅되는 화면 → 작업 계획서 → 3장 떡밥("이미지도 암호도 없을 때").

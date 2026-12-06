@@ -19,7 +19,7 @@ export async function loadLabs() {
   return out;
 }
 
-const TRACK_ORDER = { 'CCNA': 0, 'CCNP': 1, '기능경기': 2 };
+
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const labs = await loadLabs();
@@ -30,7 +30,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     writeFileSync(path.join(root, 'labs', 'solutions', `${lab.id}.json`), JSON.stringify(solution, null, 1));
     index.push({ id: lab.id, title: lab.title, track: lab.track, level: lab.level, minutes: lab.minutes, topics: lab.topics, file: `${lab.id}.json`, checks: lab.checks.length, points: lab.checks.reduce((a, c) => a + (c.points ?? 1), 0) });
   }
-  index.sort((a, b) => (TRACK_ORDER[a.track] ?? 9) - (TRACK_ORDER[b.track] ?? 9) || a.id.localeCompare(b.id));
+  index.sort((a, b) => a.id.localeCompare(b.id));
   writeFileSync(path.join(root, 'labs', 'index.json'), JSON.stringify(index, null, 1));
   console.log(`built ${labs.length} labs`);
 }

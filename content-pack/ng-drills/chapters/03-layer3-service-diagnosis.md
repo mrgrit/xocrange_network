@@ -2,9 +2,9 @@
 
 - 팩: NG 장애 처리 드릴 · 장 3 / 방법론 3
 - 선수: NG 1·2, NB 전체(정적 경로, OSPF, DHCP, NAT, ACL)
-- 시나리오: xShop n2·n3 → 본사·지점 사이 경로, OSPF 이웃, DHCP·NAT·ACL 장애를 경로 따라가기와 서비스별 점검표로 처리한다
+- 시나리오: 누리마켓 n2·n3 → 본사·지점 사이 경로, OSPF 이웃, DHCP·NAT·ACL 장애를 경로 따라가기와 서비스별 점검표로 처리한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 12분 · 실습 영상 약 10분
-- 엔진: 검증(ccna-18-routing-troubleshoot) / 검증(ccna-31-ts-dhcp-nat) / 검증(ccna-32-ts-ospf-adjacency) / 검증(ccna-33-ts-acl-order) / 엔진 있음(드릴 D-06~D-18 시뮬레이터 실행, 커밋 54ab2e9, `debug ip ospf adj·hello` 출력 src/ios/cli.js:93-126)
+- 엔진: 검증(ng-03a-routing-troubleshoot) / 검증(ng-03c-ts-dhcp-nat) / 검증(ng-03b-ts-ospf-adjacency) / 검증(ng-03d-ts-acl-order) / 엔진 있음(드릴 D-06~D-18 시뮬레이터 실행, 커밋 54ab2e9, `debug ip ospf adj·hello` 출력 src/ios/cli.js:93-126)
 
 ## 장의 질문
 게이트웨이까지는 되는데 그 너머가 안 될 때 어디서 끊겼는지 어떻게 찾는가?
@@ -23,7 +23,7 @@
 - ACL 네 질문: 위치·방향·순서·일치 횟수, 암묵적 deny.
 
 ## 준비와 완료 기준
-- 준비: `ccna-18-routing-troubleshoot`, `ccna-32-ts-ospf-adjacency`, `ccna-31-ts-dhcp-nat`, `ccna-33-ts-acl-order`. 2장 점검표.
+- 준비: `ng-03a-routing-troubleshoot`, `ng-03b-ts-ospf-adjacency`, `ng-03c-ts-dhcp-nat`, `ng-03d-ts-acl-order`. 2장 점검표.
 - 완료 기준: 네 랩 채점 100%, 랩마다 고장별 보고서 줄이 있다.
 
 ## 절 구성
@@ -52,39 +52,39 @@ DHCP는 단말 `ipconfig /all`(169.254 주소인지, 받은 게이트웨이·DNS
 - 그림 후보: 화면 3-2 `show access-lists`의 일치 횟수, 표 3-3 ACL 네 질문
 
 ## 실습
-### 실습 3-1 야간 작업 뒤 라우팅망 (약 50분) — 랩 `ccna-18-routing-troubleshoot`
-- 상황: 티켓 INC-0301(신고: 본사·영업·생산). "지난밤 작업 뒤 여러 지점 사이 통신이 끊겼다. 주소 계획과 OSPF 영역 0 설계는 바꾸지 마라."
+### 실습 3-1 야간 작업 뒤 라우팅망 (약 50분) — 랩 `ng-03a-routing-troubleshoot`
+- 상황: 티켓 INC-0301(신고: 본사·부산·대전). "지난밤 작업 뒤 본사(10.20.10.0/24)·부산(10.30.10.0/24)·대전(10.60.10.0/24)과 데이터센터 서버 대역(10.40.100.0/24) 사이 통신이 끊겼다. 주소 계획과 OSPF 영역 0 설계는 바꾸지 마라."
 - 하는 일: 신고 정리 → 끊기는 홉 찾기 → 인터페이스 상태·마스크 → OSPF 이웃 → 정적 경로 → ACL 위치·access-class 순서로 고장을 하나씩 고침 → 보고서.
 - 확인: 랩 지문의 PC 간 `ping`, ALPHA `show ip route`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-18-routing-troubleshoot)
+- 엔진: 검증(ng-03a-routing-troubleshoot)
 
-### 실습 3-2 OSPF 이웃 다섯 개 (약 50분) — 랩 `ccna-32-ts-ospf-adjacency`
-- 상황: 티켓 INC-0302(신고: 네트워크 감시). "지점 라우터 다섯 대 중 CORE와 FULL이 된 곳이 없다. 지점마다 원인이 다르다."
-- 하는 일: 지점마다 이웃 성립 조건표 채우기 → `debug ip ospf adj·hello`와 로그로 확인 → 영역·마스크·타이머·MD5 키·passive·router-id를 고침 → 보고서 다섯 줄.
-- 확인: CORE `show ip ospf neighbor`(FULL 다섯), CORE `show ip route ospf`, R1 → 10.32.5.1 `ping`.
+### 실습 3-2 OSPF 이웃 다섯 개 (약 50분) — 랩 `ng-03b-ts-ospf-adjacency`
+- 상황: 티켓 INC-0302(신고: 네트워크 감시). "본사 CORE에 붙은 사이트 라우터 다섯 대(부산·데이터센터·대전·광주·물류 캠퍼스) 중 CORE와 FULL이 된 곳이 없다. 사이트마다 원인이 다르다."
+- 하는 일: 사이트마다 이웃 성립 조건표 채우기 → `debug ip ospf adj·hello`와 로그로 확인 → 영역·마스크·타이머·MD5 키·passive·router-id를 고침 → 보고서 다섯 줄.
+- 확인: CORE `show ip ospf neighbor`(FULL 다섯), CORE `show ip route ospf`, R1 → 10.80.10.1 `ping`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-32-ts-ospf-adjacency)
+- 엔진: 검증(ng-03b-ts-ospf-adjacency)
 
-### 실습 3-3 주소를 못 받고 밖으로 못 나간다 (약 45분) — 랩 `ccna-31-ts-dhcp-nat`
-- 상황: 티켓 INC-0303(신고: 두 층 사용자). "라우터를 새로 설정한 뒤 1층·2층 PC 모두 169.254 주소를 받는다. 라우터에서는 외부 웹 서버로 ping이 되는데 PC에서는 닿지 않는다."
+### 실습 3-3 주소를 못 받고 밖으로 못 나간다 (약 45분) — 랩 `ng-03c-ts-dhcp-nat`
+- 상황: 티켓 INC-0303(신고: 두 층 사용자). "본사 라우터를 새로 설정한 뒤 1층(10.20.10.0/24)·2층(10.20.20.0/24) PC 모두 169.254 주소를 받는다. 라우터에서는 외부 웹 서버로 ping이 되는데 PC에서는 닿지 않는다."
 - 하는 일: 층마다 DHCP 단계별 점검 → 제외 범위·풀 게이트웨이·helper 주소 고침 → NAT inside·outside·대상 ACL 고침 → 보고서.
 - 확인: PC `ipconfig /all`, `show ip nat translations`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-31-ts-dhcp-nat)
+- 엔진: 검증(ng-03c-ts-dhcp-nat)
 
-### 실습 3-4 막혀야 할 것은 열리고 열려야 할 것은 막혔다 (약 45분) — 랩 `ccna-33-ts-acl-order`
-- 상황: 티켓 INC-0304(신고: 보안팀·직원). "게스트가 직원 PC에 닿고, 직원은 업무 서버에 못 들어간다. 관리자 원격 접속도 막혔다."
+### 실습 3-4 막혀야 할 것은 열리고 열려야 할 것은 막혔다 (약 45분) — 랩 `ng-03d-ts-acl-order`
+- 상황: 티켓 INC-0304(신고: 보안팀·직원). "손님 무선 LAN(10.20.40.0/24)에서 직원 PC에 닿고, 직원은 업무 서버에 못 들어간다. 관리자 원격 접속도 막혔다."
 - 하는 일: 증상별로 ACL 네 질문 → 순서·방향·위치·암묵적 deny·access-class 고장을 고침 → 허용·차단 양쪽 재확인 → 보고서.
 - 확인: `show access-lists`, `show ip interface`, 허용·차단 `ping`·`curl`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccna-33-ts-acl-order)
+- 엔진: 검증(ng-03d-ts-acl-order)
 
 ## 채점
-- ccna-18: 바탕 검사 13개(`ping` 6, `route` 2, `ospfNeighbors`, `iface`, `remote`, `config`, `show`).
-- ccna-32: 바탕 검사 11개(`show` 5, `route` 3, `ospfNeighbors`, `ping` 2).
-- ccna-31: 바탕 검사 13개(`hostIp` 3, `config` 3, `show` 3, `ping` 3, `tcp`).
-- ccna-33: 바탕 검사 13개(`ping` 4, `tcp` 3, `config` 3, `show` 2, `remote`).
+- ng-03a: 바탕 검사 13개(`ping` 6, `route` 2, `ospfNeighbors`, `iface`, `remote`, `config`, `show`).
+- ng-03b: 바탕 검사 11개(`show` 5, `route` 3, `ospfNeighbors`, `ping` 2).
+- ng-03c: 바탕 검사 13개(`hostIp` 3, `config` 3, `show` 3, `ping` 3, `tcp`).
+- ng-03d: 바탕 검사 13개(`ping` 4, `tcp` 3, `config` 3, `show` 2, `remote`).
 
 ## 영상
 - 강의편(약 12분): 훅 "게이트웨이까지는 된다" → 홉마다 라우팅 표 보기 실제 화면 → OSPF 이웃 조건표 → `debug ip ospf hello` 타이머 불일치 화면 → DHCP 점검 지점 도식 → ACL 네 질문과 일치 횟수 화면 → 드릴 D-06~D-18 예고.
@@ -110,4 +110,4 @@ DHCP는 단말 `ipconfig /all`(169.254 주소인지, 받은 게이트웨이·DNS
 
 ## 열린 문제
 - 보유 랩 네 개에 고장이 겹쳐 있어 장 하나에 실습이 네 개(약 3시간)다. 실습 3-1·3-2를 본편, 3-3·3-4를 드릴 뒤 복습으로 나눌지 정한다.
-- ccna-32 검사 수는 랩 파일의 `type:` 항목 수로 셌다. 원고 전에 채점 화면에서 다시 센다.
+- ng-03b 검사 수는 랩 파일의 `type:` 항목 수로 셌다. 원고 전에 채점 화면에서 다시 센다.

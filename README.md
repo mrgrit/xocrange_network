@@ -55,7 +55,7 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 iframe:
 
 ```html
-<iframe src="/netsim/web/embed.html?lab=/labs/skills-2026.json"></iframe>
+<iframe src="/netsim/web/embed.html?lab=/labs/ne-e01-campus.json"></iframe>
 <script>
   frame.contentWindow.postMessage({ type: 'netsim:run', device: 'R1', commands: ['show ip route'] }, '*');
   addEventListener('message', (e) => { if (e.data.type === 'netsim:result') console.log(e.data.output); });
@@ -88,11 +88,11 @@ placeCall(net, 'Phone1', '1002');        // [voip] { result: connected|busy|notf
 
 ## 실습
 
-`labs/`에 실습 56개가 있다(CCNA 32, CCNP 16, 실기 평가형 3, 캠퍼스망 단계별 4, 기능경기 1, 학습 시간 합계 약 47시간). 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`, 팩·장 시놉시스(9개 팩, 62장 + 기능경기 과제 12 + 장애 드릴 20)는 `content-pack/`.
+`labs/`에 실습 56개가 있다(콘텐츠팩 기준 NA 13, NB 11, NC 13, ND 4, NE 1, NF 3, NG 6, NH 5, 학습 시간 합계 약 47시간). 랩 id는 `<팩>-<장><실습 순서>-<요약>`(예: `na-04c-vtp` = NA 4장 실습 3)이고, 주소는 가상 회사 누리마켓의 주소 계획(`content-pack/SERIES.md` 5절)을 따른다. 원본은 `labs/src/*.mjs`(코드로 작성), 학생용 JSON·정답·목록(`labs/index.json`)은 `node tools/build-labs.mjs`가 만든다. 편집기 상단의 "실습"에서 고르고 "채점"으로 점수를 본다. `test/labs.test.js`가 모든 실습에 대해 시작 점수 < 100%, 모범 답안 100%, 저장 후 다시 불러와도 100%인지 검사한다. 조사와 검증 방식은 `docs/labs-research.md`, 콘텐츠팩 규모 추정은 `docs/content-pack-estimate.md`, 팩·장 시놉시스(9개 팩, 62장 + 기능경기 과제 12 + 장애 드릴 20)는 `content-pack/`.
 
 ## 랩 파일
 
-`labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
+`labs/ne-e01-campus.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
 채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `phone`(전화기 등록·번호), `call`(전화기 A → 번호 또는 장비, 기대 결과), `ipsecSa`(장비·피어별 IPsec SA와 최소 encaps/decaps 수), `wireless`(클라이언트 연결 AP·SSID·보안, LAP의 WLC 가입, AP·WLC의 WLAN 설정과 클라이언트 수), `tcp`(임의 TCP 포트, 예: NAT 너머 HTTP), `syslog`(장비 로그가 Syslog 서버에 도착), `saved`(startup-config가 running-config와 같음), `subnet`·`noOverlap`(학생이 설계한 서브넷 조건), `tftpFile`(서버 TFTP·FTP 파일 존재·내용 정규식), `flashFile`(장비 flash 파일), `cli`(로그인부터 입력하는 콘솔 세션 출력 정규식). 랩 정답(`solution.steps`)에는 `config`·`exec`·`input`(로그인부터) 단계와 `action: 'power-cycle' | 'break'`을 순서대로 쓸 수 있다.
 

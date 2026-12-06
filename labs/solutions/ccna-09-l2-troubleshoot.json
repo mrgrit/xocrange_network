@@ -1,7 +1,0 @@
-{
- "config": {
-  "TOP-SW": "vlan 42\n        name DEV\n        interface g0/1\n        switchport mode trunk\n        switchport trunk native vlan 499",
-  "FL2-SW": "interface fa0/2\n        switchport access vlan 42",
-  "FL3-SW": "interface fa0/2\n        no shutdown\n        interface g0/1\n        switchport trunk native vlan 499"
- }
-}

@@ -2,9 +2,9 @@
 
 - 팩: NH 네트워크 보안 · 장 5 / 전체 8
 - 선수: 이 팩 1장(로컬 계정, SSH 전용 VTY), NF 6장 권장(로컬 AAA)
-- 시나리오: xShop n2 → 장비마다 따로 있던 관리 계정을 서버로 모으고, 서버가 죽어도 들어갈 비상 계정을 둔다
+- 시나리오: 누리마켓 n2 → 장비마다 따로 있던 관리 계정을 서버로 모으고, 서버가 죽어도 들어갈 비상 계정을 둔다
 - 분량 목표: 교재 약 22쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(ccnp-12-aaa-ssh), 엔진 있음(`test/mgmt.test.js` 110·150줄, `src/engine/services.js` 238~320줄). 빈 곳: 권한 부여·계정 기록(authorization·accounting), 명령별 privilege 강제
+- 엔진: 검증(nh-05a-aaa-ssh), 엔진 있음(`test/mgmt.test.js` 110·150줄, `src/engine/services.js` 238~320줄). 빈 곳: 권한 부여·계정 기록(authorization·accounting), 명령별 privilege 강제
 
 ## 장의 질문
 관리자가 열 명, 장비가 스무 대일 때 계정을 어디에 두고, 그 서버가 응답하지 않으면 어떻게 들어가는가?
@@ -23,7 +23,7 @@
 - 비상 계정(break-glass)과 콘솔 분리 운영
 
 ## 준비와 완료 기준
-- 준비: ccnp-12-aaa-ssh, 새 랩 nh-08-tacacs-fallback.
+- 준비: nh-05a-aaa-ssh, 새 랩 nh-05b-tacacs-fallback.
 - 완료 기준: 서버 계정으로 SSH 로그인이 되고, 틀린 암호는 서버가 거절하며, 서버가 응답하지 않을 때만 local 비상 계정이 통하고, 콘솔은 늘 local로 들어가며 채점이 100%.
 
 ## 절 구성
@@ -40,15 +40,15 @@
 - 그림 후보: 도식 5-2 방식 목록 평가 흐름도, 표 5-1 상황별 결과(실측)
 
 ### 5.3 RADIUS로 인증하기
-ccnp-12의 RAD 서버에 클라이언트(R1, SW1)와 사용자를 등록하고, 장비에 `radius server` 블록을 만든다. `show aaa servers`의 요청·수락·거절 계수를 읽고, 공유 비밀을 일부러 틀려 서버가 침묵하는 경우를 만든다. 서버 쪽 사용자 privilege가 세션 수준을 정하는 것을 `show privilege`로 확인한다.
+nh-05a의 RAD 서버(본사 서버 대역 10.20.100.50)에 클라이언트(R1 10.20.100.1, SW1 10.20.99.2)와 사용자를 등록하고, 장비에 `radius server` 블록을 만든다. `show aaa servers`의 요청·수락·거절 계수를 읽고, 공유 비밀을 일부러 틀려 서버가 침묵하는 경우를 만든다. 서버 쪽 사용자 privilege가 세션 수준을 정하는 것을 `show privilege`로 확인한다.
 - 핵심 개념: RADIUS 클라이언트, 공유 비밀, 서버 privilege
 - 확인 명령: `show aaa servers`, `show privilege`, PC의 `ssh -l`
 - 그림 후보: 화면 5-1 서버의 AAA 설정 창, 화면 5-2 `show aaa servers` 계수
 
 ### 5.4 TACACS+ 서버 그룹과 장애 대비
-`tacacs server` 블록 두 개와 `aaa group server tacacs+ XSHOP-TAC`을 만들고 방식 목록에 그룹 이름을 쓴다. 첫 서버로 가는 링크를 내려 두 번째 서버가 응답하는지, 둘 다 내렸을 때 local이 쓰이는지 차례로 시험하고 다시 올린다. 시험 순서와 결과를 표로 남긴다.
+`tacacs server` 블록 두 개와 `aaa group server tacacs+ NURI-TAC`을 만들고 방식 목록에 그룹 이름을 쓴다. 첫 서버로 가는 링크를 내려 두 번째 서버가 응답하는지, 둘 다 내렸을 때 local이 쓰이는지 차례로 시험하고 다시 올린다. 시험 순서와 결과를 표로 남긴다.
 - 핵심 개념: 서버 그룹, 장애 대체, 비상 계정
-- 확인 명령: `test aaa group XSHOP-TAC <사용자> <암호> legacy`, `show aaa servers`
+- 확인 명령: `test aaa group NURI-TAC <사용자> <암호> legacy`, `show aaa servers`
 - 그림 후보: 표 5-2 장애 시험표(서버1·서버2 상태, 결과, 쓰인 방식)
 
 ### 5.5 RADIUS와 TACACS+ 비교와 남은 기능
@@ -58,23 +58,23 @@ ccnp-12의 RAD 서버에 클라이언트(R1, SW1)와 사용자를 등록하고, 
 - 그림 후보: 표 5-3 RADIUS·TACACS+ 비교
 
 ## 실습
-### 실습 5-1 RADIUS 인증과 SSH 전용 관리 (약 40분) — 랩 `ccnp-12-aaa-ssh`
-- 상황: 장비 계정을 RADIUS 서버로 모으고 비상 계정을 둔다. 랩은 병원 시나리오를 쓰며, 원고에서는 xShop 관리 계정 정리로 상황만 바꿔 말한다.
+### 실습 5-1 RADIUS 인증과 SSH 전용 관리 (약 40분) — 랩 `nh-05a-aaa-ssh`
+- 상황: 누리마켓 본사 장비 계정을 서버 대역의 RADIUS 서버로 모으고 비상 계정을 둔다. 관리 LAN은 10.20.99.0/24, RAD는 R1 Gi0/2 뒤 서버 대역(10.20.100.0/24)에 있어서 R1은 10.20.100.1에서 RADIUS 요청을 보낸다. 도메인은 hq.nurimarket.example, 공유 키는 Nuri#Radius다.
 - 하는 일: RAD 서버 AAA 설정 → R1·SW1에 SSH 준비와 비상 계정 → `aaa new-model`, `radius server RAD-1` → default 목록(radius, local)과 콘솔 목록 CONSOLE(local) → VTY SSH 전용.
 - 확인: `test aaa`로 성공·거절, ADMIN → R1 SSH 성공, 텔넷 거부.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증(ccnp-12-aaa-ssh)
+- 엔진: 검증(nh-05a-aaa-ssh)
 
-### 실습 5-2 TACACS+ 서버 그룹과 장애 시험 (약 40분) — 랩 `nh-08-tacacs-fallback` 새로 씀
+### 실습 5-2 TACACS+ 서버 그룹과 장애 시험 (약 40분) — 랩 `nh-05b-tacacs-fallback` 새로 씀
 - 상황: 감사 지적 14번. 본사·지사 라우터가 TACACS+ 서버 한 대에만 기대고 있어 서버 점검 때 아무도 들어가지 못했다.
-- 하는 일: TAC1·TAC2 서버에 클라이언트·사용자 등록 → HQ-R1·BS-R1에 `tacacs server` 두 개와 그룹 XSHOP-TAC → default 목록(XSHOP-TAC, local), 콘솔은 local → TAC1 쪽 스위치 포트를 내려 TAC2 응답 확인 → 둘 다 내려 local 확인 → 포트 원상복구.
+- 하는 일: TAC1·TAC2 서버에 클라이언트·사용자 등록 → HQ-R1·BS-R1에 `tacacs server` 두 개와 그룹 NURI-TAC → default 목록(NURI-TAC, local), 콘솔은 local → TAC1 쪽 스위치 포트를 내려 TAC2 응답 확인 → 둘 다 내려 local 확인 → 포트 원상복구.
 - 확인: 각 단계의 `test aaa` 결과와 `show aaa servers` 계수, ADMIN → HQ-R1 SSH 성공.
 - 원상복구: 시험 중 내린 포트를 올린다(채점 항목). 랩 다시 불러오기.
 - 엔진: 엔진 있음(`test/mgmt.test.js` 110줄 응답 없음 → local, 150줄 TACACS+, `src/ios/config-mgmt.js` 388~404줄 서버 그룹)
 
 ## 채점
-- ccnp-12-aaa-ssh: `config`(new-model, 방식 목록, 콘솔 목록, 비상 계정), `show`(`show aaa servers`, `test aaa` 성공·거절), `remote`(SSH 성공, 텔넷 거부).
-- nh-08-tacacs-fallback: `config`(`aaa group server tacacs+ XSHOP-TAC`, 서버 두 개, `aaa authentication login default group XSHOP-TAC local`), `show`(`test aaa group XSHOP-TAC …` 성공, 틀린 암호 rejected), `cli`(콘솔에서 비상 계정 로그인), `remote`(ADMIN → HQ-R1·BS-R1 ssh), `iface`(시험에서 내린 포트 up으로 복구).
+- nh-05a-aaa-ssh: `config`(new-model, 방식 목록, 콘솔 목록, 비상 계정), `show`(`show aaa servers`, `test aaa` 성공·거절), `remote`(SSH 성공, 텔넷 거부).
+- nh-05b-tacacs-fallback: `config`(`aaa group server tacacs+ NURI-TAC`, 서버 두 개, `aaa authentication login default group NURI-TAC local`), `show`(`test aaa group NURI-TAC …` 성공, 틀린 암호 rejected), `cli`(콘솔에서 비상 계정 로그인), `remote`(ADMIN → HQ-R1·BS-R1 ssh), `iface`(시험에서 내린 포트 up으로 복구).
 
 ## 영상
 - 강의편(약 10분): "퇴사자 계정이 장비 스무 대에 남아 있다" 훅 → 중앙 인증 도식 → 방식 목록 평가 흐름(거절과 응답 없음) → 진행자가 "서버가 거절하면 local로 넘어간다"고 틀리게 말한 뒤 시험으로 뒤집기 → RADIUS·TACACS+ 비교표 → 정리, 다음 편(IPsec) 예고.
