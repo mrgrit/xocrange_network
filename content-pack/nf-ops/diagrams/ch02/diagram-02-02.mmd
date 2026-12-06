@@ -1,0 +1,5 @@
+flowchart TB
+  SWBR["SW-BR<br/>Vlan1 10.30.10.2"] --- BR1["BR1<br/>Gi0/1 10.30.10.1"]
+  BR1 -- "10.255.0.0/30" --- HQ["HQ<br/>Gi0/1 10.20.100.1<br/>DC-OUT out"]
+  HQ --- SWDC["SW-DC"]
+  SWDC --- SRV["SRV<br/>10.20.100.10 (TFTP)"]

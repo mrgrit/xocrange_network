@@ -1,0 +1,102 @@
+# nf-02a-backup-upgrade  (2장 2.1~2.4, 실습 2-1. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+# C2-01
+@BR1
+enable
+show version
+# C2-02
+show flash:
+# C2-03
+dir flash:
+# C2-04
+@BR1
+enable
+copy running-config tftp:
+10.20.100.10
+
+# C2-05
+@HQ
+enable
+show access-lists DC-OUT
+# C2-06
+configure terminal
+ip access-list extended DC-OUT
+15 permit udp 10.255.0.0 0.0.0.3 host 10.20.100.10
+16 permit udp 10.30.10.0 0.0.0.255 host 10.20.100.10
+end
+show access-lists DC-OUT
+# C2-07
+@BR1
+enable
+copy running-config tftp:
+10.20.100.10
+
+# C2-08
+@SW-BR
+enable
+copy startup-config tftp:
+10.20.100.10
+
+# C2-09
+@BR1
+enable
+copy tftp: flash:
+10.20.100.10
+c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+# C2-10
+show flash:
+# C2-11
+copy tftp: running-config
+10.20.100.10
+BR1-update.cfg
+
+# C2-12
+show running-config | include ntp|logging|domain
+# C2-13
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+boot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin
+end
+show running-config | include boot
+# C2-14
+show startup-config | include boot
+# C2-15
+copy running-config startup-config
+
+show startup-config | include boot
+# C2-16
+reload
+
+
+# C2-17
+enable
+show version
+# C2-18
+copy running-config tftp:
+10.20.100.10
+BR1-after.cfg
+@grade
+# C2-19
+@BR1
+enable
+rename flash:c2900-universalk9-mz.SPA.155-3.M4a.bin flash:test-155.bin
+
+show flash:
+# C2-20
+reload
+
+
+# C2-21
+enable
+show version | include Version|image
+show running-config | include boot
+# C2-22
+rename flash:test-155.bin flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+reload
+
+
+enable
+show version | include image
+# C2-99
+@grade

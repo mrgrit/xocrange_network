@@ -1,0 +1,60 @@
+# nf-02b-flash-space-upgrade  (2장 2.5, 실습 2-2. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+@grade
+# C2-23
+@HQ-R1
+enable
+copy tftp: flash:
+10.20.100.20
+c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+# C2-24
+show flash:
+# C2-25
+show version | include Version|image
+# C2-26
+copy flash: tftp:
+c2900-universalk9-mz.SPA.153-3.M8.bin
+10.20.100.20
+
+# C2-27
+copy flash: tftp:
+c2900-universalk9_npe-mz.SPA.154-3.M2.bin
+10.20.100.20
+
+# C2-28
+delete flash:c2900-universalk9-mz.SPA.153-3.M8.bin
+
+
+show flash:
+# C2-29
+delete flash:c2900-universalk9_npe-mz.SPA.154-3.M2.bin
+
+
+show flash:
+# C2-30
+copy tftp: flash:
+10.20.100.20
+c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+# C2-31
+show flash:
+# C2-32
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+boot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin
+end
+copy running-config startup-config
+
+# C2-33
+reload
+
+
+# C2-34
+enable
+show version | include Version|image|reason
+show ip ospf neighbor
+# C2-35
+@HQ-PC1
+ping 10.30.10.11
+# C2-99
+@grade

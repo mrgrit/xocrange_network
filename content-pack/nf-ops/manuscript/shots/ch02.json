@@ -1,0 +1,12 @@
+[
+ {"id": "02-01", "lab": "nf-02a-backup-upgrade", "target": "canvas", "fit": true},
+ {"id": "02-02", "lab": "nf-02a-backup-upgrade", "device": "BR1", "hidden": ["enable"], "lines": ["show version"], "size": [900, 740]},
+ {"id": "02-03", "lab": "nf-02a-backup-upgrade", "apply": {"config": {"HQ": "ip access-list extended DC-OUT\n15 permit udp 10.255.0.0 0.0.0.3 host 10.20.100.10\n16 permit udp 10.30.10.0 0.0.0.255 host 10.20.100.10"}}, "device": "BR1", "hidden": ["enable"], "lines": ["copy tftp: flash:", "10.20.100.10", "c2900-universalk9-mz.SPA.155-3.M4a.bin", "", "show flash:"], "size": [900, 420]},
+ {"id": "02-04", "lab": "nf-02a-backup-upgrade", "solution": true, "device": "BR1", "hidden": ["", "enable"], "lines": ["show version"], "size": [900, 740]},
+ {"id": "02-05", "lab": "nf-02a-backup-upgrade", "solution": true, "device": "SRV", "tab": "TFTP", "size": [900, 660]},
+ {"id": "02-06", "lab": "nf-02a-backup-upgrade", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "02-07", "lab": "nf-02a-backup-upgrade", "solution": true, "device": "BR1", "hidden": ["", "enable", "rename flash:c2900-universalk9-mz.SPA.155-3.M4a.bin flash:test-155.bin", ""], "lines": ["reload", ""], "size": [900, 640]},
+ {"id": "02-08", "lab": "nf-02b-flash-space-upgrade", "device": "HQ-R1", "hidden": ["enable"], "lines": ["copy tftp: flash:", "10.20.100.20", "c2900-universalk9-mz.SPA.155-3.M4a.bin", "", "show flash:"], "size": [900, 360]},
+ {"id": "02-09", "lab": "nf-02b-flash-space-upgrade", "solution": true, "device": "NOC-SRV", "tab": "TFTP", "size": [900, 560]},
+ {"id": "02-10", "lab": "nf-02b-flash-space-upgrade", "solution": true, "click": "채점", "target": "modal"}
+]

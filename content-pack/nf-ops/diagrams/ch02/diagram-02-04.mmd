@@ -1,0 +1,7 @@
+flowchart TB
+  R["재시작"] --> L{"startup-config에<br/>boot system 줄"}
+  L -- "있음" --> T["첫 줄부터 차례로 시도"]
+  T -- "파일 있음" --> OK["그 이미지로 부팅"]
+  T -- "모두 실패" --> FST["플래시 첫 이미지"]
+  L -- "없음" --> FST
+  FST -- "이미지 없음" --> ROM["ROMMON(3장)"]

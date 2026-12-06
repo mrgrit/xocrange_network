@@ -1,0 +1,20 @@
+! 실행 위치: nf-02a BR1 콘솔, 특권 EXEC(BR1#). 원고 2.3~2.4 실습 2-1(C2-07 백업, C2-09 이미지, C2-11 병합, C2-13 boot system, C2-15 저장, C2-16 재시작). 빈 줄은 엔터
+copy running-config tftp:
+10.20.100.10
+
+copy tftp: flash:
+10.20.100.10
+c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+copy tftp: running-config
+10.20.100.10
+BR1-update.cfg
+
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+boot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin
+end
+copy running-config startup-config
+
+reload
+

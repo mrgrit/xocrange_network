@@ -1,0 +1,7 @@
+flowchart TB
+  A["작업 전 백업"] --> B["용량 계산"]
+  B --> C["이미지 내려받기, 크기 확인"]
+  C --> D["boot system 두 줄, 저장"]
+  D --> E["reload"]
+  E --> F["show version 확인"]
+  F --> G["작업 후 백업"]

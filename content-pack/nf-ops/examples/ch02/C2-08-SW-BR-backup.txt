@@ -1,0 +1,4 @@
+! 실행 위치: nf-02a SW-BR 콘솔, 특권 EXEC(SW-BR#). 원고 2.3 실습 2-1(C2-08 startup-config를 SRV에 SW-BR-confg로 백업. 빈 줄은 기본값을 받는 엔터)
+copy startup-config tftp:
+10.20.100.10
+

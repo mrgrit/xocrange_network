@@ -1,0 +1,27 @@
+! 실행 위치: nf-02b HQ-R1 콘솔, 특권 EXEC(HQ-R1#). 원고 2.5 실습 2-2(C2-26·C2-27 보관, C2-28·C2-29 삭제, C2-30 이미지, C2-32 boot system·저장, C2-33 재시작). 빈 줄은 엔터
+copy flash: tftp:
+c2900-universalk9-mz.SPA.153-3.M8.bin
+10.20.100.20
+
+copy flash: tftp:
+c2900-universalk9_npe-mz.SPA.154-3.M2.bin
+10.20.100.20
+
+delete flash:c2900-universalk9-mz.SPA.153-3.M8.bin
+
+
+delete flash:c2900-universalk9_npe-mz.SPA.154-3.M2.bin
+
+
+copy tftp: flash:
+10.20.100.20
+c2900-universalk9-mz.SPA.155-3.M4a.bin
+
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+boot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin
+end
+copy running-config startup-config
+
+reload
+

@@ -1,0 +1,5 @@
+! 실행 위치: nf-02a BR1 콘솔, 재시작 뒤 사용자 EXEC(BR1>). 원고 2.4 실습 2-1(C2-17 enable, C2-18 작업 후 백업 BR1-after.cfg)
+enable
+copy running-config tftp:
+10.20.100.10
+BR1-after.cfg
