@@ -31,7 +31,7 @@ export function computePhysical(net) {
       if (i.st.err) { i.rt.status = 'down'; i.rt.err = i.st.err; continue; }
       if (i.kind === 'loopback') { i.rt.status = 'up'; i.rt.proto = 'up'; continue; }
       if (i.kind === 'tunnel') {
-        const ok = i.tunnel?.source && i.tunnel?.destination != null;
+        const ok = (i.tunnel?.source || i.tunnel?.sourceIp != null) && i.tunnel?.destination != null; // [ipsec] fix: 'tunnel source <ip>' left the tunnel down
         i.rt.status = ok ? 'up' : 'up';
         i.rt.proto = ok ? 'up' : 'down';
         continue;

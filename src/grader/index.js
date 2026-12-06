@@ -5,6 +5,7 @@ import { runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
 import { phoneStatus, callCheck, CALL_RESULTS } from '../engine/voice.js'; // [voip]
+import { ipsecStats } from '../engine/ipsec.js'; // [ipsec]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -131,6 +132,14 @@ const CHECKS = {
     const r = callCheck(net, c.from, number, { ignoreCalls: true });
     const want = c.expect || 'connected';
     return { ok: r.result === want, detail: `${c.from} -> ${number}: ${CALL_RESULTS[r.result] || r.result}${r.detail ? ` (${r.detail})` : ''}` };
+  },
+  // [ipsec] IPsec SAs toward a peer carry traffic: {device, peer?, minEncaps=1, minDecaps=0}
+  ipsecSa(net, c) {
+    const d = net.devices.get(c.device);
+    if (!d || d.isHost) return { ok: false, detail: 'no such network device' };
+    const st = ipsecStats(d, c.peer != null ? parseIPv4(c.peer) : null);
+    const ok = st.sas > 0 && st.encaps >= (c.minEncaps ?? 1) && st.decaps >= (c.minDecaps ?? 0);
+    return { ok, detail: `${st.sas} SAs, encaps ${st.encaps}, decaps ${st.decaps}` };
   },
 };
 

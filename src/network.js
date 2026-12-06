@@ -10,6 +10,7 @@ import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 import { onDeviceLog } from './engine/services.js';
 import { computeVoice } from './engine/voice.js'; // [voip]
 import { traceDhcp } from './engine/trace.js'; // [sim]
+import { refreshIpsec } from './engine/ipsec.js'; // [ipsec]
 
 export class Network {
   constructor(opts = {}) {
@@ -154,6 +155,7 @@ export class Network {
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
     if (this.tracer) this.tracer.muted--; // [sim]
     this.updateHosts();
+    refreshIpsec(this); // [ipsec] re-check SAs against the new config, bring up protected tunnels
     computeL3v6(this); // IPv6: addressing, SLAAC, RIB6, OSPFv3, EIGRPv6
     computeVoice(this); // [voip] IP phone TFTP / SCCP registration to CUCME
     this.flushTables();

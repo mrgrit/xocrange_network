@@ -6,6 +6,7 @@ import { networkOf, inSubnet, wcMatch, classfulPrefix, prefixToMask, fmtIPv4 } f
 import { floodFrom, endpointUp, isL3Endpoint } from './l2.js';
 import { ifType } from '../model.js';
 import { routeMapEval, distPermits, listPermits, prefixListResult } from './policy.js';
+import { tunnelPeers } from './tunnel.js'; // [ipsec]
 
 export const vrfOf = (i) => (i && i.vrf) || '';
 
@@ -63,7 +64,7 @@ export function ifDelay(i) {
 function segPeers(net, d, i) {
   const a = addrOf(d, i);
   if (!a) return [];
-  return floodFrom(net, d, i).filter((e) => {
+  return (i.kind === 'tunnel' ? tunnelPeers(net, d, i) : floodFrom(net, d, i)).filter((e) => { // [ipsec] adjacencies over GRE/VTI tunnels
     const b = addrOf(e.dev, e.iface);
     return b && inSubnet(b.addr, a.addr, a.prefix);
   });
@@ -1155,6 +1156,7 @@ export function computeL3(net) {
   }
   let results = {};
   for (let it = 0; it < 6; it++) {
+    net.rt.l3prev = prev; // [ipsec] tunnel underlay reachability while converging
     const ospf = computeOspf(net, prev);
     const eigrp = computeEigrp(net, prev);
     const rip = computeRip(net, prev);
@@ -1184,6 +1186,7 @@ export function computeL3(net) {
     prev = next;
     if (same && it > 0) break;
   }
+  net.rt.l3prev = null; // [ipsec]
   for (const d of devs) {
     const m = prev.get(d.id);
     for (const [, rib] of m) {
