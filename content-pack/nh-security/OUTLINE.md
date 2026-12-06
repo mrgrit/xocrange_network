@@ -3,7 +3,7 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 `54ab2e9`.
 - 선수 팩: NA, NB (NF 권장. NF 6장의 SSH·VTY 제한을 건너뛴 독자는 1장의 요약 절로 보충한다)
 - 시나리오: 누리마켓 n2(본사·부산 물류센터, OSPF, DHCP, NAT, ACL, HSRP, GRE) → 보안 감사 지적 사항을 모두 고친 n2 보강판
-- 장·실습: 8장, 실습 19 (기존 5 + 2026-12-06에 쓴 14, 종합 평가 1 포함). 모두 `test/labs.test.js` 정답 100%, 새 13개는 `test/labs-nh.test.js`, nh-04c-zone-firewall은 `test/labs-zpf.test.js`에서 다른 정답·오답도 검사
+- 장·실습: 8장, 실습 20 (기존 5 + 2026-12-06에 쓴 15, 종합 평가 1 포함). 모두 `test/labs.test.js` 정답 100%, 새 13개는 `test/labs-nh.test.js`, nh-04c-zone-firewall은 `test/labs-zpf.test.js`, nh-04d-asa-edge는 `test/labs-asa.test.js`에서 다른 정답·오답도 검사
 - 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장 색인: [chapters/README.md](chapters/README.md)
 
 ## 1. 쓰는 방식
@@ -17,7 +17,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 1 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 검증+(nh-01a, nh-01b). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작, 상대 장비 쪽 CDP 표시 |
 | 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 검증+(nh-02b). 빈 곳: MAC 폭주 공격, port-security aging |
 | 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 검증+(nh-03b, nh-03c). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
-| 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, 영역 기반 방화벽(INSIDE·DMZ·OUTSIDE·self, inspect 세션, NAT 뒤 실제 주소), OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b, nh-04c). 빈 곳: time-range, object-group, ACL log 메시지, ASA, ACL 순번·적중 수 보존 |
+| 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall, nh-04d-asa-edge | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, 영역 기반 방화벽(INSIDE·DMZ·OUTSIDE·self, inspect 세션, NAT 뒤 실제 주소), ASA(nameif·security-level, object NAT, 실제 주소 access-group, inspect icmp, SSH 관리 제한, packet-tracer), OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b, nh-04c, nh-04d). 빈 곳: time-range, IOS object-group, IOS ACL log 메시지, ACL 순번·적중 수 보존 |
 | 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 검증+(nh-05b). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
 | 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b, nh-06c, nh-06d). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
 | 7 무선 보안 | nh-07a-wlan-enterprise, nh-07b-guest-isolation | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 검증+(nh-07a, nh-07b). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X, DHCP 요청의 ACL 적용 |
@@ -55,6 +55,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
 - 표시: ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. (2026-12-06 해결: 상대 장비의 `show cdp neighbors`가 이쪽 `no cdp enable`을 반영하고, `show ip ospf interface`에 "Message digest authentication enabled"·"Youngest key id is n" 줄이 나온다. NTP 인증 키가 `ntp authentication-key 1 md5 <암호문> 7`로 남는 것은 실제 IOS와 같다. IOS는 NTP 키를 늘 type 7로 숨겨 적는다.)
 - 영역 기반 방화벽: `match protocol`은 잘 알려진 포트로만 판정한다. 응용 계층 검사는 HTTP 요청 줄(메서드, URI)만 보고 PC `curl` 요청에만 걸린다. 시뮬레이터 TCP는 FIN으로 닫지 않으므로 TCP 세션은 `tcp idle-time`까지 남는다. `one-minute`·`tcp finwait-time`은 저장만 한다(`src/engine/zpf.js`). (2026-12-06 해결: 세션 유휴 시간 만료와 반열림 세션, `parameter-map type inspect`(유휴 시간, `sessions maximum`, `max-incomplete`, `audit-trail`, `alert`, global), HTTP 검사(`class-map`/`policy-map type inspect http`, `reset`·`log`), IPv6 방화벽(`src/engine/forward6.js`), `test/engine-zpf2.test.js`.)
+- ASA(`src/asa/`): 라우팅 모드 단일 컨텍스트, 정적 경로만 있다(OSPF·EIGRP·BGP, failover 쌍, VPN, 투명 모드, IPv6 없음. `show failover`는 「Failover Off」). 연결 표와 xlate는 시간으로 만료되지 않는다. 판정에 쓰는 검사는 `inspect icmp`(와 `icmp error`)뿐이고 나머지 기본 `inspect` 줄은 저장만 한다. syslog는 302013~302021, 305009·305011, 106001·106006·106014·106015·106023, 605004·605005 등 일부만 만든다. packet-tracer는 실제 장비보다 단계가 적다.
 - DHCP: 단말의 DHCP 요청(0.0.0.0:68 → 255.255.255.255:67)은 실제 장비처럼 받는 인터페이스의 들어오는 ACL을 거친다(`src/engine/forward.js` dhcpAclDenied). 손님 ACL에서 bootps를 빠뜨리면 `ipconfig /renew` 뒤 주소를 받지 못하므로 7장 `nh-07b`에서 채점한다. 이미 받은 임대는 ACL을 건 뒤에도 갱신 전까지 남는다.
 - VTY 판정: 접속은 비어 있는 vty 줄 중 번호가 가장 낮고 `transport input`이 그 프로토콜을 받는 줄을 쓰고, 그 줄의 access-class·login으로 판정한다(`src/engine/forward.js` serviceCheck). 0~4번이 열린 세션으로 모두 차 있으면 다음 접속은 5번 줄로 가므로 `line vty 5 15`에도 같은 제한을 건다. 실제 장비와 같다.
 - 무선: 설정은 GUI 창으로만 하고, 보안 방식은 개방·WPA2-PSK·WPA2-Enterprise 세 가지다(`src/wireless/config.js` 10줄). WPA2-Enterprise는 사용자 이름·암호를 RADIUS로 확인하는 것까지 흉내 내며 EAP 방식·인증서는 없다.
@@ -64,13 +65,14 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 우선 | 항목 | 근거(없음을 확인한 방법) | 장 |
 |---|---|---|---|
 | 1 | 공격 단말(가짜 DHCP·ARP 위장·MAC 폭주·IP 위장·포트 검색·무차별 로그인 시도) | `docs/content-pack-estimate.md` 4절, `src/engine/l2sec.js` 204줄 "never spoofs" | 전 장 |
-| 1 | ASA (영역 기반 방화벽 ZPF는 2026-12-06에 들어옴: `src/engine/zpf.js`, 실습 nh-04c-zone-firewall) | README 「아직 없는 것」, `src/`에 ASA 장비·`ip inspect`(CBAC) 없음 | 4, 8 |
 | 3 | ZPF의 HTTP 밖 응용 계층 검사(FTP 데이터 채널 등)와 TCP 연결 종료(FIN·RST) (parameter-map·HTTP 검사·세션 유휴 만료·IPv6는 2026-12-06 해결) | `src/engine/zpf.js` 머리 주석, 시뮬레이터 TCP에 FIN 없음(`src/engine/forward.js` tcpConnect) | 4 |
+| 3 | ASA의 동적 라우팅(OSPF), failover 쌍, 연결 시간 만료, ICMP 밖 응용 계층 검사 (ASA 장비는 2026-12-06에 들어옴: `src/asa/`, 실습 nh-04d-asa-edge) | `src/asa/model.js` syncRoutes는 정적 경로만, `src/asa/engine.js`에 만료 없음 | 4, 8 |
+| 3 | `ip inspect`(CBAC) | `src/ios`에 `ip inspect` 없음 | 4 |
 | 2 | ACL `log`의 `%SEC-6-IPACCESSLOGP` 메시지 생성 | `src/engine/acl.js` 56·76줄은 구문만 읽고, 이 메시지를 만드는 곳이 없음 | 4, 8 |
 | 2 | `login block-for`·`login quiet-mode`의 실제 동작 | `src/ios/config.js` 328줄 catch-all | 1 |
 | 2 | 명령별 privilege 강제(수준 2~14) | 수준 5로 들어가 `configure terminal`이 열리는 것을 확인(2026-12-06, 기준 커밋). `src/ios/config-mgmt.js` 62~64줄은 수준 2~14를 특권 EXEC로 보냄 | 1, 5 |
 | 2 | `aaa authorization exec`·`aaa accounting` | `src/ios/config-mgmt.js` 409~413줄 catch-all | 5 |
-| 2 | time-range, object-group ACL | `src/ios`·`src/engine`에 `time-range`·`object-group` 없음 | 4 |
+| 2 | time-range, IOS object-group ACL (ASA object-group은 있음) | `src/ios`·`src/engine`에 `time-range`·`object-group` 없음 | 4 |
 | 3 | 유선 802.1X(`dot1x`, `authentication port-control`) | `src/`에 없음 | 7 |
 | 3 | WPA3, 무선 클라이언트 격리 | `src/wireless/config.js` 10줄 보안 목록 | 7 |
 | 3 | storm-control·스누핑·DAI 속도 제한의 동작, port-security aging | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
@@ -83,6 +85,6 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 1. 공격 단말을 넣기 전에 이 팩을 먼저 낼지(통과·차단 시험판), 공격 단말 이후에 한 번에 낼지. `docs/content-pack-estimate.md` 5절은 후자다.
 2. 공격 단말의 범위와 공격 실습의 법적 범위 안내 문구(보안 교재 원칙 2).
-3. 랩 id는 `nh-NN<a~d>-<요약>`으로 썼다(2026-12-06, 13개). 누리마켓 주소를 랩에 쓰는 것은 2026-12-06에 정했고(SERIES.md 5절), 기존 랩 nh-02a·03a·05a·06a·06b도 이미 바꿨다.
+3. 랩 id는 `nh-NN<a~d>-<요약>`으로 썼다(2026-12-06, 15개). 누리마켓 주소를 랩에 쓰는 것은 2026-12-06에 정했고(SERIES.md 5절), 기존 랩 nh-02a·03a·05a·06a·06b도 이미 바꿨다.
 4. 명령은 받아들이지만 동작하지 않는 기능(6절 목록)을 원고에서 다룰지, 엔진에 동작을 넣은 뒤 다룰지.
 5. 1장과 NF 6장(SSH·로컬 AAA·VTY 제한)의 겹침 처리.

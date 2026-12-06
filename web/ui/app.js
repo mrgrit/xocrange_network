@@ -12,6 +12,8 @@ import { untraced } from '../../src/sim.js'; // [sim]
 import { WIFI_TYPES } from './wireless.js'; // [wifi]
 
 const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', 'phone', ...WIFI_TYPES]; // [voip] phone [wifi]
+import { ASA_TYPES } from './asa.js'; // [asa] ASA firewall (icon + label)
+TYPES.push(...ASA_TYPES); // [asa]
 
 /**
  * @param {HTMLElement} root container (should have a height)

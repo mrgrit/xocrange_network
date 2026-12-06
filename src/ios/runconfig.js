@@ -11,6 +11,7 @@ import { cryptoGlobalLines, tunnelCryptoLines, ifaceCryptoLines } from './runcon
 import { opsRunBlocks } from './runconfig-ops.js'; // [ops]
 import { zpfGlobalLines, zpfIfaceLines } from './runconfig-zpf.js'; // [zpf]
 import { poolOptionLines } from '../wireless/ios.js'; // [wifi]
+import { asaRunningConfig } from '../asa/show.js'; // [asa]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -151,6 +152,7 @@ export function renderInterface(d, i) {
 }
 
 export function runningConfig(net, d) {
+  if (d.type === 'asa') return asaRunningConfig(net, d); // [asa]
   const c = d.cfg;
   const MB = mgmtBlocks(d); // mgmt plane blocks (runconfig-mgmt.js)
   const L = ['!', 'version 15.4', ...tsLines(c)];

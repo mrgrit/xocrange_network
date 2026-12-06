@@ -19,6 +19,7 @@ import { newInterface, newDeviceConfig, shortIf } from '../model.js';
 import { ping, traceroute, tcpConnect, dnsResolve } from '../engine/forward.js';
 import { registerOps, opsStart, opsPrompt, opsInput } from './ops.js'; // [ops]
 import { aclMatch, getAcl } from '../engine/acl.js'; // [labs-a] access-class out
+import { asaApplyConfig, asaRemote } from '../asa/cli.js'; // [asa]
 
 export const G = new Grammar();
 registerConfig(G);
@@ -532,6 +533,7 @@ export class CliSession {
   }
 
   openRemote(target, ipStr, conn, opts) {
+    if (target.type === 'asa') return asaRemote(this.net, conn, ipStr, 'telnet').session; // [asa]
     const line = conn.svc.line;
     const r = new CliSession(this.net, target, { via: 'vty', line, parent: this, username: opts.username, fromIp: conn.srcIp });
     r.peerLabel = ipStr;
@@ -567,6 +569,7 @@ export class CliSession {
     if (this.outDenied(r.ip)) return '% Connection refused by remote host';
     const conn = tcpConnect(this.net, this.dev, r.ip, 22);
     if (!conn.ok) return `% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
+    if (conn.dev.type === 'asa') { this.remote = asaRemote(this.net, conn, ipStr, 'ssh', user).session; return ''; } // [asa]
     const remote = this.openRemote(conn.dev, ipStr, conn, { username: user });
     const target = conn.dev;
     let tries = 0;
@@ -617,6 +620,7 @@ function resetVlanDb(d) {
 // configure memory) only runs the lines, as IOS does: an interface stays
 // administratively down unless the text says "no shutdown".
 export function applyConfig(net, d, text, opts = {}) {
+  if (d.type === 'asa') return asaApplyConfig(net, d, text, opts); // [asa]
   const s = new CliSession(net, d, { via: 'console' });
   s.mode = 'config';
   const errors = [];

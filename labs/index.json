@@ -2940,6 +2940,30 @@
   "points": 39
  },
  {
+  "id": "nh-04d-asa-edge",
+  "title": "NH 4-4 — ASA 경계 방화벽",
+  "track": "NH 보안",
+  "level": 3,
+  "minutes": 60,
+  "topics": [
+   "Cisco ASA",
+   "nameif",
+   "security-level",
+   "상태 기반 기본 정책",
+   "object NAT",
+   "PAT",
+   "고정 NAT",
+   "access-group",
+   "실제 주소 ACL(8.3 이후)",
+   "inspect icmp",
+   "SSH 관리 접속",
+   "packet-tracer"
+  ],
+  "file": "nh-04d-asa-edge.json",
+  "checks": 26,
+  "points": 42
+ },
+ {
   "id": "nh-05a-aaa-ssh",
   "title": "NH 5-1 — AAA와 RADIUS 인증, SSH 전용 관리",
   "track": "NH 보안",
