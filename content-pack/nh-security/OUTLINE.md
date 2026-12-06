@@ -54,7 +54,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 - 시간: err-disabled 자동 복구는 실제 시간으로 흐른다(`src/engine/l2sec.js` 52~58줄). 제어 평면은 변경 즉시 수렴한다.
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
 - 표시: ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. (2026-12-06 해결: 상대 장비의 `show cdp neighbors`가 이쪽 `no cdp enable`을 반영하고, `show ip ospf interface`에 "Message digest authentication enabled"·"Youngest key id is n" 줄이 나온다. NTP 인증 키가 `ntp authentication-key 1 md5 <암호문> 7`로 남는 것은 실제 IOS와 같다. IOS는 NTP 키를 늘 type 7로 숨겨 적는다.)
-- 영역 기반 방화벽: 세션은 시간으로 만료되지 않고 `clear zone-pair inspect sessions`나 영역 쌍·정책 변경 때 사라진다. `match protocol`은 잘 알려진 포트로만 판정하고 응용 계층 검사와 `parameter-map type inspect`가 없다. IPv6는 방화벽을 거치지 않는다(`src/engine/zpf.js`, `src/engine/forward6.js`).
+- 영역 기반 방화벽: `match protocol`은 잘 알려진 포트로만 판정한다. 응용 계층 검사는 HTTP 요청 줄(메서드, URI)만 보고 PC `curl` 요청에만 걸린다. 시뮬레이터 TCP는 FIN으로 닫지 않으므로 TCP 세션은 `tcp idle-time`까지 남는다. `one-minute`·`tcp finwait-time`은 저장만 한다(`src/engine/zpf.js`). (2026-12-06 해결: 세션 유휴 시간 만료와 반열림 세션, `parameter-map type inspect`(유휴 시간, `sessions maximum`, `max-incomplete`, `audit-trail`, `alert`, global), HTTP 검사(`class-map`/`policy-map type inspect http`, `reset`·`log`), IPv6 방화벽(`src/engine/forward6.js`), `test/engine-zpf2.test.js`.)
 - DHCP: 단말의 DHCP 요청(0.0.0.0:68 → 255.255.255.255:67)은 실제 장비처럼 받는 인터페이스의 들어오는 ACL을 거친다(`src/engine/forward.js` dhcpAclDenied). 손님 ACL에서 bootps를 빠뜨리면 `ipconfig /renew` 뒤 주소를 받지 못하므로 7장 `nh-07b`에서 채점한다. 이미 받은 임대는 ACL을 건 뒤에도 갱신 전까지 남는다.
 - VTY 판정: 접속은 비어 있는 vty 줄 중 번호가 가장 낮고 `transport input`이 그 프로토콜을 받는 줄을 쓰고, 그 줄의 access-class·login으로 판정한다(`src/engine/forward.js` serviceCheck). 0~4번이 열린 세션으로 모두 차 있으면 다음 접속은 5번 줄로 가므로 `line vty 5 15`에도 같은 제한을 건다. 실제 장비와 같다.
 - 무선: 설정은 GUI 창으로만 하고, 보안 방식은 개방·WPA2-PSK·WPA2-Enterprise 세 가지다(`src/wireless/config.js` 10줄). WPA2-Enterprise는 사용자 이름·암호를 RADIUS로 확인하는 것까지 흉내 내며 EAP 방식·인증서는 없다.
@@ -65,7 +65,7 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 |---|---|---|---|
 | 1 | 공격 단말(가짜 DHCP·ARP 위장·MAC 폭주·IP 위장·포트 검색·무차별 로그인 시도) | `docs/content-pack-estimate.md` 4절, `src/engine/l2sec.js` 204줄 "never spoofs" | 전 장 |
 | 1 | ASA (영역 기반 방화벽 ZPF는 2026-12-06에 들어옴: `src/engine/zpf.js`, 실습 nh-04c-zone-firewall) | README 「아직 없는 것」, `src/`에 ASA 장비·`ip inspect`(CBAC) 없음 | 4, 8 |
-| 3 | ZPF의 parameter-map·응용 계층 검사·세션 시간 만료·IPv6 | `src/engine/zpf.js` 머리 주석, `src/engine/forward6.js`에 방화벽 검사 없음 | 4 |
+| 3 | ZPF의 HTTP 밖 응용 계층 검사(FTP 데이터 채널 등)와 TCP 연결 종료(FIN·RST) (parameter-map·HTTP 검사·세션 유휴 만료·IPv6는 2026-12-06 해결) | `src/engine/zpf.js` 머리 주석, 시뮬레이터 TCP에 FIN 없음(`src/engine/forward.js` tcpConnect) | 4 |
 | 2 | ACL `log`의 `%SEC-6-IPACCESSLOGP` 메시지 생성 | `src/engine/acl.js` 56·76줄은 구문만 읽고, 이 메시지를 만드는 곳이 없음 | 4, 8 |
 | 2 | `login block-for`·`login quiet-mode`의 실제 동작 | `src/ios/config.js` 328줄 catch-all | 1 |
 | 2 | 명령별 privilege 강제(수준 2~14) | 수준 5로 들어가 `configure terminal`이 열리는 것을 확인(2026-12-06, 기준 커밋). `src/ios/config-mgmt.js` 62~64줄은 수준 2~14를 특권 EXEC로 보냄 | 1, 5 |

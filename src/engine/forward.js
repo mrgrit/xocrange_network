@@ -365,7 +365,7 @@ export function tcpConnect(net, d, dst, port) {
   return { ok: true, dev: d2, srcIp: q.src, dstIp: q.dst, svc };
 }
 
-function serviceCheck(d, port, srcIp) {
+export function serviceCheck(d, port, srcIp) { // [zpf2] export: tcpConnect6
   if (d.isHost) {
     const s = d.host.services;
     if ((port === 80 && s.http?.enabled) || (port === 443 && s.https?.enabled) || (port === 21 && s.ftp?.enabled) || (port === 53 && s.dns?.enabled)) return { ok: true };

@@ -44,8 +44,9 @@ NB 6장의 이름 ACL을 한 줄로 상기하고, `show access-lists`의 순번�
 
 ### 4.3 영역 기반 방화벽
 `established`의 한계에서 출발해 상태 기반 방화벽이 연결 표(세션)를 두고 돌아오는 트래픽을 판정한다는 차이를 설명한다. IOS 영역 기반 방화벽(ZPF)은 인터페이스를 영역에 넣고(`zone security`, `zone-member security`), 영역 쌍(`zone-pair security … source … destination …`)마다 검사 정책(`class-map type inspect`, `policy-map type inspect`)을 건다. 규칙 다섯 가지를 표로 정리한다: 같은 영역끼리는 통과, 영역 구성원과 비구성원 사이는 차단, 영역 쌍이나 정책이 없으면 차단, `inspect`는 세션을 만들어 반대 방향의 응답을 받고 `pass`는 한 방향만 통과, 라우터 자신(self 영역)은 self 영역 쌍을 만들기 전까지 모두 받는다. 마지막으로 처리 순서(들어오는 ACL → NAT outside→inside → 방화벽 → NAT inside→outside → 나가는 ACL)를 보이고, 고정 NAT 뒤 서버를 허용하는 클래스의 ACL에는 공인 주소가 아니라 실제(inside local) 주소를 써야 한다는 결론을 끌어낸다. 인터페이스 ACL은 방화벽 세션과 상관없이 먼저 적용되므로 응답 트래픽을 막는 바깥 ACL이 남아 있으면 검사 세션이 있어도 막힌다. ASA는 시뮬레이터에 없으므로 비교 표에서만 다룬다.
-- 핵심 개념: 상태 기반 검사, 세션, 영역, 영역 쌍, self 영역, inspect·pass·drop, 처리 순서
-- 확인 명령: `show zone security`, `show zone-pair security`, `show class-map type inspect`, `show policy-map type inspect zone-pair sessions`
+이어서 세션의 수명을 다룬다. 세션은 마지막 패킷 뒤 유휴 시간(기본 ICMP 10초, UDP 30초, DNS 5초, TCP 3600초, 응답을 아직 못 받은 반열림 TCP는 30초)이 지나면 표에서 사라지고, 그 뒤에 오는 응답은 새 흐름으로 판정되어 버려진다. `parameter-map type inspect 이름`으로 유휴 시간, `sessions maximum`, `max-incomplete`, `audit-trail on`(세션 시작·끝 로그)을 바꾸고 클래스에서 `inspect 이름`으로 건다. 이름 없는 `inspect`는 `parameter-map type inspect global` 값을 쓴다. 응용 계층 검사는 HTTP 하나만 짧게 보인다: `parameter-map type regex`, `class-map type inspect http`(`match request uri regex`, `match request method`), `policy-map type inspect http`(`reset`, `log`)를 만들고 L4 클래스에서 `service-policy http`로 건다. IPv6 트래픽도 같은 영역 쌍 정책을 거치며, 클래스에서 이름 IPv6 ACL을 `match access-group name`으로 쓸 수 있다.
+- 핵심 개념: 상태 기반 검사, 세션, 영역, 영역 쌍, self 영역, inspect·pass·drop, 처리 순서, 세션 유휴 시간, parameter-map, HTTP 검사
+- 확인 명령: `show zone security`, `show zone-pair security`, `show class-map type inspect`, `show policy-map type inspect zone-pair sessions`, `show parameter-map type inspect`
 - 그림 후보: 표 4-2 표준 ACL·확장 ACL·established·영역 기반 방화벽 비교, 도식 4-2 INSIDE·DMZ·OUTSIDE·self 영역과 영역 쌍 화살표, 표 4-3 영역 조합별 기본 동작
 
 ### 4.4 라우팅 정보를 믿는 근거
@@ -61,7 +62,7 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 그림 후보: 표 4-4 NTP 인증 명령 네 개의 역할
 
 ### 4.6 시뮬레이터에 없는 ACL·방화벽 기능
-시간 기반 ACL(`time-range`)과 객체 그룹(`object-group`)은 실무에서 자주 쓰지만 엔진에 없다. ASA와 ZPF의 parameter-map·응용 계층 검사도 없다. 역할과 쓰는 상황만 설명하고, 같은 정책을 일반 ACL 여러 줄로 쓰면 어떻게 되는지 비교한다. ACL의 `log` 키워드는 받아들이지만 로그 메시지를 만들지 않는다.
+시간 기반 ACL(`time-range`)과 객체 그룹(`object-group`)은 실무에서 자주 쓰지만 엔진에 없다. ASA도 없다(ZPF의 parameter-map·HTTP 검사는 2026-12-06에 엔진에 들어와 4.3절에서 다룬다). 역할과 쓰는 상황만 설명하고, 같은 정책을 일반 ACL 여러 줄로 쓰면 어떻게 되는지 비교한다. ACL의 `log` 키워드는 받아들이지만 로그 메시지를 만들지 않는다.
 - 핵심 개념: time-range, object-group, ACL 로그
 - 확인 명령: 없음(설명만)
 - 그림 후보: 표 4-5 기능, 쓰는 상황, 시뮬레이터 상태
@@ -103,7 +104,7 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - time-range, object-group이 없다(`src/ios`·`src/engine`에 없음).
 - OSPF MD5는 키 값을 비교해 일치 여부만 판정하며 실제 해시를 계산하지 않는다(`src/engine/l3.js` 279~282줄). `show ip ospf interface`에 「Message digest authentication enabled」 줄이 없다(`src/ios/show.js` 311~334줄). 인증 설정은 running-config로 확인한다.
 - 이름 ACL의 순번은 running-config에 저장되지 않아 다시 불러오면 10 단위로 다시 매겨지고, 적중 수도 0으로 돌아간다.
-- 영역 기반 방화벽(`src/engine/zpf.js`): 세션은 시간으로 만료되지 않고 `clear zone-pair inspect sessions`나 영역 쌍·정책 변경 때 사라진다. `match protocol`은 잘 알려진 포트(http 80, dns 53 등)로만 판정하며 응용 계층 검사(FTP 데이터 채널, HTTP 내용 등)가 없다. `parameter-map type inspect`는 없고 `inspect` 뒤의 이름은 저장만 한다. 클래스 계수기의 바이트 수는 패킷당 64바이트로 어림한다. IPv6 트래픽은 방화벽을 거치지 않는다(`src/engine/forward6.js`). `show policy-map type inspect zone-pair` 출력은 실제 장비보다 줄 수가 적고, ICMP 세션의 포트는 0으로 보인다.
+- 영역 기반 방화벽(`src/engine/zpf.js`): 세션은 네트워크 시계(실제 시간에 `net.advanceTime(초)`로 민 값을 더한 것)로 유휴 시간을 재어 사라진다. 시뮬레이터의 TCP는 FIN·RST로 연결을 닫지 않으므로 TCP 세션은 연결이 끝난 뒤에도 `tcp idle-time`까지 남는다. `match protocol`은 잘 알려진 포트(http 80, dns 53 등)로만 판정한다. 응용 계층 검사는 HTTP 요청 줄(메서드, URI)만 보고 PC의 `curl`(`-X 메서드` 포함)이 보내는 요청에만 걸린다. FTP 데이터 채널 등 다른 응용 검사와 HTTP 머리글·응답 검사는 없다. `%APPFW-4-…` 로그 문구는 실제 장비와 다를 수 있다. `parameter-map type inspect`에서 `one-minute`·`tcp finwait-time`은 저장·표시만 하고, `sessions maximum`을 넘는 연결은 로그 없이 버린다. 이름 붙인 parameter-map은 기본값에서 출발하며 global 값을 물려받지 않는다. 감사 기록은 실제 장비처럼 시작이 `%FW-6-SESS_AUDIT_TRAIL_START`, 끝이 `%FW-6-SESS_AUDIT_TRAIL`이다. 클래스 계수기의 바이트 수는 패킷당 64바이트로 어림한다. IPv6 트래픽도 방화벽을 거친다(`src/engine/forward6.js`, `match protocol`과 이름 IPv6 ACL). `show policy-map type inspect zone-pair` 출력은 실제 장비보다 줄 수가 적고, ICMP 세션의 포트는 0으로 보인다.
 
 ## 확인 문제 후보
 - 적중 수가 있는 `show access-lists`를 주고 끼워 넣을 순번과 지울 항목을 고르게 한다(목표 1).
@@ -121,6 +122,6 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 
 ## 열린 문제
 - 공격 단말이 들어오면: 바깥에서 포트 검색을 하고 ACL 적중 수와 로그로 탐지하는 실습, ACK를 켠 위조 세그먼트로 `established`의 한계를 직접 보이는 실습을 더한다. ACL `log` 메시지가 엔진에 있어야 공격 일지 ↔ 장비 로그 대조가 된다.
-- 빈 곳: time-range, object-group, ACL log 메시지, ASA(우선 1, `docs/content-pack-estimate.md` 4절). ZPF는 2026-12-06에 엔진에 들어와 실습 4-3이 되었다. 4.3절을 별도 장(방화벽)으로 키울지, 8장 종합 평가의 경계 영역을 ZPF로 바꿀지는 소유자가 정한다.
+- 빈 곳: time-range, object-group, ACL log 메시지, ASA(우선 1, `docs/content-pack-estimate.md` 4절). ZPF는 2026-12-06에 엔진에 들어와 실습 4-3이 되었다. 같은 날 parameter-map·세션 유휴 만료·HTTP 검사·IPv6가 더해졌으나(`test/engine-zpf2.test.js`) 실습 4-3에는 넣지 않았다. 감사 기록이나 IPv6 정책을 실습 4-3의 추가 과제로 둘지 소유자가 정한다. 4.3절을 별도 장(방화벽)으로 키울지, 8장 종합 평가의 경계 영역을 ZPF로 바꿀지는 소유자가 정한다.
 - PLAN.md 4절 개념 색인은 이 장을 「시간·객체 그룹 ACL, 관리 평면 보호」로 적었으나 앞의 둘은 엔진에 없어 설명만 한다. 색인을 「ACL 편집·established, 제어·관리 평면 인증」으로 바꿀지 소유자가 정한다.
 - 랩 nh-04a, nh-04b, nh-04c는 2026-12-06에 썼다. ROGUE-R는 일반 라우터 장비다.

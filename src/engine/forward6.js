@@ -6,6 +6,8 @@ import { l3Ifaces } from './l3.js';
 import { hostNic, hostV6, v6On, v6Addrs, v6Globals, v6LinkLocal, ownsV6, lookup6, routingV6, isLinkLocal } from './l3v6.js';
 import { acl6Match } from './acl6.js';
 import { trace, traceSend } from './trace.js'; // [sim]
+import { zpfFilter } from './zpf.js'; // [zpf2] zone-based firewall for IPv6
+import { serviceCheck } from './forward.js'; // [zpf2] tcpConnect6
 
 export function ndCache(d) {
   if (!d.rt.nd) d.rt.nd = new Map();
@@ -101,15 +103,25 @@ export function sendPacket6(net, origin, pkt, opt = {}) {
       if (acl && acl6Match(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, pkt: p };
     }
     const local = ownsV6(dev, p.dst);
-    if (local) { res.delivered = { dev, iface: local, ingress, pkt: p }; return res; }
+    if (local) {
+      const zf = !isOrigin && zpfFilter(net, dev, ingress, null, p); // [zpf2] zone -> self
+      if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf2]
+      res.delivered = { dev, iface: local, ingress, pkt: p }; return res;
+    }
     if (!isOrigin && !routed) return { ...res, fail: 'notforme', at: dev, pkt: p };
     if (!isOrigin) {
       p.hl -= 1;
       if (p.hl <= 0) return { ...res, fail: 'hl', at: dev, pkt: p };
     }
     const eg = egress6(dev, p.dst, flowKey, { outIf: isOrigin ? opt.outIf : null, origin: isOrigin, net });
-    if (eg.local) { res.delivered = { dev, iface: null, pkt: p }; return res; }
+    if (eg.local) {
+      const zf = !isOrigin && zpfFilter(net, dev, ingress, null, p); // [zpf2] zone -> self
+      if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf2]
+      res.delivered = { dev, iface: null, pkt: p }; return res;
+    }
     if (eg.fail) return { ...res, fail: eg.fail === 'noroute' && !isOrigin ? 'unreachable' : eg.fail, at: dev, pkt: p, origin: isOrigin };
+    const zf = zpfFilter(net, dev, isOrigin ? null : ingress, eg.iface, p); // [zpf2] after the traffic-filter in, before the one out
+    if (zf) return { ...res, ...zf, at: dev, pkt: p }; // [zpf2]
     if (!isOrigin && routed && eg.iface.ipv6TrafficOut) {
       const acl = getAcl6(dev, eg.iface.ipv6TrafficOut);
       if (acl && acl6Match(acl, p) === 'deny') return { ...res, fail: 'acl', at: dev, pkt: p };
@@ -174,6 +186,25 @@ function icmpBack(net, r, probe, kind, trace) {
   const rr = sendPacket6(net, r.at, msg, { ignoreNdMiss: true });
   if (rr.delivered) return { r: kind, from, trace: [...trace, ...rr.hops] };
   return { r: '.', trace };
+}
+
+// [zpf2] TCP connection over IPv6 (SYN, SYN-ACK through the data plane): {ok, dev, reason}
+let tcpSeq6 = 1;
+export function tcpConnect6(net, d, dst, port) {
+  const src = sourceFor6(net, d, dst);
+  if (src == null) return { ok: false, reason: 'noroute' };
+  const sport = 1025 + (tcpSeq6++ % 60000);
+  const syn = { src, dst, proto: 'tcp', sport, dport: port, hl: defaultHl(d), id: sport };
+  const r = sendPacket6(net, d, syn, { ignoreNdMiss: true });
+  if (!r.delivered) return { ok: false, reason: r.fail === 'acl' || r.fail === 'unreachable' ? 'unreachable' : 'timeout' };
+  const d2 = r.delivered.dev;
+  const q = r.delivered.pkt;
+  const svc = serviceCheck(d2, port, null); // no IPv6 source for a vty access-class (IPv4 ACL); "ipv6 access-class" is not modelled
+  const synack = { src: q.dst, dst: q.src, proto: 'tcp', sport: q.dport, dport: q.sport, hl: defaultHl(d2), ack: true, id: 0 };
+  const rr = sendPacket6(net, d2, synack, { ignoreNdMiss: true });
+  if (!rr.delivered || rr.delivered.dev !== d) return { ok: false, reason: 'timeout' };
+  if (!svc.ok) return { ok: false, reason: svc.reason || 'refused', dev: d2 };
+  return { ok: true, dev: d2, srcIp: q.src, dstIp: q.dst, svc };
 }
 
 export function ping6(net, d, dst, opt = {}) {

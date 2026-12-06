@@ -14,6 +14,7 @@ import { refreshIpsec } from './engine/ipsec.js'; // [ipsec]
 import { opsToJSON, opsFromJSON } from './engine/storage.js'; // [ops]
 import { computeWireless, leaseStale } from './engine/wireless.js'; // [wifi]
 import { wlInit, wlToJSON, wlFromJSON } from './wireless/config.js'; // [wifi]
+import { advanceClock } from './engine/l2sec.js'; // [zpf2]
 
 export class Network {
   constructor(opts = {}) {
@@ -36,6 +37,9 @@ export class Network {
 
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
   emit(type, data) { for (const fn of this.listeners) { try { fn({ type, ...data }); } catch (e) { /* listener errors are ignored */ } } }
+
+  // [zpf2] push the network clock forward (err-disable recovery, firewall session ageing); real time keeps running
+  advanceTime(seconds) { advanceClock(this, seconds); }
 
   log(dev, msg) {
     const e = { t: Date.now(), msg };
