@@ -1,0 +1,8 @@
+flowchart TB
+  A["LAN-A · PC-A"] -- "Gi0/0" --- M["R-MAIN"]
+  B["LAN-B · PC-B"] -- "Gi0/1" --- M
+  M -- "Se0/1/0 · WAN-1" --- E["R-EAST"]
+  M -- "Se0/1/1 · WAN-2" --- W["R-WEST"]
+  E -- "Gi0/0" --- C["LAN-C · PC-C"]
+  E -- "Gi0/1" --- D["LAN-D · PC-D"]
+  W -- "Gi0/0" --- LE["LAN-E · PC-E"]

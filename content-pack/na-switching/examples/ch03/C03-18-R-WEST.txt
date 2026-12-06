@@ -1,0 +1,13 @@
+! 실행 위치: na-03b R-WEST 콘솔, 특권 EXEC(R-WEST#). 원고 3.4 실습 3-4(C3-18·C3-21), 표 3-5 설계
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.201.225 255.255.255.240
+ no shutdown
+ exit
+interface Serial0/1/0
+ ip address 10.20.201.246 255.255.255.252
+ no shutdown
+ exit
+router ospf 1
+ network 10.20.200.0 0.0.1.255 area 0
+end

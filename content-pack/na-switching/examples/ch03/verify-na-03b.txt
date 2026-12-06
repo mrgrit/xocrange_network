@@ -1,0 +1,109 @@
+# na-03b-vlsm  (3장 실습 3-4. run_lab.mjs 형식)
+# C3-14
+@R-MAIN
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip address 10.20.200.1 255.255.255.0
+no shutdown
+exit
+interface GigabitEthernet0/1
+ip address 10.20.201.1 255.255.255.128
+no shutdown
+exit
+# C3-15
+interface Serial0/1/0
+ip address 10.20.201.241 255.255.255.252
+no shutdown
+exit
+interface Serial0/1/1
+ip address 10.20.201.245 255.255.255.252
+no shutdown
+end
+show ip interface brief
+# C3-16
+@R-EAST
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip address 10.20.201.129 255.255.255.192
+no shutdown
+exit
+interface GigabitEthernet0/1
+ip address 10.20.201.193 255.255.255.224
+no shutdown
+exit
+interface Serial0/1/0
+ip address 10.20.201.242 255.255.255.252
+no shutdown
+end
+show ip interface brief
+# C3-17
+ping 10.20.201.241
+# C3-18
+@R-WEST
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip address 10.20.201.225 255.255.255.240
+no shutdown
+exit
+interface Serial0/1/0
+ip address 10.20.201.246 255.255.255.252
+no shutdown
+end
+show ip interface brief
+@host PC-A 10.20.200.254/24 10.20.200.1
+@host PC-B 10.20.201.126/25 10.20.201.1
+@host PC-C 10.20.201.190/26 10.20.201.129
+@host PC-D 10.20.201.222/27 10.20.201.193
+@host PC-E 10.20.201.238/28 10.20.201.225
+# C3-19
+@PC-A
+ping 10.20.201.238
+# C3-20
+@R-MAIN
+enable
+configure terminal
+router ospf 1
+network 10.20.200.0 0.0.1.255 area 0
+end
+# C3-21
+@R-EAST
+enable
+configure terminal
+router ospf 1
+network 10.20.200.0 0.0.1.255 area 0
+end
+@R-WEST
+enable
+configure terminal
+router ospf 1
+network 10.20.200.0 0.0.1.255 area 0
+end
+# C3-22
+@R-MAIN
+enable
+show ip ospf neighbor
+# C3-23
+show ip route
+# C3-24
+@PC-A
+ping 10.20.201.238
+tracert 10.20.201.238
+@PC-C
+ping 10.20.201.126
+@PC-D
+ping 10.20.201.238
+ping 10.20.201.190
+@grade
+# C3-25
+@R-MAIN
+enable
+configure terminal
+interface loopback 0
+ip address 10.0.20.1 255.255.255.255
+end
+show ip interface brief
+# C3-26
+show interfaces loopback 0

@@ -1,0 +1,56 @@
+# na-03a-subnet-split  (3장 실습 3-1·3-2. run_lab.mjs 형식)
+# C3-01
+@R1
+show ip interface brief
+# C3-02
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip address 10.20.200.1 255.255.255.192
+no shutdown
+exit
+# C3-03
+interface GigabitEthernet0/1
+ip address 10.20.200.65 255.255.255.192
+no shutdown
+exit
+interface GigabitEthernet0/2
+ip address 10.20.200.129 255.255.255.192
+no shutdown
+end
+# C3-04
+show ip interface brief
+# C3-05
+show ip route
+@host PC-IN1 10.20.200.10/26 10.20.200.1
+@host PC-IN2 10.20.200.11/26 10.20.200.1
+@host PC-OUT1 10.20.200.74/26 10.20.200.65
+@host PC-OUT2 10.20.200.75/26 10.20.200.65
+@host PC-OFF1 10.20.200.138/26 10.20.200.129
+@host PC-OFF2 10.20.200.139/26 10.20.200.129
+# C3-06
+@PC-IN1
+ipconfig
+# C3-07
+ping 10.20.200.1
+# C3-08
+ping 10.20.200.74
+# C3-09
+@PC-OUT2
+ping 10.20.200.138
+@PC-OFF2
+ping 10.20.200.11
+@grade
+@host PC-IN2 10.20.200.11/24 10.20.200.1
+# C3-10
+@PC-IN2
+ipconfig
+# C3-11
+ping 10.20.200.74
+# C3-12
+ping 10.20.200.1
+arp -a
+# C3-13
+ping -n 1 10.20.200.74
+@host PC-IN2 10.20.200.11/26 10.20.200.1
+@grade

@@ -1,0 +1,6 @@
+flowchart TB
+  R1["R1"]
+  R1 -- "Gi0/0" --> IN["SW-IN<br/>PC-IN1, PC-IN2"]
+  R1 -- "Gi0/1" --> OUT["SW-OUT<br/>PC-OUT1, PC-OUT2"]
+  R1 -- "Gi0/2" --> OFF["SW-OFF<br/>PC-OFF1, PC-OFF2"]
+  BLK["블록 10.20.200.0/24<br/>구역마다 최대 60대"] -.- R1

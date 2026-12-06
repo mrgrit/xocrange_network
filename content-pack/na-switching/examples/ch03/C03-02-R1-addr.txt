@@ -1,0 +1,14 @@
+! 실행 위치: na-03a R1 콘솔, 특권 EXEC(R1#). 원고 3.2 실습 3-1(C3-02·C3-03)
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.200.1 255.255.255.192
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.20.200.65 255.255.255.192
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.20.200.129 255.255.255.192
+ no shutdown
+end

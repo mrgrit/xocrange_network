@@ -1,0 +1,21 @@
+! 실행 위치: na-03b R-MAIN 콘솔, 특권 EXEC(R-MAIN#). 원고 3.4 실습 3-4(C3-14·C3-15·C3-20), 표 3-5 설계
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.200.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.20.201.1 255.255.255.128
+ no shutdown
+ exit
+interface Serial0/1/0
+ ip address 10.20.201.241 255.255.255.252
+ no shutdown
+ exit
+interface Serial0/1/1
+ ip address 10.20.201.245 255.255.255.252
+ no shutdown
+ exit
+router ospf 1
+ network 10.20.200.0 0.0.1.255 area 0
+end
