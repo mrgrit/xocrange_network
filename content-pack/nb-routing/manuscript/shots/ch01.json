@@ -1,0 +1,11 @@
+[
+ {"id": "01-01", "lab": "nb-01a-route-lookup", "pre": [{"device": "PC-R1", "lines": ["ping 10.30.1.10"]}], "sim": true, "device": "PC-R1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.30.1.10"], "simWait": 1500, "closeWindow": true, "simSelect": 2, "target": "simdetail"},
+ {"id": "01-02", "lab": "nb-01b-static-routing", "device": "HQ", "hidden": ["enable"], "lines": ["show ip route"], "size": [860, 470]},
+ {"id": "01-03", "lab": "nb-01a-route-lookup", "pre": [{"device": "PC-R1", "lines": ["ping 10.30.4.10"]}], "sim": true, "device": "PC-R1", "tab": "명령 프롬프트", "lines": ["ping -n 1 10.30.4.10"], "simWait": 1500, "closeWindow": true, "simSelect": 6, "target": "sim"},
+ {"id": "01-04", "lab": "nb-01a-route-lookup", "solution": true, "device": "R1", "hidden": ["enable"], "lines": ["show ip route 10.30.100.10"], "size": [860, 260]},
+ {"id": "01-05", "lab": "nb-01b-static-routing", "solution": true, "apply": {"config": {"HQ": "interface GigabitEthernet0/1\nshutdown"}}, "device": "HQ", "hidden": ["enable"], "lines": ["show ip route static", "show ip route 10.30.200.10"], "size": [860, 290]},
+ {"id": "01-06", "lab": "nb-01b-static-routing", "solution": true, "apply": {"config": {"HQ": "interface GigabitEthernet0/1\nshutdown\nexit\nno ip route 10.30.0.0 255.255.0.0 10.255.0.2\nip route 10.30.0.0 255.255.0.0 GigabitEthernet0/1 10.255.0.2"}}, "device": "HQ", "hidden": ["enable"], "lines": ["show ip route static", "show running-config | include ip route"], "size": [860, 290]},
+ {"id": "01-07", "lab": "nb-01c-hq-edge", "solution": true, "device": "HQ-R1", "hidden": ["enable"], "lines": ["show ip route static", "show ip route 10.20.10.0"], "size": [860, 320]},
+ {"id": "01-08", "lab": "nb-01c-hq-edge", "solution": true, "pre": [{"device": "PC-20", "lines": ["ping 203.0.113.2"]}], "sim": true, "device": "PC-20", "tab": "명령 프롬프트", "lines": ["ping -n 1 203.0.113.2"], "simWait": 5000, "closeWindow": true, "target": "sim"},
+ {"id": "01-09", "lab": "nb-01c-hq-edge", "solution": true, "click": "채점", "target": "modal"}
+]

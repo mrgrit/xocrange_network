@@ -1,0 +1,4 @@
+! 실행 위치: nb-01c HQ-D2 콘솔, 특권 EXEC(HQ-D2#). 원고 1.8 실습 1-4(C1-57)
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.255.0.5
+end

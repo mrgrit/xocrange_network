@@ -1,0 +1,68 @@
+# nb-01c-hq-edge  (1장 1.8, 실습 1-4. run_lab.mjs 형식)
+# C1-54
+@HQ-R1
+enable
+show ip route
+# C1-55
+@PC-10
+ping 203.0.113.2
+# C1-56
+@HQ-D1
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.255.0.1
+end
+show ip route 0.0.0.0
+# C1-57
+@HQ-D2
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 10.255.0.5
+end
+show ip route 0.0.0.0
+# C1-58
+@PC-10
+ping 203.0.113.2
+# C1-59
+@HQ-R1
+enable
+configure terminal
+ip route 10.20.0.0 255.255.0.0 10.255.0.2
+ip route 10.20.0.0 255.255.0.0 10.255.0.6
+end
+show ip route static
+show ip route 10.20.10.0
+# C1-60
+@PC-10
+ping 203.0.113.2
+# C1-61
+@PC-20
+ping 203.0.113.2
+ping 10.0.20.1
+# C1-62
+@HQ-R1
+enable
+traceroute 10.20.10.21
+traceroute 10.20.10.21 source GigabitEthernet0/2
+# C1-63
+@sim on
+@PC-20
+ping -n 1 203.0.113.2
+@sim list
+@sim off
+# C1-64
+@HQ-R1
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+end
+show ip route static
+# C1-65
+@PC-10
+ping 203.0.113.200
+tracert 203.0.113.200
+# C1-66
+@ISP1
+enable
+show ip route
+@grade

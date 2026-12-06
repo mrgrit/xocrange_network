@@ -1,0 +1,4 @@
+! 실행 위치: nb-01a R3 콘솔, 특권 EXEC(R3#). 원고 1.5 실습 1-1(C1-21)
+configure terminal
+ip route 10.20.10.0 255.255.255.0 10.255.0.5
+end
