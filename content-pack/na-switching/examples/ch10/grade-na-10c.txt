@@ -1,0 +1,189 @@
+# na-10c-hq-l2-build  (예제 파일을 처음 상태에 붙여 넣고 채점)
+@HQ-D1
+enable
+! 실행 위치: na-10c HQ-D1 콘솔, 특권 EXEC(HQ-D1#). 원고 10.5 실습 10-3 C10-23~C10-35
+configure terminal
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 30
+ name ADMIN
+vlan 40
+ name GUEST
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+ exit
+interface range GigabitEthernet0/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+interface range FastEthernet0/23 - 24
+ channel-group 1 mode active
+interface Port-channel1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+ exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,99 root primary
+spanning-tree vlan 30,40 root secondary
+interface Port-channel1
+ spanning-tree cost 4
+interface Vlan99
+ ip address 10.20.99.1 255.255.255.0
+ no shutdown
+ exit
+end
+copy running-config startup-config
+
+@HQ-D2
+enable
+! 실행 위치: na-10c HQ-D2 콘솔, 특권 EXEC(HQ-D2#). 원고 10.5 실습 10-3 C10-23~C10-35
+configure terminal
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 30
+ name ADMIN
+vlan 40
+ name GUEST
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+ exit
+interface range GigabitEthernet0/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+interface range FastEthernet0/23 - 24
+ channel-group 1 mode active
+interface Port-channel1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+ exit
+spanning-tree mode rapid-pvst
+spanning-tree vlan 30,40 root primary
+spanning-tree vlan 10,20,99 root secondary
+interface Port-channel1
+ spanning-tree cost 4
+interface Vlan99
+ ip address 10.20.99.3 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.99.1
+end
+copy running-config startup-config
+
+@HQ-A1
+enable
+! 실행 위치: na-10c HQ-A1 콘솔, 특권 EXEC(HQ-A1#). 원고 10.5 실습 10-3 C10-23~C10-35
+configure terminal
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 30
+ name ADMIN
+vlan 40
+ name GUEST
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+ exit
+interface range FastEthernet0/1 - 6
+ switchport mode access
+ switchport access vlan 10
+interface range FastEthernet0/7 - 12
+ switchport mode access
+ switchport access vlan 20
+interface range FastEthernet0/13 - 18
+ switchport mode access
+ switchport access vlan 30
+interface FastEthernet0/24
+ switchport mode access
+ switchport access vlan 99
+interface range FastEthernet0/19 - 23
+ shutdown
+interface range GigabitEthernet0/1 - 2
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+ exit
+spanning-tree mode rapid-pvst
+interface range FastEthernet0/1 - 18 , FastEthernet0/24
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+interface Vlan99
+ ip address 10.20.99.11 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.99.1
+end
+copy running-config startup-config
+
+@HQ-A2
+enable
+! 실행 위치: na-10c HQ-A2 콘솔, 특권 EXEC(HQ-A2#). 원고 10.5 실습 10-3 C10-23~C10-35
+configure terminal
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 30
+ name ADMIN
+vlan 40
+ name GUEST
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+ exit
+interface range FastEthernet0/1 - 6
+ switchport mode access
+ switchport access vlan 10
+interface range FastEthernet0/7 - 12
+ switchport mode access
+ switchport access vlan 20
+interface range FastEthernet0/13 - 18
+ switchport mode access
+ switchport access vlan 30
+interface FastEthernet0/24
+ switchport mode access
+ switchport access vlan 99
+interface range FastEthernet0/19 - 23
+ shutdown
+interface range GigabitEthernet0/1 - 2
+ switchport mode trunk
+ switchport nonegotiate
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,30,40,99
+ exit
+spanning-tree mode rapid-pvst
+interface range FastEthernet0/1 - 18 , FastEthernet0/24
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+interface Vlan99
+ ip address 10.20.99.12 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 10.20.99.1
+end
+copy running-config startup-config
+
+@grade

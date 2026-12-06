@@ -1,0 +1,7 @@
+flowchart TB
+  WLC["WLC1<br/>관리 10.20.99.5"] -- "Gi0/1 ↔ Fa0/1 트렁크<br/>10, 40, 99" --- D1["HQ-D1"]
+  D1 --- A["HQ-A1 · HQ-A2"]
+  A -- "Fa0/19" --- LAP["LAP1 · LAP2"]
+  A -- "HQ-A2 Fa0/24" --- SRV["SRV<br/>RADIUS 10.20.99.10"]
+  LAP -. "NURI-STAFF → VLAN 10" .- ST["STAFF1"]
+  LAP -. "NURI-GUEST → VLAN 40" .- GU["GUEST1"]

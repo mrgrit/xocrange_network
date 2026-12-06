@@ -1,0 +1,293 @@
+# na-10c-hq-l2-build  (10장 실습 10-3. run_lab.mjs 형식. 단계마다 C10-23-*.txt의 해당 부분을 넣는다)
+# C10-23
+@HQ-D1
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 30
+name ADMIN
+vlan 40
+name GUEST
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+exit
+end
+@HQ-D2
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 30
+name ADMIN
+vlan 40
+name GUEST
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+exit
+end
+@HQ-A2
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 30
+name ADMIN
+vlan 40
+name GUEST
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+exit
+interface range FastEthernet0/1 - 6
+switchport mode access
+switchport access vlan 10
+interface range FastEthernet0/7 - 12
+switchport mode access
+switchport access vlan 20
+interface range FastEthernet0/13 - 18
+switchport mode access
+switchport access vlan 30
+interface FastEthernet0/24
+switchport mode access
+switchport access vlan 99
+interface range FastEthernet0/19 - 23
+shutdown
+end
+@HQ-A1
+enable
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 30
+name ADMIN
+vlan 40
+name GUEST
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+exit
+interface range FastEthernet0/1 - 6
+switchport mode access
+switchport access vlan 10
+interface range FastEthernet0/7 - 12
+switchport mode access
+switchport access vlan 20
+interface range FastEthernet0/13 - 18
+switchport mode access
+switchport access vlan 30
+interface FastEthernet0/24
+switchport mode access
+switchport access vlan 99
+interface range FastEthernet0/19 - 23
+shutdown
+end
+show vlan brief
+# C10-24
+show interfaces status | include disabled
+# C10-25
+show spanning-tree vlan 10
+# C10-26
+@HQ-A2
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+@HQ-A1
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+@HQ-D2
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+@HQ-D1
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+show interfaces trunk
+# C10-27
+@HQ-D2
+enable
+configure terminal
+interface range FastEthernet0/23 - 24
+channel-group 1 mode active
+interface Port-channel1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+@HQ-D1
+enable
+configure terminal
+interface range FastEthernet0/23 - 24
+channel-group 1 mode active
+interface Port-channel1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30,40,99
+end
+show etherchannel summary | include Po1
+show interfaces trunk | include Po1
+# C10-28
+@HQ-A1
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+end
+@HQ-A2
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+end
+@HQ-D1
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 10,20,99 root primary
+spanning-tree vlan 30,40 root secondary
+end
+@HQ-D2
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+spanning-tree vlan 30,40 root primary
+spanning-tree vlan 10,20,99 root secondary
+end
+show spanning-tree vlan 10
+# C10-29
+configure terminal
+interface Port-channel1
+spanning-tree cost 4
+end
+show spanning-tree vlan 10
+# C10-30
+@HQ-D1
+enable
+configure terminal
+interface Port-channel1
+spanning-tree cost 4
+end
+show spanning-tree vlan 30
+# C10-31
+@HQ-A2
+enable
+show spanning-tree vlan 30
+# C10-32
+@HQ-A2
+enable
+configure terminal
+interface range FastEthernet0/1 - 18 , FastEthernet0/24
+spanning-tree portfast
+spanning-tree bpduguard enable
+end
+@HQ-A1
+enable
+configure terminal
+interface range FastEthernet0/1 - 18 , FastEthernet0/24
+spanning-tree portfast
+spanning-tree bpduguard enable
+end
+show spanning-tree vlan 10
+# C10-33
+@HQ-D1
+enable
+configure terminal
+interface Vlan99
+ip address 10.20.99.1 255.255.255.0
+no shutdown
+end
+@HQ-D2
+enable
+configure terminal
+interface Vlan99
+ip address 10.20.99.3 255.255.255.0
+no shutdown
+exit
+ip default-gateway 10.20.99.1
+end
+@HQ-A1
+enable
+configure terminal
+interface Vlan99
+ip address 10.20.99.11 255.255.255.0
+no shutdown
+exit
+ip default-gateway 10.20.99.1
+end
+@HQ-A2
+enable
+configure terminal
+interface Vlan99
+ip address 10.20.99.12 255.255.255.0
+no shutdown
+exit
+ip default-gateway 10.20.99.1
+end
+@NMS1
+ping 10.20.99.1
+ping 10.20.99.3
+ping 10.20.99.11
+ping 10.20.99.12
+# C10-34
+@PC10-1
+ping 10.20.10.22
+ping 10.20.20.21
+@grade
+# C10-35
+@HQ-D2
+enable
+copy running-config startup-config
+
+@HQ-A1
+enable
+copy running-config startup-config
+
+@HQ-A2
+enable
+copy running-config startup-config
+
+@HQ-D1
+enable
+copy running-config startup-config
+
+@grade

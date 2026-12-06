@@ -1,0 +1,14 @@
+flowchart TB
+  subgraph P1["설계와 기본 설정"]
+    direction LR
+    R["요구사항 문서"] --> T["설계 표 네 개"] --> BS["장비 기본 설정"]
+  end
+  subgraph P2["2계층 (na-10c)"]
+    direction LR
+    B["VLAN·포트"] --> V["트렁크"] --> E["EtherChannel"] --> S["STP"]
+  end
+  subgraph P3["3계층과 마무리 (na-10d)"]
+    direction LR
+    L3["VLAN 간 라우팅"] --> W["무선"] --> I6["IPv6"] --> SV["저장·채점"]
+  end
+  P1 --> P2 --> P3

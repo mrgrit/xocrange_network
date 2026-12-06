@@ -1,0 +1,122 @@
+# na-10d-hq-l3-complete  (10장 실습 10-4. run_lab.mjs 형식. 단계마다 C10-37-*.txt의 해당 부분과 설정 창 값을 넣는다)
+# C10-36
+@HQ-D1
+enable
+show ip interface brief | include Vlan
+show running-config | include ip routing|dhcp pool
+@HQ-A1
+enable
+show interfaces status | include Fa0/19
+# C10-37
+@HQ-D1
+enable
+configure terminal
+ip routing
+interface Vlan10
+ip address 10.20.10.1 255.255.255.0
+no shutdown
+interface Vlan20
+ip address 10.20.20.1 255.255.255.0
+no shutdown
+interface Vlan30
+ip address 10.20.30.1 255.255.255.0
+no shutdown
+interface Vlan40
+ip address 10.20.40.1 255.255.255.0
+no shutdown
+end
+show ip interface brief | include Vlan
+show ip route | include C 
+# C10-38
+@PC10-1
+ping 10.20.20.22
+# C10-39
+@HQ-D1
+enable
+configure terminal
+interface FastEthernet0/1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport nonegotiate
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,40,99
+end
+show interfaces trunk | include Fa0/1
+@HQ-A1
+enable
+configure terminal
+interface FastEthernet0/19
+switchport mode access
+switchport access vlan 99
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+end
+# C10-40
+@HQ-A2
+enable
+configure terminal
+interface FastEthernet0/19
+switchport mode access
+switchport access vlan 99
+spanning-tree portfast
+spanning-tree bpduguard enable
+no shutdown
+end
+show vlan brief | include MGMT
+show interfaces status | include Fa0/19
+# C10-41
+@apply {"wireless":{"LAP1":{"mode":"static","ip":"10.20.99.21/24","gateway":"10.20.99.1","wlcIp":"10.20.99.5"},"LAP2":{"mode":"static","ip":"10.20.99.22/24","gateway":"10.20.99.1","wlcIp":"10.20.99.5"}}}
+@apply {"wireless":{"WLC1":{"mgmt":{"ip":"10.20.99.5/24","gateway":"10.20.99.1","vlan":99},"ifaces":[{"name":"staff","vlan":10,"ip":"10.20.10.5/24","gateway":"10.20.10.1"},{"name":"guest","vlan":40,"ip":"10.20.40.5/24","gateway":"10.20.40.1"}],"radius":[{"ip":"10.20.99.10","port":1812,"secret":"Radius#Key1"}],"wlans":[{"id":1,"profile":"STAFF","ssid":"NURI-STAFF","security":"wpa2-ent","iface":"staff"},{"id":2,"profile":"GUEST","ssid":"NURI-GUEST","security":"wpa2-psk","psk":"NuriGuest2026","iface":"guest"}]}}}
+@wlstate
+@STAFF1
+netsh wlan show interfaces
+ipconfig
+# C10-42
+@GUEST1
+ipconfig
+ping 10.20.40.1
+@STAFF1
+ping 10.20.99.10
+# C10-43
+@HQ-D1
+enable
+configure terminal
+ipv6 unicast-routing
+interface Vlan10
+ipv6 address fe80::1 link-local
+ipv6 address 2001:db8:20:10::1/64
+interface Vlan20
+ipv6 address fe80::1 link-local
+ipv6 address 2001:db8:20:20::1/64
+interface Vlan30
+ipv6 address fe80::1 link-local
+ipv6 address 2001:db8:20:30::1/64
+end
+show ipv6 interface brief
+# C10-44
+@apply {"hosts":{"PC10-1":{"ipv6":"auto"},"PC20-1":{"ipv6":"auto"},"PC30-1":{"ipv6":"auto"},"PC10-2":{"ipv6":"auto"},"PC20-2":{"ipv6":"auto"},"PC30-2":{"ipv6":"auto"}}}
+@PC20-2
+ipv6config
+# C10-45
+@PC10-1
+ping 2001:db8:20:20:206:95ff:fe45:6601
+# C10-46
+@HQ-D1
+enable
+copy running-config startup-config
+
+@HQ-A2
+enable
+copy running-config startup-config
+
+@grade
+# C10-47
+@HQ-A1
+enable
+show startup-config | section FastEthernet0/19
+show running-config | section FastEthernet0/19
+# C10-48
+copy running-config startup-config
+
+@grade

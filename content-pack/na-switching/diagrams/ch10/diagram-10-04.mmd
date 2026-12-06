@@ -1,0 +1,8 @@
+flowchart TB
+  SRV["SRV"] -- "Gi0/1" --- R1["R1"]
+  R1 -- "Gi0/0 ↔ Gi0/1" --- S1["S1"]
+  S1 == "Po1: Fa0/1-2" === S2["S2"]
+  S1 -- "Fa0/3" --- S3["S3"]
+  S2 -- "Fa0/4" --- S3
+  S2 --- P2["PC-A1 Fa0/6<br/>ADMIN Fa0/24"]
+  S3 --- P3["PC-A2 Fa0/6<br/>PC-E1 Fa0/11"]

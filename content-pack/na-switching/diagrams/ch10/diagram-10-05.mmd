@@ -1,0 +1,6 @@
+flowchart TB
+  D1["HQ-D1<br/>VLAN 10·20·99 루트"] == "Po1: Fa0/23-24 LACP" === D2["HQ-D2<br/>VLAN 30·40 루트"]
+  D1 -- "Gi0/1 ↔ Gi0/1" --- A1["HQ-A1 (1층)"]
+  D1 -- "Gi0/2 ↔ Gi0/1" --- A2["HQ-A2 (2층)"]
+  D2 -- "Gi0/1 ↔ Gi0/2" --- A1
+  D2 -- "Gi0/2 ↔ Gi0/2" --- A2

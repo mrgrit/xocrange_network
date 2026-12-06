@@ -1,0 +1,11 @@
+! 실행 위치: na-10d HQ-A2 콘솔, 특권 EXEC(HQ-A2#). 원고 10.6 실습 10-4 C10-37~C10-48
+configure terminal
+interface FastEthernet0/19
+ switchport mode access
+ switchport access vlan 99
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+end
+copy running-config startup-config
+

@@ -1,0 +1,150 @@
+# na-10a-basics-assessment  (10장 실습 10-1. run_lab.mjs 형식)
+# C10-01
+@R1
+enable
+show ip interface brief
+# C10-02
+configure terminal
+hostname HQ-R1
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ description Link to LAN-A
+ ip address 10.20.200.1 255.255.255.192
+ ipv6 address fe80::1 link-local
+ ipv6 address 2001:db8:20:200::1/64
+ no shutdown
+interface GigabitEthernet0/1
+ description Link to LAN-B
+ ip address 10.20.200.65 255.255.255.192
+ ipv6 address fe80::1 link-local
+ ipv6 address 2001:db8:20:201::1/64
+ no shutdown
+end
+copy running-config startup-config
+
+@S1
+enable
+configure terminal
+hostname HQ-S1
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+interface Vlan1
+ ip address 10.20.200.2 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 10.20.200.1
+end
+copy running-config startup-config
+
+@S2
+enable
+configure terminal
+hostname HQ-S2
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+interface Vlan1
+ ip address 10.20.200.66 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 10.20.200.65
+end
+copy running-config startup-config
+
+@apply {"hosts":{"PC-A":{"ip":"10.20.200.62/26","gw":"10.20.200.1","ipv6":"2001:db8:20:200::10/64","gw6":"fe80::1"},"PC-B":{"ip":"10.20.200.126/26","gw":"10.20.200.65","ipv6":"2001:db8:20:201::10/64","gw6":"fe80::1"}}}
+@R1
+NuriCon1
+enable
+NuriEnable1
+show running-config | include hostname|secret|banner|domain|encryption
+# C10-03
+show ip interface brief | include Gigabit
+show ipv6 interface brief
+# C10-04
+@S1
+NuriCon1
+enable
+NuriEnable1
+show ip interface brief | include Vlan1
+show running-config | include default-gateway
+# C10-05
+@PC-A
+ipconfig
+# C10-06
+ping 10.20.200.126
+ping 2001:db8:20:201::10
+# C10-07
+@S2
+NuriCon1
+enable
+NuriEnable1
+ping 10.20.200.62
+# C10-08
+@PC-A
+ssh -l netadmin 10.20.200.1
+NuriAdm1n
+exit
+telnet 10.20.200.1
+# C10-09
+@R1
+NuriCon1
+enable
+NuriEnable1
+copy running-config startup-config
+
+@grade
+# C10-10
+configure terminal
+interface GigabitEthernet0/2
+description spare
+end
+show running-config | include description
+show startup-config | include description
+@grade
+# C10-11
+copy running-config startup-config
+
+@grade

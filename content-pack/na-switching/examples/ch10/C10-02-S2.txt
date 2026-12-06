@@ -1,0 +1,27 @@
+! 실행 위치: na-10a S2 콘솔, 특권 EXEC(Switch#). 원고 10.2 실습 10-1 C10-02
+configure terminal
+hostname HQ-S2
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+interface Vlan1
+ ip address 10.20.200.66 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 10.20.200.65
+end
+copy running-config startup-config
+

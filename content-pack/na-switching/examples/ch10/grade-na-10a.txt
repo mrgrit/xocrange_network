@@ -1,0 +1,98 @@
+# na-10a-basics-assessment  (예제 파일을 처음 상태에 붙여 넣고 채점)
+@R1
+enable
+! 실행 위치: na-10a R1 콘솔, 특권 EXEC(Router#). 원고 10.2 실습 10-1 C10-02
+configure terminal
+hostname HQ-R1
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+ipv6 unicast-routing
+interface GigabitEthernet0/0
+ description Link to LAN-A
+ ip address 10.20.200.1 255.255.255.192
+ ipv6 address fe80::1 link-local
+ ipv6 address 2001:db8:20:200::1/64
+ no shutdown
+interface GigabitEthernet0/1
+ description Link to LAN-B
+ ip address 10.20.200.65 255.255.255.192
+ ipv6 address fe80::1 link-local
+ ipv6 address 2001:db8:20:201::1/64
+ no shutdown
+end
+copy running-config startup-config
+
+@S1
+enable
+! 실행 위치: na-10a S1 콘솔, 특권 EXEC(Switch#). 원고 10.2 실습 10-1 C10-02
+configure terminal
+hostname HQ-S1
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+interface Vlan1
+ ip address 10.20.200.2 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 10.20.200.1
+end
+copy running-config startup-config
+
+@S2
+enable
+! 실행 위치: na-10a S2 콘솔, 특권 EXEC(Switch#). 원고 10.2 실습 10-1 C10-02
+configure terminal
+hostname HQ-S2
+no ip domain-lookup
+enable secret NuriEnable1
+service password-encryption
+banner motd #Unauthorized access is prohibited#
+line con 0
+ password NuriCon1
+ login
+ exit
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriAdm1n
+crypto key generate rsa modulus 1024
+ip ssh version 2
+line vty 0 15
+ login local
+ transport input ssh
+ exit
+interface Vlan1
+ ip address 10.20.200.66 255.255.255.192
+ no shutdown
+ exit
+ip default-gateway 10.20.200.65
+end
+copy running-config startup-config
+
+@apply {"hosts":{"PC-A":{"ip":"10.20.200.62/26","gw":"10.20.200.1","ipv6":"2001:db8:20:200::10/64","gw6":"fe80::1"},"PC-B":{"ip":"10.20.200.126/26","gw":"10.20.200.65","ipv6":"2001:db8:20:201::10/64","gw6":"fe80::1"}}}
+@grade

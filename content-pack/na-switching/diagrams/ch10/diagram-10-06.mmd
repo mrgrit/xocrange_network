@@ -1,0 +1,7 @@
+flowchart LR
+  A["HQ-A1 · HQ-A2"] -- "Fa0/1-6" --- V10["VLAN 10 SALES<br/>PC10-n"]
+  A -- "Fa0/7-12" --- V20["VLAN 20 DEV<br/>PC20-n"]
+  A -- "Fa0/13-18" --- V30["VLAN 30 ADMIN<br/>PC30-n"]
+  A -- "Fa0/19" --- LAP["VLAN 99<br/>LAP1 · LAP2 (10-4)"]
+  A -- "Fa0/20-23" --- OFF["미사용, shutdown"]
+  A -- "Fa0/24" --- V99["VLAN 99<br/>NMS1 · SRV"]

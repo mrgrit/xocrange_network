@@ -1,0 +1,5 @@
+flowchart LR
+  R1["R1 (HQ-R1)"] -- "Gi0/0 ↔ Gi0/1<br/>LAN-A /26" --- S1["S1 (HQ-S1)"]
+  R1 -- "Gi0/1 ↔ Gi0/1<br/>LAN-B /26" --- S2["S2 (HQ-S2)"]
+  S1 -- "Fa0/6" --- PA["PC-A"]
+  S2 -- "Fa0/18" --- PB["PC-B"]
