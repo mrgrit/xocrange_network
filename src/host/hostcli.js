@@ -245,6 +245,14 @@ export class HostSession {
     const r = this.resolve(args[0]);
     if (r.error) return `Trying ${args[0]} ...\n% Unknown host`;
     const ipStr = fmtIPv4(r.ip);
+    // [labs-b] "telnet <host> <port>" opens that TCP port (e.g. 80 to test a web server)
+    const port = args[1] != null ? Number(args[1]) : 23;
+    if (!(port >= 1 && port <= 65535)) return 'Invalid Command.';
+    if (port !== 23) {
+      const c = tcpConnect(this.net, this.dev, r.ip, port);
+      if (!c.ok) return `Trying ${ipStr} ...\n% Connection ${c.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
+      return `Trying ${ipStr} ...Open\n\n[Connection to ${ipStr} closed by foreign host]`;
+    }
     const conn = tcpConnect(this.net, this.dev, r.ip, 23);
     if (!conn.ok) return `Trying ${ipStr} ...\n% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     if (conn.dev.isHost) return `Trying ${ipStr} ...Open\n\n[Connection to ${ipStr} closed by foreign host]`;

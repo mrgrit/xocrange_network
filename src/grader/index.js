@@ -53,11 +53,6 @@ const CHECKS = {
     const ok = r.includes('!') === (c.expect !== false);
     return { ok, detail: `${c.from} -> ${to}: ${r.join('')}` };
   },
-  // [labs-a] TCP connection to a listening service: {from, to, port, expect=true}
-  tcp(net, c) {
-    const r = tcpConnect(net, net.devices.get(c.from), parseIPv4(c.to), Number(c.port));
-    return { ok: r.ok === (c.expect !== false), detail: r.ok ? 'open' : r.reason };
-  },
   // [labs-a] student-designed subnet on a router interface: {device, port, hosts, block, first}
   // ok when the prefix is the smallest that holds `hosts` addresses, the subnet lies inside
   // `block`, and (first) the router holds the first usable address.
@@ -219,6 +214,36 @@ const CHECKS = {
   },
   ...OPS_CHECKS, // [ops] tftpFile, flashFile, cli
   wireless: wirelessCheck, // [wifi] association, LAP join, SSID settings (grader/wireless.js)
+  // [labs-b] TCP service reachable (or not) end to end, e.g. HTTP through NAT/ACLs: {from, to, port, expect=true}
+  tcp(net, c) {
+    const d = net.devices.get(c.from);
+    if (!d) return { ok: false, detail: 'no such device' };
+    const r = tcpConnect(net, d, parseIPv4(c.to), Number(c.port));
+    return { ok: r.ok === (c.expect !== false), detail: r.ok ? `${c.to}:${c.port} open` : `${c.to}:${c.port} ${r.reason}` };
+  },
+  // [labs-b] the device's syslog messages reach a syslog server: {device, server, sev=5}
+  // A test message of severity `sev` is generated on the device (as "end" after configuring would),
+  // then the server's received list is searched for it.
+  syslog(net, c) {
+    const d = net.devices.get(c.device);
+    const S = net.devices.get(c.server);
+    if (!d || d.isHost || !S?.isHost) return { ok: false, detail: 'no such device/server' };
+    const box = () => S.rt.syslog || [];
+    const before = box().length;
+    const msg = `%SYS-${c.sev ?? 5}-CONFIG_I: Configured from console by console`;
+    net.log(d, msg);
+    const got = box().slice(before).some((e) => e.host === d.hostname && e.msg.includes(msg));
+    return { ok: got, detail: got ? `received from ${d.hostname}` : 'not received' };
+  },
+  // [labs-b] configuration saved: startup-config exists and matches running-config: {device}
+  saved(net, c) {
+    const d = net.devices.get(c.device);
+    if (!d || d.isHost) return { ok: false, detail: 'no such network device' };
+    if (d.startup == null) return { ok: false, detail: 'startup-config is not present' };
+    const norm = (t) => String(t).split('\n').map((x) => x.trimEnd()).filter((x) => x && !/^(!|Building configuration|Current configuration)/.test(x)).join('\n');
+    const same = norm(d.startup) === norm(runningConfig(net, d));
+    return { ok: same, detail: same ? 'saved' : 'running-config differs from startup-config' };
+  },
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);

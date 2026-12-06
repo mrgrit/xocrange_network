@@ -88,7 +88,7 @@ export function showIfStatus(d) {
   for (const i of d.physicalPorts()) {
     const st = i.rt.err ? 'err-disabled' : i.shutdown ? 'disabled' : i.rt.proto === 'up' ? 'connected' : 'notconnect';
     const vlan = !i.switchport ? 'routed' : i.rt.op === 'trunk' || i.mode === 'trunk' ? 'trunk' : i.accessVlan;
-    const speed = i.name.startsWith('Gig') ? 'a-1000' : 'a-100';
+    const speed = i.name.startsWith('Gig') && !(i.rt.proto === 'up' && /^Fa/i.test(i.rt.peer?.if || '')) ? 'a-1000' : 'a-100'; // [labs-b] negotiated speed
     L.push(`${pad(shortIf(i.name), 10)}${pad(i.description.slice(0, 18), 19)}${pad(st, 13)}${pad(vlan, 11)}${pad('auto', 8)}${pad(speed, 7)}${i.name.startsWith('Gig') ? '10/100/1000BaseTX' : '10/100BaseTX'}`);
   }
   return L.join('\n');
@@ -248,7 +248,8 @@ export function showIpRoute(d, filter) {
   if (filter?.addr != null) {
     const r = [...ribFor(d, filter.vrf || '')].filter((x) => x.code !== 'L' || x.net === filter.addr).filter((x) => networkOf(filter.addr, x.len) === x.net).sort((a, b) => b.len - a.len)[0];
     if (!r) return '% Network not in table';
-    return `Routing entry for ${ip(r.net)}/${r.len}\n  Known via "${r.code.startsWith('O') ? 'ospf' : r.code.startsWith('D') ? 'eigrp' : r.code.startsWith('R') ? 'rip' : r.code.startsWith('B') ? 'bgp' : r.code.startsWith('S') ? 'static' : 'connected'}", distance ${r.ad}, metric ${r.metric}\n  Routing Descriptor Blocks:\n${r.nh.map((h) => `  * ${h.ip != null ? ip(h.ip) : 'directly connected'}${h.ifname ? ', via ' + h.ifname : ''}`).join('\n')}`;
+    // [labs-b] IOS names the OSPF process: Known via "ospf 10"
+    return `Routing entry for ${ip(r.net)}/${r.len}\n  Known via "${r.code.startsWith('O') ? (r.pid != null ? `ospf ${r.pid}` : 'ospf') : r.code.startsWith('D') ? 'eigrp' : r.code.startsWith('R') ? 'rip' : r.code.startsWith('B') ? 'bgp' : r.code.startsWith('S') ? 'static' : 'connected'}", distance ${r.ad}, metric ${r.metric}\n  Routing Descriptor Blocks:\n${r.nh.map((h) => `  * ${h.ip != null ? ip(h.ip) : 'directly connected'}${h.ifname ? ', via ' + h.ifname : ''}`).join('\n')}`;
   }
   if (filter?.code) rib = rib.filter((r) => filter.code.includes(r.code.replace('*', '').split(' ')[0].replace('O', 'O')) || filter.code.includes(r.code));
   if (!filter) L.push(CODES, '');
@@ -321,7 +322,7 @@ export function showOspfInterface(d, brief, only) {
       else {
         L.push(`${o.i.name} is ${o.i.rt.status}, line protocol is ${o.i.rt.proto}`);
         L.push(`  Internet address is ${ip(o.a.addr)}/${o.a.prefix}, Area ${o.area}`);
-        L.push(`  Process ID ${pid}, Router ID ${ip(s.rid)}, Network Type ${o.netType.toUpperCase()}, Cost: ${o.cost}`);
+        L.push(`  Process ID ${pid}, Router ID ${ip(s.rid)}, Network Type ${o.netType.toUpperCase().replace(/-/g, '_')}, Cost: ${o.cost}`); // [labs-b] IOS prints POINT_TO_POINT
         if (o.netType === 'broadcast') {
           L.push(`  Transmit Delay is 1 sec, State ${state}, Priority ${o.i.ospf.priority ?? 1}`);
           if (o.dr) L.push(`  Designated Router (ID) ${ip(o.dr.rid)}, Interface address ${ip(o.dr.ip)}`);
@@ -489,7 +490,9 @@ export function showNat(d) {
     if (t.dynAddr) { L.push(`${pad('---', 5)}${pad(ip(t.ig), 22)}${pad(ip(t.il), 22)}${pad('---', 22)}---`); continue; }
     L.push(`${pad(t.proto, 5)}${pad(port(t.ig, t.igp), 22)}${pad(port(t.il, t.ilp), 22)}${pad(port(t.og, t.ogp), 22)}${port(t.og, t.ogp)}`);
   }
-  for (const r of d.cfg.nat.rules) if (r.kind === 'static' && !d.rt.nat.some((t) => t.static && t.il === r.local)) L.push(`${pad(r.proto || '---', 5)}${pad(r.global != null ? ip(r.global) + (r.globalPort ? ':' + r.globalPort : '') : r.globalIf, 22)}${pad(ip(r.local) + (r.localPort ? ':' + r.localPort : ''), 22)}${pad('---', 22)}---`);
+  // [labs-b] "static tcp ... interface X port" shows the interface's address, as IOS does
+  const gAddr = (r) => r.global ?? addrOf(d, d.iface(r.globalIf))?.addr;
+  for (const r of d.cfg.nat.rules) if (r.kind === 'static' && !d.rt.nat.some((t) => t.static && t.il === r.local)) L.push(`${pad(r.proto || '---', 5)}${pad(gAddr(r) != null ? ip(gAddr(r)) + (r.globalPort ? ':' + r.globalPort : '') : r.globalIf, 22)}${pad(ip(r.local) + (r.localPort ? ':' + r.localPort : ''), 22)}${pad('---', 22)}---`);
   return L.join('\n');
 }
 
