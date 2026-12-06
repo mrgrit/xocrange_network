@@ -1,0 +1,13 @@
+! 실행 위치: nf-03b HQ-A2 콘솔, config.text 이름을 바꾸고 boot로 올라와 초기 설정 대화를 no로 건너뛴 뒤의 Switch> 프롬프트. 원고 3.4 실습 3-2(C3-33 enable, C3-34 이름 되돌리기와 설정 복사, C3-36 새 암호와 저장)
+enable
+rename flash:config.old flash:config.text
+
+copy flash:config.text system:running-config
+
+configure terminal
+enable secret A2-Recover26
+line con 0
+ password A2-Con26
+ login
+ end
+write memory

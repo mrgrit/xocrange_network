@@ -1,0 +1,59 @@
+# nf-03b-switch-password-recovery  (3장 3.4, 실습 3-2. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+# C3-26
+@OPS-PC
+ping 10.20.99.12
+# C3-27
+@HQ-A2
+cisco
+A2-2020
+Nuri#2020
+# C3-28
+@power
+@break
+# C3-29
+dir flash:
+flash_init
+# C3-30
+dir flash:
+# C3-31
+rename flash:config.text flash:config.old
+dir flash:
+# C3-32
+boot
+# C3-33
+no
+
+enable
+show vlan brief
+# C3-34
+rename flash:config.old flash:config.text
+
+copy flash:config.text system:running-config
+
+# C3-35
+show ip interface brief | include Vlan
+# C3-36
+configure terminal
+enable secret A2-Recover26
+line con 0
+password A2-Con26
+login
+end
+write memory
+# C3-37
+show vlan brief
+# C3-38
+@OPS-PC
+ping 10.20.99.12
+# C3-39
+@HQ-PC2
+ping 10.20.100.20
+# C3-40
+@HQ-A2
+A2-Con26
+enable
+A2-Recover26
+show privilege
+show version | include password|register
+# C3-99
+@grade

@@ -1,0 +1,4 @@
+flowchart TB
+  B["BS-R1 (rommon)<br/>Gi0/0 10.255.0.6/30"] -- "DEFAULT_GATEWAY" --> H["HQ-R1<br/>Gi0/1 10.255.0.5"]
+  H --> D["HQ-D1<br/>Vlan100 10.20.100.1"]
+  D --> N["NOC-SRV TFTP<br/>10.20.100.20"]

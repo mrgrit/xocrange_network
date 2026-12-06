@@ -8,6 +8,8 @@
 //   "@unlink 장비 포트" 줄은 캔버스에서 그 포트의 케이블을 「연결 해제」한 것과 같다.
 //   "@sim on|off|clear" 시뮬레이션 모드 켜기·끄기·기록 지우기, "@sim list [ARP,ICMP]" 이벤트 목록, "@sim show N" 이벤트 N의 상세(들어온·나간 계층, 장비 안 결정).
 //   "@phone 장비" 줄은 전화기 창의 상태 칸(상태·내선·IP·TFTP·CUCME·음성 VLAN·전원)을 보인다. "@call 장비 번호"는 전화기 창에 번호를 넣고 「통화」, "@hangup 장비"는 「끊기」와 같다.
+//   "@power [장비]"·"@break [장비]" 줄은 장비 창 CLI 위쪽의 「전원 껐다 켜기」·「Break」(스위치 「Mode 단추」) 단추와 같다(장비를 빼면 지금 연 콘솔의 장비).
+//   "@syslog 서버" 줄은 서버 창 「Syslog」 탭의 받은 로그 표(최근 것이 위)를 보인다. "@syslog 서버 clear"는 「비우기」와 같다.
 //   "@reopen" 줄은 상단 「저장」으로 받은 JSON을 「열기」로 다시 연 것과 같다(지금 망을 내보낸 뒤 다시 불러옴. 장비가 함께 켜진 상태로 다시 계산되고 ARP 표 같은 실행 상태는 비워진다).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -110,6 +112,41 @@ for (const raw of lines) {
       }
       out(`\n=== ${id} 전화기 창\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n`);
     }
+    continue;
+  }
+  if (/^@(power|break)(\s|$)/.test(raw)) {
+    // 장비 창 CLI 위쪽 단추(web/ui/ops.js): "@power [장비]" 「전원 껐다 켜기」, "@break [장비]" 「Break」(스위치는 「Mode 단추」).
+    // 장비를 빼면 지금 연 콘솔의 장비. 다른 장비면 그 장비의 콘솔을 새로 연다. 단추 옆 안내 문구를 === 줄에 함께 찍는다.
+    const { powerCycle, sendBreak, syncSession } = await import(pathToFileURL(path.join(repo, 'src/index.js')));
+    const [cmd, idArg] = raw.trim().split(/\s+/);
+    const id = idArg || s?.dev?.id;
+    if (!s || s.dev?.id !== id) { s = openTerminal(net, id); s.start?.(); }
+    const d = net.devices.get(id);
+    if (cmd === '@power') {
+      const t = powerCycle(net, id);
+      syncSession(s);
+      out(`\n=== ${id} 전원 껐다 켜기 | 부팅 중이다. 지금 Break를 보내면 부팅을 멈춘다. 콘솔에 입력하면 부팅이 끝난 것으로 본다.\n${t ?? ''}\n`);
+    } else {
+      const t = sendBreak(net, id);
+      if (t == null) out(`\n=== ${id} ${d.type === 'router' ? 'Break' : 'Mode 단추'} | Break를 무시했다. IOS가 이미 동작 중이다. 전원을 껐다 켠 직후(부팅 중)에 보낸다.\n`);
+      else {
+        syncSession(s);
+        out(`\n=== ${id} ${d.type === 'router' ? 'Break' : 'Mode 단추'} | ${d.type === 'router' ? 'ROM 모니터(rommon)로 들어갔다.' : '부트 로더(switch:)로 들어갔다.'}\n${t}\n`);
+      }
+    }
+    continue;
+  }
+  if (raw.startsWith('@syslog ')) {
+    // 서버 창 「Syslog」 탭(web/ui/windows.js syslogPane)의 받은 로그 표: 시각(이 PC의 지역 시각)·보낸 곳·장비·메시지, 최근 것이 위.
+    // "@syslog 서버 clear"는 탭의 「비우기」와 같다.
+    const [, id, arg] = raw.trim().split(/\s+/);
+    const S = net.devices.get(id);
+    if (arg === 'clear') { S.rt.syslog = []; out(`\n=== ${id} Syslog 탭: 비우기\n`); continue; }
+    const box = S?.rt?.syslog || [];
+    const p2 = (n) => String(n).padStart(2, '0');
+    const at = (t) => { const x = new Date(t); return `${p2(x.getHours())}:${p2(x.getMinutes())}:${p2(x.getSeconds())}`; };
+    out(`\n=== ${id} Syslog 탭 (${box.length}줄)\n`);
+    out(box.length ? `시각      보낸 곳        장비     메시지\n${box.slice().reverse().map((e) => `${at(e.t)}  ${e.from.padEnd(13)}  ${e.host.padEnd(7)}  ${e.msg}`).join('\n')}\n` : '받은 로그가 없습니다\n');
     continue;
   }
   if (raw.startsWith('@reopen')) {   // 「저장」 → 「열기」(web/ui/app.js load: net.load(JSON))

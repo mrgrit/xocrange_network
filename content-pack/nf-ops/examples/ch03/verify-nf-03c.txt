@@ -1,0 +1,51 @@
+# nf-03c-rommon-image-restore  (3장 3.5, 실습 3-3. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+# C3-41
+@BS-PC1
+ping 10.20.100.20
+# C3-42
+@BS-R1
+dir flash:
+# C3-43
+reset
+# C3-44
+tftpdnld
+# C3-45
+IP_ADDRESS=10.255.0.6
+IP_SUBNET_MASK=255.255.255.252
+DEFAULT_GATEWAY=10.255.0.1
+TFTP_SERVER=10.20.100.20
+TFTP_FILE=c2900-universalk9-mz.SPA.155-3.M4a.bin
+set
+# C3-46
+tftpdnld
+y
+# C3-47
+DEFAULT_GATEWAY=10.255.0.5
+tftpdnld
+y
+# C3-48
+dir flash:
+# C3-49
+reset
+# C3-50
+
+enable
+show version | include Version|image|register
+show flash:
+# C3-51
+show running-config | include boot
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+end
+copy running-config startup-config
+
+# C3-52
+show startup-config | include boot
+# C3-53
+@HQ-R1
+show ip ospf neighbor
+# C3-54
+@BS-PC1
+ping 10.20.100.20
+# C3-99
+@grade

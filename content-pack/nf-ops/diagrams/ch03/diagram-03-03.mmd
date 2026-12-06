@@ -1,0 +1,7 @@
+flowchart TB
+  A["전원 껐다 켜기 + Break<br/>rommon"] --> B["confreg 0x2142<br/>reset"]
+  B --> C["빈 설정으로 부팅<br/>초기 대화 no"]
+  C --> D["copy startup-config<br/>running-config"]
+  D --> E["no shutdown<br/>새 암호"]
+  E --> F["config-register 0x2102"]
+  F --> G["copy running-config<br/>startup-config"]

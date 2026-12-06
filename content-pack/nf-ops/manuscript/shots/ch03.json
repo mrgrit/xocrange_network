@@ -1,0 +1,10 @@
+[
+ {"id": "03-01", "lab": "nf-03a-password-recovery", "device": "EDGE", "steps": [{"click": "전원 껐다 켜기"}], "size": [900, 700]},
+ {"id": "03-02", "lab": "nf-03a-password-recovery", "device": "EDGE", "steps": [{"click": "전원 껐다 켜기"}, {"lines": [""]}, {"click": "Break"}], "size": [900, 330]},
+ {"id": "03-03", "lab": "nf-03a-password-recovery", "device": "EDGE", "steps": [{"click": "전원 껐다 켜기"}, {"click": "Break"}, {"lines": ["confreg"]}], "size": [900, 520]},
+ {"id": "03-04", "lab": "nf-03a-password-recovery", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "03-05", "lab": "nf-03b-switch-password-recovery", "device": "HQ-A2", "steps": [{"click": "전원 껐다 켜기"}, {"click": "Mode 단추"}, {"lines": ["flash_init", "dir flash:"]}], "size": [900, 640]},
+ {"id": "03-06", "lab": "nf-03c-rommon-image-restore", "device": "NOC-SRV", "tab": "TFTP", "size": [860, 520]},
+ {"id": "03-07", "lab": "nf-03c-rommon-image-restore", "device": "BS-R1", "hidden": ["IP_ADDRESS=10.255.0.6", "IP_SUBNET_MASK=255.255.255.252", "DEFAULT_GATEWAY=10.255.0.5", "TFTP_SERVER=10.20.100.20", "TFTP_FILE=c2900-universalk9-mz.SPA.155-3.M4a.bin"], "lines": ["tftpdnld", "y"], "size": [900, 420]},
+ {"id": "03-08", "lab": "nf-03c-rommon-image-restore", "solution": true, "click": "채점", "target": "modal"}
+]

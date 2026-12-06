@@ -1,0 +1,8 @@
+flowchart TB
+  P["전원 켜기"] --> R["ROM 부트스트랩<br/>POST, ROMMON 초기화"]
+  R -- "Break 수신" --> M["ROMMON 프롬프트<br/>rommon 1 &gt;"]
+  R -- "boot 필드 0x2" --> I["IOS 이미지 찾기<br/>boot system → 플래시 첫 이미지"]
+  I -- "이미지 없음" --> M
+  I --> L["IOS 압축 풀기와 실행"]
+  L -- "0x40 비트 꺼짐" --> S["startup-config 적용"]
+  L -- "0x40 비트 켜짐" --> D["초기 설정 대화<br/>(startup-config 무시)"]

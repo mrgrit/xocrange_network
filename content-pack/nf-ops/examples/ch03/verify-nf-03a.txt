@@ -1,0 +1,93 @@
+# nf-03a-password-recovery  (3장 3.1~3.3, 실습 3-1. run_lab.mjs 형식. 시작 상태 = 랩의 시작 상태)
+# C3-01
+@EDGE
+cisco
+Edge2024
+Nuri#2019
+# C3-02
+@ISP
+enable
+show version | include ROM|image|register
+# C3-03
+@power EDGE
+# C3-04
+
+@break
+# C3-05
+@power
+@break
+# C3-06
+confreg
+# C3-07
+dir flash:
+# C3-08
+confreg 0x2142
+# C3-09
+confreg
+# C3-10
+reset
+# C3-11
+no
+
+# C3-12
+enable
+show version | include register
+# C3-13
+show startup-config
+# C3-14
+show running-config | include hostname|ip route|banner|config-register
+show ip interface brief
+# C3-15
+copy startup-config running-config
+
+# C3-16
+show ip interface brief
+# C3-17
+configure terminal
+enable secret Recover21
+line con 0
+password Con21
+login
+exit
+# C3-18
+interface GigabitEthernet0/0
+no shutdown
+interface GigabitEthernet0/1
+no shutdown
+exit
+# C3-19
+config-register 0x2102
+end
+# C3-20
+show ip interface brief
+show version | include register
+# C3-21
+copy running-config startup-config
+
+# C3-22
+show startup-config | include hostname|ip route|banner|config-register
+# C3-23
+@PC1
+ping 203.0.113.1
+# C3-24
+@EDGE
+Con21
+enable
+Recover21
+show privilege
+# C3-25
+reload
+
+
+Con21
+enable
+Recover21
+show version | include returned|register
+# C3-99
+@grade
+# C3-55
+@ISP
+enable
+configure terminal
+no service password-recovery
+end

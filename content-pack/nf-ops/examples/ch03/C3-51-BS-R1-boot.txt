@@ -1,0 +1,6 @@
+! 실행 위치: nf-03c BS-R1 콘솔, tftpdnld로 받은 이미지로 reset한 뒤의 특권 EXEC(BS-R1#). 원고 3.5 실습 3-3(C3-51 boot system과 저장)
+configure terminal
+boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin
+end
+copy running-config startup-config
+
