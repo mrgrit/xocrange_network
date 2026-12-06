@@ -460,8 +460,8 @@ export class CliSession {
     if (this.via !== 'console') { this.closed = true; return ''; }
     this.mode = 'user';
     this.ctx = {};
-    const s = this.start();
-    return `\n${this.dev.cfg.hostname} con0 is now available\n\n\n\n\nPress RETURN to get started.\n${s ? '\n' + s : ''}`;
+    this.awaitReturn(); // the console idles until RETURN, then logs in again (start)
+    return `\n${this.dev.cfg.hostname} con0 is now available\n\n\n\n\nPress RETURN to get started.\n`;
   }
 
   // after a boot the console waits for RETURN, then starts like a newly opened console (login if configured)
