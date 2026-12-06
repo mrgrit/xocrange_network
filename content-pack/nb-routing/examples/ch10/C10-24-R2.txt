@@ -1,0 +1,46 @@
+! 실행 위치: nb-10b R2 콘솔, 특권 EXEC(R2#). 원고 10.5 실습 10-2 단계 1~6(C10-24·C10-26·C10-28·C10-31·C10-34·C10-39)의 끝 상태
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.100.1 255.255.255.0
+ ip nat inside
+ ip access-group 10 out
+ no shutdown
+interface Serial0/1/0
+ ip address 10.255.0.2 255.255.255.252
+ ip nat inside
+ no shutdown
+interface Serial0/1/1
+ ip address 10.255.0.5 255.255.255.252
+ clock rate 128000
+ ip nat inside
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 203.0.113.2 255.255.255.248
+ ip nat outside
+ no shutdown
+exit
+router ospf 10
+ router-id 10.0.20.2
+ auto-cost reference-bandwidth 1000
+ network 10.20.100.0 0.0.0.255 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ default-information originate
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+ip nat inside source static 10.20.100.10 203.0.113.5
+ip nat pool NAT-POOL 203.0.113.3 203.0.113.4 netmask 255.255.255.248
+access-list 1 permit 10.20.0.0 0.0.255.255
+ip nat inside source list 1 pool NAT-POOL overload
+access-list 10 deny host 10.20.10.12
+access-list 10 permit any
+username netops secret Ops2026
+ip access-list standard VTY-ADMIN
+ permit host 10.20.10.11
+exit
+line vty 0 15
+ login local
+ transport input telnet
+ access-class VTY-ADMIN in
+end

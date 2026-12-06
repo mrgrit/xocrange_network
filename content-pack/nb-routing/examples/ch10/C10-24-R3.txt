@@ -1,0 +1,29 @@
+! 실행 위치: nb-10b R3 콘솔, 특권 EXEC(R3#). 원고 10.5 실습 10-2 단계 1~3·6(C10-24·C10-26·C10-28·C10-39)의 끝 상태
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.30.1 255.255.255.0
+ no shutdown
+interface Serial0/1/1
+ ip address 10.255.0.6 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/2
+ ip address 10.255.0.10 255.255.255.252
+ ip ospf network point-to-point
+ no shutdown
+exit
+router ospf 10
+ router-id 10.0.20.3
+ auto-cost reference-bandwidth 1000
+ network 10.20.30.0 0.0.0.255 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ network 10.255.0.8 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+exit
+ip access-list extended LAN30-IN
+ permit tcp 10.20.30.0 0.0.0.255 host 10.20.100.10 eq 80
+ deny ip 10.20.30.0 0.0.0.255 10.20.100.0 0.0.0.255
+ permit ip any any
+exit
+interface GigabitEthernet0/0
+ ip access-group LAN30-IN in
+end

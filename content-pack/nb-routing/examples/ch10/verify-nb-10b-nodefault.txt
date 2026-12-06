@@ -1,0 +1,10 @@
+# nb-10b-routing-security-assessment  (10장 10.5 화면 10-6: 정답에서 기본 경로 전파 한 줄만 뺀 채점. run_lab.mjs 형식)
+@solution
+# C10-91 기본 경로 전파만 뺌(원고 본문 80/100, 실패 6항목)
+@R2
+enable
+configure terminal
+router ospf 10
+no default-information originate
+end
+@grade

@@ -1,0 +1,70 @@
+! 실행 위치: nb-10c HQ-R1 콘솔, 특권 EXEC(HQ-R1#). 원고 10.6 실습 10-3 단계 2·4~7·9(C10-46·C10-50·C10-53·C10-55·C10-60·C10-65)의 끝 상태. 저장(C10-70)은 따로 한다
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.255.0.1 255.255.255.252
+ ip nat inside
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 10.255.0.5 255.255.255.252
+ ip nat inside
+ no shutdown
+interface GigabitEthernet0/2
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+interface Loopback0
+ ip address 10.0.20.1 255.255.255.255
+interface Tunnel0
+ ip address 10.255.1.1 255.255.255.252
+ tunnel source GigabitEthernet0/2
+ tunnel destination 203.0.113.6
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 1
+ router-id 10.0.20.1
+ passive-interface default
+ no passive-interface GigabitEthernet0/0
+ no passive-interface GigabitEthernet0/1
+ no passive-interface Tunnel0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ network 10.255.1.0 0.0.0.3 area 0
+ network 10.0.20.1 0.0.0.0 area 0
+ default-information originate
+exit
+ip dhcp excluded-address 10.20.10.1 10.20.10.10
+ip dhcp excluded-address 10.20.20.1 10.20.20.10
+ip dhcp excluded-address 10.20.30.1 10.20.30.10
+ip dhcp excluded-address 10.20.40.1 10.20.40.10
+ip dhcp pool VLAN10
+ network 10.20.10.0 255.255.255.0
+ default-router 10.20.10.1
+ dns-server 203.0.113.200
+ip dhcp pool VLAN20
+ network 10.20.20.0 255.255.255.0
+ default-router 10.20.20.1
+ dns-server 203.0.113.200
+ip dhcp pool VLAN30
+ network 10.20.30.0 255.255.255.0
+ default-router 10.20.30.1
+ dns-server 203.0.113.200
+ip dhcp pool VLAN40
+ network 10.20.40.0 255.255.255.0
+ default-router 10.20.40.1
+ dns-server 203.0.113.200
+exit
+access-list 1 permit 10.20.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+ip nat inside source static tcp 10.20.30.5 80 192.0.2.10 80
+ip domain-name hq.nurimarket.example
+username netadmin secret NuriOps2026
+crypto key generate rsa modulus 1024
+ip ssh version 2
+ip access-list standard MGMT-ONLY
+ permit 10.20.99.0 0.0.0.255
+exit
+line vty 0 4
+ login local
+ transport input ssh
+ access-class MGMT-ONLY in
+end

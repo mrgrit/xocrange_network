@@ -1,0 +1,23 @@
+! 실행 위치: nb-10a EDGE 콘솔, 특권 EXEC(EDGE#). 원고 10.4 실습 10-1 단계 4·5·7(C10-11·C10-12·C10-17)의 끝 상태
+configure terminal
+hostname EDGE
+interface GigabitEthernet0/0
+ ip address 10.255.0.1 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 203.0.113.2 255.255.255.252
+ no shutdown
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 19
+ network 10.255.0.0 0.0.0.3 area 0
+ default-information originate
+exit
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+exit
+access-list 1 permit 10.30.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+end

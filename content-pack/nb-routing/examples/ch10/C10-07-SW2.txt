@@ -1,0 +1,27 @@
+! 실행 위치: nb-10a SW2 콘솔, 특권 EXEC(SW2#). 원고 10.4 실습 10-1 단계 1(C10-07)의 끝 상태
+configure terminal
+hostname SW2
+vlan 10
+ name STAFF
+vlan 20
+ name LAB
+vlan 99
+ name MGMT
+exit
+interface range FastEthernet0/1 - 10
+ switchport mode access
+ switchport access vlan 10
+interface range FastEthernet0/11 - 20
+ switchport mode access
+ switchport access vlan 20
+interface FastEthernet0/24
+ switchport mode access
+ switchport access vlan 99
+interface GigabitEthernet0/1
+ switchport mode trunk
+interface Vlan99
+ ip address 10.30.99.12 255.255.255.0
+ no shutdown
+exit
+ip default-gateway 10.30.99.1
+end

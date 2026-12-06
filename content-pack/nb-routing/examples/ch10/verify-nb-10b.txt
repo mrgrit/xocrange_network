@@ -1,0 +1,226 @@
+# nb-10b-routing-security-assessment  (10장 실습 10-2: 10.5. run_lab.mjs 형식)
+@R1
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.10.1 255.255.255.0
+ no shutdown
+interface Serial0/1/0
+ ip address 10.255.0.1 255.255.255.252
+ clock rate 128000
+ no shutdown
+interface GigabitEthernet0/2
+ ip address 10.255.0.9 255.255.255.252
+ no shutdown
+end
+@R2
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.100.1 255.255.255.0
+ no shutdown
+interface Serial0/1/0
+ ip address 10.255.0.2 255.255.255.252
+ no shutdown
+interface Serial0/1/1
+ ip address 10.255.0.5 255.255.255.252
+ clock rate 128000
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 203.0.113.2 255.255.255.248
+ no shutdown
+end
+@R3
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 10.20.30.1 255.255.255.0
+ no shutdown
+interface Serial0/1/1
+ ip address 10.255.0.6 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/2
+ ip address 10.255.0.10 255.255.255.252
+ no shutdown
+end
+# C10-24
+@R1
+enable
+show ip interface brief
+ping 10.255.0.2
+# C10-25
+@R2
+enable
+ping 10.255.0.6
+ping 203.0.113.1
+@R1
+enable
+configure terminal
+router ospf 10
+ router-id 10.0.20.1
+ network 10.20.10.0 0.0.0.255 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.0.8 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+end
+@R2
+enable
+configure terminal
+router ospf 10
+ router-id 10.0.20.2
+ network 10.20.100.0 0.0.0.255 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+end
+@R3
+enable
+configure terminal
+router ospf 10
+ router-id 10.0.20.3
+ network 10.20.30.0 0.0.0.255 area 0
+ network 10.255.0.4 0.0.0.3 area 0
+ network 10.255.0.8 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+end
+# C10-26
+@R1
+enable
+show ip ospf neighbor
+# C10-27
+show ip ospf interface GigabitEthernet0/2
+show ip route 10.20.100.0
+# C10-28
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf network point-to-point
+router ospf 10
+ auto-cost reference-bandwidth 1000
+end
+@R3
+enable
+configure terminal
+interface GigabitEthernet0/2
+ ip ospf network point-to-point
+router ospf 10
+ auto-cost reference-bandwidth 1000
+end
+@R2
+enable
+configure terminal
+router ospf 10
+ auto-cost reference-bandwidth 1000
+end
+# C10-29
+@R1
+enable
+show ip ospf interface GigabitEthernet0/2
+show ip ospf neighbor
+# C10-30
+show ip route 10.20.30.0
+show ip route ospf
+# C10-31
+@R2
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+interface GigabitEthernet0/0
+ ip nat inside
+interface Serial0/1/0
+ ip nat inside
+interface Serial0/1/1
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat outside
+exit
+ip nat inside source static 10.20.100.10 203.0.113.5
+ip nat pool NAT-POOL 203.0.113.3 203.0.113.4 netmask 255.255.255.248
+access-list 1 permit 10.20.0.0 0.0.255.255
+ip nat inside source list 1 pool NAT-POOL overload
+end
+# C10-32
+@PC-11
+ping 198.51.100.10
+# C10-33
+@R1
+enable
+show ip route | include Gateway
+show ip route 0.0.0.0
+# C10-34
+@R2
+enable
+configure terminal
+router ospf 10
+ default-information originate
+end
+# C10-35
+@R1
+enable
+show ip route ospf
+show ip route | include Gateway
+# C10-36
+@PC-11
+ping 198.51.100.10
+# C10-37
+@INET
+ping 203.0.113.5
+telnet 203.0.113.5 80
+# C10-38
+@R2
+enable
+show ip nat translations
+@R2
+enable
+configure terminal
+username netops secret Ops2026
+ip access-list standard VTY-ADMIN
+ permit host 10.20.10.11
+exit
+line vty 0 15
+ login local
+ transport input telnet
+ access-class VTY-ADMIN in
+exit
+access-list 10 deny host 10.20.10.12
+access-list 10 permit any
+interface GigabitEthernet0/0
+ ip access-group 10 out
+end
+@R3
+enable
+configure terminal
+ip access-list extended LAN30-IN
+ permit tcp 10.20.30.0 0.0.0.255 host 10.20.100.10 eq 80
+ deny ip 10.20.30.0 0.0.0.255 10.20.100.0 0.0.0.255
+ permit ip any any
+exit
+interface GigabitEthernet0/0
+ ip access-group LAN30-IN in
+end
+# C10-39
+@R2
+enable
+show access-lists
+show running-config | section line vty
+# C10-40
+@PC-11
+telnet 10.255.0.2
+netops
+Ops2026
+exit
+@PC-12
+telnet 10.255.0.2
+# C10-41
+ping 10.20.100.10
+ping 198.51.100.10
+# C10-42
+@PC-31
+ping 10.20.100.10
+telnet 10.20.100.10 80
+ping 10.20.10.11
+# C10-43
+@R3
+enable
+show access-lists
+# C10-98 채점(원고 본문 100/100)
+@grade

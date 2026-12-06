@@ -1,0 +1,55 @@
+! 실행 위치: nb-10a DIST 콘솔, 특권 EXEC(DIST#). 원고 10.4 실습 10-1 단계 2·5·6·8·9(C10-09·C10-12·C10-14·C10-19·C10-22)의 끝 상태
+configure terminal
+hostname DIST
+interface GigabitEthernet0/0
+ no shutdown
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 10.30.10.1 255.255.255.0
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 10.30.20.1 255.255.255.0
+interface GigabitEthernet0/0.99
+ encapsulation dot1Q 99
+ ip address 10.30.99.1 255.255.255.0
+interface GigabitEthernet0/1
+ ip address 10.255.0.2 255.255.255.252
+ no shutdown
+exit
+router ospf 19
+ network 10.255.0.0 0.0.0.3 area 0
+ network 10.30.10.0 0.0.0.255 area 0
+ network 10.30.20.0 0.0.0.255 area 0
+ network 10.30.99.0 0.0.0.255 area 0
+ passive-interface GigabitEthernet0/0.10
+ passive-interface GigabitEthernet0/0.20
+ passive-interface GigabitEthernet0/0.99
+exit
+ip dhcp excluded-address 10.30.10.1 10.30.10.10
+ip dhcp excluded-address 10.30.20.1 10.30.20.10
+ip dhcp pool STAFF
+ network 10.30.10.0 255.255.255.0
+ default-router 10.30.10.1
+ dns-server 198.51.100.200
+ip dhcp pool LAB
+ network 10.30.20.0 255.255.255.0
+ default-router 10.30.20.1
+ dns-server 198.51.100.200
+exit
+ip access-list extended LAB-FILTER
+ deny ip 10.30.20.0 0.0.0.255 10.30.10.0 0.0.0.255
+ permit ip any any
+exit
+interface GigabitEthernet0/0.20
+ ip access-group LAB-FILTER in
+exit
+ip domain-name bs.nurimarket.example
+username netadmin secret Br4nch!
+crypto key generate rsa modulus 1024
+ip ssh version 2
+access-list 10 permit 10.30.99.0 0.0.0.255
+line vty 0 15
+ login local
+ transport input ssh
+ access-class 10 in
+end

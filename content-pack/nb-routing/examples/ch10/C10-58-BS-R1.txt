@@ -1,0 +1,30 @@
+! 실행 위치: nb-10c BS-R1 콘솔, 특권 EXEC(BS-R1#). 원고 10.6 실습 10-3 단계 7(C10-58·C10-59·C10-60)의 끝 상태. 저장(C10-70)은 따로 한다
+configure terminal
+username ISP1 password nuriBusan30
+interface Serial0/1/0
+ ip address 203.0.113.6 255.255.255.252
+ encapsulation ppp
+ ppp authentication chap
+ ip nat outside
+ no shutdown
+interface GigabitEthernet0/0
+ ip address 10.30.10.1 255.255.255.0
+ ip nat inside
+ no shutdown
+interface Loopback0
+ ip address 10.0.30.1 255.255.255.255
+interface Tunnel0
+ ip address 10.255.1.2 255.255.255.252
+ tunnel source Serial0/1/0
+ tunnel destination 203.0.113.2
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.5
+access-list 1 permit 10.30.10.0 0.0.0.255
+ip nat inside source list 1 interface Serial0/1/0 overload
+router ospf 1
+ router-id 10.0.30.1
+ passive-interface GigabitEthernet0/0
+ network 10.255.1.0 0.0.0.3 area 0
+ network 10.30.10.0 0.0.0.255 area 0
+ network 10.0.30.1 0.0.0.0 area 0
+end

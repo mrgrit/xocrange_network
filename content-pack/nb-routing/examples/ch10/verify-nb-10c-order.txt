@@ -1,0 +1,56 @@
+# nb-10c-n2-assessment  (10장 10.2 「시뮬레이터에서 직접 확인」: 라우팅 전에 릴레이를 시험하면. run_lab.mjs 형식)
+# C10-01
+@HQ-R1
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip address 10.255.0.1 255.255.255.252
+no shutdown
+interface Loopback0
+ip address 10.0.20.1 255.255.255.255
+exit
+ip dhcp excluded-address 10.20.10.1 10.20.10.10
+ip dhcp pool VLAN10
+network 10.20.10.0 255.255.255.0
+default-router 10.20.10.1
+end
+# C10-02
+@HQ-D1
+enable
+configure terminal
+ip routing
+interface GigabitEthernet0/1
+no switchport
+ip address 10.255.0.2 255.255.255.252
+no shutdown
+interface Vlan10
+ip address 10.20.10.2 255.255.255.0
+ip helper-address 10.0.20.1
+no shutdown
+end
+# C10-03
+@PC-10
+ipconfig /renew
+# C10-04
+@HQ-D1
+enable
+show ip route 10.0.20.1
+# C10-05
+@HQ-R1
+enable
+configure terminal
+router ospf 1
+network 10.255.0.0 0.0.0.3 area 0
+network 10.0.20.1 0.0.0.0 area 0
+end
+@HQ-D1
+enable
+configure terminal
+router ospf 1
+network 10.255.0.0 0.0.0.3 area 0
+network 10.20.10.0 0.0.0.255 area 0
+end
+show ip route 10.0.20.1
+# C10-06
+@PC-10
+ipconfig /renew

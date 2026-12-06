@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph P1["바탕이 되는 단계"]
+    direction LR
+    L2["2계층<br/>VLAN·트렁크"] --> AD["주소<br/>인터페이스·SVI"] --> RT["라우팅<br/>OSPF·기본 경로"]
+  end
+  subgraph P2["바탕 위에 얹는 단계"]
+    direction LR
+    DH["주소 배정<br/>DHCP"] --> NT["주소 변환<br/>NAT"] --> AC["필터<br/>ACL"] --> MG["원격 관리<br/>SSH"] --> SV["저장"]
+  end
+  P1 --> P2
