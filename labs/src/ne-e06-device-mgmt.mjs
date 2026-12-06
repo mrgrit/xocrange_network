@@ -106,7 +106,7 @@ export default {
    - 설정을 저장하고 R1을 재시작해 새 버전으로 동작하게 한다.
 3. 암호 복구
    - R2: 설정 레지스터를 이용한 복구 절차로 관리 권한을 되찾는다. 기존 설정(주소, 경로, 배너)을 살리고, 꺼진 인터페이스는 다시 켠다. 새 enable secret은 WsR2#2026, 콘솔 암호는 ConR2(콘솔 로그인 유지)이다. 설정 레지스터는 정상 값(0x2102)으로 되돌린다.
-   - SW1: 부트 로더에서 시작 설정 파일을 건너뛰는 복구 절차로 관리 권한을 되찾는다. 기존 설정을 살리고 새 enable secret WsSw1#2026, 콘솔 암호 ConSw1(콘솔 로그인 유지)을 넣는다. 시작 설정 파일의 이름은 원래대로 돌려 둔다.
+   - SW1: 부트 로더에서 시작 설정 파일을 건너뛰는 복구 절차로 관리 권한을 되찾는다. 기존 설정을 살리고(꺼진 관리 인터페이스는 다시 켠다) 새 enable secret WsSw1#2026, 콘솔 암호 ConSw1(콘솔 로그인 유지)을 넣는다. 시작 설정 파일의 이름은 원래대로 돌려 둔다.
 4. 관리 서비스
    - SRV-MGMT의 NTP·Syslog 서비스를 켠다.
    - R1, R2, SW1, SW2: NTP 서버 172.16.10.20, Syslog 서버 172.16.10.20, 로그 타임스탬프는 날짜·시간·밀리초(datetime msec).
@@ -214,7 +214,8 @@ ${scoreTable(PARTS, checks)}`,
       { device: 'SW1', action: 'break' },
       { device: 'SW1', input: ['flash_init', 'rename flash:config.text flash:config.old', 'boot', 'no', '', 'enable',
         'rename flash:config.old flash:config.text', '', 'copy flash:config.text system:running-config', '',
-        'configure terminal', 'enable secret WsSw1#2026', 'line con 0', 'password ConSw1', 'login', 'end'] },
+        'configure terminal', 'enable secret WsSw1#2026', 'line con 0', 'password ConSw1', 'login', 'exit',
+        'interface Vlan1', 'no shutdown', 'end'] },
       { device: 'SW1', config: MGMT },
       { device: 'SW1', exec: ['copy running-config startup-config', ''] },
       { device: 'SW1', exec: ['copy startup-config tftp:', '172.16.10.10', 'SW1-start.cfg'] },

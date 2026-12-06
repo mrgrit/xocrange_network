@@ -68,8 +68,8 @@
 | 1 | 문답형·관찰형 채점 검사(학습자 답 입력, 또는 시뮬레이션 이벤트 재생 여부) | 2 (다른 팩의 개념 장에도) | src/grader/index.js에 해당 검사 없음. MAC 표 `show` 검사는 채점 중 ping이 표를 채워 연결 검사와 같아짐 |
 | 해결 | L3 스위치 SVI IPv6 시험 — na-09a·na-10d 정답으로 SVI IPv6, SLAAC, IPv6 ping이 동작함을 확인 | 9, 10 | test/labs-na.test.js |
 | 2 | ARP 브로드캐스트가 지나간 스위치 전체에서 출발지 MAC을 배우지 않음(목적지까지 경로에서만 배움, DHCP는 전체 플러딩에서 배움). na-02b의 도메인 경계를 MAC 표 대신 인터페이스 상태로 채점함 | 2 | src/engine/forward.js 144~149행(DHCP는 464~466행) |
-| 3 | channel-group으로 Port-channel을 만들 때 첫 멤버의 `switchport nonegotiate`를 복사하지 않음(mode·native·allowed·encapsulation은 복사). na-07b 정답에서 Po1에 따로 넣음 | 7, 10 | src/ios/config.js 444~448행 |
-| 3 | 재시작 사유(`reload` 상태)가 저장·불러오기 뒤 남지 않음. na-01b는 채점용 복사본에서 `reload`를 실행하는 failover 검사로 대신함 | 1 | src/ios/ops.js bootDevice, 장비 toJSON |
+| 완료 | ~~channel-group으로 Port-channel을 만들 때 첫 멤버의 `switchport nonegotiate`를 복사하지 않음~~ 이제 IOS처럼 첫 멤버의 switchport 설정(nonegotiate 포함)을 물려받는다. na-07b 정답에서 Po1의 nonegotiate 줄을 뺐다(검사는 남김) | 7, 10 | src/ios/config.js 444~448행 |
+| 완료 | ~~재시작 사유(`reload` 상태)가 저장·불러오기 뒤 남지 않음~~ 이제 남는다. na-01b에 `reloaded` 검사(show version "System returned to ROM by reload")를 더했다 | 1 | src/ios/ops.js bootDevice, 장비 toJSON |
 | 1 | 채점 단추·설정 창·CLI 창의 안정 꼬리표(`data-*`) | 녹화 전체 | web/ui/app.js 104행 |
 | 2 | 2계층 루프 폭주를 몇 단계까지 복제해 보이는 표시 | 6 | src/engine/l2.js 508~523행 방문 집합으로 폭주가 생기지 않음 |
 | 2 | STP 상태 변화·타이머(Listening·Learning, RSTP 제안·동의)의 단계 표시 | 6 | src/engine/l2.js 298~390행 즉시 계산 |

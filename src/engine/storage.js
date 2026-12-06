@@ -295,10 +295,11 @@ export function opsToJSON(d) {
   if (!o) return null;
   const P = platform(d);
   const plain = o.flash.length === 1 && o.flash[0].name === P.image && o.flash[0].kind === 'image' && o.flash[0].size === IMAGE_SIZES[P.image];
-  if (plain && o.confreg === P.confreg && o.confregNext === P.confreg && o.state === 'run' && o.image === P.image && !o.vlanDatGone) return null;
+  if (plain && o.confreg === P.confreg && o.confregNext === P.confreg && o.state === 'run' && o.image === P.image && !o.vlanDatGone && (o.lastReset ?? 'power-on') === 'power-on') return null;
   const j = { flash: o.flash.map((f) => ({ ...f })), confreg: reg(o.confreg), confregNext: reg(o.confregNext), image: o.image };
   if (o.state !== 'run') j.state = o.state;
   if (o.vlanDatGone) j.vlanDatGone = true;
+  if (o.lastReset && o.lastReset !== 'power-on') j.lastReset = o.lastReset; // "System returned to ROM by reload"
   return j;
 }
 
@@ -312,4 +313,5 @@ export function opsFromJSON(d, j) {
   if (j.image) o.image = j.image;
   o.state = j.state === 'rommon' || j.state === 'bootldr' ? j.state : 'run';
   o.vlanDatGone = !!j.vlanDatGone;
+  if (j.lastReset === 'reload') o.lastReset = 'reload';
 }

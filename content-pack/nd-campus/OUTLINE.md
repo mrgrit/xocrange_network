@@ -57,7 +57,7 @@
 | (있음) | 장애 주입 검사: 망 복사본에 장애를 넣고 다시 채점 | 채점기 `failover` 검사로 생김. `nd-03b-failover`, `nd-05b-final`이 쓴다 | 3장, 5장 |
 | 3 | `iface` 검사에 관리자 down(`administratively down`) 판정 추가 | `src/grader/index.js:179-183`는 `up/up`·`down/down`만 맞춤. `failover`가 생겨 3장에는 필요 없어짐 | (선택) |
 | 2 | 서버 DHCP 풀의 옵션 43(`wlc`)을 랩 도구·서버 화면에서 넣기 | 엔진은 `src/engine/wireless.js:181`에서 지원, `tools/lab-kit.mjs` `setServer`가 칸을 버림 | 4장 `nd-04b-wireless`(지금은 CORE1 IOS DHCP로 대신) |
-| 3 | HSRP 추적의 `decrement` 키워드·track 객체 | `src/ios/config.js:519`는 `standby N track <인터페이스> <감소값>`만 받음 | 3장 |
+| 완료 | ~~HSRP 추적의 `decrement` 키워드·track 객체~~ `standby N track <인터페이스> decrement <n>`, `standby N track <객체> decrement <n>`, `show standby`의 Track interface·Track object 줄 | test/engine-ios.test.js | 3장 |
 | 2 | 웹 페이지 편집(서버 `page` 칸을 응답에 반영) | `src/host/web.js:40`, `src/model.js:263` | 4장(선택) |
 | 3 | 수렴 시간 모델(타이머를 따르는 상태 전이) | `src/network.js:136-148` | 2·3장 설명 |
 

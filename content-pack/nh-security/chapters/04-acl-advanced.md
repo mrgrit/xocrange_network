@@ -79,7 +79,7 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 하는 일: HQ-R1에서 ROGUE-R 이웃과 주입 경로 확인 → HQ-R1·HQ-D1·HQ-D2에 MD5 인증(키 1, 인터페이스 단위 또는 영역 단위) → 한쪽만 걸었을 때 정상 이웃까지 끊기는 것 확인 → ROGUE-R 탈락 확인 → SRV 설정 창에서 NTP 키 → 세 장비에 `ntp authenticate`·키·신뢰 키·`ntp server … key 1`.
 - 확인: 정상 이웃 FULL, ROGUE-R 없음, 주입 경로 사라짐, 정상 경로·PC 간 통신 유지, `show ntp status` 동기화.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nh-04b-control-plane-auth; `src/engine/l3.js` OSPF 인증 비교, `src/engine/services.js` NTP 키 검사). `show ip ospf interface`에 인증 줄이 없어(`src/ios/show.js` 311~334줄) 인증 설정은 running-config로 채점한다.
+- 엔진: 검증+(nh-04b-control-plane-auth; `src/engine/l3.js` OSPF 인증 비교, `src/engine/services.js` NTP 키 검사). 인증 설정은 running-config로 채점한다. `show ip ospf interface`의 "Message digest authentication enabled"·"Youngest key id is 1" 줄로도 확인할 수 있다.
 
 ### 실습 4-3 영역 기반 방화벽 (약 50분) — 랩 `nh-04c-zone-firewall` 검증+(nh-04c-zone-firewall)
 - 상황: 감사 권고. 4-1의 ACL은 상태를 기억하지 못하므로 경계 라우터 HQ-R1을 영역 기반 방화벽으로 바꾼다. 영역은 INSIDE(영업 LAN 10.20.10.0/24, Gi0/0), DMZ(본사 서버 대역 10.20.100.0/24를 DMZ로 씀, Gi0/2), OUTSIDE(ISP1 쪽 203.0.113.0/30, Gi0/1)다. 공개 웹 서버 WEB-DMZ(10.20.100.10)는 회사 공인 주소 192.0.2.10으로 고정 NAT 되어 있고 FTP는 직원 전용이다. 영업 LAN은 PAT로 나가지만 SALES-2(10.20.10.12)는 옛 원격 지원용 고정 NAT(192.0.2.12)가 남아 있어 인터넷(INET 203.0.113.200)에서 바로 닿는다. NAT는 지우지 않고 방화벽으로 막는다.

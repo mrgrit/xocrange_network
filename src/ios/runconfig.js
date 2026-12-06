@@ -117,7 +117,7 @@ export function renderInterface(d, i) {
     if (s.ip != null) L.push(` standby ${gp}ip ${ip(s.ip)}`);
     if (s.priority != null && s.priority !== 100) L.push(` standby ${gp}priority ${s.priority}`);
     if (s.preempt) L.push(` standby ${gp}preempt`);
-    for (const t of s.track || []) L.push(` standby ${gp}track ${t.if}${t.dec != null ? ' ' + t.dec : ''}`);
+    for (const t of s.track || []) if (t.if) L.push(` standby ${gp}track ${t.if}${t.dec != null ? (t.kw ? ' decrement ' : ' ') + t.dec : ''}`); // object tracks: runconfig-routing.js
   }
   if (i.tunnel) {
     if (i.tunnel.source) L.push(` tunnel source ${i.tunnel.source}`);

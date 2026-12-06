@@ -110,7 +110,6 @@ NA 1장에서 VTY에 암호와 SSH를 걸었지만 누구나 접속을 시도할
 ## 실제 장비와의 차이
 - `log` 키워드를 받아들이지만 Syslog 메시지(`%SEC-6-IPACCESSLOGP`)를 만들지 않는다(`src/engine/acl.js` 76행, `src/`에 해당 문자열 없음).
 - 인터페이스 입력 ACL이 DHCP 요청을 거르지 않는다(`src/engine/forward.js` 461~500행). 실제 장비에서는 손님 VLAN ACL에 DHCP 허용 줄이 없으면 주소를 못 받는다. 실습 6-3은 DHCP 허용 줄을 넣게 하지만 빠뜨려도 채점에서 드러나지 않는다.
-- 적중 수 표시가 `(n match(es))`이다(`src/ios/show.js` 511행). 실제 IOS는 `(n matches)`·`(1 match)`로 나온다.
 - 라우터가 만든 패킷이 출력 ACL을 거치지 않는 것은 실제와 같다(`src/engine/forward.js` 226행 `!isOrigin`).
 
 ## 확인 문제 후보

@@ -509,6 +509,8 @@ const MUTATIONS = [
     return s;
   }, ['wh-ping', 'hq-route', 'startup']],
   ['nf-01b-unsaved-reload', 'not saved', (s) => dropSteps(s, execHas('BS-R1', 'copy running-config startup-config')), ['startup', 'saved']],
+  // a merge (copy tftp: running-config) does not run "no shutdown" for lines that are not in the file
+  ['nf-01b-unsaved-reload', 'merged but Gi0/2 left shut down', (s) => dropSteps(s, (st) => st.device === 'BS-R1' && st.config?.includes('no shutdown')), ['wh-ping', 'gi2', 'hq-route']],
   ['nf-01b-unsaved-reload', 'typed by hand without the description', (s) => {
     s.steps = [
       { device: 'BS-R1', config: 'interface GigabitEthernet0/2\n ip address 10.30.20.1 255.255.255.0\n no shutdown\nrouter ospf 1\n network 10.30.20.0 0.0.0.255 area 0' },

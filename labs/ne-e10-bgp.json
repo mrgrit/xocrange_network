@@ -517,7 +517,7 @@
      "type": "show",
      "device": "CE2",
      "command": "show ip route 0.0.0.0",
-     "match": "Known via \"bgp\", distance 20[\\s\\S]*\\* 198\\.51\\.100\\.1"
+     "match": "Known via \"bgp 65010\", distance 20[\\s\\S]*\\* 198\\.51\\.100\\.1"
     }
    ]
   },

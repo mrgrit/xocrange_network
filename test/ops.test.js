@@ -307,7 +307,8 @@ test('lab nf-03a: another correct answer scores 100% (boot, configure memory, re
     { device: 'EDGE', action: 'power-cycle' },
     { device: 'EDGE', action: 'break' },
     { device: 'EDGE', input: ['confreg 0x2142', 'boot'] },
-    { device: 'EDGE', input: ['no', '', 'enable', 'configure memory', 'configure terminal', 'line con 0', 'password Con21', 'exit', 'enable secret Recover21', 'config-register 0x2102', 'end', 'write memory'] },
+    // configure memory merges like copy startup-config running-config: the interfaces stay shut until "no shutdown"
+    { device: 'EDGE', input: ['no', '', 'enable', 'configure memory', 'configure terminal', 'line con 0', 'password Con21', 'exit', 'enable secret Recover21', 'interface range GigabitEthernet0/0 - 1', 'no shutdown', 'exit', 'config-register 0x2102', 'end', 'write memory'] },
     { device: 'EDGE', exec: ['reload', ''] },
   ];
   const net = solved(recoveryLab, steps);
@@ -327,6 +328,8 @@ test('lab nf-03a: leaving out each key step fails its check', () => {
     [drop('password Con21'), ['login']],
     [drop('config-register 0x2102'), ['confreg', 'saved-confreg']],
     [drop('copy running-config startup-config'), ['saved-secret']],
+    // the merged startup-config does not open the interfaces (IOS password recovery: "no shutdown" on each one)
+    [drop(i('interface GigabitEthernet0/0') + 1, i('interface GigabitEthernet0/1') + 1), ['ping']],
     // no Break: confreg/reset lines go to IOS, the old passwords stay
     [ref.filter((s) => s.action !== 'break'), ['login', 'saved-secret']],
   ];

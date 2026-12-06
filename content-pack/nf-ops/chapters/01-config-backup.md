@@ -77,7 +77,7 @@ running-config만 바꾸고 저장하지 않은 장비가 재시작되면 무엇
 - 하는 일: BS-R1 `show version`으로 재시작 이유 확인 → `show running-config`와 전날 백업 비교 → 빠진 줄 찾기 → 백업을 `copy tftp: running-config`로 병합 → 동작하지 않는 부분이 남으면 고침 → 확인 → 저장. startup-config를 백업으로 바꾸고 저장 없이 재시작하는 방법도 정답으로 채점된다.
 - 확인: WH-PC1 → NOC-SRV `ping`, HQ-R1 `show ip route 10.30.20.0`, BS-R1 `show startup-config`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nf-01b-unsaved-reload). 병합한 설정 텍스트의 인터페이스는 `shutdown` 줄이 없으면 켜진다(`src/ios/cli.js:634`). 실제 IOS의 병합은 꺼진 인터페이스를 켜지 않으므로 원고에는 병합 뒤 `no shutdown`이 필요하다고 쓴다(실제 장비와의 차이 참고).
+- 엔진: 검증+(nf-01b-unsaved-reload). 병합(`copy tftp: running-config`)은 실제 IOS처럼 텍스트에 없는 `no shutdown`을 하지 않는다. 재시작 뒤 꺼져 있던 Gi0/2는 병합 뒤에도 꺼져 있어 `no shutdown`이 필요하다(오답 시험 "merged but Gi0/2 left shut down").
 
 ### 실습 1-3 경로 ACL 때문에 끝나지 않는 TFTP (약 10분) — 랩 `nf-02a-backup-upgrade`(1~2단계)
 - 상황: 2장 실습의 앞부분을 미리 한다. 부산 물류센터 라우터의 백업이 본사 서버 대역 앞 ACL에 막혀 시간 초과가 난다.
@@ -99,8 +99,6 @@ running-config만 바꾸고 저장하지 않은 장비가 재시작되면 무엇
 - 전송은 즉시 끝나고 속도 값은 계산값이다(`src/ios/ops.js`).
 - TFTP 서버 파일은 NOC-SRV 창에서 바로 열어 볼 수 있다. 실제 TFTP 서버는 운영체제의 폴더를 따로 열어야 한다(`web/ui/ops.js`).
 - FTP 서버 계정 기본값은 cisco/cisco다(`src/engine/storage.js` 204행). 원고에서는 랩에 계정을 따로 넣는다.
-- 설정 텍스트를 병합(`copy tftp: running-config`)할 때 텍스트에 나온 인터페이스는 `shutdown` 줄이 없으면 켜진다(`src/ios/cli.js:634`, startup-config 적재와 같은 경로). 실제 IOS의 병합은 꺼진 인터페이스를 켜지 않는다. 실습 1-2의 참고 답은 병합 뒤 `no shutdown`을 넣는다.
-- 재시작 이유(`show version`의 마지막 재시작 기록)는 저장·불러오기 뒤 남지 않는다(`src/engine/storage.js` `opsToJSON` 293행). 그래서 실습 1-1은 재시작 표시 대신 startup-config 내용으로 채점한다.
 
 ## 확인 문제 후보
 - `show flash:`와 `dir nvram:` 출력을 주고 startup-config가 있는지, 이미지가 몇 개인지 묻기(목표 1).

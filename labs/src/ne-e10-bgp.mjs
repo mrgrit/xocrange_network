@@ -52,7 +52,7 @@ const checks = [
   { id: 'trace-pc1', part: 'inside', title: 'PC1 → INET이 CE1 경유', points: 2, type: 'show', device: 'PC1', command: 'tracert 203.0.113.200', match: '^\\s*2\\s.*10\\.10\\.255\\.1\\s*$' },
   // 5. 장애 전환 (채점기가 망을 복사해 CE1 Gi0/1을 내린 뒤 시험)
   { id: 'fo-ce2', part: 'fail', title: 'CE1–ISP1 장애: CE2 기본 경로가 ISP2 eBGP', points: 4, type: 'failover', fault: CE1_DOWN, checks: [
-    { id: 'ce2-def', type: 'show', device: 'CE2', command: 'show ip route 0.0.0.0', match: 'Known via "bgp", distance 20[\\s\\S]*\\* 198\\.51\\.100\\.1' },
+    { id: 'ce2-def', type: 'show', device: 'CE2', command: 'show ip route 0.0.0.0', match: 'Known via "bgp 65010", distance 20[\\s\\S]*\\* 198\\.51\\.100\\.1' },
   ] },
   { id: 'fo-mls', part: 'fail', title: 'CE1–ISP1 장애: MLS 기본 경로가 CE2 쪽(메트릭 50)', points: 3, type: 'failover', fault: CE1_DOWN, checks: [
     { id: 'mls-def', type: 'show', device: 'MLS', command: 'show ip route', match: 'O\\*E2\\s+0\\.0\\.0\\.0/0 \\[110/50\\] via 10\\.10\\.255\\.5' },

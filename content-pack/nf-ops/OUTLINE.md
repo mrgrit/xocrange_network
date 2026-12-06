@@ -72,9 +72,9 @@ PLAN.md 6절 2번(실습을 시나리오 주소로 바꿀지)은 2026-12-06에 �
 | 2 | SNMP 관리자 도구(get·walk)와 트랩 송신 | SNMP 카운터가 0으로 고정(`src/ios/show-mgmt.js` 81~82행), 엔진에 SNMP 동작 없음(`src/engine/services.js` 30행은 설정만) | 5 |
 | 2 | `reload in`·`reload cancel`(변경 안전장치) | `reload`만 등록(`src/ios/ops.js` 692행, `src/ios/cli.js` 63행) | 7 |
 | 3 | `verify /md5`, `more flash:`, `show file systems` | 등록된 명령 없음(grep 결과) | 1, 2 |
-| 3 | 마지막 재시작 이유가 저장·불러오기 뒤 남기 | `src/engine/storage.js` `opsToJSON`(293행)이 lastReset을 저장하지 않음 | 1 |
-| 3 | 상대 장비의 `no cdp enable`이 이쪽 CDP 표에 반영 | `src/ios/show.js` 575행 `showCdp`가 자기 포트만 봄 | 5 |
-| 3 | 병합(`copy … running-config`)이 꺼진 인터페이스를 켜지 않기 | `src/ios/cli.js` 634행이 텍스트에 나온 인터페이스를 모두 켬 | 1 |
+| 완료 | ~~마지막 재시작 이유가 저장·불러오기 뒤 남기~~ `opsToJSON`이 저장한다. 라우터 `show version`에 "Last reload reason"도 나온다 | `src/engine/storage.js` `opsToJSON` | 1 |
+| 완료 | ~~상대 장비의 `no cdp enable`이 이쪽 CDP 표에 반영~~ 반영한다(LLDP `no lldp transmit`은 전부터 반영) | `src/ios/show.js` `showCdp` | 5 |
+| 완료 | ~~병합(`copy … running-config`)이 꺼진 인터페이스를 켜지 않기~~ 병합(`copy … running-config`, `configure memory`)은 켜지 않고, 부팅 때 startup-config 적재만 켠다. nf-01b·nf-03a 오답 시험 추가 | `src/ios/cli.js` `applyConfig`(merge) | 1, 3 |
 | 3 | `exec-timeout`이 실제로 세션을 끊기 | 값만 저장 | 6 |
 | 3 | `login block-for` 동작 | 받기만 하고 무시(`src/ios/config.js` 328행 `login <x:LINE>`) | 6(NH 1과 공유) |
 | 3 | HSRP·STP 상태 변화 로그 | `src/network.js` 220~268행에 없음 | 4 |

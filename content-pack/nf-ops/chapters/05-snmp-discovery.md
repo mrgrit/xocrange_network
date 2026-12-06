@@ -70,7 +70,7 @@
 - 하는 일: HQ-R1에서 CDP 조사 시작(ISP1은 CDP·LLDP가 켜진 통신사 장비) → 이웃마다 같은 조사를 되풀이하며 확장 → 조사표 작성 → 망 장비 다섯 대의 장비 간 링크 9개에 `description <상대 장비> <상대 포트 약식>` → 모든 장비 `lldp run` → HQ-R1 ISP 쪽 Gi0/2에 `no cdp enable`·`no lldp transmit` → 저장.
 - 확인: 각 장비 `show interfaces description`, HQ-R1·HQ-A1·BS-SW1 `show lldp neighbors`, ISP1 `show lldp neighbors`(HQ-R1 없음), HQ-R1 `show cdp neighbors`(ISP1 없음).
 - 원상복구: 랩 다시 불러오기. 설명만 지우려면 인터페이스마다 `no description`.
-- 엔진: 검증+(nf-05b-neighbor-discovery-docs). 한쪽 포트의 `no cdp enable`이 상대 장비의 CDP 표에서 이 장비를 지우지 못한다(`src/ios/show.js` 575행 `showCdp`는 자기 포트 설정만 본다). 그래서 CDP 쪽은 HQ-R1 자기 표에서 ISP1이 사라졌는지로 채점한다.
+- 엔진: 검증+(nf-05b-neighbor-discovery-docs). 한쪽 포트의 `no cdp enable`은 실제 장비처럼 양쪽 CDP 표에서 서로를 지운다(`src/ios/show.js` `showCdp`). 랩은 HQ-R1 자기 표에서 ISP1이 사라졌는지로 채점하고, ISP1 쪽 표로 확인해도 같다.
 
 ### 실습 5-3 SNMP 감시 표준 적용 (약 25분) — 검증+(nf-05c-snmp-standard)
 - 상황: 티켓 OPS-0503(요청: 보안 점검). "점검 결과 BS-R1에 `public rw` 커뮤니티가 남아 있다. 모든 장비를 감시 표준(읽기 전용+ACL, 위치·담당자, 트랩 서버 NOC-SRV)으로 맞춰라."

@@ -154,7 +154,7 @@ test('ACL blocks traffic and counts matches', () => {
   runCommands(net, 'R1', ['conf t', 'ip access-list extended BLOCK', 'deny icmp 192.168.20.0 0.0.0.255 host 2.2.2.2', 'permit ip any any', 'int g0/0.20', 'ip access-group BLOCK in', 'end']);
   assert.deepEqual(pingIp(net, 'PC2', '2.2.2.2'), ['U', 'U', 'U', 'U']);
   assert.deepEqual(pingIp(net, 'PC1', '2.2.2.2'), ['!', '!', '!', '!']);
-  assert.match(runCommands(net, 'R1', ['show access-lists']), /10 deny icmp 192\.168\.20\.0 0\.0\.0\.255 host 2\.2\.2\.2 \(4 match\(es\)\)/);
+  assert.match(runCommands(net, 'R1', ['show access-lists']), /10 deny icmp 192\.168\.20\.0 0\.0\.0\.255 host 2\.2\.2\.2 \(4 matches\)/);
 });
 
 test('SSH login from PC', () => {

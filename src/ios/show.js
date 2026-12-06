@@ -246,10 +246,12 @@ export function showIpRoute(d, filter) {
   if (filter?.vrf) L.push('', `Routing Table: ${filter.vrf}`);
   if (filter?.full) filter = null;
   if (filter?.addr != null) {
-    const r = [...ribFor(d, filter.vrf || '')].filter((x) => x.code !== 'L' || x.net === filter.addr).filter((x) => networkOf(filter.addr, x.len) === x.net).sort((a, b) => b.len - a.len)[0];
+    // an address covered only by the default route is "not in table", as IOS answers (show ip route 0.0.0.0 shows it)
+    const r = [...ribFor(d, filter.vrf || '')].filter((x) => x.code !== 'L' || x.net === filter.addr).filter((x) => x.len > 0 || filter.addr === 0).filter((x) => networkOf(filter.addr, x.len) === x.net).sort((a, b) => b.len - a.len)[0];
     if (!r) return '% Network not in table';
-    // [labs-b] IOS names the OSPF process: Known via "ospf 10"
-    return `Routing entry for ${ip(r.net)}/${r.len}\n  Known via "${r.code.startsWith('O') ? (r.pid != null ? `ospf ${r.pid}` : 'ospf') : r.code.startsWith('D') ? 'eigrp' : r.code.startsWith('R') ? 'rip' : r.code.startsWith('B') ? 'bgp' : r.code.startsWith('S') ? 'static' : 'connected'}", distance ${r.ad}, metric ${r.metric}\n  Routing Descriptor Blocks:\n${r.nh.map((h) => `  * ${h.ip != null ? ip(h.ip) : 'directly connected'}${h.ifname ? ', via ' + h.ifname : ''}`).join('\n')}`;
+    // [labs-b] IOS names the process: Known via "ospf 10", "eigrp 100", "bgp 65001"
+    const via = r.code.startsWith('O') ? (r.pid != null ? `ospf ${r.pid}` : 'ospf') : r.code.startsWith('D') ? (r.as != null ? `eigrp ${r.as}` : 'eigrp') : r.code.startsWith('R') ? 'rip' : r.code.startsWith('B') ? (d.cfg.bgp ? `bgp ${d.cfg.bgp.asn}` : 'bgp') : r.code.startsWith('S') ? 'static' : 'connected';
+    return `Routing entry for ${ip(r.net)}/${r.len}\n  Known via "${via}", distance ${r.ad}, metric ${r.metric}\n  Routing Descriptor Blocks:\n${r.nh.map((h) => `  * ${h.ip != null ? ip(h.ip) : 'directly connected'}${h.ifname ? ', via ' + h.ifname : ''}`).join('\n')}`;
   }
   if (filter?.code) rib = rib.filter((r) => filter.code.includes(r.code.replace('*', '').split(' ')[0].replace('O', 'O')) || filter.code.includes(r.code));
   if (!filter) L.push(CODES, '');
@@ -301,7 +303,8 @@ export function showOspfNeighbor(d) {
         else if (o.bdr?.rid === n.rid) state = 'FULL/BDR';
         else if (o.dr?.rid === s.rid || o.bdr?.rid === s.rid) state = 'FULL/DROTHER';
         else state = '2WAY/DROTHER';
-        L.push(`${pad(ip(n.rid), 16)}${pad(n.oi.i.ospf.priority ?? 1, 6)}${pad(state, 16)}${pad('00:00:3' + (n.rid % 10), 12)}${pad(ip(n.ip), 16)}${o.i.name}`);
+        // a point-to-point neighbour has no DR election: IOS shows priority 0
+        L.push(`${pad(ip(n.rid), 16)}${pad(o.netType === 'broadcast' ? n.oi.i.ospf.priority ?? 1 : 0, 6)}${pad(state, 16)}${pad('00:00:3' + (n.rid % 10), 12)}${pad(ip(n.ip), 16)}${o.i.name}`);
       }
     }
   }
@@ -332,6 +335,13 @@ export function showOspfInterface(d, brief, only) {
         L.push(`  Timer intervals configured, Hello ${h}, Dead ${o.i.ospf.dead ?? h * 4}, Wait ${o.i.ospf.dead ?? h * 4}, Retransmit 5`);
         if (o.passive) L.push('    No Hellos (Passive interface)');
         L.push(`  Neighbor Count is ${full}, Adjacent neighbor count is ${full}`);
+        // authentication in effect: the interface setting, else the area's
+        const auth = o.i.ospf.auth ?? p.areas?.[o.area]?.auth;
+        if (auth === 'md5') {
+          L.push('  Message digest authentication enabled');
+          const keys = Object.keys(o.i.ospf.md5 || {});
+          L.push(keys.length ? `    Youngest key id is ${keys[keys.length - 1]}` : '    No key configured, using default key id 0');
+        } else if (auth === 'plain') L.push('  Simple password authentication enabled');
       }
     }
   }
@@ -415,6 +425,14 @@ export function showIpProtocols(d) {
     out.push(`  Router ID ${p.rt?.inst ? ip(p.rt.inst.rid) : '0.0.0.0'}`);
     out.push('  Maximum path: 4', '  Routing for Networks:');
     for (const n of p.networks) out.push(`    ${ip(n.ip)} ${ip(n.wc)} area ${n.areaStr ?? n.area}`);
+    // interfaces enabled with "ip ospf <pid> area <a>", grouped by area as IOS lists them
+    const byArea = new Map();
+    for (const i of d.cfg.interfaces.values()) {
+      if (i.ospf?.pid !== Number(pid) || i.ospf.area == null) continue;
+      if (!byArea.has(i.ospf.area)) byArea.set(i.ospf.area, []);
+      byArea.get(i.ospf.area).push(i.name);
+    }
+    for (const [a, list] of byArea) out.push(`  Routing on Interfaces Configured Explicitly (Area ${a}):`, ...list.map((x) => `    ${x}`));
     const pas = p.passiveDefault ? [...(p.rt?.inst?.ois || [])].filter((o) => o.passive).map((o) => o.i.name) : [...p.passive];
     if (pas.length) { out.push('  Passive Interface(s):'); for (const x of pas) out.push(`    ${x}`); }
     out.push('  Routing Information Sources:', '    Gateway         Distance      Last Update');
@@ -508,7 +526,12 @@ export function showAcl(d, name) {
     if (name && n !== name) continue;
     const numbered = /^\d+$/.test(n);
     L.push(`${a.type === 'standard' ? 'Standard' : 'Extended'} IP access list ${n}`);
-    for (const e of a.entries) L.push(`    ${e.seq} ${fmtAclEntry(a.type, { ...e, numberedStyle: numbered })}${e.hits ? ` (${e.hits} match(es))` : ''}`);
+    for (const e of a.entries) {
+      if (e.remark != null) continue; // remarks are only in the running-config
+      // a standard entry with a wildcard reads "10.1.1.0, wildcard bits 0.0.0.255" here (not in the running-config)
+      const text = a.type === 'standard' && !e.src.any && e.src.wc !== 0 ? `${e.action} ${ip(e.src.ip)}, wildcard bits ${ip(e.src.wc)}${e.log ? ' log' : ''}` : fmtAclEntry(a.type, { ...e, numberedStyle: numbered });
+      L.push(`    ${e.seq} ${text}${e.hits ? ` (${e.hits} match${e.hits === 1 ? '' : 'es'})` : ''}`);
+    }
   }
   return L.join('\n');
 }
@@ -530,11 +553,14 @@ export function showDhcpPool(d) {
   return L.join('\n');
 }
 
-export function showStandby(d, brief) {
+// show standby [<interface> [<group>]] [brief]
+export function showStandby(d, brief, onlyIf, onlyGroup) {
   const L = [];
   if (brief) L.push('                     P indicates configured to preempt.', '                     |', 'Interface   Grp  Pri P State    Active          Standby         Virtual IP');
   for (const i of l3Ifaces(d)) {
+    if (onlyIf && i.name !== onlyIf) continue;
     for (const [g, cfg] of Object.entries(i.standby || {})) {
+      if (onlyGroup != null && Number(g) !== onlyGroup) continue;
       const h = i.rt.hsrp?.[g];
       const state = h ? h.state : 'Init';
       const act = h ? (h.active === 'local' ? 'local' : ip(h.active)) : 'unknown';
@@ -543,7 +569,10 @@ export function showStandby(d, brief) {
       if (brief) L.push(`${pad(shortIf(i.name), 12)}${pad(g, 5)}${pad(prio, 4)}${cfg.preempt ? 'P' : ' '} ${pad(state, 9)}${pad(act, 16)}${pad(sb, 16)}${cfg.ip != null ? ip(cfg.ip) : 'unknown'}`);
       else {
         L.push(`${i.name} - Group ${g}${i.standbyVersion === 2 ? ' (version 2)' : ''}`, `  State is ${state}`, `  Virtual IP address is ${cfg.ip != null ? ip(cfg.ip) : 'unknown'}`, `  Active virtual MAC address is ${h?.vmac ?? 'unknown'}`, `  Hello time 3 sec, hold time 10 sec`, `  Preemption ${cfg.preempt ? 'enabled' : 'disabled'}`, `  Active router is ${act}`, `  Standby router is ${sb}`, `  Priority ${prio} (configured ${cfg.priority ?? 100})`);
-        for (const t of cfg.track || []) L.push(`    Track interface ${t.if} state ${d.iface(t.if)?.rt.proto === 'up' ? 'Up' : 'Down'} decrement ${t.dec ?? 10}`);
+        for (const t of cfg.track || []) {
+          if (t.if) L.push(`    Track interface ${t.if} state ${d.iface(t.if)?.rt.proto === 'up' ? 'Up' : 'Down'} decrement ${t.dec ?? 10}`);
+          else if (t.obj != null) L.push(`    Track object ${t.obj} state ${d.rt.track?.[t.obj] === false ? 'Down' : d.cfg.tracks?.[t.obj] ? 'Up' : 'Init'} decrement ${t.dec ?? 10}`);
+        }
       }
     }
   }
@@ -576,6 +605,7 @@ export function showCdp(net, d, detail) {
     const pd = net.devices.get(i.rt.peer.dev);
     if (pd.type === 'phone') { L.push(...cdpPhoneLines(net, d, i, pd, detail)); continue; } // [voip] IP phones speak CDP
     if (pd.isHost || !pd.cfg.cdpRun) continue;
+    if (pd.iface(i.rt.peer.if)?.cdp === false) continue; // "no cdp enable" on the far port: it sends no advertisements
     const cap = pd.type === 'router' ? 'R' : pd.type === 'l3switch' ? 'R S' : 'S';
     const plat = pd.type === 'router' ? 'ISR' : pd.type === 'l3switch' ? 'MLS' : 'L2SW';
     if (detail) {

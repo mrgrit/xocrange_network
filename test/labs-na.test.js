@@ -93,7 +93,7 @@ const TRUNK = `switchport mode trunk
     { name: 'never saved, then reloaded (everything is lost)', steps: [alt[0], alt[2], ['HQ-A1', ['reload', '']]], fails: ['enable', 'login', 'ping', 'saved', 'st-con', 'st-host', 'st-secret', 'st-vlan1', 'survive'] },
     { name: 'console without login', steps: drop(alt, 'HQ-A1', '\n      login'), fails: ['login', 'st-con', 'survive'] },
     { name: 'Vlan1 left shut down', steps: drop(alt, 'HQ-A1', '\n      no shutdown'), fails: ['ping', 'st-vlan1', 'survive'] },
-    { name: 'saved but not reloaded (TEMP-TEST still running)', steps: alt.slice(0, 3), fails: ['saved', 'temp-gone'] },
+    { name: 'saved but not reloaded (TEMP-TEST still running)', steps: alt.slice(0, 3), fails: ['reloaded', 'saved', 'temp-gone'] },
   ]);
 }
 
@@ -297,18 +297,17 @@ const TRUNK = `switchport mode trunk
       no channel-group 1 mode on
       channel-group 1 mode active
       interface Port-channel1
-      spanning-tree vlan 30,40 cost 3
-      switchport nonegotiate`],
+      spanning-tree vlan 30,40 cost 3`],
     ['HQ-D2', `interface Port-channel1
-      spanning-tree vlan 10,20,99 cost 3
-      switchport nonegotiate`],
+      spanning-tree vlan 10,20,99 cost 3`],
   ];
   const id = 'na-07b-channel-mismatch';
   checkLab(id, alt, [
     { name: 'HQ-D1 set to passive (passive-passive never bundles)', steps: edit(edit(alt, 'HQ-D1', 'channel-group 1 mode active', 'channel-group 1 mode passive'), 'HQ-D1', 'channel-group 1 mode active', 'channel-group 1 mode passive'), fails: ['allowed-po', 'd1-rp30', 'd2-rp10', 'ec-d1', 'ec-d2', 'member-down', 'trunk-po'] },
     { name: 'no Port-channel cost', steps: drop(drop(alt, 'HQ-D1', '\n      spanning-tree vlan 30,40 cost 3'), 'HQ-D2', '\n      spanning-tree vlan 10,20,99 cost 3'), fails: ['a1-alt10', 'd1-rp30', 'd2-rp10', 'member-down'] },
     { name: 'cost only on HQ-D1', steps: drop(alt, 'HQ-D2', '\n      spanning-tree vlan 10,20,99 cost 3'), fails: ['a1-alt10', 'd2-rp10', 'member-down'] },
-    { name: 'HQ-D2 Port-channel still negotiates', steps: drop(alt, 'HQ-D2', '\n      switchport nonegotiate'), fails: ['nonego-d2'] },
+    // Po1 inherits nonegotiate from its first member; turning negotiation back on breaks the company standard
+    { name: 'HQ-D2 Port-channel set back to negotiate', steps: [...alt, ['HQ-D2', 'interface Port-channel1\nno switchport nonegotiate']], fails: ['nonego-d2'] },
   ]);
 }
 

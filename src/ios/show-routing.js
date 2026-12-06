@@ -219,7 +219,9 @@ export function showBgpTable(d, detailIp) {
       const flags = `${p.suppressed ? 's' : ' '}${p.ribFailure ? 'r' : '*'}${p === best ? '>' : ' '}${!p.ebgp && !p.local ? 'i' : ' '}`;
       const net = n === 0 ? pfxStr(p) : '';
       const showLp = !p.ebgp && !p.local;
-      L.push(`${flags} ${pad(net, 17)}${pad(p.local ? '0.0.0.0' : ip(p.nh), 20)}${lpad(p.med ?? (p.local ? 0 : ''), 6)}${lpad(showLp || p.lpSet ? p.lp ?? 100 : '', 7)}${lpad(p.weight ?? 0, 7)} ${[...p.path, p.origin].join(' ')}`);
+      // a network too long for its column (e.g. 192.168.100.128/25) goes on its own line, as IOS prints it
+      if (net.length > 16) L.push(`${flags} ${net}`);
+      L.push(`${net.length > 16 ? ' '.repeat(22) : `${flags} ${pad(net, 17)}`}${pad(p.local ? '0.0.0.0' : ip(p.nh), 20)}${lpad(p.med ?? (p.local ? 0 : ''), 6)}${lpad(showLp || p.lpSet ? p.lp ?? 100 : '', 7)}${lpad(p.weight ?? 0, 7)} ${[...p.path, p.origin].join(' ')}`);
     });
   }
   return L.join('\n');

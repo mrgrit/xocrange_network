@@ -78,7 +78,7 @@ GW-A의 상향 회선(Gi0/1)이 끊기면 GW-A는 LAN 쪽이 살아 있어 Activ
 - 토폴로지: 6장 실습 6-3의 결과. VLAN별 STP 루트는 NA 결과대로 VLAN 10·30·99 `HQ-D1`, 20·40 `HQ-D2`.
 - 시작 상태: 6-3 정답. `HQ-D1` SVI가 `.1`, `HQ-D2` SVI가 `.3`.
 - 하는 일: (HQ-D1·HQ-D2 SVI 10·20·30·40·99) 버전 2, 그룹 번호 = VLAN 번호, 가상 IP `.1` → (HQ-D1) SVI 주소를 `.2`로 → VLAN별 우선순위 110/100과 preempt → (각 Active 쪽) `HQ-R1` 상향 링크 추적, 감소 20 → VLAN 10 PC에서 `INET`으로 ping을 보내며 `HQ-D1` 상향 링크를 내렸다 올림.
-- 확인: 두 장비의 `show standby brief`가 계획 표와 일치, 상향 링크를 내렸을 때 VLAN 10 Active가 `HQ-D2`로 넘어감, PC → `INET` ping. 가상 MAC은 `show standby`(전체)로 본다. 이 엔진의 `show standby`는 `brief` 말고 다른 인자를 받지 않는다.
+- 확인: 두 장비의 `show standby brief`가 계획 표와 일치, 상향 링크를 내렸을 때 VLAN 10 Active가 `HQ-D2`로 넘어감, PC → `INET` ping. 가상 MAC은 `show standby`(전체)로 본다. `show standby vlan 10`처럼 인터페이스(와 그룹 번호)를 붙이면 그 그룹만 나온다.
 - 넘김 채점(`failover`, 채점기가 망을 복사해 시험): `HQ-D1` 상향 링크 장애 → VLAN 10·30을 `HQ-D2`가 넘겨받고 PC-10 → `INET` 유지 / `HQ-D2` 상향 링크 장애 → VLAN 20을 `HQ-D1`이 넘겨받음 / `HQ-D1` 하향 트렁크 장애 → 영업·경영지원 PC가 인터넷 사용 / 상향 링크 복구 → `HQ-D1`이 VLAN 10 Active를 되찾음(preempt).
 - 원상복구: 8장 실습 8-2의 시작 상태로 넘긴다(상향 링크는 올린 상태).
 - 엔진: 검증+(nb-07b-hsrp-svi, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거: SVI HSRP·VLAN별 Active `nd-03a-layer3`, 넘김 test/protocols.test.js 65행.

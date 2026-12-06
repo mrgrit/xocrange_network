@@ -167,7 +167,10 @@ function showVersion(d) {
   const L = [...iosHead(o.image), ''];
   if (sw) L.push(`ROM: Bootstrap program is ${im.platform} boot loader`, `BOOTLDR: ${P.family.toUpperCase()} Boot Loader (${P.family.toUpperCase()}-HBOOT-M) Version 12.2(44)SE6, RELEASE SOFTWARE (fc1)`);
   else L.push('ROM: System Bootstrap, Version 15.0(1r)M15, RELEASE SOFTWARE (fc1)');
-  L.push('', `${d.cfg.hostname} uptime is ${uptime(Date.now() - o.bootTime)}`, `System returned to ROM by ${o.lastReset}`, `System image file is "flash:${o.image}"`, '');
+  L.push('', `${d.cfg.hostname} uptime is ${uptime(Date.now() - o.bootTime)}`, `System returned to ROM by ${o.lastReset}`, `System image file is "flash:${o.image}"`);
+  // ISR routers also name the reason; it survives save/load (storage.js opsToJSON)
+  if (!sw) L.push('Last reload type: Normal Reload', `Last reload reason: ${o.lastReset === 'reload' ? 'Reload Command' : o.lastReset}`);
+  L.push('');
   L.push(...hwLines(d));
   if (sw) {
     L.push(`Base ethernet MAC Address       : ${d.baseMac}`, '', 'Switch Ports Model              SW Version            SW Image', '------ ----- -----              ----------            ----------');
@@ -522,7 +525,7 @@ function fetchFile(s, S, D, host, name, dst) {
   }
   if (f.kind !== 'text') { L.push(`%Error opening ${url} (Invalid argument)`); return L.join('\n'); }
   if (D.k === 'run') {
-    applyConfig(net, d, f.content);
+    applyConfig(net, d, f.content, { merge: true });
     L.push(loading, `[OK - ${f.size} bytes]`, '', copied(f.size), `%SYS-5-CONFIG_I: Configured from ${url} by console`);
   } else {
     d.startup = f.content;
@@ -542,7 +545,7 @@ function localCopy(s, S, D) {
       if (D.k === 'run' || D.k === 'start') {
         if (f.kind !== 'text') return `%Error opening ${from} (Invalid argument)`;
         if (D.k === 'start') { s.dev.startup = f.content; return `[OK]\n${copied(f.size)}`; }
-        applyConfig(s.net, s.dev, f.content);
+        applyConfig(s.net, s.dev, f.content, { merge: true });
         return `\n${copied(f.size)}\n%SYS-5-CONFIG_I: Configured from ${from} by console`;
       }
       const dst = ST.normName(g || defDst);
@@ -679,7 +682,7 @@ export function registerOps(G) {
   });
   G.add(PRIV, 'configure memory', (s) => {
     if (s.dev.startup == null) return '%Error opening nvram:/startup-config (No such file or directory)';
-    applyConfig(s.net, s.dev, s.dev.startup);
+    applyConfig(s.net, s.dev, s.dev.startup, { merge: true });
     return '[OK]';
   });
 

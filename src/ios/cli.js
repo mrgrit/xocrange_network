@@ -53,7 +53,7 @@ G.add(EXEC, 'terminal (length <n:0-512>|monitor|width <w:0-512>|no <x:LINE>)', (
 G.add(PRIV, ['copy running-config startup-config', 'copy run start'], (s) => {
   s.pending = { kind: 'ask', prompt: 'Destination filename [startup-config]? ', cb: () => { s.save(); return 'Building configuration...\n[OK]'; } };
 });
-G.add(PRIV, 'copy startup-config running-config', (s) => { if (s.dev.startup) applyConfig(s.net, s.dev, s.dev.startup); return `${(s.dev.startup || '').length} bytes copied`; });
+G.add(PRIV, 'copy startup-config running-config', (s) => { if (s.dev.startup) applyConfig(s.net, s.dev, s.dev.startup, { merge: true }); return `${(s.dev.startup || '').length} bytes copied`; });
 G.add(PRIV, 'write [memory]', (s) => { s.save(); return 'Building configuration...\n[OK]'; });
 G.add(PRIV, ['write erase', 'erase startup-config', 'erase nvram:'], (s) => {
   s.pending = { kind: 'confirm', prompt: 'Erasing the nvram filesystem will remove all configuration files! Continue? [confirm]', cb: (yes) => { if (!yes) return ''; s.dev.startup = null; return '[OK]\nErase of nvram: complete\n%SYS-7-NV_BLOCK_INIT: Initialized the geometry of nvram'; } };
@@ -195,7 +195,10 @@ sh('ip nat statistics', (s) => S.showNatStats(s.dev));
 sh('(access-lists|ip access-lists) [<n:WORD>]', (s, a) => S.showAcl(s.dev, a.n));
 sh('ip dhcp binding', (s) => S.showDhcpBinding(s.dev));
 sh('ip dhcp pool [<n:WORD>]', (s) => S.showDhcpPool(s.dev));
-sh('standby [brief]', (s, a) => S.showStandby(s.dev, a.has('brief')));
+sh('standby [<if:INTF> [<g:0-4095>]] [brief]', (s, a) => {
+  if (a.if && !s.dev.cfg.interfaces.has(a.if)) return { invalidAt: 2 };
+  return S.showStandby(s.dev, a.has('brief'), a.if, a.g);
+});
 sh('port-security [interface <if:INTF>]', (s, a) => S.showPortSecurity(s.dev, a.if));
 sh('port-security address', (s) => S.showMac(s.dev));
 sh('cdp neighbors [detail]', (s, a) => S.showCdp(s.net, s.dev, a.has('detail')));
@@ -609,7 +612,11 @@ function resetVlanDb(d) {
 }
 
 // Apply a block of config text (as in show run) to a device.
-export function applyConfig(net, d, text) {
+// At boot (default) a saved config lists every interface and those without
+// "shutdown" come up. opts.merge: copying into running-config (copy ... running-config,
+// configure memory) only runs the lines, as IOS does: an interface stays
+// administratively down unless the text says "no shutdown".
+export function applyConfig(net, d, text, opts = {}) {
   const s = new CliSession(net, d, { via: 'console' });
   s.mode = 'config';
   const errors = [];
@@ -633,8 +640,8 @@ export function applyConfig(net, d, text) {
       }
       if (s.mode === 'exec') s.setMode('config');
       const out = s.input(line.trim());
-      // a saved config lists every interface; those without "shutdown" are up
-      if (/^interface\s/i.test(line.trim()) && s.mode === 'if') for (const n of s.ctx.ifaces) { const i = d.iface(n); if (i) i.shutdown = false; }
+      // a saved config lists every interface; those without "shutdown" are up (boot only)
+      if (!opts.merge && /^interface\s/i.test(line.trim()) && s.mode === 'if') for (const n of s.ctx.ifaces) { const i = d.iface(n); if (i) i.shutdown = false; }
       if (s.pending && s.pending.kind !== 'banner') s.pending = null;
       if (/% Invalid|% Incomplete|% Ambiguous/.test(out)) errors.push({ line: line.trim(), out });
     }

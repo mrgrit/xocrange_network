@@ -1,6 +1,6 @@
 {
  "config": {
-  "HQ-D1": "interface range FastEthernet0/23 - 24\n        channel-group 1 mode active\n        interface Port-channel1\n        switchport nonegotiate\n        spanning-tree cost 4",
-  "HQ-D2": "interface Port-channel1\n        switchport nonegotiate\n        spanning-tree cost 4"
+  "HQ-D1": "interface range FastEthernet0/23 - 24\n        channel-group 1 mode active\n        interface Port-channel1\n        spanning-tree cost 4",
+  "HQ-D2": "interface Port-channel1\n        spanning-tree cost 4"
  }
 }

@@ -100,4 +100,4 @@ EDGE 라우팅 표에 사용자 서브넷들이 O로 들어오는지 보고, `sh
 1. (해결) 채점기의 `failover` 검사(망 복사본에 장애를 넣고 안쪽 검사를 돌림)로 `nd-03b-failover`가 시작 상태 그대로 전환을 시험한다. 학습자가 직접 내린 포트는 원상복구 항목(`up-gi`, `up-po`)으로 확인한다.
 2. HSRP 상태를 묻는 전용 검사가 없어 `show standby brief` 정규식을 쓴다(nd-03a `stb()`). 출력 형식이 바뀌면 함께 고쳐야 한다.
 3. `iface` 검사는 `up/up`과 `down/down`만 맞춘다(`src/grader/index.js:179-183`). `failover`로 장애를 시험하므로 `nd-03b-failover`는 관리자 down을 판정할 필요가 없고, 원상복구는 `iface` up으로 본다.
-4. HSRP 추적에 `decrement` 키워드와 track 객체가 없다(`src/ios/config.js:519`). 랩은 `standby <그룹> track <인터페이스> <감소값>` 형식만 쓴다.
+4. (해결) HSRP 추적이 `standby <그룹> track <인터페이스> decrement <감소값>`과 track 객체(`track <n> interface <인터페이스> line-protocol` + `standby <그룹> track <n> decrement <감소값>`)를 받는다. 랩은 옛 형식 `standby <그룹> track <인터페이스> <감소값>`을 쓰며, 이 형식도 실제 IOS가 받는다.

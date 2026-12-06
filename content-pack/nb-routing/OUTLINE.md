@@ -64,7 +64,7 @@
 - 직렬 링크는 DCE 쪽 `clock rate`가 없어도 올라온다(`src/network.js` 22행 `strictClockRate: false`, `src/engine/l2.js` 56행). 원고에는 실제 장비 기준으로 `clock rate`를 넣게 쓴다.
 - `debug`는 OSPF 인접 실패 사유만 출력한다(`src/ios/cli.js` 93~126행). `debug ip rip`·`debug ip dhcp server events`·`debug ip nat`·`debug ppp authentication`·`debug standby`는 "debugging is on"만 나온다.
 - 시간 값은 고정 문자열이다: OSPF 이웃의 Dead Time(`src/ios/show.js` 304행), RIP 타이머 줄(437행), HSRP hello/hold(545행), DHCP 임대 만료(`--`, 518행).
-- 새 랩을 쓰며 확인한 출력 차이(2026-12-06): `show standby`는 `brief`만 인자로 받는다(`src/ios/cli.js` 196행, `show standby vlan 10`은 오류). 기본 경로에만 맞는 `show ip route <주소>`가 "Routing entry for 0.0.0.0/0"을 출력한다(`src/ios/show.js` 252행, IOS는 "% Network not in table"). 인터페이스 모드 OSPF에서 `show ip protocols`의 "Routing for Networks:"가 비어 있다(`src/ios/show.js` 416행). 표준 ACL 표시에 ", wildcard bits"가 없고, `show access-lists`에 remark 줄이 순서 번호와 함께 나온다. 점대점 OSPF 이웃의 Pri 칸이 1로 나온다.
+- 새 랩을 쓰며 확인한 출력 차이(2026-12-06)는 엔진에서 고쳐 실제 IOS와 같아졌다(test/engine-ios.test.js): `show standby <인터페이스> [<그룹>] [brief]`, 기본 경로에만 맞는 `show ip route <주소>`의 "% Network not in table", 인터페이스 모드 OSPF의 `show ip protocols` "Routing on Interfaces Configured Explicitly (Area n):", 표준 ACL의 ", wildcard bits", `show access-lists`에 remark가 나오지 않고 remark는 순서 번호를 쓰지 않음, 적중 수 `(1 match)`·`(n matches)`, 점대점 OSPF 이웃의 Pri 0, HSRP `standby N track <인터페이스> decrement <n>`과 track 객체.
 - ACL 순서 번호는 저장되지 않는다. 저장 후 다시 불러오면 10부터 다시 매겨진다(실제 IOS도 재부팅 때 다시 매기므로 동작은 같다). 원고에서 "끼워 넣은 5번"이 재부팅 뒤 10번이 된다고 함께 적는다.
 - DHCP 풀을 만드는 도중(`network` 줄을 먼저 넣은 뒤 옵션을 넣는 사이)에 받은 임대는 풀 설정이 바뀌어도 갱신되지 않는다. PC에서 `ipconfig /renew`가 필요하다(실제 장비는 임대 갱신 시점에 새 옵션을 받는다).
 - HSRP 우선순위가 같으면 엔진은 이전 Active를 유지한다(실제 장비는 주소가 높은 쪽이 Active가 된다).

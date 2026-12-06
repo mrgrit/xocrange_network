@@ -127,7 +127,7 @@ test('ipsec: crypto map tunnel comes up on first interesting packet; first packe
   assert.equal(a.outSpi, b.inSpi);
   assert.equal(a.inSpi, b.outSpi);
   // crypto ACL counts matches
-  assert.match(sh(net, 'R1', 'show access-lists 110'), /permit ip 192\.168\.1\.0 0\.0\.0\.255 192\.168\.2\.0 0\.0\.0\.255 \(\d+ match\(es\)\)/);
+  assert.match(sh(net, 'R1', 'show access-lists 110'), /permit ip 192\.168\.1\.0 0\.0\.0\.255 192\.168\.2\.0 0\.0\.0\.255 \(\d+ match(es)?\)/);
 });
 
 test('ipsec: PC traffic crosses the ISP only inside ESP; NAT exemption keeps it out of PAT; internet still uses PAT', () => {
