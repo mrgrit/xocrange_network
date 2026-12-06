@@ -1,0 +1,8 @@
+sequenceDiagram
+  participant I as ISP
+  participant H as HQ
+  I->>H: ① Challenge(식별자, 난수)
+  Note over H: 암호로 MD5 계산
+  H->>I: ② Response(해시 값)
+  Note over I: 같은 계산 후 비교
+  I->>H: ③ Success 또는 Failure

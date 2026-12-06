@@ -1,0 +1,8 @@
+! 실행 위치: nb-08a HQ 콘솔, 특권 EXEC(HQ#). 원고 8.6 다른 정답(C8-30): C8-07-HQ.txt 다음에 넣어 정적 경로를 터널 위 OSPF로 바꾼다
+configure terminal
+no ip route 10.30.10.0 255.255.255.0 10.255.0.2
+router ospf 1
+ passive-interface GigabitEthernet0/0
+ network 10.20.10.0 0.0.0.255 area 0
+ network 10.255.0.0 0.0.0.3 area 0
+end

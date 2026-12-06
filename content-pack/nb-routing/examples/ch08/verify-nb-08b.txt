@@ -1,0 +1,138 @@
+# nb-08b-branch-gre  (8장 실습 8-2: 8.7. run_lab.mjs 형식)
+# C8-34
+@BS-R1
+enable
+show interfaces serial 0/1/0 | include line protocol|Encapsulation
+# C8-35
+configure terminal
+username ISP1 password nuriBusan30
+interface Serial0/1/0
+encapsulation ppp
+ppp authentication chap
+end
+show interfaces serial 0/1/0
+# C8-36
+ping 203.0.113.5
+# C8-37
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.5
+interface GigabitEthernet0/0
+ip nat inside
+interface Serial0/1/0
+ip nat outside
+exit
+access-list 1 permit 10.30.10.0 0.0.0.255
+ip nat inside source list 1 interface Serial0/1/0 overload
+end
+show ip route static
+# C8-38
+@PC-BS1
+ping 203.0.113.200
+# C8-39
+@BS-R1
+enable
+show ip nat translations
+# C8-40
+@HQ-R1
+enable
+configure terminal
+interface Tunnel0
+ip address 10.255.1.1 255.255.255.252
+tunnel source GigabitEthernet0/2
+tunnel destination 203.0.113.6
+end
+# C8-41
+@BS-R1
+enable
+configure terminal
+interface Tunnel0
+ip address 10.255.1.2 255.255.255.252
+tunnel source Serial0/1/0
+tunnel destination 203.0.113.2
+end
+show interfaces tunnel 0
+# C8-42
+@HQ-R1
+enable
+ping 10.255.1.2
+# C8-43
+configure terminal
+router ospf 1
+network 10.255.1.0 0.0.0.3 area 0
+end
+show ip ospf interface brief
+# C8-44
+@BS-R1
+enable
+configure terminal
+router ospf 1
+router-id 10.0.30.1
+passive-interface GigabitEthernet0/0
+network 10.255.1.0 0.0.0.3 area 0
+network 10.30.10.0 0.0.0.255 area 0
+network 10.0.30.1 0.0.0.0 area 0
+end
+show ip ospf neighbor
+# C8-45
+@HQ-R1
+enable
+show ip ospf interface tunnel 0
+show running-config | include passive
+# C8-46
+configure terminal
+router ospf 1
+no passive-interface Tunnel0
+end
+show ip ospf neighbor
+# C8-47
+@BS-R1
+enable
+show ip route ospf
+show ip protocols
+# C8-48
+@HQ-D1
+enable
+show ip route 10.30.10.0
+show ip route ospf
+# C8-49
+@PC-BS1
+ping 10.20.10.11
+tracert 10.20.30.5
+# C8-50
+@PC-20
+ping 10.30.10.22
+# C8-51
+@BS-R1
+enable
+show ip nat translations
+# C8-52
+@HQ-R1
+enable
+configure terminal
+router ospf 1
+network 203.0.113.0 0.0.0.3 area 0
+end
+show ip ospf interface brief
+show ip ospf neighbor
+show ip interface brief | include Tunnel
+# C8-53
+@BS-R1
+enable
+show ip route ospf
+show logging | include OSPF
+# C8-54
+@PC-BS1
+ping 10.20.10.11
+# C8-55
+@HQ-R1
+enable
+configure terminal
+router ospf 1
+no network 203.0.113.0 0.0.0.3 area 0
+end
+show ip ospf neighbor
+# C8-56
+@PC-BS1
+ping 10.20.10.11
+# C8-99
+@grade

@@ -1,0 +1,10 @@
+! 실행 위치: nb-08a BR 콘솔, 특권 EXEC(BR#). 원고 8.4~8.6 실습 8-1(C8-13·C8-19·C8-21·C8-24)의 끝 상태
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.5
+interface Tunnel0
+ ip address 10.255.0.2 255.255.255.252
+ tunnel source GigabitEthernet0/0
+ tunnel destination 203.0.113.2
+exit
+ip route 10.20.10.0 255.255.255.0 10.255.0.1
+end
