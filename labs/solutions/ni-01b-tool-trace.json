@@ -1,0 +1,16 @@
+{
+ "config": {
+  "BS-R1": "ip dhcp pool BS-LAN\n        dns-server 10.40.100.10"
+ },
+ "hosts": {
+  "BS-PC1": {
+   "dhcp": true
+  },
+  "BS-PC2": {
+   "dhcp": true
+  },
+  "BS-PC3": {
+   "dhcp": true
+  }
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "steps": [
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "dir nvram:",
+    "show flash:"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy running-config tftp:",
+    "10.20.100.20",
+    "HQ-R1-20261206-base.cfg"
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "copy running-config tftp:",
+    "10.20.100.20",
+    "HQ-D1-20261206-base.cfg"
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config tftp:",
+    "10.20.100.20",
+    "HQ-A1-20261206-base.cfg"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "config": "ip ftp username nocbackup\nip ftp password Bk#Nuri26"
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config ftp:",
+    "10.20.100.20",
+    "BS-R1-20261206-base.cfg"
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "write erase",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy tftp: startup-config",
+    "10.20.100.20",
+    "HQ-A1-20261206-base.cfg",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "reload",
+    "no",
+    ""
+   ]
+  }
+ ]
+}

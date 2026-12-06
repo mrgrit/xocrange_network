@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-A2": "spanning-tree mst configuration\n        revision 3",
+  "HQ-D2": "interface vlan 30\n        standby 30 priority 120\n        interface vlan 40\n        standby 40 priority 120"
+ }
+}

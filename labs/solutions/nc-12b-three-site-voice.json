@@ -1,0 +1,7 @@
+{
+ "config": {
+  "HQ-V1": "dial-peer voice 30 voip\n        no shutdown",
+  "BS-R1": "dial-peer voice 10 voip\n        codec g711ulaw",
+  "DJ-R1": "router ospf 1\n        network 10.60.50.0 0.0.0.255 area 0"
+ }
+}

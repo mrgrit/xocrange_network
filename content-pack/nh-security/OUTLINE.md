@@ -3,7 +3,7 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 `54ab2e9`.
 - 선수 팩: NA, NB (NF 권장. NF 6장의 SSH·VTY 제한을 건너뛴 독자는 1장의 요약 절로 보충한다)
 - 시나리오: 누리마켓 n2(본사·부산 물류센터, OSPF, DHCP, NAT, ACL, HSRP, GRE) → 보안 감사 지적 사항을 모두 고친 n2 보강판
-- 장·실습: 8장, 실습 보유 5 / 목표 18 (새로 씀 13, 종합 평가 1 포함)
+- 장·실습: 8장, 실습 18 (기존 5 + 2026-12-06에 쓴 13, 종합 평가 1 포함). 모두 `test/labs.test.js` 정답 100%, 새 13개는 `test/labs-nh.test.js`에서 다른 정답·오답도 검사
 - 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장 색인: [chapters/README.md](chapters/README.md)
 
 ## 1. 쓰는 방식
@@ -12,31 +12,31 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 
 ## 2. 장 표
 
-| 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
+| 장 | 실습(랩 id) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 장비 접근 보안 | nh-01a-device-passwords(새로 씀), nh-01b-mgmt-access(새로 씀) | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 엔진 있음(config.js 96~148·556~569, mgmt.test.js). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작 |
-| 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening(새로 씀) | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 엔진 있음(l2sec.test.js 140·229). 빈 곳: MAC 폭주 공격, port-security aging |
-| 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard(새로 씀), nh-03c-snooping-relay(새로 씀) | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 엔진 있음(l2sec.test.js 42~140). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
-| 4 ACL 심화 | nh-04a-acl-established(새로 씀), nh-04b-control-plane-auth(새로 씀) | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 엔진 있음(acl.js 71~132, config.js 493~495, mgmt.test.js 21). 빈 곳: time-range, object-group, ACL log 메시지 |
-| 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback(새로 씀) | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 엔진 있음(mgmt.test.js 110·150). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
-| 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti(새로 씀), nh-06d-ipsec-troubleshoot(새로 씀) | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b), 엔진 있음(ipsec.test.js 107~405). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
-| 7 무선 보안 | nh-07a-wlan-enterprise(새로 씀, na-08b 확장), nh-07b-guest-isolation(새로 씀) | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 엔진 있음(wireless.test.js 90·136, na-08b). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X |
-| 8 보안 종합 | nh-08a-security-audit(새로 씀, 종합 평가) | 감사 보고서의 지적 사항을 읽고 우선순위를 정해 누리마켓 n2 전체를 보강, 통과·차단 시험표 제출 | 엔진 있음(위 장들의 근거). 공격 단말 이후 공격 일지·탐지 대조로 확장 |
+| 1 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access | enable secret·암호 암호화·배너·로컬 계정으로 콘솔 잠그기, SSH 전용 VTY와 관리 VLAN 출발지 제한, 바깥쪽 CDP 끄기 | 검증+(nh-01a, nh-01b). 빈 곳: login block-for, 명령별 privilege 강제, exec-timeout 동작, 상대 장비 쪽 CDP 표시 |
+| 2 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening | sticky·maximum·위반 모드, err-disabled 복구, 빈 포트 차단·주차 VLAN, BPDU Guard, protected port | 검증(nh-02a), 검증+(nh-02b). 빈 곳: MAC 폭주 공격, port-security aging |
+| 3 DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay | 불법 DHCP 서버 차단, 옵션 82와 릴레이, DAI와 ARP ACL, IP Source Guard와 고정 바인딩 | 검증(nh-03a), 검증+(nh-03b, nh-03c). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작 |
+| 4 ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth | 이름 ACL 순번 편집, established로 돌아오는 TCP만 허용, OSPF MD5 인증과 NTP 인증으로 제어·관리 평면 보호 | 검증+(nh-04a, nh-04b). 빈 곳: time-range, object-group, ACL log 메시지, ACL 순번·적중 수 보존, `show ip ospf interface` 인증 표시 |
+| 5 AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback | RADIUS 방식 목록과 local 대체, TACACS+ 서버 그룹, 서버 장애 시 동작 확인 | 검증(nh-05a), 검증+(nh-05b). 빈 곳: 권한 부여·계정 기록(authorization·accounting) |
+| 6 IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot | crypto map·NAT 예외·바깥 ACL, GRE over IPsec, VTI 위 OSPF, 1·2단계 실패 진단 | 검증+(nh-06a, nh-06b, nh-06c, nh-06d). 빈 곳: IKEv2·인증서·NAT-T, 시뮬레이션 모드의 ESP 표시 |
+| 7 무선 보안 | nh-07a-wlan-enterprise, nh-07b-guest-isolation | 직원 WLAN을 WPA2-Enterprise로 바꾸고 퇴사자 계정 차단, 손님 VLAN을 ACL로 사내망과 분리 | 검증+(nh-07a, nh-07b). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X, DHCP 요청의 ACL 적용 |
+| 8 보안 종합 | nh-08a-security-audit(종합 평가) | 감사 보고서의 지적 사항을 읽고 우선순위를 정해 누리마켓 n2 전체를 보강, 통과·차단 시험표 제출 | 검증+(nh-08a). 공격 단말 이후 공격 일지·탐지 대조로 확장 |
 
 ## 3. 종합 평가 (nh-08a-security-audit)
 
-학습자에게 「누리마켓 사내망 보안 감사 보고서」(지적 사항 12건 안팎, 근거 출력 포함)와 n2 토폴로지를 준다. 학습자는 지적 사항마다 위험도와 조치를 정리하고, 1~7장의 방법으로 고친 뒤, 허용해야 할 통신과 막아야 할 통신을 표로 만들어 직접 시험한다. 채점은 영역별 점수표(`scoreTable`, nd-05a와 같은 방식)로 낸다.
+학습자에게 「누리마켓 사내망 보안 감사 보고서」(지적 사항 12건)와 n2 축소 토폴로지 15대(INET, ISP1, HQ-R1, HQ-D1, HQ-A1, BS-R1, BS-PC, SRV, ADMIN, SALES-1, SALES-2, GUEST-PC, ROGUE-R, ROGUE-DHCP, STRAY-NB)를 준다. HQ-D2·HQ-A2·무선은 넣지 않았고, 손님은 유선 GUEST-PC(VLAN 40), AAA는 SRV의 RADIUS다. 학습자는 지적 사항마다 위험도와 조치를 정리하고, 1~7장의 방법으로 고친 뒤, 허용해야 할 통신과 막아야 할 통신을 표로 만들어 직접 시험한다. 채점은 영역별 점수표(`scoreTable`, nd-05a와 같은 방식)로 낸다.
 
 | 영역 | 채점 항목(검사 종류) |
 |---|---|
-| 장비 접근 | enable secret만 있음(`config`, absent로 enable password 없음), SSH 성공·텔넷 거부(`remote`), 관리 VLAN 밖 출발지 SSH 거부(`remote` expect false), 콘솔 로그인 요구(`cli`) |
-| 접근 포트 | 포트 보안 설정(`show` port-security), 빈 포트 down(`iface`), BPDU Guard(`config`) |
-| DHCP·ARP | 스누핑 신뢰 포트(`show`), 단말 정상 주소(`hostIp`), DAI 활성(`show`), 고정 주소 단말 통신(`ping`) |
-| 경계 ACL | 바깥에서 안쪽 TCP 연결 거부(`tcp` expect false), 안쪽에서 바깥 HTTP 허용(`tcp`), 손님 VLAN → 사내망 차단(`ping` expect false) |
-| 제어 평면 | OSPF 인증 이웃 유지(`ospfNeighbors`), 키 없는 라우터와 인접 없음(`show` absent) |
-| AAA | 서버 인증 성공(`show` test aaa), 서버 장애 시 local 로그인(`cli`) |
-| VPN | 본사·지사 IPsec SA 패킷 증가(`ipsecSa`), 지사 LAN 통신(`ping`) |
-| 저장 | 모든 장비 설정 저장(`saved`) |
+| 장비 접근(지적 1~3) | enable secret만 있음(`config`, absent로 enable password 없음), SSH 성공·텔넷 거부(`remote`), 관리 VLAN 밖 출발지 SSH 거부(`remote` expect false), VTY access-class(`config`) |
+| 접근 포트(지적 4·5) | 포트 보안 restrict·최대 2(`show` port-security), 허가 안 된 노트북 포트와 빈 포트 꺼짐(`show interfaces status`) |
+| DHCP·ARP(지적 6·7) | 스누핑 VLAN·신뢰·비신뢰 포트·바인딩(`show`), 단말 정상 주소(`hostIp`), DAI 활성(`show`)·업링크 신뢰(`config`), 영업 PC → 서버(`ping`) |
+| 경계 ACL(지적 8·9) | 바깥에서 HQ-R1 SSH 거부(`remote` expect false), 안쪽에서 바깥 HTTP 허용(`tcp`), permit ip any any 삭제·established(`config`), 손님 → 사내망 차단(`ping` expect false)·바깥 웹 허용(`tcp`), GUEST-IN 적용(`config`) |
+| 제어 평면(지적 10) | ROGUE-R 인접 없음(`show` absent), 주입 경로 없음(`route` expect false), MD5 키(`config`), 정상 이웃 2개(`ospfNeighbors`), 사내 경로(`route`) |
+| AAA(지적 11) | RADIUS 인증 성공(`show` test aaa), 방식 목록(`config`), 서버 장애 시 비상 계정 로그인(`failover`) |
+| VPN(지적 12) | 지사 LAN 통신(`ping`), 본사·지사 IPsec SA 패킷 증가(`ipsecSa`), tunnel protection(`config`), 터널 너머 OSPF 경로(`route`) |
+| 저장 | HQ-R1·HQ-D1·HQ-A1·BS-R1 설정 저장(`saved`) |
 
 ## 4. 영상
 
@@ -53,6 +53,9 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 - IP Source Guard는 출발지 위장을 걸러 내는 기능인데, 시뮬레이터 단말은 주소를 위장하지 않으므로 보호 포트에 들어오는 단말 자신의 IP·MAC을 바인딩과 대조하는 것으로 근사한다(`src/engine/l2sec.js` 202~206줄).
 - 시간: err-disabled 자동 복구는 실제 시간으로 흐른다(`src/engine/l2sec.js` 52~58줄). 제어 평면은 변경 즉시 수렴한다.
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
+- 표시: 상대 장비의 `show cdp neighbors`는 이쪽 인터페이스의 `no cdp enable`을 반영하지 않는다(`src/ios/show.js` 571~587줄 showCdp). `show ip ospf interface`에는 인증 줄이 없다(`src/ios/show.js` 311~334줄). ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. NTP 인증 키는 running-config에 실제 장비와 다른 형식으로 남는다(`src/ios/runconfig-mgmt.js` 110줄).
+- DHCP: 단말의 DHCP 요청은 인터페이스 ACL을 거치지 않는다(`src/engine/forward.js` 461줄 dhcpAcquire). 손님 ACL에서 bootps를 빠뜨려도 주소를 받으므로 채점하지 않는다.
+- VTY 판정: 원격 접속 판정은 `line vty` 블록 중 첫 번째(0 4)의 설정만 본다(`src/engine/forward.js` 360줄 부근 serviceCheck).
 - 무선: 설정은 GUI 창으로만 하고, 보안 방식은 개방·WPA2-PSK·WPA2-Enterprise 세 가지다(`src/wireless/config.js` 10줄). WPA2-Enterprise는 사용자 이름·암호를 RADIUS로 확인하는 것까지 흉내 내며 EAP 방식·인증서는 없다.
 
 ## 7. 엔진에 더 있어야 하는 것 (빈 곳, 우선순위)
@@ -70,12 +73,15 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 3 | WPA3, 무선 클라이언트 격리 | `src/wireless/config.js` 10줄 보안 목록 | 7 |
 | 3 | storm-control·스누핑·DAI 속도 제한의 동작, port-security aging | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
 | 3 | IKEv2, 인증서 인증, NAT-T, 시뮬레이션 모드의 ESP 표시 | README 「아직 없는 것」, `docs/sim-mode.md` 37줄 기록 프로토콜 목록 | 6 |
+| 3 | 상대 장비 쪽 CDP 표시, `show ip ospf interface` 인증 줄 | `src/ios/show.js` 571~587줄(showCdp), 311~334줄(showOspfInterface) | 1, 4 |
+| 3 | DHCP 요청에 인터페이스 ACL 적용 | `src/engine/forward.js` 461줄 dhcpAcquire가 ACL을 보지 않음 | 7 |
+| 3 | ACL 순번·적중 수 보존(저장·불러오기 뒤) | running-config에 순번이 없어 다시 불러오면 10 단위로 다시 매김 | 4 |
 | 3 | `secret` 형식 8·9(`algorithm-type scrypt`), SNMPv3 | `src/ios`에 `scrypt`·`snmp-server group|user` 없음 | 1 |
 
 ## 8. 소유자가 정할 것
 
 1. 공격 단말을 넣기 전에 이 팩을 먼저 낼지(통과·차단 시험판), 공격 단말 이후에 한 번에 낼지. `docs/content-pack-estimate.md` 5절은 후자다.
 2. 공격 단말의 범위와 공격 실습의 법적 범위 안내 문구(보안 교재 원칙 2).
-3. 새 랩 id 규칙(`nh-NN-<요약>`으로 제안). 누리마켓 주소를 랩에 쓰는 것은 2026-12-06에 정했고(SERIES.md 5절), 보유 랩 nh-02a·03a·05a·06a·06b는 이미 바꿨다.
+3. 랩 id는 `nh-NN<a~d>-<요약>`으로 썼다(2026-12-06, 13개). 누리마켓 주소를 랩에 쓰는 것은 2026-12-06에 정했고(SERIES.md 5절), 기존 랩 nh-02a·03a·05a·06a·06b도 이미 바꿨다.
 4. 명령은 받아들이지만 동작하지 않는 기능(6절 목록)을 원고에서 다룰지, 엔진에 동작을 넣은 뒤 다룰지.
 5. 1장과 NF 6장(SSH·로컬 AAA·VTY 제한)의 겹침 처리.

@@ -4,7 +4,7 @@
 - 선수: NA 3(VLSM), NA 4(VLAN), NA 5(SVI), NB 3(OSPF), NB 7(HSRP)
 - 시나리오: 누리마켓 물류센터 신축 착수 → 요구사항 표, VLAN 표, 주소 계획표, 포트 배정표, 구성도가 생긴다
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(grader `subnet`·`noOverlap` `src/grader/index.js:59-85`, `hostIp`의 `gwIface` `:157-165`, `ping`의 `toHost` `:45-55`. 같은 검사를 쓰는 검증(na-03b-vlsm)) — 새 랩 1개
+- 엔진: 엔진 있음(grader `subnet`·`noOverlap` `src/grader/index.js:59-85`, `hostIp`의 `gwIface` `:157-165`, `ping`의 `toHost` `:45-55`. 같은 검사를 쓰는 검증(na-03b-vlsm)) / 검증+(nd-01a-addressing) — `test/labs-ndnf.test.js`에 다른 정답(블록 반대쪽부터 배치한 계획)과 오답 4종(OFFICE 게이트웨이를 끝 주소로, EDGE 블록 경로 누락, ACC3 기본 게이트웨이 누락, ADMIN 게이트웨이 잘못)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -67,12 +67,12 @@
 - 그림 후보: 화면 1-2 채점 결과의 subnet 실패 상세
 
 ## 실습
-### 실습 1-1 주소 계획을 세워 적용하기 (약 50분) — 새로 씀 `nd-01a-addressing`
-- 상황: 누리마켓 물류센터 요구사항 문서가 확정됐다. 연작 토폴로지에 L2 구성(STAGE1)이 끝난 상태에서, 배정 블록 하나로 사용자·서버·관리 VLAN과 코어–EDGE 링크의 주소를 설계해 넣는다.
-- 하는 일: 요구사항 표에서 VLAN별 필요 주소 수(여유 포함)를 구한다 → CORE1 콘솔 전역 설정 모드에서 `ip routing`, SVI 10·20·99·100에 각 서브넷의 첫 주소 → CORE1·CORE2 Gi0/1을 라우티드 포트로 바꿔 /30, EDGE Gi0/0·Gi0/1에 상대 주소 → PC마다 자기 VLAN 서브넷의 주소와 게이트웨이.
-- 확인: CORE1 `show ip interface brief`, PC `ipconfig`, PC-ST1 → PC-SU2 `ping`, CORE1 → EDGE `ping`.
-- 원상복구: 랩 다시 불러오기. 2장은 보유 연작 계획표로 시작하므로 이 결과를 넘기지 않는다.
-- 엔진: 엔진 있음(위 머리 참고).
+### 실습 1-1 주소 계획을 세워 적용하기 (약 50분) — 검증+(nd-01a-addressing)
+- 상황: 누리마켓 물류센터 요구사항 문서가 확정됐다. 연작 토폴로지에 L2 구성(`buildStage(L, 2)`)이 끝난 상태에서 ACC 관리 주소와 단말 7대의 주소를 지운 것이 시작 상태다. 배정 블록 10.80.200.0/23 하나로 OFFICE 100, WAREHOUSE 200, MGMT 12, SERVER 20개와 코어–EDGE 링크 둘(/30)의 주소를 설계해 넣는다.
+- 하는 일: 요구사항 표에서 VLAN별 필요 주소 수를 담는 가장 작은 접두사를 구해 계획표를 쓴다 → CORE1 `ip routing`, SVI 10·20·99·100에 각 서브넷의 첫 주소 → CORE1·CORE2 Gi0/1을 라우티드 포트로 바꿔 /30, EDGE Gi0/0·Gi0/1에 상대 주소 → CORE1·CORE2는 EDGE를 기본 경로로, EDGE는 배정 블록 전체를 CORE1로 → ACC1~3 관리 SVI(VLAN 99)와 기본 게이트웨이 → 단말 7대에 자기 VLAN의 주소와 게이트웨이.
+- 확인: CORE1 `show ip interface brief`, 단말 `ipconfig`, PC-ST1 → PC-SU2, ADMIN → WEB, EDGE → ADMIN, CORE2 → SRV1 `ping`.
+- 원상복구: 랩 다시 불러오기. 2장은 보유 연작 계획표(10.80.v.0/24)로 시작하므로 이 결과를 넘기지 않는다.
+- 엔진: 검증+(nd-01a-addressing).
 
 ### 실습 1-2 보유 계획과 비교하기 (약 10분) — 채점 없음
 - 상황: 2장부터 쓸 연작 계획표와 자기 계획표를 대조한다.
@@ -82,7 +82,7 @@
 - 엔진: 설명만.
 
 ## 채점
-- `nd-01a-addressing`(새로 씀): `config`(CORE1 `ip routing`), `subnet`(CORE1 Vlan10·20·99·100, hosts = 요구사항의 필요 주소 수, block = 배정 블록, first), `subnet`(CORE1·CORE2 Gi0/1, hosts 2, first는 CORE 쪽만), `noOverlap`(SVI 4개와 링크 2개), `hostIp`(PC마다 `gwIface`로 자기 VLAN SVI), `ping`(`toHost`로 VLAN 간 PC, CORE1 → EDGE 링크).
+- `nd-01a-addressing`(58점, 26항목, 다섯 영역): 주소 설계(`subnet` CORE1 Vlan10·20·99·100, hosts = 필요 주소 수, block = 배정 블록, first / `subnet` CORE1·CORE2 Gi0/1과 EDGE Gi0/0·Gi0/1, hosts 2 / `noOverlap` SVI 4개와 링크 2개), 라우팅(`config` CORE1 `ip routing`, `ping` EDGE → ADMIN·CORE2 → SRV1을 `toHost`로), 관리 주소(`ping` ACC1·ACC2 → ADMIN, ACC3 → PC-ST1), 단말(`hostIp` 7대, `gwIface`로 자기 VLAN SVI), 통신(`ping` `toHost` 4건). 시작 상태 0%, 참고 답은 블록 앞에서부터 WAREHOUSE /24 → OFFICE /25 → SERVER /27 → MGMT /28 → 링크 /30 둘.
 - HSRP를 넣기 전 단계라 `first`와 게이트웨이 관례가 충돌하지 않는다. 종합 평가에서는 충돌한다(열린 문제 2).
 
 ## 영상
@@ -108,6 +108,6 @@
 - [5] Cisco, Enterprise Campus 3.0 Architecture: Overview and Framework (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 랩 빌더: `buildTopology`는 단말 주소와 ACC 관리 SVI 주소(10.80.x)를 미리 넣는다(`labs/lib/campus.mjs`). 다른 블록으로 설계하게 하려면 주소를 비운 변형 빌더가 필요하다.
+1. (해결) 랩 빌더: `buildTopology`는 단말 주소와 ACC 관리 SVI 주소(10.80.x)를 미리 넣는다(`labs/lib/campus.mjs`). `nd-01a-addressing`은 `buildStage(L, 2)` 뒤에 build에서 이 주소들을 지운다.
 2. `subnet`의 `first`는 인터페이스 실제 주소만 본다(`src/grader/index.js:69`). HSRP 관례(가상 .1)와 함께 쓰는 종합 평가에는 가상 주소 기준 옵션이 있어야 한다.
 3. 물류 캠퍼스 배정 블록과 VLAN 이름은 소유자 결정 사항(OUTLINE 7절 1·2).

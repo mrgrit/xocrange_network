@@ -5,25 +5,25 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 54ab2e9.
 - 선수 팩: 없음(TCP/IP 기초, [../SERIES.md](../SERIES.md) 2절).
 - 시나리오: 누리마켓 n0(창업, 사무실 한 층, 스위치 1대 평면망) → n1(본사 2개 층, 부서 VLAN 10·20·30·40·99, 분배 L3 스위치 `HQ-D1`·`HQ-D2` + 접근 스위치 `HQ-A1`·`HQ-A2`, EtherChannel, Rapid-PVST, WLC와 경량 AP, 이중 스택).
-- 장 10개, 실습 24개(보유 13 / 새로 씀 11). 장 색인은 [chapters/README.md](chapters/README.md).
+- 장 10개, 실습 24개(보유 13 / 새로 쓴 11, 모두 검증+). 장 색인은 [chapters/README.md](chapters/README.md).
 - 문서 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장·랩 배정: [../PLAN.md](../PLAN.md) 2절.
 
 ## 2. 장 표
 
-| 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
+| 장 | 실습(랩 id) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 장비와 IOS 첫 설정 | na-01a-device-basics / 새로 씀 na-01b-save-reload | 이름·암호·관리 SVI·SSH 설정, 저장 후 재시작해 남는지 확인 | 검증(na-01a), 엔진 있음(test/ops.test.js reload) |
-| 2 패킷이 지나가는 길 | 새로 씀 na-02a-mac-arp / 새로 씀 na-02b-broadcast-domain | 시뮬레이션 모드로 ARP·MAC 학습·플러딩 읽기, 잘못된 마스크 찾기, 라우터로 브로드캐스트 도메인 나누기 | 엔진 있음(test/sim.test.js), 빈 곳: 문답형 채점·허브 |
-| 3 IPv4 주소 설계와 VLSM | 새로 씀 na-03a-subnet-split / na-03b-vlsm | 같은 크기로 나누기, VLSM 주소표 작성과 적용 | 검증+(na-03b), 엔진 있음(grader subnet·noOverlap) |
-| 4 VLAN, 트렁크, VTP | na-04a-vlan-trunk / 새로 씀 na-04b-dtp-native / na-04c-vtp | VLAN·액세스·트렁크, DTP 협상 진단과 native 불일치 수리, VTP 도메인과 새 스위치 추가 | 검증(na-04a), 검증+(na-04c), 엔진 있음(computeDtp) |
-| 5 VLAN 간 라우팅 | na-05a-router-on-a-stick / na-05b-l3-switch-intervlan / 새로 씀 na-05c-hq-svi | 하위 인터페이스, L3 스위치 SVI·라우티드 포트, 누리마켓 `HQ-D1` 게이트웨이 | 검증(na-05a·04), 엔진 있음 |
-| 6 스패닝 트리 | na-06a-stp-tuning / 새로 씀 na-06b-root-cost | 루트 배치, 비용 계산으로 막힌 링크 옮기기, PortFast·BPDU Guard | 검증(na-06a), 엔진 있음, 빈 곳: 폭주·수렴 |
-| 7 EtherChannel | na-07a-etherchannel / 새로 씀 na-07b-channel-mismatch | LACP·PAgP 묶음, 모드 불일치 진단, Port-channel 비용 재지정 | 검증(na-07a), 엔진 있음, 빈 곳: 부하 분산 |
+| 1 장비와 IOS 첫 설정 | na-01a-device-basics / na-01b-save-reload | 이름·암호·관리 SVI·SSH 설정, 저장 후 재시작해 남는지 확인 | 검증(na-01a), 검증+(na-01b) |
+| 2 패킷이 지나가는 길 | na-02a-mac-arp / na-02b-broadcast-domain | 시뮬레이션 모드로 ARP·MAC 학습·플러딩 읽기, 잘못된 마스크 찾기, 라우터로 브로드캐스트 도메인 나누기 | 검증+(na-02a·02b, 관찰은 결과 상태로 채점), 빈 곳: 문답형 채점·허브 |
+| 3 IPv4 주소 설계와 VLSM | na-03a-subnet-split / na-03b-vlsm | 같은 크기로 나누기, VLSM 주소표 작성과 적용 | 검증+(na-03a·03b) |
+| 4 VLAN, 트렁크, VTP | na-04a-vlan-trunk / na-04b-dtp-native / na-04c-vtp | VLAN·액세스·트렁크, DTP 협상 진단과 native 불일치 수리, VTP 도메인과 새 스위치 추가 | 검증(na-04a), 검증+(na-04b·04c) |
+| 5 VLAN 간 라우팅 | na-05a-router-on-a-stick / na-05b-l3-switch-intervlan / na-05c-hq-svi | 하위 인터페이스, L3 스위치 SVI·라우티드 포트, 누리마켓 `HQ-D1` 게이트웨이 | 검증(na-05a·05b), 검증+(na-05c) |
+| 6 스패닝 트리 | na-06a-stp-tuning / na-06b-root-cost | 루트 배치, 비용 계산으로 막힌 링크 옮기기, PortFast·BPDU Guard | 검증(na-06a), 검증+(na-06b), 빈 곳: 폭주·수렴 |
+| 7 EtherChannel | na-07a-etherchannel / na-07b-channel-mismatch | LACP·PAgP 묶음, 모드 불일치 진단, Port-channel 비용 재지정 | 검증(na-07a), 검증+(na-07b), 빈 곳: 부하 분산 |
 | 8 무선 LAN | na-08a-wireless-soho / na-08b-wlc-enterprise | 공유기 WPA2-PSK, WLC·LAP 조인(옵션 43), WLAN–VLAN 대응, Enterprise 인증 | 검증+(na-08a·23), 빈 곳: 채널 간섭·무선 CLI |
-| 9 IPv6 기초와 이중 스택 | 새로 씀 na-09a-slaac-linklocal / na-09b-ipv6 | SVI IPv6·링크 로컬, SLAAC·EUI-64 확인, NDP 관찰, 이중 스택 | 검증(na-09b), 엔진 있음(L3 스위치 SVI 시험 필요), 빈 곳: RS·RA 기록 |
-| 10 스위칭 종합 | na-10a-basics-assessment / na-10b-switching-assessment / 새로 씀 na-10c-hq-l2-build / 새로 씀 na-10d-hq-l3-complete | 실기 평가 두 개(60·90분), 누리마켓 n1 요구사항으로 2계층 → 3계층·무선·IPv6 구축과 저장 | 검증+(na-10a·2), 엔진 있음 |
+| 9 IPv6 기초와 이중 스택 | na-09a-slaac-linklocal / na-09b-ipv6 | SVI IPv6·링크 로컬, SLAAC·EUI-64 확인, NDP 관찰, 이중 스택 | 검증(na-09b), 검증+(na-09a, L3 스위치 SVI IPv6 포함), 빈 곳: RS·RA 기록 |
+| 10 스위칭 종합 | na-10a-basics-assessment / na-10b-switching-assessment / na-10c-hq-l2-build / na-10d-hq-l3-complete | 실기 평가 두 개(60·90분), 누리마켓 n1 요구사항으로 2계층 → 3계층·무선·IPv6 구축과 저장 | 검증+(na-10a·10b·10c·10d) |
 
-새로 쓰는 랩 11개: na-01b-save-reload, na-02a-mac-arp, na-02b-broadcast-domain, na-03a-subnet-split, na-04b-dtp-native, na-05c-hq-svi, na-06b-root-cost, na-07b-channel-mismatch, na-09a-slaac-linklocal, na-10c-hq-l2-build, na-10d-hq-l3-complete(모두 가칭). na-05 → na-06 → na-07과 na-05 → na-09, na-10c-hq-l2-build → na-10d-hq-l3-complete는 앞 랩 정답을 시작 상태로 이어받는다.
+새로 쓴 랩 11개: na-01b-save-reload, na-02a-mac-arp, na-02b-broadcast-domain, na-03a-subnet-split, na-04b-dtp-native, na-05c-hq-svi, na-06b-root-cost, na-07b-channel-mismatch, na-09a-slaac-linklocal, na-10c-hq-l2-build, na-10d-hq-l3-complete. 모두 검증+(test/labs.test.js, test/labs-na.test.js: 시작 상태 100% 미만, 정답 100%, 저장·불러오기 뒤 유지, 다른 정답 100%, 틀린 답 2~5개가 지정한 검사에서 실패). na-05c → na-06b → na-07b, na-05c → na-09a, na-10c → na-10d는 앞 랩 모듈을 불러와 정답을 적용한 상태에서 시작한다.
 
 ## 3. 종합 평가
 
@@ -31,8 +31,8 @@
 
 | 평가 | 범위 | 채점 항목(검사 종류) |
 |---|---|---|
-| na-10c-hq-l2-build (약 60분) | 4~7장: VLAN, 액세스·미사용 포트, 트렁크(nonegotiate, native 999, 허용 목록), LACP Po1, Rapid-PVST 루트·Po1 비용, PortFast·BPDU Guard, 관리 SVI, 저장 | `show`(vlan brief, interfaces status, interfaces trunk, etherchannel summary, spanning-tree), `vlan`, `trunk`, `stpRoot`, `config`, `ping`, `saved` |
-| na-10d-hq-l3-complete (약 60분) | 5·8·9장: `ip routing`과 SVI 게이트웨이, 층 스위치 기본 게이트웨이, WLC·LAP·WLAN 두 개, SVI IPv6와 SLAAC, 저장 | `config`, `show`(ip interface brief, ipv6 interface brief, PC ipv6config), `wireless`, `hostIp`, `ping`(IPv4·IPv6), `saved` |
+| na-10c-hq-l2-build (약 60분) | 4~7장: VLAN, 액세스·미사용 포트, 트렁크(nonegotiate, native 999, 허용 목록), LACP Po1, Rapid-PVST 루트·Po1 비용, PortFast·BPDU Guard, 관리 SVI, 저장 | `show`(vlan brief, interfaces status, interfaces trunk, etherchannel summary, spanning-tree), `vlan`, `stpRoot`, `config`, `ping`, `saved` — 48개 검사 53점 |
+| na-10d-hq-l3-complete (약 60분) | 5·8·9장: `ip routing`과 SVI 게이트웨이, 층 스위치 기본 게이트웨이, WLC·LAP·WLAN 두 개, SVI IPv6와 SLAAC, 저장 | `config`, `show`(ip interface brief, ipv6 interface brief, interfaces trunk, PC ipv6config), `wireless`, `hostIp`, `ping`(IPv4·IPv6), `saved` — 34개 검사 38점 |
 
 보유 실기 평가 `na-10a-basics-assessment`(1·3·9장 범위)와 `na-10b-switching-assessment`(4~7장 + DHCP·포트 보안)는 10장 실습으로 함께 쓴다. `na-10b`의 범위 밖 영역 처리는 8절 2번.
 
@@ -66,7 +66,10 @@
 | 우선 | 항목 | 장 | 근거 |
 |---|---|---|---|
 | 1 | 문답형·관찰형 채점 검사(학습자 답 입력, 또는 시뮬레이션 이벤트 재생 여부) | 2 (다른 팩의 개념 장에도) | src/grader/index.js에 해당 검사 없음. MAC 표 `show` 검사는 채점 중 ping이 표를 채워 연결 검사와 같아짐 |
-| 1 | L3 스위치 SVI IPv6 시험 추가(기능은 코드에 있음) | 9, 10 | src/engine/l3v6.js 21~30행, test/ipv6.test.js에 L3 스위치 없음 |
+| 해결 | L3 스위치 SVI IPv6 시험 — na-09a·na-10d 정답으로 SVI IPv6, SLAAC, IPv6 ping이 동작함을 확인 | 9, 10 | test/labs-na.test.js |
+| 2 | ARP 브로드캐스트가 지나간 스위치 전체에서 출발지 MAC을 배우지 않음(목적지까지 경로에서만 배움, DHCP는 전체 플러딩에서 배움). na-02b의 도메인 경계를 MAC 표 대신 인터페이스 상태로 채점함 | 2 | src/engine/forward.js 144~149행(DHCP는 464~466행) |
+| 3 | channel-group으로 Port-channel을 만들 때 첫 멤버의 `switchport nonegotiate`를 복사하지 않음(mode·native·allowed·encapsulation은 복사). na-07b 정답에서 Po1에 따로 넣음 | 7, 10 | src/ios/config.js 444~448행 |
+| 3 | 재시작 사유(`reload` 상태)가 저장·불러오기 뒤 남지 않음. na-01b는 채점용 복사본에서 `reload`를 실행하는 failover 검사로 대신함 | 1 | src/ios/ops.js bootDevice, 장비 toJSON |
 | 1 | 채점 단추·설정 창·CLI 창의 안정 꼬리표(`data-*`) | 녹화 전체 | web/ui/app.js 104행 |
 | 2 | 2계층 루프 폭주를 몇 단계까지 복제해 보이는 표시 | 6 | src/engine/l2.js 508~523행 방문 집합으로 폭주가 생기지 않음 |
 | 2 | STP 상태 변화·타이머(Listening·Learning, RSTP 제안·동의)의 단계 표시 | 6 | src/engine/l2.js 298~390행 즉시 계산 |

@@ -1,0 +1,6 @@
+{
+ "config": {
+  "BS-R1": "username ISP1 password nuriBusan30\n        interface Serial0/1/0\n        encapsulation ppp\n        ppp authentication chap\n        ip nat outside\n        interface GigabitEthernet0/0\n        ip nat inside\n        exit\n        ip route 0.0.0.0 0.0.0.0 203.0.113.5\n        access-list 1 permit 10.30.10.0 0.0.0.255\n        ip nat inside source list 1 interface Serial0/1/0 overload\n        interface Tunnel0\n        ip address 10.255.1.2 255.255.255.252\n        tunnel source Serial0/1/0\n        tunnel destination 203.0.113.2\n        exit\n        router ospf 1\n        router-id 10.0.30.1\n        passive-interface GigabitEthernet0/0\n        network 10.255.1.0 0.0.0.3 area 0\n        network 10.30.10.0 0.0.0.255 area 0\n        network 10.0.30.1 0.0.0.0 area 0",
+  "HQ-R1": "interface Tunnel0\n        ip address 10.255.1.1 255.255.255.252\n        tunnel source GigabitEthernet0/2\n        tunnel destination 203.0.113.6\n        exit\n        router ospf 1\n        no passive-interface Tunnel0\n        network 10.255.1.0 0.0.0.3 area 0"
+ }
+}

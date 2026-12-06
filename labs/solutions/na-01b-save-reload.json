@@ -1,0 +1,33 @@
+{
+ "steps": [
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "show startup-config"
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "config": "hostname HQ-A1\n        enable secret Nuri#En1\n        line con 0\n        password Con#Pass1\n        login\n        interface vlan 1\n        ip address 10.20.10.2 255.255.255.0\n        no shutdown"
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "config": "interface FastEthernet0/24\n        description TEMP-TEST"
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "reload",
+    "no",
+    ""
+   ]
+  }
+ ]
+}

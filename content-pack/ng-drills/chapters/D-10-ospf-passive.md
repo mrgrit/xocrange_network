@@ -4,6 +4,7 @@
 - 선수: NG 3, D-08·D-09
 - 바탕 랩: `nb-03a-ospf-single-area`
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d10-ospf-passive)
 
 ## 상황(티켓)
 INC-D10(신고: 북관 영업팀). "북관 PC가 남관 PC에 닿지 않는다. 보안 점검에서 '사용자 LAN 쪽으로 OSPF hello를 보내지 말라'는 지적을 받아 NORTH 설정을 손봤다."
@@ -51,4 +52,4 @@ passive가 이웃을 막는 원리(hello를 보내지 않음), `show ip protocol
 V-09(약 6분): 티켓 → "로그도 타이머도 정상" → 조건표 다음 칸 passive → `show ip ospf interface`의 "No Hellos" → `show ip protocols` → 예외 한 줄로 조치 → LAN passive 유지 확인 → 채점.
 
 ## 엔진
-엔진 있음(바탕 랩 nb-03a-ospf-single-area 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 `show ip protocols` Passive Interface(s) 목록 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d10-ospf-passive). 랩 파일 `labs/src/ng-d10-ospf-passive.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기

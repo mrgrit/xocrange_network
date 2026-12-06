@@ -1,0 +1,5 @@
+{
+ "config": {
+  "SRVGW": "interface GigabitEthernet0/1\n no ip access-group 15 in\n ip access-group 15 out"
+ }
+}

@@ -1,0 +1,176 @@
+{
+ "steps": [
+  {
+   "device": "R1",
+   "exec": [
+    "copy running-config tftp:",
+    "172.16.10.10",
+    "R1-run.cfg"
+   ]
+  },
+  {
+   "device": "R1",
+   "exec": [
+    "copy tftp: flash:",
+    "172.16.10.10",
+    "c2900-universalk9-mz.SPA.155-3.M4a.bin",
+    ""
+   ]
+  },
+  {
+   "device": "R1",
+   "config": "boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin\n        boot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin\n        snmp-server community WsRead ro\n        ntp server 172.16.10.20\n  service timestamps log datetime msec\n  logging host 172.16.10.20"
+  },
+  {
+   "device": "R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "R1",
+   "exec": [
+    "reload",
+    ""
+   ]
+  },
+  {
+   "device": "R1",
+   "exec": [
+    "copy running-config tftp:",
+    "172.16.10.10",
+    "R1-after.cfg"
+   ]
+  },
+  {
+   "device": "R2",
+   "action": "power-cycle"
+  },
+  {
+   "device": "R2",
+   "action": "break"
+  },
+  {
+   "device": "R2",
+   "input": [
+    "confreg 0x2142",
+    "reset"
+   ]
+  },
+  {
+   "device": "R2",
+   "input": [
+    "no",
+    "",
+    "enable",
+    "copy startup-config running-config",
+    "",
+    "configure terminal",
+    "enable secret WsR2#2026",
+    "line con 0",
+    "password ConR2",
+    "login",
+    "exit",
+    "interface GigabitEthernet0/0",
+    "no shutdown",
+    "interface GigabitEthernet0/1",
+    "no shutdown",
+    "exit",
+    "config-register 0x2102",
+    "end"
+   ]
+  },
+  {
+   "device": "R2",
+   "config": "snmp-server community WsRead ro\n        ntp server 172.16.10.20\n  service timestamps log datetime msec\n  logging host 172.16.10.20\n        ip ftp username ftpadmin\n        ip ftp password Ftp#2026"
+  },
+  {
+   "device": "R2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "R2",
+   "exec": [
+    "copy startup-config ftp:",
+    "172.16.10.10",
+    "R2-start.cfg"
+   ]
+  },
+  {
+   "device": "SW1",
+   "action": "power-cycle"
+  },
+  {
+   "device": "SW1",
+   "action": "break"
+  },
+  {
+   "device": "SW1",
+   "input": [
+    "flash_init",
+    "rename flash:config.text flash:config.old",
+    "boot",
+    "no",
+    "",
+    "enable",
+    "rename flash:config.old flash:config.text",
+    "",
+    "copy flash:config.text system:running-config",
+    "",
+    "configure terminal",
+    "enable secret WsSw1#2026",
+    "line con 0",
+    "password ConSw1",
+    "login",
+    "end"
+   ]
+  },
+  {
+   "device": "SW1",
+   "config": "ntp server 172.16.10.20\n  service timestamps log datetime msec\n  logging host 172.16.10.20"
+  },
+  {
+   "device": "SW1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "SW1",
+   "exec": [
+    "copy startup-config tftp:",
+    "172.16.10.10",
+    "SW1-start.cfg"
+   ]
+  },
+  {
+   "server": "SRV-MGMT",
+   "ntp": true,
+   "syslog": true
+  },
+  {
+   "device": "SW2",
+   "config": "ntp server 172.16.10.20\n  service timestamps log datetime msec\n  logging host 172.16.10.20\n        ip ftp username ftpadmin\n        ip ftp password Ftp#2026"
+  },
+  {
+   "device": "SW2",
+   "exec": [
+    "copy running-config ftp:",
+    "172.16.10.10",
+    "SW2-run.cfg"
+   ]
+  },
+  {
+   "device": "SW2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

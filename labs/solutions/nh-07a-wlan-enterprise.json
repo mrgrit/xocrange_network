@@ -1,0 +1,52 @@
+{
+ "wireless": {
+  "AP1": {
+   "ssids": [
+    {
+     "ssid": "NURI-BS",
+     "security": "wpa2-ent"
+    }
+   ],
+   "radius": {
+    "ip": "10.30.100.10",
+    "secret": "Nuri#Rad26"
+   }
+  },
+  "BS-NB1": {
+   "ssid": "NURI-BS",
+   "security": "wpa2-ent",
+   "user": "choi",
+   "password": "Choi#2026"
+  },
+  "BS-NB2": {
+   "ssid": "NURI-BS",
+   "security": "wpa2-ent",
+   "user": "jung",
+   "password": "Jung#2026"
+  }
+ },
+ "servers": {
+  "BS-SRV": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "AP1",
+      "ip": "10.30.10.5",
+      "key": "Nuri#Rad26",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "choi",
+      "password": "Choi#2026"
+     },
+     {
+      "username": "jung",
+      "password": "Jung#2026"
+     }
+    ]
+   }
+  }
+ }
+}

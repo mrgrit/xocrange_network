@@ -4,6 +4,7 @@
 - 선수: NG 3(OSPF 이웃 성립 조건표)
 - 바탕 랩: `nb-03a-ospf-single-area`(누리마켓 본사 백본, NORTH·SOUTH·EDGE·SW-BB)
 - 예상 시간: 15분
+- 엔진: 검증+(ng-d08-ospf-area)
 
 ## 상황(티켓)
 INC-D08(신고: 남관 개발팀). "남관 PC가 북관 PC와 인터넷에 모두 닿지 않는다. 어젯밤 남관 라우터 SOUTH의 OSPF 설정을 문서에 맞춰 다시 넣었다."
@@ -53,4 +54,4 @@ NORTH·EDGE `show ip ospf neighbor`(이웃 2, 10.0.20.2 BDR), SOUTH `show ip rou
 V-08 앞부분(약 5분): 티켓 → 이웃 표에서 SOUTH가 사라짐 → 이웃 조건표 → `show ip ospf interface brief`의 영역 칸 → `debug ip ospf adj` 메시지 → 조치 → 이웃 회복. 이어서 D-09로 "메시지가 다른 경우"를 보인다.
 
 ## 엔진
-엔진 있음(바탕 랩 nb-03a-ospf-single-area 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 `%OSPF-4-ERRRCV` mismatched area 메시지 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d08-ospf-area). 랩 파일 `labs/src/ng-d08-ospf-area.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기

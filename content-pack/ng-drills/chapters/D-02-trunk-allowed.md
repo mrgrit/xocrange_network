@@ -4,6 +4,7 @@
 - 선수: NG 2
 - 바탕 랩: `na-05a-router-on-a-stick`(누리마켓 본사, GW1·SW-A·SW-B)
 - 예상 시간: 15분
+- 엔진: 검증+(ng-d02-trunk-allowed)
 
 ## 상황(티켓)
 INC-D02(신고: 본사 안내 데스크). "손님 망(GUEST) PC가 경영지원·개발 PC에 닿지 않는다. 어제 스위치 보안 점검으로 트렁크 설정을 정리했다고 한다."
@@ -51,7 +52,7 @@ interface GigabitEthernet0/2
 V-02(약 6분): 티켓 → VLAN 하나만 안 되는 증상 → 단말 포트 정상 확인 → `show interfaces trunk` 네 구역 짚기 → 허용 목록 누락 → `allowed vlan add`와 그냥 `allowed vlan`의 차이 → 조치·채점.
 
 ## 엔진
-엔진 있음(바탕 랩 na-05a-router-on-a-stick 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d02-trunk-allowed). 랩 파일 `labs/src/ng-d02-trunk-allowed.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기
 
 ## 실제 장비와의 차이
 없음. 실제 장비에서도 `switchport trunk allowed vlan <목록>`은 기존 목록을 덮어쓴다.

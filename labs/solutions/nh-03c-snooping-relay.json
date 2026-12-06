@@ -1,0 +1,21 @@
+{
+ "config": {
+  "HQ-A1": "ip dhcp snooping\n        ip dhcp snooping vlan 10,20\n        ip arp inspection vlan 10,20\n        interface GigabitEthernet0/1\n        ip dhcp snooping trust\n        ip arp inspection trust",
+  "HQ-A2": "ip dhcp snooping\n        ip dhcp snooping vlan 10,20\n        ip arp inspection vlan 10,20\n        interface GigabitEthernet0/1\n        ip dhcp snooping trust\n        ip arp inspection trust",
+  "HQ-D1": "ip dhcp relay information trust-all"
+ },
+ "hosts": {
+  "SALES-11": {
+   "dhcp": true
+  },
+  "DEV-11": {
+   "dhcp": true
+  },
+  "SALES-21": {
+   "dhcp": true
+  },
+  "DEV-21": {
+   "dhcp": true
+  }
+ }
+}

@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/protocols.test.js`(STP 루트, LACP와 불일치, SVI·HSRP), `test/l2sec.test.js` MST 시험, `test/routing-adv.test.js` "VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static", HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, PAgP 모드 `src/ios/config.js:438`, 검증(na-06a-stp-tuning), 검증(na-07a-etherchannel), 검증(nb-07a-hsrp), 검증(nc-08a-pbr-ipsla), 검증(nc-10a-fhrp), 검증(nc-10b-mst), 검증+(nd-02a-layer2·nd-03a-layer3). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/protocols.test.js`(STP 루트, LACP와 불일치, SVI·HSRP), `test/l2sec.test.js` MST 시험, `test/routing-adv.test.js` "VRRP, GLBP, HSRP object tracking with IP SLA, tracked floating static", HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, PAgP 모드 `src/ios/config.js:438`, 검증(na-06a-stp-tuning), 검증(na-07a-etherchannel), 검증(nb-07a-hsrp), 검증(nc-08a-pbr-ipsla), 검증(nc-10a-fhrp), 검증(nc-10b-mst), 검증+(nd-02a-layer2·nd-03a-layer3). 과제 랩 검증+(ne-e09-redundancy), 장애 전환은 `failover` 검사(`src/grader/index.js` CHECKS.failover)로 채점한다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,12 +22,12 @@
 - 없음. 이중화 요소를 "무엇이 빠지면 → 무엇이 감지하고 → 무엇이 바뀌는가" 표로 정리하는 방법을 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `ne-e09-redundancy`. 주소와 기본 라우팅(OSPF)은 구성되어 있다.
-- 완료 기준: 정상 상태 채점 항목을 모두 만족하고, 과제가 지정한 두 장애(주 ISP 링크 다운, 코어 업링크 다운)를 일으킨 상태에서 전환 항목을 만족한다. 채점은 과제 지시에 따라 장애를 건 상태에서 한다. 채점 100%.
+- 준비: 랩 `ne-e09-redundancy`. 주소, VLAN·access 포트·트렁크, 코어 SVI, OSPF network·passive, 경계 PAT는 구성되어 있다.
+- 완료 기준: 정상 상태 채점 항목을 모두 만족하고, 채점기가 장비 사본에 넣는 세 장애(ISP1 회선 장애, CORE1 업링크 장애, CORE2 업링크 장애)에서도 전환 항목을 만족한다. 학습자의 망은 바뀌지 않는다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 15대): 코어 MLS 2, 접근 스위치 3, 경계 라우터 2(EDGE1·EDGE2), ISP1·ISP2, INET 서버, PC 4, 서버 1.
-- 요구사항 요지: MST 리전 이름·리비전·인스턴스 1(VLAN 10·20)과 2(VLAN 30·40), 인스턴스별 루트, 코어 간 LACP, 접근–코어 한 쌍은 PAgP, PortFast·BPDU Guard, HSRP(VLAN 10·20, 코어 업링크 추적), VRRP(VLAN 30·40), EDGE1·EDGE2 사이 HSRP(내부 쪽), EDGE1 IP SLA → ISP1, track, 주 기본 경로 track 연동, EDGE2 플로팅 기본 경로, OSPF 기본 경로 전파, 장애 시험 지시.
+- 토폴로지(17대): 코어 CORE1·CORE2(L3 스위치), 접근 ACC1~3, 경계 EDGE1·EDGE2, DMZ-SW와 WEB, ISP1·ISP1-SW(통신사 회선 장비, ISP1 쪽 장애가 EDGE1 포트를 내리지 않게 함)·ISP2, INET, PC 4. 주소는 대회형 자체 설계(VLAN v = 172.16.v.0/24, 코어 .2/.3, 가상 .1, 코어–경계 10.1.1.0/30·.4/30, DMZ 172.16.100.0/24, ISP 구간 203.0.113.0/30·198.51.100.0/30, INET 192.0.2.140).
+- 요구사항 요지: MST 리전 이름·리비전·인스턴스 1(VLAN 10·20)과 2(VLAN 30·40), 인스턴스별 루트, 코어 간 LACP, 접근–코어 한 쌍은 PAgP, PortFast·BPDU Guard, HSRP(VLAN 10·20, 코어 업링크 추적), VRRP(VLAN 30·40), EDGE1·EDGE2 사이 HSRP(내부 쪽), EDGE1 IP SLA → ISP1, track, 주 기본 경로 track 연동, EDGE2 플로팅 기본 경로(AD 200), OSPF 기본 경로 전파, DMZ HSRP가 track 10을 따름, 설정 저장.
 
 ## 과제 읽기
 요구를 L2(MST·묶음), 게이트웨이(HSRP·VRRP), 경계(IP SLA·플로팅) 세 층으로 나누고, 층마다 "빠지는 것 → 감지 → 바뀌는 것" 표를 만든다. 장애를 걸고 채점한다는 지시가 있으면 장애 전 확인을 먼저 끝내고 기록해 둔다.
@@ -60,15 +60,15 @@
 - track이 내려가면 주 정적 경로가 빠지고 플로팅 경로가 올라온다(`test/routing-adv.test.js` 195행 시험의 흐름).
 
 ## 실습
-### 과제 E-09 (240분) — 새로 씀 `ne-e09-redundancy`
+### 과제 E-09 (240분) — 검증+(ne-e09-redundancy)
 - 상황: 무중단 요구가 있는 사내망의 이중화를 구성하고 장애 시험으로 증명한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고). 장애 주입은 학습자가 한다(열린 문제 1).
+- 엔진: 검증+(ne-e09-redundancy). 장애는 `failover` 검사가 사본에 넣는다.
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): L2(`stpRoot` VLAN별 — MST도 VLAN마다 상태를 채운다 `src/engine/mst.js:217`, `show` spanning-tree mst 차단 포트), 묶음(`show` etherchannel summary 2건), 게이트웨이(`show` standby·vrrp brief), 경계(`show` track, `route` S* 다음 홉, `config` 플로팅 거리), 장애 상태(`show` 지시된 링크 administratively down, `show` 넘어간 Active, `route` 플로팅 경로, `ping` PC → INET).
+- 검사(100점, 48항목, 다섯 영역): L2 이중화 29(`show` MST 리전·대응, `stpRoot` VLAN별 — MST도 VLAN마다 상태를 채운다 `src/engine/mst.js:217`, `show` spanning-tree mst 1·2 차단 포트, `show` etherchannel summary LACP·PAgP, `trunk`, `config` desirable·BPDU Guard, `show` P2p Edge), 게이트웨이 이중화 21(`show` standby·vrrp brief, `config` 추적, `ping` PC → WEB), 경계 이중화 23(`config` SLA·추적 경로·AD 200, `show` track, `route` O*E2, `show` DMZ HSRP, `ping` PC → INET), 장애 전환 22(`failover` 6건: ISP1 장애 시 플로팅 경로·DMZ Active·PC/WEB → INET, CORE1 업링크 장애 시 HSRP 전환·인터넷, CORE2 업링크 장애 시 VRRP 전환·인터넷), 마감 5(`saved`).
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — 주 ISP 회선을 끊었는데 사무실 인터넷이 그대로 끊긴 화면 → 세 층 표로 과제 정리 → MST 리전 불일치 실수와 해결 → LACP·PAgP 조합 → HSRP 추적 감소 값이 모자라 안 넘어가는 실패, 되감기 → IP SLA·track·플로팅으로 회선 전환 → 장애 시험 기록 → 채점 결과 → 다음 과제(BGP) 예고.
@@ -90,5 +90,5 @@
 - [4] Cisco, IP SLAs Configuration Guide (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 장애 주입 검사가 없다(`src/grader/index.js:45-239`). 지금은 "장애를 건 상태에서 채점"을 과제 지시로 둔다. 채점기가 링크를 내렸다 올리는 검사가 생기면 정상·장애 두 상태를 한 번에 채점할 수 있다.
+1. (해결) `failover` 검사가 사본에 장애를 넣어 정상·장애 상태를 한 번에 채점한다. 다만 학습자가 실제로 링크를 내려 보는 연습은 채점되지 않으므로 풀이집에서 따로 시킨다.
 2. `stpRoot`는 VLAN 단위로 본다(`src/grader/index.js:144-147`). MST 인스턴스 단위 검사는 없으므로 인스턴스마다 대표 VLAN 하나씩 채점한다.

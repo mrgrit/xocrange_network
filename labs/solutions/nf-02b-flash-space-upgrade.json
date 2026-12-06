@@ -1,0 +1,71 @@
+{
+ "steps": [
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "show flash:"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy flash: tftp:",
+    "c2900-universalk9-mz.SPA.153-3.M8.bin",
+    "10.20.100.20",
+    "c2900-universalk9-mz.SPA.153-3.M8.bin"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy flash: tftp:",
+    "c2900-universalk9_npe-mz.SPA.154-3.M2.bin",
+    "10.20.100.20",
+    "c2900-universalk9_npe-mz.SPA.154-3.M2.bin"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "delete flash:c2900-universalk9-mz.SPA.153-3.M8.bin",
+    "",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "delete flash:c2900-universalk9_npe-mz.SPA.154-3.M2.bin",
+    "",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy tftp: flash:",
+    "10.20.100.20",
+    "c2900-universalk9-mz.SPA.155-3.M4a.bin",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "config": "boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin\nboot system flash:c2900-universalk9-mz.SPA.151-4.M4.bin"
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "reload",
+    ""
+   ]
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 - 선수: NA 1~5장
 - 시나리오: 누리마켓 n1 진행. 분배 스위치 `HQ-D2`를 추가해 층 스위치마다 업링크가 두 개가 되면서 2계층 루프가 생긴다. Rapid-PVST로 VLAN 10·20·99는 `HQ-D1`, VLAN 30·40은 `HQ-D2`를 루트로 두고, 층 스위치 PC 포트를 보호한다
 - 분량 목표: 교재 약 32쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(na-06a-stp-tuning), 엔진 있음(test/protocols.test.js "STP blocks one port in a switch triangle and picks the configured root", test/l2sec.test.js "errdisable recovery re-enables a BPDU-guard port"), 빈 곳: 브로드캐스트 폭주 재현 — 새 랩 1개
+- 엔진: 검증(na-06a-stp-tuning), 엔진 있음(test/protocols.test.js "STP blocks one port in a switch triangle and picks the configured root", test/l2sec.test.js "errdisable recovery re-enables a BPDU-guard port"), 빈 곳: 브로드캐스트 폭주 재현; 검증+(na-06b-root-cost) (test/labs-na.test.js)
 
 ## 장의 질문
 스위치를 이중으로 이으면 생기는 루프를 STP는 어떻게 끊고, 어느 링크를 막을지를 관리자가 어떻게 정하는가?
@@ -24,7 +24,7 @@
 - PortFast와 BPDU Guard: PC 포트를 바로 전달 상태로 두는 설정과, 그 포트에 BPDU가 들어오면 err-disabled로 끊는 보호, err-disabled 해제 방법(`shutdown`/`no shutdown`).
 
 ## 준비와 완료 기준
-- 준비: 랩 `na-06a-stp-tuning`, 새 랩 `na-06b-root-cost`(가칭, 5장 `na-05c-hq-svi` 끝 상태 + `HQ-D2`).
+- 준비: 랩 `na-06a-stp-tuning`, 랩 `na-06b-root-cost`(5장 `na-05c-hq-svi` 끝 상태 + `HQ-D2`).
 - 완료 기준: VLAN마다 의도한 스위치가 루트이고 의도한 포트가 Altn BLK이며, PC 포트는 Edge로 표시되고 꽂힌 스위치 포트는 err-disabled. 두 랩 채점 100%.
 
 ## 절 구성
@@ -66,18 +66,18 @@ PC 포트는 루프를 만들 일이 없으므로 PortFast로 바로 전달 상�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(na-06a-stp-tuning)
 
-### 실습 6-2 누리마켓 본사 루트 배치와 링크 비용 (약 40분) — 새 랩 `na-06b-root-cost`(가칭)
-- 상황: `HQ-D2`가 들어와 층 스위치마다 업링크가 둘이 됐다. 기본값 그대로 두었더니 층 스위치가 루트가 되거나 분배 스위치 사이 링크가 막혀 트래픽이 층 스위치를 거쳐 돈다는 지적이 나왔다. 회의실 포트에는 누군가 작은 스위치를 꽂아 두었다.
-- 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치)를 Fa0/23으로 직결, `HQ-A1`·`HQ-A2`는 Gi0/1 → `HQ-D1`, Gi0/2 → `HQ-D2`. `HQ-A1` Fa0/20에 회의실 스위치 MEET-SW(설정 없음)와 그 아래 PC 하나. 나머지는 `na-05` 끝 상태.
-- 시작 상태: STP 기본값(PVST), 새 링크는 트렁크로 설정됨, PortFast 없음.
-- 하는 일: `show spanning-tree vlan 10`으로 현재 루트와 막힌 포트 기록 → 네 스위치 Rapid-PVST → VLAN 10·20·99 루트 `HQ-D1`(백업 `HQ-D2`), VLAN 30·40 루트 `HQ-D2`(백업 `HQ-D1`) → 분배 스위치 사이 Fa0/23의 막힘을 비용 계산으로 설명하고 양 끝 `spanning-tree cost`로 조정 → 층 스위치 PC 포트 Fa0/1~20에 PortFast·BPDU Guard → Fa0/20 err-disabled 확인.
+### 실습 6-2 누리마켓 본사 루트 배치와 링크 비용 (약 40분) — 랩 `na-06b-root-cost`
+- 상황: `HQ-D2`가 들어와 층 스위치마다 업링크가 둘이 됐다. 기본값 그대로 두었더니 층 스위치가 루트가 되거나 분배 스위치 사이 링크가 막혀 트래픽이 층 스위치를 거쳐 돈다는 지적이 나왔다. 1층 회의실 포트(`HQ-A1` Fa0/6)에는 누군가 작은 스위치를 꽂아 두었다.
+- 토폴로지: `na-05c-hq-svi` 끝 상태 + `HQ-D2`(L3 스위치, Vlan99 `10.20.99.3`). `HQ-D1`·`HQ-D2`를 Fa0/23으로 직결, `HQ-A1`·`HQ-A2`는 Gi0/1 → `HQ-D1`, Gi0/2 → `HQ-D2`. `HQ-A1` Fa0/6(VLAN 10)에 회의실 스위치 MEET-SW(설정 없음)와 그 아래 MEET-PC(`10.20.10.31`).
+- 시작 상태: STP 기본값(PVST)이라 MAC이 가장 낮은 층 스위치 `HQ-A1`이 모든 VLAN의 루트다. 새 링크는 트렁크(4장 기준)로 설정되어 있고 PortFast는 없다.
+- 하는 일: `show spanning-tree vlan 10`으로 현재 루트와 막힌 포트 기록 → 네 스위치 Rapid-PVST → VLAN 10·20·99 루트 `HQ-D1`(백업 `HQ-D2`), VLAN 30·40 루트 `HQ-D2`(백업 `HQ-D1`) → 루트가 아닌 분배 스위치의 루트 포트가 층 스위치 쪽(Gi 4 + 4 = 8)으로 잡힌 것을 Fa0/23 비용 19와 비교해 설명하고 양 끝 `spanning-tree cost`로 조정 → 층 스위치 PC 포트 Fa0/1~18에 PortFast·BPDU Guard → Fa0/6 err-disabled 확인.
 - 확인: 네 스위치 `show spanning-tree vlan 10`·`vlan 30`, `HQ-A1` `show interfaces status`, `show logging`, PC 사이 ping.
-- 원상복구: 랩 다시 불러오기. 7장 새 랩은 이 끝 상태에서 Fa0/24를 더해 시작한다.
-- 엔진: 엔진 있음(src/engine/l2.js 267~390행 portCost·computeStp, 407~424행 applyBpduGuard). 기대 포트 역할(VLAN 10에서 `HQ-D2` Fa0/23이 Root, 층 스위치 Gi0/2가 Altn BLK)은 엔진 알고리즘으로 계산한 값이므로 원고 쓸 때 실제 출력으로 확인. 랩은 새로 씀.
+- 원상복구: 랩 다시 불러오기. 7장 `na-07b`는 이 끝 상태에서 Fa0/24를 더해 시작한다.
+- 엔진: 검증+(na-06b-root-cost; test/labs-na.test.js에서 다른 정답(priority 값, VLAN별 비용 2, 전역 PortFast·BPDU Guard 기본값) 100%, 비용 미조정·한쪽만 조정·`HQ-A2` PVST 유지·BPDU Guard 누락이 각각 실패). 기대 포트 역할(VLAN 10에서 `HQ-D2` Fa0/23 Root, 층 스위치 Gi0/2 Altn BLK)은 엔진 출력으로 확인했다. 비용은 4 이하여야 층 스위치 쪽 업링크가 막힌다. 5~7이면 층 스위치(루트 경로 비용 4)가 지정 포트를 가져 분배 스위치 쪽 포트가 막힌다(10장 오답 시험 "Port-channel cost 6").
 
 ## 채점
 - na-06a-stp-tuning: `show`(LINE-1 `show spanning-tree vlan 200`의 `rstp`, DIST-S·DIST-N 백업 우선순위 28872·28873, LINE-1 Gi0/2·Gi0/1 Altn BLK, DIST-S Gi0/1 Root FWD, Fa0/1 `P2p Edge`), `config`(DIST-S `spanning-tree mode rapid-pvst`, LINE-1 Fa0/1·Fa0/2 bpduguard), `stpRoot`(VLAN 200 DIST-N, VLAN 201 DIST-S), `ping`(2쌍).
-- na-06b-root-cost(새로 씀): `stpRoot`(VLAN 10·20·99 `HQ-D1`, VLAN 30·40 `HQ-D2`), `show`(`HQ-D2` `show spanning-tree vlan 10`의 Fa0/23 Root FWD, `HQ-A1` VLAN 10의 Gi0/2 Altn BLK, `HQ-A1` `show interfaces status`의 Fa0/20 err-disabled, 네 스위치 `rstp`), `config`(층 스위치 PC 포트 portfast·bpduguard 또는 전역 기본값), `ping`(층·VLAN을 가로지르는 2쌍).
+- na-06b-root-cost: `show`(`show spanning-tree`의 protocol rstp, 백업 루트 우선순위 28672, `HQ-D2` VLAN 10·`HQ-D1` VLAN 30의 Fa0/23 Root FWD, `HQ-A1` VLAN 10 Gi0/2·`HQ-A2` VLAN 30 Gi0/1 Altn BLK, Fa0/1·Fa0/13 Edge, `HQ-A1` `show interfaces status`의 Fa0/6 err-disabled), `stpRoot`(VLAN 10·20·99 `HQ-D1`, VLAN 30·40 `HQ-D2`), `config`(`HQ-A2` BPDU Guard, 포트별 또는 전역 기본값), `ping`(층 사이, `HQ-D2` 관리 주소).
 
 ## 영상
 - 강의편(약 10분): 훅 — 케이블 하나 더 꽂았을 뿐인데 사무실 전체가 멈춘 브로드캐스트 폭주 이야기(도식, 15초) → 루프 복제 단계 도식 → 브리지 ID로 루트 뽑기 → 비용 계산이 적힌 구성도로 포트 역할 맞히기 → VLAN별 루트 두 장 비교 → BPDU Guard가 회의실 스위치를 끊는 장면(시뮬레이터 화면) → 정리와 다음 편(막힌 링크를 묶어서 쓰기) 예고

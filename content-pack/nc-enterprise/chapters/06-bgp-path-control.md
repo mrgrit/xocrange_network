@@ -68,14 +68,14 @@ ISP1에 회선이 두 개(본사, 데이터센터)인 누리마켓 구성으로 
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-06a-bgp-path-control)
 
-### 실습 6-2 MED로 입구 정하기와 중계 막기 (약 50분) — 새로 씀 `nc-06b-med-notransit`(가칭)
+### 실습 6-2 MED로 입구 정하기와 중계 막기 (약 50분) — 검증+(`nc-06b-med-notransit`)
 - 상황: 데이터센터에 ISP1 두 번째 회선(`DC-R1`)이 들어왔다. 데이터센터 대역은 데이터센터 회선으로, 본사 대역은 본사 회선으로 들어오게 하고, 두 ISP 사이 중계를 막으라는 보안 감사 지적을 반영한다.
-- 토폴로지: 실습 5-2 정답 + `DC-R1`(AS 64500, ISP1의 두 번째 라우터 `ISP1-B`와 eBGP). ISP1·ISP1-B는 서로 iBGP. 데이터센터 공인 대역(가칭 `192.0.2.16/28`).
-- 시작 상태: `HQ-R1`·`DC-R1` 모두 두 공인 대역을 MED 없이 ISP1에 광고한다. 두 경계 라우터에 out 필터가 없어 ISP2 BGP 표에 `64500 64501` 경로가 보인다.
-- 하는 일: (HQ-R1) 본사 대역 MED 10·데이터센터 대역 MED 50, (DC-R1) 그 반대로 route-map out → (ISP1·ISP1-B) `show ip bgp <접두사>`로 best 확인(관찰만) → (HQ-R1·HQ-R2·DC-R1) 회사 공인 대역만 허용하는 prefix-list를 ISP 방향 out에 적용 → (ISP2) BGP 표 재확인.
-- 확인: ISP1의 `192.0.2.16/28` best가 `DC-R1` 쪽 경로(metric 10), ISP2 `show ip bgp`에 `64500 64501` 경로 없음, 데이터센터 서버 → `INET` `tracert`가 데이터센터 회선 경유.
+- 토폴로지: 실습 5-2 정답 + `DC-R1`(AS 64500, ISP1의 두 번째 라우터 `ISP1-B`와 eBGP). ISP1·ISP1-B는 서로 iBGP. 데이터센터 공인 대역 `192.0.2.16/28`, 데이터센터 서버 `DC-WEB`(`192.0.2.20`). `HQ-R1`·`HQ-R2`·`DC-R1`은 iBGP 풀 메시.
+- 시작 상태: `HQ-R1`·`DC-R1` 모두 앞 담당자가 건 `route-map ISP1-OUT`(모든 광고 MED 0)으로 두 공인 대역을 ISP1에 광고한다. 엔진은 network로 만든 경로의 MED를 IGP 메트릭으로 채우므로 이 route-map을 시작점으로 둔다. 두 경계 라우터에 out 필터가 없어 ISP2 BGP 표에 `64500 64501` 경로가 보인다.
+- 하는 일: (HQ-R1) 기존 route-map을 지우고 본사 대역 MED 10·데이터센터 대역 MED 50으로 다시 쓴다, (DC-R1) 그 반대 → (ISP1·ISP1-B) `show ip bgp <접두사>`로 best 확인(관찰만) → (HQ-R1·HQ-R2·DC-R1) 회사 공인 대역만 허용하는 prefix-list를 ISP 방향 out에 적용 → (ISP2) BGP 표 재확인.
+- 확인: ISP1의 `192.0.2.16/28` best가 `DC-R1` 쪽 경로(metric 10), ISP2 `show ip bgp`에 `64500 64501` 경로 없음, `ISP1-B`에서도 본사 대역 best가 `HQ-R1` 쪽, `INET` → 데이터센터 서버·공개 서버 `tracert`가 각자의 회선 경유, ISP1에도 ISP2 경로가 없음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(코드 근거 l3.js 937행 MED 비교, 1002행 prefix-list out, 1066행 `set metric` → MED). MED는 저자 실행(같은 AS의 두 라우터에 MED 10/50)으로 best 선택을 확인했다. 시험 파일 없음 → 랩과 함께 시험 추가
+- 엔진: 엔진 있음(코드 근거 l3.js 937행 MED 비교, 1002행 prefix-list out, 1066행 `set metric` → MED). 검증+(nc-06b-med-notransit). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-06a-bgp-path-control: `show`(R1 LocPrf 200 최적·예비 경로, R2 iBGP 경로 LocPrf 200, R2 Weight 300 최적, XB prepend와 XA 경유 최적, XB `show ip route 192.0.2.0`, PC-HQ·PC-LAB `tracert`), `config`(R2 weight), `ping`(PC-HQ·PC-LAB → WEB).

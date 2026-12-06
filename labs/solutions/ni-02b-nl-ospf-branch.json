@@ -1,0 +1,13 @@
+{
+ "config": {
+  "DC-R1": "interface Serial0/1/1\n        ip address 10.255.0.13 255.255.255.252\n        clock rate 128000\n        no shutdown\n        router ospf 1\n        network 10.255.0.12 0.0.0.3 area 70",
+  "GJ-R1": "hostname GJ-R1\n        interface Loopback0\n        ip address 10.0.70.1 255.255.255.255\n        interface Serial0/1/0\n        ip address 10.255.0.14 255.255.255.252\n        no shutdown\n        interface GigabitEthernet0/0\n        ip address 10.70.10.1 255.255.255.0\n        no shutdown\n        router ospf 1\n        router-id 10.0.70.1\n        passive-interface GigabitEthernet0/0\n        network 10.0.70.1 0.0.0.0 area 70\n        network 10.255.0.12 0.0.0.3 area 70\n        network 10.70.10.0 0.0.0.255 area 70"
+ },
+ "hosts": {
+  "GJ-PC1": {
+   "ip": "10.70.10.11/24",
+   "gw": "10.70.10.1",
+   "dns": "10.40.100.10"
+  }
+ }
+}

@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 26쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — 장애 실습 검증(ng-02a-l2-troubleshoot), 검증(ng-03a-routing-troubleshoot), 검증+(ng-02b-ts-stp-etherchannel·ng-03c-ts-dhcp-nat·ng-03b-ts-ospf-adjacency·ng-03d-ts-acl-order, 다른 정답·오답 시험 `test/labs-a.test.js:265-380`). 이 과제의 랩은 새로 쓴다. 고장 자동 생성기는 빈 곳
+- 엔진: 엔진 있음 — 검증+(ne-e12-troubleshoot): 모듈 안의 기준 망(설계대로 완성된 망)에 `drill()`로 고장 12개를 주입한다(`tools/lab-kit.mjs` drill). 다른 정답 1·오답 5 시험 `test/labs-ne.test.js`. 참고 장애 실습: 검증(ng-02a-l2-troubleshoot), 검증(ng-03a-routing-troubleshoot), 검증+(ng-02b·ng-03b·ng-03c·ng-03d). 엔진 주의: 서버 DHCP는 같은 MAC에 기존 임대를 풀과 상관없이 다시 내준다(`src/engine/forward.js:446-447`). 그래서 액세스 VLAN 오배정 고장은 DHCP 중계가 없는 관리 VLAN 99로 잡았다. 고장 자동 생성기는 빈 곳
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -26,8 +26,8 @@ L2·L3·서비스·보안에 흩어진 여러 고장을 증상에서 원인까�
 - 완료 기준: 요구사항의 모든 도달·서비스·보안 항목이 만족되고, 우회 금지 항목(ACL·NAT·OSPF 설정이 의도대로 남아 있음)도 만족하며, 장애 보고서 12건을 낸다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 15대): E-01·E-02 규모. 본사 MLS 2·접근 스위치 2·경계 라우터, 지사 라우터, ISP·INET, PC 4, 서버 1.
-- 주입할 고장(제안 12개, NG 드릴 목록에서 고름): 액세스 VLAN 오배정(D-01), 트렁크 허용 VLAN 누락(D-02), native VLAN 불일치(D-03), EtherChannel 모드 불일치(D-04), 의도하지 않은 STP 루트(D-05), 단말 기본 게이트웨이 오류(D-06), OSPF 영역 불일치(D-08), 잘못 건 passive-interface(D-10), HSRP preempt 누락(D-11), DHCP 릴레이 누락(D-12), NAT inside·outside 뒤바뀜(D-14), ACL 항목 순서 오류(D-17). 같은 계층 고장이 서로 증상을 가리게 둘 이상 겹치도록 배치한다.
+- 토폴로지(15대): EDGE(경계, PAT), MLS1·MLS2(코어, HSRP, Po1 LACP), SW1·SW2(접근, 코어에 이중 연결), BR-R·BR-SW·BR-PC(지사, 직렬), ISP·INET, PC1~PC4(DHCP), SRV1(DNS·DHCP·웹). 주소는 대회형 자체 설계: 본사 172.16.v.0/24(VLAN 10·20·99·100, native 999, HSRP 가상 .1·실주소 .2/.3), 링크 10.1.1.0/30·.4/30·.8/30, 지사 192.168.50.0/24, ISP 203.0.113.0/30, INET 198.51.100.100(www.ws.example).
+- 주입한 고장 12개(과제 문서에는 증상 6개만 쓴다): SW2 Fa0/2 액세스 VLAN 오배정(VLAN 99, D-01), SW1 Gi0/2 허용 VLAN 20 누락(D-02), SW2 Gi0/1 native VLAN 불일치(D-03), MLS1 Po1 LACP passive–passive(D-04), SW1이 VLAN 10 루트(D-05), SRV1 기본 게이트웨이 오류(D-06), BR-R 직렬 OSPF 영역 1(D-08), MLS2 업링크 passive-interface(D-10), MLS1 VLAN 10 preempt 누락(D-11), VLAN 20 DHCP 릴레이 누락(MLS1·MLS2, D-12), EDGE NAT inside·outside 뒤바뀜(D-14), BR-R BR-IN 항목 순서 오류(D-17). 겹침: SRV1 게이트웨이 오류가 VLAN 10의 DHCP까지 막아 릴레이 누락을 가리고, 허용 VLAN 누락은 다른 업링크·Po1 경로가 가려 `show interfaces trunk`로만 드러난다.
 
 ## 과제 읽기
 요구사항 문서를 확인 항목 목록으로 바꾸고, 시작하자마자 모든 항목을 한 번 시험해 증상 표(무엇이 안 되는가, 어디서부터 안 되는가)를 만든다. 증상을 계층별로 묶고, 아래 계층 증상부터 고치는 순서를 정한다.
@@ -60,15 +60,14 @@ L2·L3·서비스·보안에 흩어진 여러 고장을 증상에서 원인까�
 - ACL 순서 오류를 ACL 삭제로 덮으면 우회 금지 항목에서 점수를 잃는다.
 
 ## 실습
-### 과제 E-12 (240분) — 새로 씀 `ne-e12-troubleshoot`
+### 과제 E-12 (240분) — 검증+(ne-e12-troubleshoot)
 - 상황: 인수인계받은 망이 요구사항대로 동작하지 않는다. 고장은 12개다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 확인 항목 목록 전부와 장애 보고서 12건.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고).
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): L2(`vlan` access 포트, `trunk`, `show` native·허용 목록, `show` etherchannel summary, `stpRoot`), L3(`hostIp` 게이트웨이, `ospfNeighbors`, `route`, `show` standby brief preempt), 서비스(`hostIp` dhcp, `ping` 인터넷, `show` NAT 항목), 보안(`ping`·`tcp` 허용·거부 짝), 우회 금지(`config` ACL·NAT·OSPF 핵심 줄이 남아 있음, `saved`). 장애 보고서는 사람 채점.
+- 검사 48개, 100점, 다섯 영역: L2 스위칭 18(`vlan` access 포트, `show interfaces trunk` 허용 목록·native, `show etherchannel summary`, `stpRoot` 2, `trunk`), L3 라우팅·게이트웨이 22(`ospfNeighbors` EDGE 3·MLS2, `route` O*E2·지사 LAN, `show standby brief`의 우선순위·P·Active, SRV1 `ipconfig` 게이트웨이, `ping` SRV1 → INET), 주소 배정·인터넷 32(`hostIp` dhcp 4건, `config` VLAN 20 릴레이 2건, PC `ipconfig` 게이트웨이, 이름 ping 2건, `tcp` 80, `ping` 인터넷, `show ip nat translations`), 지사 접근 정책 11(`tcp` 허용, `ping` 거부 2건, `tcp` SSH 거부, `ping` 허용), 우회 금지·저장 17(`config` BR-IN 거부·허용 항목과 적용 위치, PAT 규칙·NAT outside, 영역 0, 정적 경로 없음(absent) 2건, 다른 영역으로 맞추지 않음(absent), `saved` 6대). 장애 보고서는 사람 채점.
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — 시작하자마자 확인 항목 30개 중 대부분이 실패하는 시험 결과 → 증상 표와 계층 묶기 → L2 고장 둘이 겹쳐 하나를 고쳐도 안 되는 장면 → 게이트웨이와 HSRP의 "가끔 되는" 증상 → ACL을 지워서 덮는 실수, 되감기, 순서로 고침 → 장애 보고서 한 건 쓰기 → 채점 결과 → 팩 마무리.

@@ -1,0 +1,10 @@
+{
+ "config": {
+  "R1": "ip access-list extended GUEST-IN\n        permit udp any any eq bootps\n        permit udp any any eq domain\n        deny ip any 10.20.0.0 0.0.255.255\n        permit tcp any any eq www\n        permit tcp any any eq 443\n        exit\n        interface GigabitEthernet0/0.40\n        ip access-group GUEST-IN in"
+ },
+ "hosts": {
+  "GUEST-1": {
+   "dhcp": true
+  }
+ }
+}

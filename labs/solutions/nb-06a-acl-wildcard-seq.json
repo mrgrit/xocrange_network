@@ -1,0 +1,5 @@
+{
+ "config": {
+  "R1": "ip access-list extended SRV-IN\n        5 deny tcp host 10.20.10.70 host 10.20.100.80 eq www\n        no 40\n        ip access-list standard PRN-ALLOW\n        remark 영업 LAN 앞 64개 주소와 10.20.10.200만 프린터 사용\n        permit 10.20.10.0 0.0.0.63\n        permit host 10.20.10.200\n        interface GigabitEthernet0/1\n        ip access-group PRN-ALLOW out"
+ }
+}

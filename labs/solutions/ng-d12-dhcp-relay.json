@@ -1,0 +1,19 @@
+{
+ "config": {
+  "GW": "interface GigabitEthernet0/1\n ip helper-address 10.20.100.5"
+ },
+ "steps": [
+  {
+   "device": "PC-B1",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  },
+  {
+   "device": "PC-B2",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  }
+ ]
+}

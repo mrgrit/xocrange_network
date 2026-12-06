@@ -1,0 +1,118 @@
+{
+ "config": {
+  "CORE-A": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range fa0/23 - 24\n  channel-group 1 mode active\n  interface port-channel 1\n  switchport trunk encapsulation dot1q\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  interface range fa0/1 - 4\n  switchport trunk encapsulation dot1q\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  spanning-tree vlan 10,99 root primary\n  spanning-tree vlan 20,100 root secondary\n  ip routing\n  interface vlan 10\n  ip address 10.80.128.2 255.255.254.0\n  standby 10 ip 10.80.128.1\n  standby 10 priority 110\n  standby 10 preempt\n  ip helper-address 10.80.130.170\n  no shutdown\n  interface vlan 20\n  ip address 10.80.130.2 255.255.255.128\n  standby 20 ip 10.80.130.1\n  standby 20 preempt\n  ip helper-address 10.80.130.170\n  no shutdown\n  interface vlan 99\n  ip address 10.80.130.130 255.255.255.224\n  standby 99 ip 10.80.130.129\n  standby 99 priority 110\n  standby 99 preempt\n  no shutdown\n  interface vlan 100\n  ip address 10.80.130.162 255.255.255.224\n  standby 100 ip 10.80.130.161\n  standby 100 preempt\n  no shutdown\n  ip dhcp relay information trust-all\n  ip access-list extended WH-POLICY\n  deny ip 10.80.130.0 0.0.0.127 10.80.128.0 0.0.1.255\n  deny ip 10.80.130.0 0.0.0.127 10.80.130.128 0.0.0.31\n  permit ip any any\n  interface vlan 20\n  ip access-group WH-POLICY in\n  interface gi0/1\n  no switchport\n  ip address 10.80.131.2 255.255.255.252\n  no shutdown\n  router ospf 1\n  router-id 10.0.80.11\n  network 10.80.128.0 0.0.3.255 area 0\n  passive-interface vlan 10\n  passive-interface vlan 20\n  passive-interface vlan 99\n  passive-interface vlan 100\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "CORE-B": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range fa0/23 - 24\n  channel-group 1 mode active\n  interface port-channel 1\n  switchport trunk encapsulation dot1q\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  interface range fa0/1 - 4\n  switchport trunk encapsulation dot1q\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  spanning-tree vlan 20,100 root primary\n  spanning-tree vlan 10,99 root secondary\n  ip routing\n  interface vlan 10\n  ip address 10.80.128.3 255.255.254.0\n  standby 10 ip 10.80.128.1\n  standby 10 preempt\n  ip helper-address 10.80.130.170\n  no shutdown\n  interface vlan 20\n  ip address 10.80.130.3 255.255.255.128\n  standby 20 ip 10.80.130.1\n  standby 20 priority 110\n  standby 20 preempt\n  ip helper-address 10.80.130.170\n  no shutdown\n  interface vlan 99\n  ip address 10.80.130.131 255.255.255.224\n  standby 99 ip 10.80.130.129\n  standby 99 preempt\n  no shutdown\n  interface vlan 100\n  ip address 10.80.130.163 255.255.255.224\n  standby 100 ip 10.80.130.161\n  standby 100 priority 110\n  standby 100 preempt\n  no shutdown\n  ip dhcp relay information trust-all\n  ip access-list extended WH-POLICY\n  deny ip 10.80.130.0 0.0.0.127 10.80.128.0 0.0.1.255\n  deny ip 10.80.130.0 0.0.0.127 10.80.130.128 0.0.0.31\n  permit ip any any\n  interface vlan 20\n  ip access-group WH-POLICY in\n  interface gi0/1\n  no switchport\n  ip address 10.80.131.6 255.255.255.252\n  no shutdown\n  router ospf 1\n  router-id 10.0.80.12\n  network 10.80.128.0 0.0.3.255 area 0\n  passive-interface vlan 10\n  passive-interface vlan 20\n  passive-interface vlan 99\n  passive-interface vlan 100\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "OF-A1": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range gi0/1 - 2\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  ip dhcp snooping trust\n  interface range fa0/1 - 19\n  switchport mode access\n  switchport access vlan 10\n  spanning-tree portfast\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  interface vlan 99\n  ip address 10.80.130.132 255.255.255.224\n  no shutdown\n  ip default-gateway 10.80.130.129\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "OF-A2": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range gi0/1 - 2\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  ip dhcp snooping trust\n  interface range fa0/1 - 19\n  switchport mode access\n  switchport access vlan 10\n  spanning-tree portfast\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n      interface range fa0/20 - 21\n      switchport mode access\n      switchport access vlan 100\n      spanning-tree portfast\n      interface fa0/24\n      switchport mode access\n      switchport access vlan 99\n      spanning-tree portfast\n  interface vlan 99\n  ip address 10.80.130.133 255.255.255.224\n  no shutdown\n  ip default-gateway 10.80.130.129\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "WH-A1": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range gi0/1 - 2\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  ip dhcp snooping trust\n  interface range fa0/1 - 19\n  switchport mode access\n  switchport access vlan 20\n  spanning-tree portfast\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  interface vlan 99\n  ip address 10.80.130.134 255.255.255.224\n  no shutdown\n  ip default-gateway 10.80.130.129\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "WH-A2": "vtp mode transparent\n  spanning-tree mode rapid-pvst\n  vlan 10\n  name OFFICE\n  vlan 20\n  name WAREHOUSE\n  vlan 99\n  name MGMT\n  vlan 100\n  name SERVER\n  vlan 999\n  name NATIVE\n  interface range gi0/1 - 2\n  switchport mode trunk\n  switchport trunk native vlan 999\n  switchport trunk allowed vlan 10,20,99,100,999\n  ip dhcp snooping trust\n  interface range fa0/1 - 19\n  switchport mode access\n  switchport access vlan 20\n  spanning-tree portfast\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  interface vlan 99\n  ip address 10.80.130.135 255.255.255.224\n  no shutdown\n  ip default-gateway 10.80.130.129\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170",
+  "EDGE": "interface gi0/0\n      ip address 10.80.131.1 255.255.255.252\n      ip nat inside\n      no shutdown\n      interface gi0/1\n      ip address 10.80.131.5 255.255.255.252\n      ip nat inside\n      no shutdown\n      interface gi0/2\n      ip address 203.0.113.2 255.255.255.252\n      ip nat outside\n      no shutdown\n      ip route 0.0.0.0 0.0.0.0 203.0.113.1\n      router ospf 1\n      router-id 10.0.80.1\n      network 10.80.131.0 0.0.0.7 area 0\n      default-information originate\n      ip access-list standard NAT-INSIDE\n      permit 10.80.128.0 0.0.3.255\n      ip nat inside source list NAT-INSIDE interface gi0/2 overload\n      ip nat inside source static tcp 10.80.130.171 80 interface gi0/2 80\n      ip domain-name wh.nurimarket.example\n  username netadmin secret Wh#Admin26\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard MGMT-ONLY\n  permit 10.80.130.128 0.0.0.31\n  line vty 0 15\n  login local\n  transport input ssh\n  access-class MGMT-ONLY in\n  exit\n  ntp server 10.80.130.170\n  logging host 10.80.130.170"
+ },
+ "hosts": {
+  "SRV": {
+   "ip": "10.80.130.170/27",
+   "gw": "10.80.130.161"
+  },
+  "WEB": {
+   "ip": "10.80.130.171/27",
+   "gw": "10.80.130.161"
+  },
+  "ADMIN": {
+   "ip": "10.80.130.150/27",
+   "gw": "10.80.130.129"
+  },
+  "PC-OF1": {
+   "dhcp": true
+  },
+  "PC-OF2": {
+   "dhcp": true
+  },
+  "PC-WH1": {
+   "dhcp": true
+  },
+  "PC-WH2": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV": {
+   "dhcp": [
+    {
+     "name": "OFFICE",
+     "gateway": "10.80.128.1",
+     "dns": "10.80.130.170",
+     "start": "10.80.128.101",
+     "mask": "255.255.254.0",
+     "max": 300
+    },
+    {
+     "name": "WAREHOUSE",
+     "gateway": "10.80.130.1",
+     "dns": "10.80.130.170",
+     "start": "10.80.130.11",
+     "mask": "255.255.255.128",
+     "max": 100
+    }
+   ],
+   "dns": [
+    {
+     "name": "www.wh.nurimarket.example",
+     "value": "10.80.130.171"
+    }
+   ],
+   "ntp": true,
+   "syslog": true
+  }
+ },
+ "steps": [
+  {
+   "device": "EDGE",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "CORE-A",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "CORE-B",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "OF-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "OF-A2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "WH-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "WH-A2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

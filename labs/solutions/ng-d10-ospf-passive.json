@@ -1,0 +1,5 @@
+{
+ "config": {
+  "NORTH": "router ospf 20\n no passive-interface GigabitEthernet0/0"
+ }
+}

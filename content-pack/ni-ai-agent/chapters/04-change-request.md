@@ -22,12 +22,12 @@
 - 대화형 명령: `copy` 같은 명령이 질문을 던질 때 도구 입력으로 답을 넘겨야 한다는 것까지
 
 ## 준비와 완료 기준
-- 준비: 새 랩 ni-04a-change-acl, ni-04b-change-backup. NF 1장의 TFTP 서버가 n3 관리 VLAN에 있다.
+- 준비: 랩 ni-04a-change-acl, ni-04b-change-backup. ni-04b는 관리 VLAN 99에 SRV-LOG(Syslog·TFTP)와 SRV-NTP를 둔다.
 - 완료 기준: 협력사 대역에 HTTPS만 열리고 다른 통신은 그대로이며, 변경 전 설정이 TFTP 서버에 백업되고 변경 뒤 저장되었고, 변경 기록이 채워지고 채점이 100%.
 
 ## 절 구성
 ### 4.1 변경 티켓을 계획서로
-NF 7장의 변경 절차를 한 줄로 상기하고, 「협력사 정산 서버 대역(데이터센터 대역 10.40.50.0/24)에 HTTPS만 허용」 티켓을 다섯 칸 계획서로 옮긴다. 바꾸지 말 것(기존 ACL 항목, 다른 인터페이스)을 명시하지 않으면 에이전트가 ACL을 통째로 다시 쓸 수 있다는 위험을 설명한다.
+NF 7장의 변경 절차를 한 줄로 상기하고, 「협력사 정산 서버 SRV-PAY(데이터센터 서버 대역 10.40.100.30)에 HTTPS만 허용」 티켓을 다섯 칸 계획서로 옮긴다. 바꾸지 말 것(기존 ACL 항목, 다른 인터페이스)을 명시하지 않으면 에이전트가 ACL을 통째로 다시 쓸 수 있다는 위험을 설명한다.
 - 핵심 개념: 변경 계획서, 범위, 제외 대상, 되돌리기
 - 확인 명령: `show access-lists`, `show running-config | section ip access-list`
 - 그림 후보: 표 4-1 변경 계획서 양식과 티켓 예
@@ -51,28 +51,28 @@ NF 1장의 `copy running-config tftp:`를 상기하고, 이 명령이 주소·�
 - 그림 후보: 표 4-2 변경 기록 양식
 
 ## 실습
-### 실습 4-1 협력사 HTTPS 허용 변경 (약 40분) — 랩 `ni-04a-change-acl` 새로 씀
-- 상황: 변경 티켓 「협력사 정산 서버(10.40.50.10)로 본사 경영지원 VLAN 30에서 HTTPS(TCP 443)만 허용. 기존 ACL `DC-IN`의 다른 항목은 유지」.
-- 하는 일: 계획서 작성 → 계획만 요청 → 검토(순번 위치, 기존 항목 보존) → 실행 요청 → `show access-lists`로 결과와 위치 확인 → TCP 443 허용·80 차단 시험 → 회귀 시험 → 변경 기록.
-- 확인: VLAN 30 PC → 정산 서버 443 성공, 80 실패, 기존 허용 통신 유지, `DC-IN`의 기존 항목 그대로.
+### 실습 4-1 협력사 HTTPS 허용 변경 (약 40분) — 랩 `ni-04a-change-acl` 검증+(ni-04a-change-acl)
+- 상황: 변경 티켓 NI-0401 「협력사 정산 서버 SRV-PAY(10.40.100.30, 서버 대역)로 본사 경영지원 VLAN 30에서 HTTPS(TCP 443)만 허용. 기존 ACL `DC-IN`의 다른 항목은 유지」. 시작망은 공통 n3 축소판(`labs/src/ni-01a-first-session.mjs`의 `buildN3`, 장비 18대: 본사 분배 HQ-D1·HQ-D2와 접근 HQ-A1·HQ-A2, 데이터센터 DC-R1·DC-SW1·서버 3대, 부산 BS-R1·BS-SW1·PC 3대, OSPF 영역 0·30, ACL DC-IN). DC-IN 90번 줄이 정산 서버를 막고 있어 새 줄은 그보다 앞 순번에 넣어야 한다.
+- 하는 일: 계획서 작성 → 계획만 요청(도구 기록에 설정 명령이 없는지 확인) → 검토(순번 위치, 기존 항목 보존, 허용 범위) → 실행 요청 → `show access-lists`로 결과와 위치 확인 → `curl https://…` 허용·`curl http://…` 차단 시험 → 회귀 시험 → 변경 기록.
+- 확인: VLAN 30 PC → 정산 서버 443 성공, 80 실패, 다른 부서 443 실패, 기존 허용·차단 통신 유지, `DC-IN`의 기존 아홉 줄이 순서대로 남음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/grader/index.js` tcp 검사, 이름 ACL 순번 `src/ios/config.js` 701줄)
+- 엔진: 엔진 있음(`src/grader/index.js` tcp 검사, 이름 ACL 순번). 빈 곳: 계획만 보이고 승인 뒤 실행하는 단계는 엔진에 없어 요청문으로 대신한다. 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
-### 실습 4-2 백업 뒤 관리 서비스 변경 (약 40분) — 랩 `ni-04b-change-backup` 새로 씀
-- 상황: 변경 티켓 「본사 라우터 세 대에 새 Syslog 서버 10.20.99.20 추가, NTP 서버를 10.20.99.21로 변경. 변경 전 running-config를 TFTP 서버에 `<호스트명>-before.cfg`로 백업하고 변경 뒤 저장」.
-- 하는 일: 계획서 작성 → 계획만 요청 → 실행 요청 → TFTP 파일·NTP 상태·Syslog 수신 확인 → 저장 확인 → 변경 기록.
-- 확인: 세 장비의 백업 파일 존재, NTP 동기화, Syslog 서버에 각 장비 메시지 도착, startup-config가 running-config와 같음.
+### 실습 4-2 백업 뒤 관리 서비스 변경 (약 40분) — 랩 `ni-04b-change-backup` 검증+(ni-04b-change-backup)
+- 상황: 변경 티켓 NI-0402 「HQ-D1·HQ-D2·DC-R1 세 대에 새 Syslog 서버 SRV-LOG(10.20.99.20) 추가, NTP 서버를 퇴역한 10.20.99.31에서 SRV-NTP(10.20.99.21)로 교체. 변경 전 running-config를 SRV-LOG TFTP에 `<호스트명>-before.cfg`로 백업하고 변경 뒤 저장」. 시작망 + 관리 VLAN 99의 SRV-LOG·SRV-NTP(HQ-A1 Fa0/3·Fa0/4). 세 장비는 옛 NTP 줄을 가진 채 저장되어 있다.
+- 하는 일: 계획서 작성 → 계획만 요청 → 실행 요청 → 도구 기록에서 대화형 명령(`copy running-config tftp:`)의 출력과 장비별 순서(백업이 변경보다 먼저) 확인 → TFTP 파일·NTP 상태·Syslog 수신 확인 → 저장 확인 → 변경 기록.
+- 확인: 세 장비의 백업 파일이 변경 전 내용(옛 NTP 줄 있음, 새 Syslog 줄 없음), NTP 동기화(10.20.99.21), Syslog 서버에 각 장비 메시지 도착, 옛 NTP 줄 삭제, startup-config가 running-config와 같음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/grader/ops-checks.js` tftpFile, `src/grader/index.js` syslog·saved)
+- 엔진: 엔진 있음(`src/grader/ops-checks.js` tftpFile, `src/grader/index.js` syslog·saved, run_cli가 대화형 질문에 다음 줄을 답으로 넘김). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
 ## 채점
-- ni-04a-change-acl: `tcp`(VLAN 30 PC → 10.40.50.10:443 성공, :80 expect false), `ping`·`tcp`(회귀: 기존 허용 통신 두세 줄), `config`(`DC-IN`의 기존 항목 유지 정규식, 인터페이스 적용 유지).
-- ni-04b-change-backup: `tftpFile`(장비별 `-before.cfg` 존재와 hostname 포함, 새 Syslog 서버 줄은 없어야 함 — 변경 전 백업인지 확인), `syslog`(세 장비 → 새 서버), `show`(`show ntp status` synchronized), `saved`(세 장비).
+- ni-04a-change-acl: `tcp`(VLAN 30 PC → 10.40.100.30:443 성공, :80 expect false, 영업·개발 → :443 expect false), `tcp`·`ping`(회귀 다섯 줄: 허용 셋, 차단 둘), `config`(`DC-IN`의 기존 아홉 줄이 순서대로 남음, 인터페이스 적용 유지).
+- ni-04b-change-backup: 장비마다 `tftpFile`(`-before.cfg` 존재, 해당 hostname과 옛 NTP 줄 포함, 새 Syslog 줄 없음 — 변경 전 백업인지 확인), `syslog`(→ SRV-LOG), `show`(`show ntp status` synchronized, reference 10.20.99.21), `config`(옛 NTP 줄 없음), `saved`.
 - 변경 계획서와 변경 기록은 제출물로 둔다.
 
 ## 영상
 - 강의편(약 10분): "ACL에 한 줄 추가해 달랬더니 ACL이 통째로 바뀌었다"는 장면으로 훅(녹화 중 재현되면 쓰고, 아니면 계획서의 제외 칸이 비었을 때의 위험을 도식으로) → 변경 계획서 다섯 칸 → 승인 단추가 없다는 사실과 2단계 진행 → 대화형 명령과 백업 확인 → 회귀 시험과 변경 기록 → 정리, 다음 편(장애 진단) 예고.
-- 실습편(약 10분): ni-08 초기화 → 계획만 요청 → 도구 기록에 쓰기 명령이 없는지 확인 → 실행 요청 → TFTP 서버 파일 목록 확인(백업 파일이 변경 뒤 설정이면 실패로 판정하는 이유 설명) → 저장 확인 → 채점 100%.
+- 실습편(약 10분): ni-04b-change-backup 초기화 → 계획만 요청 → 도구 기록에 쓰기 명령이 없는지 확인 → 실행 요청 → TFTP 서버 파일 목록 확인(백업 파일이 변경 뒤 설정이면 실패로 판정하는 이유 설명) → 저장 확인 → 채점 100%.
 
 ## 실제 장비와의 차이
 - 에이전트는 실행 전 확인을 받지 않는다. 확인은 시스템 지시(`src/agent/index.js` 30줄)에 의존하며, 그 대상도 장비 삭제·설정 지우기 같은 파괴적 작업이다. 실제 운영 자동화 도구는 변경 승인·변경 창·감사 기록을 따로 둔다.
@@ -93,5 +93,5 @@ NF 1장의 `copy running-config tftp:`를 상기하고, 이 명령이 주소·�
 - 빈 곳: 어시스턴트에 "계획 보기 → 승인 → 실행" 단계가 없다(`src/agent/index.js` 54~61줄 `runTool` 즉시 실행). 엔진에 넣으면 4.2절을 기능 사용법으로 바꾼다.
 - 빈 곳: archive·configure replace.
 - 에이전트가 `copy … tftp:` 대화형 질문에 답을 넘기는지(빈 줄로 기본값 선택 등)는 모델마다 다를 수 있다. 원고 쓸 때 기준 모델로 실측해 적는다.
-- 협력사 정산 서버 주소(10.40.50.0/24)는 SERIES.md 5절 데이터센터 대역 안에서 가정했다. 랩을 쓸 때 확정한다.
+- 협력사 정산 서버 주소는 SERIES.md 5절의 서버 대역 규칙에 따라 10.40.100.30으로 확정했다(ni-04a-change-acl). 10.40.50.0/24는 음성 VLAN 50 자리라 쓰지 않았다.
 - 소유자의 「3층 AI 시스템」 연동은 보류다.

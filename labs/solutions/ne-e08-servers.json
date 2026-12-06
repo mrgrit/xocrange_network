@@ -1,0 +1,132 @@
+{
+ "config": {
+  "MLS1": "interface Vlan10\n        ip helper-address 192.168.100.10\n        interface Vlan20\n        ip helper-address 192.168.100.10\n        interface Vlan30\n        ip helper-address 192.168.100.10\n        ip access-list extended TO-MGMT\n        deny ip 192.168.10.0 0.0.0.255 host 192.168.100.40\n        deny ip 192.168.20.0 0.0.0.255 host 192.168.100.40\n        permit ip any any\n        interface Vlan100\n        ip access-group TO-MGMT out\n        ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  username localadm privilege 15 secret Local#2026\n  aaa new-model\n  radius server RAD1\n  address ipv4 192.168.100.40 auth-port 1812 acct-port 1813\n  key Rad#Key26\n  exit\n  aaa authentication login default group radius local\n  line vty 0 15\n  transport input ssh\n  exit\n  ntp server 192.168.100.40\n  logging host 192.168.100.40",
+  "EDGE": "interface GigabitEthernet0/0\n        ip nat inside\n        interface GigabitEthernet0/1\n        ip nat outside\n        ip nat inside source static 192.168.100.20 203.0.113.5\n        access-list 1 permit 192.168.0.0 0.0.255.255\n        ip nat inside source list 1 interface GigabitEthernet0/1 overload\n        ip access-list extended INET-IN\n        permit tcp any host 203.0.113.5 eq 80\n        permit tcp any host 203.0.113.5 eq 443\n        permit tcp any host 203.0.113.2 established\n        permit icmp any host 203.0.113.2 echo-reply\n        deny ip any any\n        interface GigabitEthernet0/1\n        ip access-group INET-IN in\n        ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  username localadm privilege 15 secret Local#2026\n  aaa new-model\n  radius server RAD1\n  address ipv4 192.168.100.40 auth-port 1812 acct-port 1813\n  key Rad#Key26\n  exit\n  aaa authentication login default group radius local\n  line vty 0 15\n  transport input ssh\n  exit\n  ntp server 192.168.100.40\n  logging host 192.168.100.40"
+ },
+ "servers": {
+  "SRV-DNS": {
+   "dns": [
+    {
+     "name": "www.ws.example",
+     "value": "192.168.100.20"
+    },
+    {
+     "name": "ftp.ws.example",
+     "value": "192.168.100.30"
+    },
+    {
+     "name": "mgmt.ws.example",
+     "value": "192.168.100.40"
+    },
+    {
+     "name": "web.ws.example",
+     "type": "CNAME",
+     "value": "www.ws.example"
+    }
+   ],
+   "dhcp": [
+    {
+     "name": "USER-A",
+     "gateway": "192.168.10.1",
+     "dns": "192.168.100.10",
+     "start": "192.168.10.101",
+     "mask": "255.255.255.0",
+     "max": 50
+    },
+    {
+     "name": "USER-B",
+     "gateway": "192.168.20.1",
+     "dns": "192.168.100.10",
+     "start": "192.168.20.101",
+     "mask": "255.255.255.0",
+     "max": 50
+    },
+    {
+     "name": "ADMIN",
+     "gateway": "192.168.30.1",
+     "dns": "192.168.100.10",
+     "start": "192.168.30.101",
+     "mask": "255.255.255.0",
+     "max": 10
+    }
+   ]
+  },
+  "SRV-WEB": {
+   "http": true,
+   "ftp": {
+    "enabled": false
+   }
+  },
+  "SRV-FILE": {
+   "ftp": {
+    "enabled": true,
+    "users": [
+     {
+      "username": "fileuser",
+      "password": "File#2026"
+     }
+    ]
+   },
+   "tftp": {
+    "enabled": true
+   }
+  },
+  "SRV-MGMT": {
+   "ntp": true,
+   "syslog": true,
+   "aaa": {
+    "clients": [
+     {
+      "ip": "10.10.0.1",
+      "key": "Rad#Key26",
+      "proto": "radius"
+     },
+     {
+      "ip": "192.168.100.1",
+      "key": "Rad#Key26",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "netadmin",
+      "password": "Net#2026",
+      "privilege": 15
+     }
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "device": "MLS1",
+   "exec": [
+    "copy running-config tftp:",
+    "192.168.100.30",
+    "MLS1.cfg"
+   ]
+  },
+  {
+   "device": "EDGE",
+   "exec": [
+    "copy running-config tftp:",
+    "192.168.100.30",
+    "EDGE.cfg"
+   ]
+  },
+  {
+   "device": "MLS1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "EDGE",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "config": {
+  "HQ-D1": "router ospf 1\n        no network 10.255.0.8 0.0.0.3 area 0\n        network 10.255.0.8 0.0.0.3 area 40\n        area 40 range 10.40.0.0 255.255.0.0",
+  "DC-R1": "router ospf 1\n        no network 10.0.40.1 0.0.0.0 area 0\n        no network 10.255.0.8 0.0.0.3 area 0\n        no network 10.40.0.0 0.0.255.255 area 0\n        network 10.0.40.1 0.0.0.0 area 40\n        network 10.255.0.8 0.0.0.3 area 40\n        network 10.40.0.0 0.0.255.255 area 40",
+  "HQ-R1": "router ospf 1\n        no network 10.255.0.4 0.0.0.3 area 0\n        network 10.255.0.4 0.0.0.3 area 60\n        area 60 stub no-summary\n        area 60 default-cost 50",
+  "DJ-R1": "router ospf 1\n        no network 10.0.60.1 0.0.0.0 area 0\n        no network 10.255.0.4 0.0.0.3 area 0\n        no network 10.60.10.0 0.0.0.255 area 0\n        network 10.0.60.1 0.0.0.0 area 60\n        network 10.255.0.4 0.0.0.3 area 60\n        network 10.60.10.0 0.0.0.255 area 60\n        area 60 stub"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "config": {
+  "EDGE": "enable secret En@ble2026\n  service password-encryption\n  banner motd #Authorized access only#\n  username netadmin privilege 15 secret Net#Adm1n\n  ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard VTY-MGMT\n  permit 172.16.99.0 0.0.0.255\n  exit\n  line vty 0 15\n  transport input ssh\n  access-class VTY-MGMT in\n  exit\n  aaa new-model\n  tacacs-server host 172.16.100.10 key Tac!Key26\n  aaa authentication login default group tacacs+ local\n        ip access-list extended INET-IN\n        permit tcp any host 203.0.113.5 eq 80\n        permit tcp any any established\n        permit icmp any any echo-reply\n        exit\n        interface GigabitEthernet0/1\n        ip access-group INET-IN in\n        do write memory",
+  "MLS": "enable secret En@ble2026\n  service password-encryption\n  banner motd #Authorized access only#\n  username netadmin privilege 15 secret Net#Adm1n\n  ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard VTY-MGMT\n  permit 172.16.99.0 0.0.0.255\n  exit\n  line vty 0 15\n  transport input ssh\n  access-class VTY-MGMT in\n  exit\n  aaa new-model\n  radius server SRV\n  address ipv4 172.16.100.10 auth-port 1812 acct-port 1813\n  key Rad!Key26\n  exit\n  aaa authentication login default group radius local\n        do write memory",
+  "ACC1": "enable secret En@ble2026\n  service password-encryption\n  banner motd #Authorized access only#\n  username netadmin privilege 15 secret Net#Adm1n\n  ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard VTY-MGMT\n  permit 172.16.99.0 0.0.0.255\n  exit\n  line vty 0 15\n  transport input ssh\n  access-class VTY-MGMT in\n  exit\n  aaa new-model\n  radius server SRV\n  address ipv4 172.16.100.10 auth-port 1812 acct-port 1813\n  key Rad!Key26\n  exit\n  aaa authentication login default group radius local\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  no ip dhcp snooping information option\n  ip arp inspection vlan 10,20\n  errdisable recovery cause psecure-violation\n  errdisable recovery interval 120\n  interface GigabitEthernet0/1\n  ip dhcp snooping trust\n  ip arp inspection trust\n  interface range FastEthernet0/1 - 2\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  switchport port-security violation restrict\n  spanning-tree portfast\n  spanning-tree bpduguard enable\n  ip dhcp snooping limit rate 10\n  ip verify source\n        interface FastEthernet0/6\n        switchport port-security\n        switchport port-security mac-address 0050.56aa.0606\n        arp access-list PRN-ARP\n        permit ip host 172.16.10.50 mac host 00ca.a158.1601\n        exit\n        ip arp inspection filter PRN-ARP vlan 10",
+  "ACC2": "enable secret En@ble2026\n  service password-encryption\n  banner motd #Authorized access only#\n  username netadmin privilege 15 secret Net#Adm1n\n  ip domain-name ws.example\n  crypto key generate rsa modulus 1024\n  ip ssh version 2\n  ip access-list standard VTY-MGMT\n  permit 172.16.99.0 0.0.0.255\n  exit\n  line vty 0 15\n  transport input ssh\n  access-class VTY-MGMT in\n  exit\n  aaa new-model\n  radius server SRV\n  address ipv4 172.16.100.10 auth-port 1812 acct-port 1813\n  key Rad!Key26\n  exit\n  aaa authentication login default group radius local\n  ip dhcp snooping\n  ip dhcp snooping vlan 10,20\n  no ip dhcp snooping information option\n  ip arp inspection vlan 10,20\n  errdisable recovery cause psecure-violation\n  errdisable recovery interval 120\n  interface GigabitEthernet0/1\n  ip dhcp snooping trust\n  ip arp inspection trust\n  interface range FastEthernet0/1 - 2\n  switchport port-security\n  switchport port-security maximum 2\n  switchport port-security mac-address sticky\n  switchport port-security violation restrict\n  spanning-tree portfast\n  spanning-tree bpduguard enable\n  ip dhcp snooping limit rate 10\n  ip verify source"
+ },
+ "hosts": {
+  "PC-A1": {
+   "dhcp": true
+  },
+  "PC-A2": {
+   "dhcp": true
+  },
+  "PC-B1": {
+   "dhcp": true
+  },
+  "PC-B2": {
+   "dhcp": true
+  }
+ },
+ "steps": [
+  {
+   "device": "ACC1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "ACC2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

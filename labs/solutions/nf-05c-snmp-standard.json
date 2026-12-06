@@ -1,0 +1,84 @@
+{
+ "steps": [
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "show running-config | include snmp"
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "show running-config | include snmp"
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "show running-config | include snmp"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "show running-config | include snmp"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "config": "no snmp-server community NocRead"
+  },
+  {
+   "device": "HQ-A1",
+   "config": "no snmp-server community private"
+  },
+  {
+   "device": "BS-R1",
+   "config": "no snmp-server community public\nno snmp-server community NocRead"
+  },
+  {
+   "device": "HQ-R1",
+   "config": "access-list 20 permit host 10.20.100.20\n        snmp-server community NuriMon26 RO 20\n        snmp-server location Nurimarket-HQ\n        snmp-server contact noc-team\n        snmp-server enable traps\n        snmp-server host 10.20.100.20 version 2c NuriMon26"
+  },
+  {
+   "device": "HQ-D1",
+   "config": "access-list 20 permit host 10.20.100.20\n        snmp-server community NuriMon26 RO 20\n        snmp-server location Nurimarket-HQ\n        snmp-server contact noc-team\n        snmp-server enable traps\n        snmp-server host 10.20.100.20 version 2c NuriMon26"
+  },
+  {
+   "device": "HQ-A1",
+   "config": "access-list 20 permit host 10.20.100.20\n        snmp-server community NuriMon26 RO 20\n        snmp-server location Nurimarket-HQ\n        snmp-server contact noc-team\n        snmp-server enable traps\n        snmp-server host 10.20.100.20 version 2c NuriMon26"
+  },
+  {
+   "device": "BS-R1",
+   "config": "access-list 20 permit host 10.20.100.20\n        snmp-server community NuriMon26 RO 20\n        snmp-server location Nurimarket-Busan\n        snmp-server contact noc-team\n        snmp-server enable traps\n        snmp-server host 10.20.100.20 version 2c NuriMon26"
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

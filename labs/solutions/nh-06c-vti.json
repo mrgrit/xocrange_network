@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-R1": "crypto isakmp policy 10\n      encryption aes 256\n      hash sha256\n      authentication pre-share\n      group 14\n      exit\n      crypto isakmp key Nuri#Vti26 address 198.51.100.2\n      crypto ipsec transform-set VTI-TS esp-aes 256 esp-sha256-hmac\n      mode tunnel\n      exit\n      crypto ipsec profile VTI-PROF\n      set transform-set VTI-TS\n      exit\n      interface Tunnel0\n      tunnel mode ipsec ipv4\n      tunnel protection ipsec profile VTI-PROF",
+  "BS-R1": "crypto isakmp policy 10\n      encryption aes 256\n      hash sha256\n      authentication pre-share\n      group 14\n      exit\n      crypto isakmp key Nuri#Vti26 address 203.0.113.2\n      crypto ipsec transform-set VTI-TS esp-aes 256 esp-sha256-hmac\n      mode tunnel\n      exit\n      crypto ipsec profile VTI-PROF\n      set transform-set VTI-TS\n      exit\n      interface Tunnel0\n      tunnel mode ipsec ipv4\n      tunnel protection ipsec profile VTI-PROF"
+ }
+}

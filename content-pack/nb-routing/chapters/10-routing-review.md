@@ -4,7 +4,7 @@
 - 선수: NB 1~9장, NA 1장(SSH, 스위치 관리 SVI), NA 4·5장(VLAN, 트렁크, router-on-a-stick)
 - 시나리오: 누리마켓 n2 완성. 요구사항 문서만 보고 본사 경계·분배와 부산 지사를 처음부터 다시 짓는다
 - 분량 목표: 교재 약 28쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nb-10a-skills-assessment), 검증+(nb-10b-routing-security-assessment, test/labs-b.test.js 59~65행 오답 7종, test/labs-b-alt.mjs 363행 다른 정답). 새 랩 1개(누리마켓 n2 종합)
+- 엔진: 검증(nb-10a-skills-assessment), 검증+(nb-10b-routing-security-assessment, test/labs-b.test.js 59~65행 오답 7종, test/labs-b-alt.mjs 363행 다른 정답), 검증+(nb-10c-n2-assessment, test/labs-nb.test.js 다른 정답 1종·오답 4종)
 
 ## 장의 질문
 요구사항 문서 한 장을 받았을 때, 무엇부터 표로 옮기고 어떤 순서로 설정하고 무엇으로 끝났다고 판단하는가?
@@ -74,19 +74,19 @@
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nb-10b-routing-security-assessment).
 
-### 실습 10-3 누리마켓 n2 종합 (약 120분) — 새로 씀 `nb-10c-n2-assessment`(가칭)
+### 실습 10-3 누리마켓 n2 종합 (약 120분) — 랩 `nb-10c-n2-assessment`
 - 상황: 본사와 부산 물류센터의 장비를 교체하게 되어 설정이 비었다. 요구사항 문서(주소 계획, 부서 VLAN, 인터넷·지사 연결, 손님 격리, 이중화)만 남아 있다.
 - 토폴로지: n2 전체(`HQ-R1`, `HQ-D1`, `HQ-D2`, `HQ-A1`, `BS-R1`, `ISP1`, `INET`, 부서·손님·관리·부산 PC, 사내 웹 서버). 케이블은 연결되어 있다.
-- 시작 상태: `ISP1`·`INET`만 설정되어 있다(CHAP 사용자, 공인 블록 경로 포함). 접근 스위치의 VLAN·트렁크는 설정되어 있다(2계층은 NA 범위).
+- 시작 상태: `ISP1`·`INET`은 설정되어 있다(CHAP 사용자, 공인 블록 경로 포함). 접근 스위치 `HQ-A1`·`BS-A1`은 설정이 끝났고, `HQ-D1`·`HQ-D2`에는 2계층 설정(VLAN, 트렁크, VLAN별 STP 루트)만 있다(2계층은 NA 범위). `HQ-R1`·`BS-R1`은 호스트 이름만 있다. 부서 PC는 DHCP, `WEB-HQ`·PC-99·부산 PC는 고정 주소다.
 - 하는 일: 설계 표 작성(주소·경로·NAT·ACL) → `HQ-D1`·`HQ-D2` SVI와 HSRP → 본사 OSPF와 기본 경로 전파 → `HQ-R1` DHCP 풀과 SVI 릴레이 → `HQ-R1` PAT와 포트 포워딩 → `BS-R1` PPP CHAP·PAT·GRE 터널·OSPF → 손님 VLAN ACL과 VTY 제한 → 점검표 실행 → 네 장비 저장.
-- 확인: OUTLINE.md 3절의 점검 영역 전부.
+- 확인: OUTLINE.md 3절의 점검 영역 전부. 지문의 점검표에는 "풀을 다 만든 뒤 PC에서 `ipconfig /renew`"를 넣었다(풀을 만드는 도중에 받은 임대는 엔진에서 갱신되지 않는다).
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(1~8장 새 랩과 같은 근거). 새로 씀.
+- 엔진: 검증+(nb-10c-n2-assessment, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거는 1~8장 누리마켓 랩과 같다. 이중화·릴레이·손님 격리의 넘김은 `failover` 검사 5개로 채점한다.
 
 ## 채점
 - nb-10a-skills-assessment: `vlan`, `trunk`, `ping`(관리 주소, VLAN 간, INET), `hostIp`(PC DHCP), `show`(첫 임대 `.11`, PAT 항목), `ospfNeighbors`, `route`(DIST `O*E2`), `ping` expect false(LAB → STAFF), `config`(LAB-FILTER 위치), `remote`(ADMIN SSH 허용, 다른 VLAN SSH 거부, 텔넷 거부). 22항목 37점.
 - nb-10b-routing-security-assessment: 영역 5개(주소, OSPF, 기본 경로, NAT, ACL) 40항목. `show`·`config`·`ping`·`ospfNeighbors`·`route`·`tcp`·`remote` 사용. 배점 표는 랩 지문에 자동으로 붙는다(`labs/lib/util.mjs` `scoreTable`).
-- nb-10c-n2-assessment: OUTLINE.md 3절의 표. `ospfNeighbors`, `route`, `show`(OSPF 경로·DHCP 임대·NAT 항목·HSRP 상태·LCP·`tracert`), `hostIp`, `ping`(허용·차단), `tcp`, `remote`, `iface`, `config`, `saved`. 영역별 배점 표를 `nb-10b`처럼 지문에 붙인다.
+- nb-10c-n2-assessment: OUTLINE.md 3절의 표. 57항목 100점, 영역 여섯 개(본사 라우팅 22, 주소·인터넷 서비스 22, 이중화 15, 보안 14, 부산 지사 19, 저장 8). `ospfNeighbors`, `route`, `show`(OSPF 경로·DHCP 임대·NAT 항목·HSRP 상태·LCP·`tracert`), `hostIp`, `ping`(허용·차단), `tcp`, `remote`, `iface`, `config`, `failover`, `saved`. 배점 표는 `scoreTable`(`labs/lib/util.mjs`)로 지문에 붙였고, 표와 검사가 맞는지 시험이 확인한다.
 
 ## 영상
 - 강의편(약 10분): 훅 "요구사항 문서 한 장, 장비 네 대, 120분. 어디서부터 칠 것인가"(15초) → 요구사항 문장을 설계 표로 옮기는 장면 → 구축 순서 도식과 순서가 틀렸을 때의 사고 두 가지(ACL 먼저 → 확인 ping 막힘, VTY 제한 먼저 → 원격 끊김) → 점검표 양식 → ping 표로 정책 검증 → n2 완성 구성도 → 정리: "표로 옮기고, 순서대로 짓고, 허용과 차단을 둘 다 시험한다" → 다음 팩 예고(이 망을 매일 운영하는 NF).
@@ -112,5 +112,5 @@
 - 영상 규칙: SERIES.md 4절은 "실습편은 실습 하나를 처음부터 끝까지 녹화"라고 하지만 이 장의 실습은 90~120분이다. 10분 실습편에 담으려면 압축 편집이 필요하다. 종합 장에 한해 "점검·실수·채점 장면 위주의 압축 편집"을 허용할지 소유자 결정.
 - `nb-10a`는 스위치 2계층(VLAN·트렁크·관리 SVI)까지 묻는다. NB 종합에 NA 범위가 섞이는 것은 의도로 보이며, 이 장의 선수에 NA 1·4·5장을 적었다.
 - `nb-10a`·`nb-10b`의 SSH·로컬 사용자·VTY ACL은 색인상 NF 6장이다(6장 열린 문제 참조).
-- 새 랩 1개(`nb-10c-n2-assessment`)를 써야 한다. 1~8장 누리마켓 랩이 모두 나온 뒤에 쓰고, 영역별 정답을 그 랩들의 정답에서 모은다. 120분은 기능경기 4시간 과제(NE)보다 짧은 연습 단계로 둔다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-10c-n2-assessment`). 영역별 정답은 1~8장 누리마켓 랩의 정답에서 모았다. 120분은 기능경기 4시간 과제(NE)보다 짧은 연습 단계로 둔다.
 - 채점 빈 곳: HSRP 넘김·플로팅 경로 같은 "고장 뒤 상태"를 종합 평가에서 묻지 못한다(OUTLINE.md 7절 1순위).

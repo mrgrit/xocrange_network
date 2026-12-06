@@ -4,6 +4,7 @@
 - 선수: NG 2, 포트 보안(NH 2, 바탕 랩 nh-02a) — OUTLINE 8절 결정 1
 - 바탕 랩: `nh-02a-port-security`(누리마켓 본사 경영지원팀 사무실, OFFICE-SW·NAS)
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d19-port-security)
 
 ## 상황(티켓)
 INC-D19(신고: 경영지원팀). "경영지원팀 두 번째 자리 PC-ACC2가 오늘 아침부터 NAS에 연결되지 않는다. 어제 저녁 다른 직원이 그 자리에서 노트북을 잠깐 꽂았다고 한다."
@@ -55,10 +56,10 @@ interface FastEthernet0/2
 V-16(약 7분): 티켓 → err-disabled 화면 → 로그 두 줄 → `show port-security interface`의 마지막 출발지 → running-config의 낯선 sticky MAC → "그냥 shutdown/no shutdown만 하면?" 다시 꺼지는 장면 → 올바른 조치 → 채점.
 
 ## 엔진
-엔진 있음(바탕 랩 nh-02a-port-security 검증, 주입·조치를 시뮬레이터에서 실행해 err-disabled와 두 로그, 채점 변화 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드·err-disabled 상태 저장
+검증+(ng-d19-port-security). 랩 파일 `labs/src/ng-d19-port-security.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기·err-disabled 상태 저장
 
 ## 실제 장비와의 차이
 시뮬레이터는 sticky MAC이 이미 있는 포트에 MAC을 하나 더 추가해도 최대치 초과로 막지 않았다. 그래서 주입 때 기존 sticky를 먼저 지운다(`clear port-security sticky`). 실제 장비는 최대치를 넘는 추가를 거부한다.
 
 ## 열린 문제
-err-disabled 상태는 저장되지 않는다. 주입 상태를 저장·불러오면 포트가 up으로 돌아오지만 잘못된 sticky MAC 설정은 남아, 채점의 `ping`이 다시 위반을 일으켜 같은 세 검사가 실패한다(2026-12-06 재확인). 실제 장비 재시작 뒤의 동작과 같은지는 원고 쓸 때 확인한다.
+err-disabled 상태는 저장되지 않는다. 랩 파일은 저장·불러오기 뒤 상태로 열리므로 Fa0/2가 up으로 시작하지만 잘못된 sticky MAC 설정이 남아, 학습자의 첫 `ping`(지문 과제 1의 증상 재현)이나 채점의 p-acc2가 다시 위반을 일으켜 err-disabled가 된다. 시작 상태 실패 검사는 p-acc2, st-acc2, old-acc2로 같다(2026-12-06 랩 파일로 확인). 실제 장비 재시작 뒤의 동작과 같은지는 원고 쓸 때 확인한다.

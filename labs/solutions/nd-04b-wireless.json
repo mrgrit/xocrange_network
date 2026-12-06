@@ -1,0 +1,84 @@
+{
+ "config": {
+  "CORE1": "vlan 40\n        name SCANNER\n        interface port-channel 1\n        switchport trunk allowed vlan add 40\n        interface range fa0/1 - 3\n        switchport trunk allowed vlan add 40\n        spanning-tree vlan 40 root secondary\n        interface vlan 40\n        ip address 10.80.40.2 255.255.255.0\n        standby 40 ip 10.80.40.1\n        standby 40 preempt\n        ip helper-address 10.80.100.10\n        no shutdown\n        router ospf 1\n        passive-interface vlan 40\n        ip dhcp excluded-address 10.80.99.1 10.80.99.150\n        ip dhcp pool AP\n        network 10.80.99.0 255.255.255.0\n        default-router 10.80.99.1\n        option 43 hex f104.0a50.6405",
+  "CORE2": "vlan 40\n        name SCANNER\n        interface port-channel 1\n        switchport trunk allowed vlan add 40\n        interface range fa0/1 - 3\n        switchport trunk allowed vlan add 40\n        spanning-tree vlan 40 root primary\n        interface vlan 40\n        ip address 10.80.40.3 255.255.255.0\n        standby 40 ip 10.80.40.1\n        standby 40 priority 110\n        standby 40 preempt\n        ip helper-address 10.80.100.10\n        no shutdown\n        router ospf 1\n        passive-interface vlan 40",
+  "ACC1": "vlan 40\n        name SCANNER\n        interface range gi0/1 - 2\n        switchport trunk allowed vlan add 40\n        interface fa0/21\n        switchport mode access\n        switchport access vlan 99\n        spanning-tree portfast",
+  "ACC2": "vlan 40\n        name SCANNER\n        interface range gi0/1 - 2\n        switchport trunk allowed vlan add 40\n        interface fa0/21\n        switchport mode access\n        switchport access vlan 99\n        spanning-tree portfast",
+  "ACC3": "vlan 40\n        name SCANNER\n        interface range gi0/1 - 2\n        switchport trunk allowed vlan add 40\n        interface fa0/20\n        switchport mode trunk\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 40,100,999"
+ },
+ "wireless": {
+  "WLC1": {
+   "mgmt": {
+    "ip": "10.80.100.5/24",
+    "gateway": "10.80.100.1",
+    "vlan": 100
+   },
+   "ifaces": [
+    {
+     "name": "scanner",
+     "vlan": 40,
+     "ip": "10.80.40.5/24",
+     "gateway": "10.80.40.1"
+    }
+   ],
+   "wlans": [
+    {
+     "id": 1,
+     "profile": "SCAN",
+     "ssid": "NURI-SCAN",
+     "security": "wpa2-psk",
+     "psk": "Scan#Nuri26",
+     "iface": "scanner"
+    }
+   ]
+  },
+  "SC-1": {
+   "ssid": "NURI-SCAN",
+   "security": "wpa2-psk",
+   "psk": "Scan#Nuri26"
+  },
+  "SC-2": {
+   "ssid": "NURI-SCAN",
+   "security": "wpa2-psk",
+   "psk": "Scan#Nuri26"
+  }
+ },
+ "hosts": {
+  "SC-1": {
+   "dhcp": true
+  },
+  "SC-2": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV1": {
+   "dhcp": [
+    {
+     "name": "OFFICE",
+     "gateway": "10.80.10.1",
+     "dns": "10.80.100.10",
+     "start": "10.80.10.101",
+     "mask": "255.255.255.0",
+     "max": 100
+    },
+    {
+     "name": "WAREHOUSE",
+     "gateway": "10.80.20.1",
+     "dns": "10.80.100.10",
+     "start": "10.80.20.101",
+     "mask": "255.255.255.0",
+     "max": 100
+    },
+    {
+     "name": "SCANNER",
+     "gateway": "10.80.40.1",
+     "dns": "10.80.100.10",
+     "start": "10.80.40.101",
+     "mask": "255.255.255.0",
+     "max": 100
+    }
+   ]
+  }
+ }
+}

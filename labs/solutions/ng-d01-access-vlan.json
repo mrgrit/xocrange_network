@@ -1,0 +1,5 @@
+{
+ "config": {
+  "AS2": "interface FastEthernet0/12\n switchport access vlan 30"
+ }
+}

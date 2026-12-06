@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-D1": "interface FastEthernet0/1\n        description TO-HQ-A1-Gi0/1\n        interface FastEthernet0/2\n        description TO-HQ-A2-Gi0/1",
+  "HQ-D2": "interface FastEthernet0/1\n        description TO-HQ-A1-Gi0/2\n        interface FastEthernet0/2\n        description TO-HQ-A2-Gi0/2"
+ }
+}

@@ -4,7 +4,7 @@
 - 선수: 이 팩 1장(로컬 계정, SSH 전용 VTY), NF 6장 권장(로컬 AAA)
 - 시나리오: 누리마켓 n2 → 장비마다 따로 있던 관리 계정을 서버로 모으고, 서버가 죽어도 들어갈 비상 계정을 둔다
 - 분량 목표: 교재 약 22쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nh-05a-aaa-ssh), 엔진 있음(`test/mgmt.test.js` 110·150줄, `src/engine/services.js` 238~320줄). 빈 곳: 권한 부여·계정 기록(authorization·accounting), 명령별 privilege 강제
+- 엔진: 검증(nh-05a-aaa-ssh), 검증+(nh-05b-tacacs-fallback). 빈 곳: 권한 부여·계정 기록(authorization·accounting), 명령별 privilege 강제
 
 ## 장의 질문
 관리자가 열 명, 장비가 스무 대일 때 계정을 어디에 두고, 그 서버가 응답하지 않으면 어떻게 들어가는가?
@@ -23,7 +23,7 @@
 - 비상 계정(break-glass)과 콘솔 분리 운영
 
 ## 준비와 완료 기준
-- 준비: nh-05a-aaa-ssh, 새 랩 nh-05b-tacacs-fallback.
+- 준비: nh-05a-aaa-ssh, nh-05b-tacacs-fallback(ADMIN, HQ-R1, BS-R1, HQ-SW, TAC1, TAC2 6대).
 - 완료 기준: 서버 계정으로 SSH 로그인이 되고, 틀린 암호는 서버가 거절하며, 서버가 응답하지 않을 때만 local 비상 계정이 통하고, 콘솔은 늘 local로 들어가며 채점이 100%.
 
 ## 절 구성
@@ -65,20 +65,20 @@ nh-05a의 RAD 서버(본사 서버 대역 10.20.100.50)에 클라이언트(R1 10
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nh-05a-aaa-ssh)
 
-### 실습 5-2 TACACS+ 서버 그룹과 장애 시험 (약 40분) — 랩 `nh-05b-tacacs-fallback` 새로 씀
+### 실습 5-2 TACACS+ 서버 그룹과 장애 시험 (약 40분) — 랩 `nh-05b-tacacs-fallback` 검증+(nh-05b-tacacs-fallback)
 - 상황: 감사 지적 14번. 본사·지사 라우터가 TACACS+ 서버 한 대에만 기대고 있어 서버 점검 때 아무도 들어가지 못했다.
-- 하는 일: TAC1·TAC2 서버에 클라이언트·사용자 등록 → HQ-R1·BS-R1에 `tacacs server` 두 개와 그룹 NURI-TAC → default 목록(NURI-TAC, local), 콘솔은 local → TAC1 쪽 스위치 포트를 내려 TAC2 응답 확인 → 둘 다 내려 local 확인 → 포트 원상복구.
-- 확인: 각 단계의 `test aaa` 결과와 `show aaa servers` 계수, ADMIN → HQ-R1 SSH 성공.
+- 하는 일: TAC1·TAC2 서버에 클라이언트(각 라우터 Loopback0 주소)·사용자 등록 → HQ-R1·BS-R1에 `ip tacacs source-interface Loopback0`, `tacacs server` 두 개와 그룹 NURI-TAC → default 목록(NURI-TAC, local), 콘솔은 이름 목록 CONSOLE(local) → HQ-SW Fa0/1(TAC1)을 내려 TAC2 응답 확인 → Fa0/2까지 내려 비상 계정 breakglass 확인 → 포트 원상복구.
+- 확인: 각 단계의 `test aaa` 결과와 `show aaa servers` 계수, ADMIN → HQ-R1 SSH 성공, 서버가 살아 있을 때 breakglass로 VTY에 들어가지 못함.
 - 원상복구: 시험 중 내린 포트를 올린다(채점 항목). 랩 다시 불러오기.
-- 엔진: 엔진 있음(`test/mgmt.test.js` 110줄 응답 없음 → local, 150줄 TACACS+, `src/ios/config-mgmt.js` 388~404줄 서버 그룹)
+- 엔진: 검증+(nh-05b-tacacs-fallback; 서버 장애는 `failover` 검사로 네트워크 복사본에서 HQ-SW 포트를 내려 채점한다. 다른 정답·오답 검사 `test/labs-nh.test.js`)
 
 ## 채점
 - nh-05a-aaa-ssh: `config`(new-model, 방식 목록, 콘솔 목록, 비상 계정), `show`(`show aaa servers`, `test aaa` 성공·거절), `remote`(SSH 성공, 텔넷 거부).
-- nh-05b-tacacs-fallback: `config`(`aaa group server tacacs+ NURI-TAC`, 서버 두 개, `aaa authentication login default group NURI-TAC local`), `show`(`test aaa group NURI-TAC …` 성공, 틀린 암호 rejected), `cli`(콘솔에서 비상 계정 로그인), `remote`(ADMIN → HQ-R1·BS-R1 ssh), `iface`(시험에서 내린 포트 up으로 복구).
+- nh-05b-tacacs-fallback: `config`(두 라우터의 `aaa group server tacacs+ NURI-TAC` 서버 순서, `aaa authentication login default group NURI-TAC local`, `ip tacacs source-interface Loopback0`, 콘솔 목록 CONSOLE), `show`(두 라우터 `test aaa group NURI-TAC …` 성공, 틀린 암호 rejected), `failover`(Fa0/1을 내리면 TAC2가 인증, 둘 다 내리면 breakglass로 VTY 로그인), `cli`(BS-R1 → HQ-R1 SSH 서버 계정 성공·breakglass 실패, HQ-R1 콘솔 breakglass), `remote`(ADMIN → HQ-R1 ssh), `iface`(HQ-SW Fa0/1·Fa0/2 up).
 
 ## 영상
 - 강의편(약 10분): "퇴사자 계정이 장비 스무 대에 남아 있다" 훅 → 중앙 인증 도식 → 방식 목록 평가 흐름(거절과 응답 없음) → 진행자가 "서버가 거절하면 local로 넘어간다"고 틀리게 말한 뒤 시험으로 뒤집기 → RADIUS·TACACS+ 비교표 → 정리, 다음 편(IPsec) 예고.
-- 실습편(약 10분): nh-08 초기화 → 서버 그룹 구성 → `test aaa` 성공 → TAC1 포트 내림 → TAC2 응답 → 둘 다 내림 → local → 포트 원상복구를 잊어 채점이 깎인 장면 → 복구 후 채점 100%.
+- 실습편(약 10분): nh-05b 초기화 → 서버 그룹 구성 → `test aaa` 성공 → TAC1 포트 내림 → TAC2 응답 → 둘 다 내림 → local → 포트 원상복구를 잊어 채점이 깎인 장면 → 복구 후 채점 100%.
 
 ## 실제 장비와의 차이
 - `aaa authorization`·`aaa accounting`은 받아들이지만 동작하지 않는다(`src/ios/config-mgmt.js` 409~413줄 catch-all).
@@ -100,4 +100,4 @@ nh-05a의 RAD 서버(본사 서버 대역 10.20.100.50)에 클라이언트(R1 10
 ## 열린 문제
 - 공격 단말이 들어오면: 공격 단말에서 SSH 무차별 대입을 하고, AAA 서버의 거절 계수·장비 로그를 공격 일지와 대조한다. 계정 기록(accounting)이 엔진에 있어야 "누가 언제 무엇을 했는가"를 증거로 쓸 수 있다.
 - 빈 곳: `aaa authorization exec|commands`, `aaa accounting exec|commands`, 명령별 privilege 강제. AAA 서버 화면에 인증 기록(시각·사용자·결과) 보기가 있으면 탐지 대조에 쓸 수 있다.
-- 새 랩 nh-08을 써야 한다. TAC1·TAC2는 서버 장비의 AAA 서비스(`proto: 'tacacs'`)로 만든다.
+- 랩 nh-05b는 2026-12-06에 썼다. TAC1·TAC2는 서버 장비의 AAA 서비스(`proto: 'tacacs'`)다.

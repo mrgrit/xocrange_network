@@ -1,0 +1,19 @@
+{
+ "config": {
+  "GW": "ip dhcp pool FLOOR1\n no dns-server 10.20.100.6\n dns-server 10.20.100.5"
+ },
+ "steps": [
+  {
+   "device": "PC-A1",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  },
+  {
+   "device": "PC-A2",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  }
+ ]
+}

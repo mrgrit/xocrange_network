@@ -4,6 +4,7 @@
 - 선수: NG 3(DHCP 점검 순서)
 - 바탕 랩: `nb-04a-dhcp`(누리마켓 본사 1·2층과 서버 대역, GW·SRV·SW-A·SW-B)
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d12-dhcp-relay)
 
 ## 상황(티켓)
 INC-D12(신고: 2층 개발팀). "2층 PC들이 오늘 아침 켜자마자 네트워크가 안 된다. 1층은 정상이다. 어제 GW 인터페이스 설명을 정리했다."
@@ -52,4 +53,4 @@ DHCP 요청이 라우터를 넘는 원리(브로드캐스트 → 유니캐스트
 V-11 앞부분(약 5분): 티켓 → 169.254 주소의 뜻 → DHCP 경로 도식(PC → GW → SRV) → `show ip interface`의 Helper 줄 → 조치·재요청 → 채점. 이어서 D-13으로 "주소는 받는데 충돌" 사례.
 
 ## 엔진
-엔진 있음(바탕 랩 nb-04a-dhcp 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 "Helper address is not set" 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드(단말 재요청 단계 포함)·`debug ip dhcp server`
+검증+(ng-d12-dhcp-relay). 랩 파일 `labs/src/ng-d12-dhcp-relay.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기·`debug ip dhcp server`

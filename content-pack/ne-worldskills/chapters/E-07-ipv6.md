@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/ipv6.test.js`(OSPFv3 영역 간 경로, router-id 필요, 이중 스택 ping·traceroute, SLAAC, `::/0`·링크 로컬 다음 홉·플로팅, IPv6 ACL, `default-information originate`·EIGRP for IPv6), 검증(na-09b-ipv6), 검증(nc-11a-ipv6-ospfv3). 빈 곳: DHCPv6(`src/ios/config6.js:161` 숨은 명령으로 받기만), DNS AAAA(`src/engine/forward.js:404-405` A·CNAME만), IPv6 HSRP(`src/ios/config.js:516` IPv4만)
+- 엔진: 엔진 있음 — `test/ipv6.test.js`(OSPFv3 영역 간 경로, router-id 필요, 이중 스택 ping·traceroute, SLAAC, `::/0`·링크 로컬 다음 홉·플로팅, IPv6 ACL, `default-information originate`·EIGRP for IPv6), 검증(na-09b-ipv6), 검증(nc-11a-ipv6-ospfv3), 검증+(ne-e07-ipv6). 빈 곳: DHCPv6(`src/ios/config6.js:161` 숨은 명령으로 받기만), DNS AAAA(`src/engine/forward.js:404-405` A·CNAME만), IPv6 HSRP(`src/ios/config.js:516` IPv4만)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,12 +22,13 @@ IPv4로 돌고 있는 사내망에 IPv6을 한 벌 더 얹어, 주소 계획·�
 - 없음. EUI-64와 고정 링크 로컬(`fe80::1`)을 함께 쓰는 이유는 NA 9 범위로 보고 해설 요점에서만 짚는다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `ne-e07-ipv6`. IPv4 주소·OSPFv2·NAT는 구성되어 있다.
+- 준비: 랩 `ne-e07-ipv6`. IPv4 주소·VLAN·트렁크·OSPFv2(프로세스 1)·R-HQ의 IPv4 PAT는 구성되어 있다. ISP6은 회사 /48 경로·외부 주소 2001:db8:ffff::1·예비 직렬 회선까지 구성된 수정 금지 장비다.
 - 완료 기준: 모든 PC가 SLAAC로 정해진 /64 주소를 얻고 다른 사이트 PC·서버·외부 IPv6 주소에 닿으며, IPv4 통신도 그대로이고, 손님 VLAN은 두 프로토콜 모두 서버 VLAN에 닿지 않는다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 11대): 본사 R-HQ·MLS·스위치 2, 지사 R-BR·스위치, ISP6 라우터(외부 IPv6 루프백), PC 4, 서버 1.
-- 요구사항 요지: `ipv6 unicast-routing`, 할당 /48과 VLAN별 /64, 고정 링크 로컬 `fe80::1`, 일부 링크 EUI-64, 단말 SLAAC, 서버 고정 IPv6, OSPFv3 프로세스·router-id·영역 0과 1, R-HQ `::/0`(ISP6 쪽)과 전파, 플로팅 `::/0` 하나, IPv6 ACL(손님 → 서버 VLAN 차단)과 같은 IPv4 ACL 확인, 저장.
+- 토폴로지(11대): 본사 R-HQ·MLS(L3)·SW1, 지사 R-BR·SW-BR, ISP6(주 회선 Gi0/2, 예비 직렬 Se0/1/0, 외부 루프백), PC 4(PC-ST VLAN 10, PC-GU VLAN 20, PC-BR1·PC-BR2), SRV(VLAN 100).
+- 주소(대회형 자체 설계): 회사 /48 2001:db8:10::/48, VLAN·LAN별 /64(2001:db8:10:10·20·100·50::/64), 내부 링크 2001:db8:10:ff01·ff02::/64, ISP 구간 2001:db8:f0·f1::/64. IPv4는 172.16.v.0/24, 10.1.1.0/30·.4/30, 203.0.113.0/30·.4/30.
+- 요구사항 요지: `ipv6 unicast-routing`(3대), 표의 IPv6 주소, 게이트웨이 인터페이스 링크 로컬 `fe80::1` 고정, R-BR LAN EUI-64, 단말 SLAAC 4대, 서버 고정 IPv6, OSPFv3 프로세스 6·router-id·영역 0(본사)과 1(지사, R-HQ가 ABR)·passive, R-HQ `::/0`(주 회선)과 거리 200 예비 `::/0`(직렬), always 없는 기본 경로 전파, MLS VLAN 20 in에 IPv6 ACL GUEST6-IN과 IPv4 확장 ACL GUEST4-IN(손님 → 서버 VLAN 차단), 3대 저장.
 
 ## 과제 읽기
 IPv4 표 옆에 IPv6 칸을 붙여 같은 VLAN·링크에 두 주소를 나란히 적는다. OSPFv3는 인터페이스에서 켜고 router-id가 IPv4 형식으로 필요하다는 점을 표시한다. ACL은 IPv4 쪽을 먼저 읽고 같은 의도를 IPv6 표로 옮긴다.
@@ -60,15 +61,15 @@ IPv4 표 옆에 IPv6 칸을 붙여 같은 VLAN·링크에 두 주소를 나란�
 - IPv6 ACL에서 ICMPv6를 통째로 막으면 이웃 탐색이 깨질 수 있다. 원고 쓸 때 시뮬레이터의 ND 처리를 확인하고 쓴다(`test/ipv6.test.js` "IPv6 ACL blocks ICMPv6 and counts matches").
 
 ## 실습
-### 과제 E-07 (240분) — 새로 씀 `ne-e07-ipv6`
+### 과제 E-07 (240분) — 검증+(ne-e07-ipv6)
 - 상황: IPv4로만 돌던 사내망에 IPv6을 개통한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고).
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): 주소(`config` unicast-routing, `show` ipv6 interface brief 정규식), 단말(`show` PC `ipv6config`의 접두사 — `hostIp`는 IPv4만 봄 `src/grader/index.js:149-167`), 라우팅(`show` ipv6 ospf neighbor, `show` ipv6 route의 O·OE2), 도달(`ping` IPv6 주소, `ping` IPv4 회귀, `ping` expect false 손님 → 서버 두 프로토콜), 마감(`config` traffic-filter, `saved`).
+- 검사 47개, 100점, 여섯 영역: 1. IPv6 주소와 링크 로컬 16(`config` unicast-routing 3대, `show ipv6 interface brief` 정규식 — SVI·EUI-64·R-HQ 링크 4개, `ping` R-HQ → ISP6), 2. 단말 주소 13(`show` PC `ipv6config`의 접두사·게이트웨이 FE80::1, SRV 고정 주소 — `hostIp`는 IPv4만 봄 `src/grader/index.js:149-167`), 3. OSPFv3 21(`show ipv6 ospf neighbor` FULL 2건, `show ipv6 protocols` ABR·router-id, `show ipv6 ospf interface brief` 영역, `show ipv6 route` OI 2건, `show ipv6 ospf interface`의 "No Hellos (Passive interface)", ISP 구간 경로 없음(absent)), 4. 기본 경로와 예비 경로 18(`show ipv6 route static` S ::/0, `config` 거리 200, OE2 2건, `ping` 외부, `failover` R-HQ Gi0/2 shutdown → S ::/0 [200/0]·PC → 외부 ping), 5. 도달과 필터 23(`ping` IPv6 사이트 안·영역 간, IPv4 회귀 2건, 손님 → 서버 두 프로토콜 expect false, 손님 → 외부·직원 허용, `config` traffic-filter·access-group 위치), 6. 마감 9(`saved` 3대).
+- 다른 정답·오답 시험: `test/labs-ne.test.js`(passive-interface default 방식, `ipv6 route ::/0 Serial0/1/0 … 200` 형식 등 다른 정답 100%, 링크 로컬 누락·기본 경로 전파 누락·예비 경로 누락·필터 미적용·passive 누락 오답).
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — PC가 IPv6 주소를 못 받고 링크 로컬만 있는 `ipv6config` 화면 → 이중 주소 표 → 주소 넣기와 unicast-routing 누락 실패, 해결 → OSPFv3 router-id 함정 → `::/0` 전파와 외부 `ping` → IPv6 ACL 짝 시험 → 채점 결과 → 다음 과제(서버 서비스) 예고.

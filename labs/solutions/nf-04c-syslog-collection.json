@@ -1,0 +1,80 @@
+{
+ "steps": [
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "show logging"
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "show logging"
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "show logging"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "show logging"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "config": "service timestamps log datetime msec\n        logging trap informational\n        logging source-interface Loopback0\n        logging host 10.20.100.20"
+  },
+  {
+   "device": "HQ-D1",
+   "config": "service timestamps log datetime msec\n        logging trap informational\n        logging source-interface Loopback0\n        logging host 10.20.100.20"
+  },
+  {
+   "device": "HQ-A1",
+   "config": "service timestamps log datetime msec\n        logging trap informational\n        logging source-interface Vlan99\n        logging host 10.20.100.20"
+  },
+  {
+   "device": "BS-R1",
+   "config": "no logging host 10.20.100.99\nservice timestamps log datetime msec\n        logging trap informational\n        logging source-interface Loopback0\n        logging host 10.20.100.20"
+  },
+  {
+   "device": "BS-R1",
+   "config": "interface GigabitEthernet0/1\n shutdown"
+  },
+  {
+   "device": "BS-R1",
+   "config": "interface GigabitEthernet0/1\n no shutdown"
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

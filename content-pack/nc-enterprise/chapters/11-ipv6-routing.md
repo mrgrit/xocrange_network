@@ -65,14 +65,14 @@ EIGRP for IPv6의 설정 모양(인터페이스 단위, 라우터 ID 필수)을 
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-11a-ipv6-ospfv3)
 
-### 실습 11-2 누리마켓 IPv6 이중 출구 (약 40분) — 새로 씀 `nc-11b-ipv6-exit`(가칭)
+### 실습 11-2 누리마켓 IPv6 이중 출구 (약 40분) — 검증+(`nc-11b-ipv6-exit`)
 - 상황: 티켓 "IPv6 개통. 평소 ISP1, ISP1 장애 시 ISP2로 나가야 함. 시험 중 ISP1 회선을 뽑았더니 IPv6만 안 나감."
 - 토폴로지: `HQ-R1`(ISP1), `HQ-R2`(ISP2), `HQ-D1`(사내), `ISP1`·`ISP2`, 사내 PC 하나와 ISP 너머 IPv6 서버 하나. 사내 대역은 SERIES 5절 계획(부서 `2001:db8:20:v::/64`, 장비 간 링크 `2001:db8:ff::/48`)을 쓰고, SERIES에 ISP IPv6 대역이 없으므로 ISP 링크 2001:db8:e1::/64·2001:db8:e2::/64는 문서용 대역으로 만든 제안 값이다.
 - 시작 상태: OSPFv3 영역 0 구성 완료. `HQ-R1`의 기본 경로는 다음 홉만 쓴 `ipv6 route ::/0 2001:db8:e1::1`, `HQ-R1`·`HQ-R2` 모두 metric 없이 `default-information originate`.
-- 하는 일: `HQ-D1`에서 `::/0` 경로 두 개 확인 → (HQ-R1·HQ-R2) metric 10·50으로 평소 출구 정하기 → (연습) `HQ-R1` ISP1 쪽 인터페이스 shutdown → `HQ-R1` `show ipv6 route static`에서 기본 경로가 남아 있는 것과 `HQ-D1`이 여전히 `HQ-R1`을 쓰는 것 확인 → 기본 경로를 `ipv6 route ::/0 GigabitEthernet0/1 2001:db8:e1::1` 형태로 고치기 → 다시 장애를 만들어 `HQ-D1`이 `HQ-R2`로 바뀌는 것 확인 → 복구.
+- 하는 일: `HQ-D1`에서 `::/0` 경로 두 개 확인 → (HQ-R1·HQ-R2) metric 10·50으로 평소 출구 정하기 → (연습) `HQ-R1` ISP1 쪽 인터페이스 shutdown → `HQ-R1` `show ipv6 route static`에서 기본 경로가 남아 있는 것과 `HQ-D1`이 여전히 `HQ-R1`을 쓰는 것 확인 → 기본 경로를 `ipv6 route ::/0 GigabitEthernet0/0 2001:db8:e1::1` 형태로 고치기 → 다시 장애를 만들어 `HQ-D1`이 `HQ-R2`로 바뀌는 것 확인 → 복구.
 - 확인: 평소 `HQ-D1` `show ipv6 route ospf`의 `OE2 ::/0 [110/10]`, 장애 중 `[110/50]`과 `HQ-R2` 쪽 인터페이스, 사내 PC → IPv6 서버 ping.
-- 원상복구: 랩 다시 불러오기. 채점은 장애를 푼 상태에서 한다.
-- 엔진: 엔진 있음(ipv6.test.js 256행의 OE2 기본 경로). 정적 경로가 없으면 광고를 멈추는 조건(`src/engine/l3v6.js` 411~413행)과 두 출구 전환, 다음 홉만 쓴 정적 경로가 다른 출구의 OE2 기본 경로로 해석되어 남는 동작(l3v6.js 172~176행, 579행)은 저자가 실행해 확인했다. 시험은 랩과 함께 추가한다
+- 원상복구: 랩 다시 불러오기. 채점은 장애를 푼 상태에서 하고, 전환은 failover 검사(망 복사본에서 `HQ-R1` Gi0/0 shutdown 뒤 `HQ-D1`의 `::/0 [110/50]`과 ping)로 본다.
+- 엔진: 검증+(nc-11b-ipv6-exit). 엔진 있음(ipv6.test.js 256행의 OE2 기본 경로). 정적 경로가 없으면 광고를 멈추는 조건(`src/engine/l3v6.js` 411~413행)과 두 출구 전환, 다음 홉만 쓴 정적 경로가 다른 출구의 OE2 기본 경로로 해석되어 남는 동작(l3v6.js 172~176행, 579행)은 저자가 실행해 확인했다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-11a-ipv6-ospfv3: `show`(`show ipv6 interface brief`의 주소와 링크 로컬, `show ipv6 ospf neighbor` FULL, `show ipv6 protocols`의 ABR, `show ipv6 route`의 OI·O 경로, passive 인터페이스, PC `ipv6config`), `ping`(PC → SRV IPv6, SRV → R2 루프백, PC → SRV IPv4).

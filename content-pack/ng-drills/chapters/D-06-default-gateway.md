@@ -4,6 +4,7 @@
 - 선수: NG 1(1장 예제로 먼저 푼다)
 - 바탕 랩: `na-05b-l3-switch-intervlan`(누리마켓 본사, EDGE·CORE1·FLOOR1)
 - 예상 시간: 15분
+- 엔진: 검증+(ng-d06-default-gateway)
 
 ## 상황(티켓)
 INC-D06(신고: 영업팀). "오늘 아침 자리를 옮긴 영업팀 PC에서 사내 시스템과 인터넷이 모두 안 된다. 다른 부서 PC는 모두 정상이다."
@@ -39,10 +40,10 @@ PC-SALES `ipconfig`, `tracert 203.0.113.1`(첫 홉 10.20.10.1), PC-ENG → PC-SA
 하. 1장 예제로 쓰는 드릴이다.
 
 ## 채점
-바탕 랩 검사 전체 + 추가 `hostIp`(gw-sales: PC-SALES의 게이트웨이가 CORE1 Vlan10 주소). 시뮬레이터에서 주입 뒤 p-inter, p-out, gw-sales가 실패했다. 조치 뒤 100%, 저장·불러오기 후에도 100%다.
+바탕 랩 검사 전체 + 추가 `show`(gw-sales: PC-SALES `ipconfig`의 Default Gateway가 설계 값 10.20.10.1). 게이트웨이를 CORE1 Vlan10 주소와 비교하는 방식은 SVI 주소를 .254로 바꿔 단말에 맞추는 오답도 통과시키므로 설계 값을 직접 본다. 시뮬레이터에서 주입 뒤 p-inter, p-out, gw-sales가 실패했다. 조치 뒤 100%, 저장·불러오기 후에도 100%다.
 
 ## 영상 시놉시스
 V-06(약 6분): 1장 실습편과 겹치지 않도록 빠르게. 티켓 → `ipconfig` 한 화면에서 게이트웨이 읽기 → "게이트웨이 ping은 되는데 왜?" → `tracert` 첫 홉 → 조치 → 채점. 끝에 "같은 서브넷 ping 성공이 게이트웨이 정상을 뜻하지 않는다" 정리.
 
 ## 엔진
-엔진 있음(바탕 랩 na-05b-l3-switch-intervlan 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드(단말 설정 주입 포함)
+검증+(ng-d06-default-gateway). 랩 파일 `labs/src/ng-d06-default-gateway.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기

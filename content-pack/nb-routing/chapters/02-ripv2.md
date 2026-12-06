@@ -4,7 +4,7 @@
 - 선수: NB 1장(라우팅 표, 관리 거리, 기본 경로)
 - 시나리오: 없음(누리마켓은 3장에서 OSPF로 간다. 이 장은 동적 라우팅의 원리를 배우는 장이다)
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nb-02a-ripv2, test/labs-a.test.js 208행 다른 정답·오답 6종). 라우팅 갱신 과정은 시뮬레이션 모드에 기록되지 않음(빈 곳)
+- 엔진: 검증+(nb-02a-ripv2, test/labs-a.test.js 208행 다른 정답·오답 6종), 검증+(nb-02b-rip-hopcount, test/labs-nb.test.js 다른 정답 1종·오답 3종). 라우팅 갱신 과정은 시뮬레이션 모드에 기록되지 않음(빈 곳)
 
 ## 장의 질문
 라우터들이 이웃에게 들은 거리만으로 망 전체의 경로를 어떻게 배우고, 그 방식에는 어떤 약점이 있는가?
@@ -81,18 +81,18 @@ PC만 있는 LAN으로 갱신을 내보낼 필요가 없다는 점에서 출발�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nb-02a-ripv2).
 
-### 실습 2-2 홉 수만 보는 경로 선택 (약 30분) — 새로 씀 `nb-02b-rip-hopcount`(가칭)
+### 실습 2-2 홉 수만 보는 경로 선택 (약 30분) — 랩 `nb-02b-rip-hopcount`
 - 상황: 물류센터 두 곳을 잇는 망에서, 새로 깐 기가비트 회선이 있는데도 트래픽이 옛 직렬 회선으로 흐른다는 보고를 받았다.
-- 토폴로지: R1–R2–R3을 기가비트로 일렬 연결하고, R1–R3 사이에 직렬 회선을 하나 더 둔다. R4를 R1·R3 사이에 하나 더 넣어 R1→R3 2홉 경로가 둘이 되게 한다. R1·R3 뒤에 PC.
-- 시작 상태: 주소와 RIPv2(`no auto-summary`)가 모두 설정되어 있다.
+- 토폴로지: R1–R2–R3을 기가비트로 일렬 연결하고(`10.255.0.0/30`, `10.255.0.4/30`), R1–R3 사이에 직렬 회선(`10.255.0.16/30`)을 하나 더 둔다. R4를 R1·R3 사이에 하나 더 넣어(`10.255.0.8/30`, `10.255.0.12/30`) R1→R3 2홉 경로가 둘이 되게 한다. R1 뒤 LAN `10.30.10.0/24`, R3 뒤 LAN `10.80.10.0/24`에 PC.
+- 시작 상태: 주소와 RIPv2(`no auto-summary`, LAN passive)가 모두 설정되어 있다.
 - 하는 일: (R1) `show ip route rip`과 PC `tracert`로 R3 LAN 경로가 직렬(홉 1)인 것을 확인 → (R1·R3) `show interfaces`로 두 경로의 BW 비교 → 직렬 회선을 `shutdown` 해 2홉 경로 둘이 함께 오르는 것을 확인하고 되돌림 → (R1·R3) R2 경유 정적 경로를 넣어 관리 거리로 경로를 바꿈.
-- 확인: R1 `show ip route 10.2.3.0`이 `Known via "static"`, R1 표의 다른 대역은 여전히 `R`. PC-R1 → PC-R3 `tracert`에 R2 주소.
+- 확인: R1 `show ip route 10.80.10.0`이 `Known via "static"`, R1 표의 링크 대역은 여전히 `R`. PC-1 → PC-3, PC-3 → PC-1 `tracert`에 R2 주소. 직렬 회선은 다시 올린 상태로 끝낸다.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(RIP 홉 수·같은 홉 경로 `src/engine/l3.js` 769~880행, 관리 거리 비교 `selectRib`). 새로 씀.
+- 엔진: 검증+(nb-02b-rip-hopcount, test/labs-nb.test.js 다른 정답 1종·오답 3종). 근거: RIP 홉 수·같은 홉 경로 `src/engine/l3.js` 769~880행, 관리 거리 비교 `selectRib`.
 
 ## 채점
 - nb-02a-ripv2: `show`(`show ip protocols`의 버전 2·자동 요약 꺼짐·passive 목록), `show`(R-CORE `show ip route rip`의 서브넷 세 줄), `route` expect false(R-CORE `172.16.0.0/16`, `203.0.113.0/30`), `route`(R-EDGE `S*`, R-A `R*`), `ping`(PC 간, 인터넷 시험 주소). 17항목 22점.
-- nb-02b-rip-hopcount: `show`(R1 `show ip route 10.2.3.0` → `Known via "static"`), `route`(R1의 다른 대역 코드 R), `show`(PC-R1 `tracert 10.2.3.10` 출력에 R2 주소), `config`(R3 쪽 돌아오는 정적 경로), `ping`.
+- nb-02b-rip-hopcount: `show`(R1 `show ip route 10.80.10.0`, R3 `show ip route 10.30.10.0` → 정적 경로, 다음 홉 R2), `show`(R1 `show ip route rip`에 링크 대역), `route`(R3 RIP 유지), `iface`(R1 Se0/1/0 up/up으로 되돌림), `show`(PC-1·PC-3 `tracert` 양방향에 R2 주소), `ping`. 8항목 15점.
 
 ## 영상
 - 강의편(약 10분): 훅 "R-CORE 표에 `172.16.0.0/16` 한 줄만 있으면 A 지점 PC는 B 지점에 닿지 않는다"(자동 요약을 켠 상태 재현, 15초) → 정적 경로 줄 수 세기 → 거리 벡터 회차별 도식 → `show ip route rip`의 `[120/1]` 읽기 → 자동 요약과 불연속 네트워크 도식 → 무한대까지 세기 도식(실제 장비 이야기라고 밝힘) → 홉 수의 한계 한 장면 → 정리: "RIP은 홉만 센다" → 다음 편 예고(링크 비용을 보는 OSPF).
@@ -120,4 +120,4 @@ PC만 있는 LAN으로 갱신을 내보낼 필요가 없다는 점에서 출발�
 - 엔진 빈 곳: `show ip rip database`가 없고 `debug ip rip`은 "debugging is on"만 출력한다(`src/ios/cli.js` 93~97행).
 - 개념 색인: passive-interface는 색인상 3장이지만 `nb-02a`(이 장)가 먼저 요구한다. 2장으로 옮기자고 제안한다.
 - 개념 색인: RIPv1·v2 차이와 기본 경로 전파(`default-information originate`)가 색인에 없다. 이 장에 넣는다.
-- 새 랩 1개(`nb-02b-rip-hopcount`)를 써야 한다. 2장은 누리마켓 시나리오 밖이라 범용 주소(`10.2.x.0`)를 쓴다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-02b-rip-hopcount`). 범용 주소 대신 물류센터 두 곳의 LAN을 `10.30.10.0/24`·`10.80.10.0/24`로 두었다(물류센터 상황에 맞춘 주소).

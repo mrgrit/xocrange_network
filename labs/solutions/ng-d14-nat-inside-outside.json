@@ -1,0 +1,5 @@
+{
+ "config": {
+  "BORDER": "interface GigabitEthernet0/0\n no ip nat outside\n ip nat inside\ninterface GigabitEthernet0/1\n no ip nat inside\n ip nat outside"
+ }
+}

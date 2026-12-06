@@ -4,7 +4,7 @@
 - 선수: NA 1~3장
 - 시나리오: 누리마켓 n0 → n1 시작. 본사가 2개 층으로 늘면서 부서 VLAN(10 영업, 20 개발, 30 경영지원, 40 손님 무선, 99 관리)을 만들고 층 스위치 `HQ-A1`·`HQ-A2` 사이를 트렁크로 잇는다
 - 분량 목표: 교재 약 34쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(na-04a-vlan-trunk), 검증+(na-04c-vtp), 엔진 있음(src/engine/l2.js computeDtp·computeVtp, src/network.js 252~263행 native VLAN 불일치 기록) — 새 랩 1개
+- 엔진: 검증(na-04a-vlan-trunk), 검증+(na-04c-vtp), 엔진 있음(src/engine/l2.js computeDtp·computeVtp, src/network.js 252~263행 native VLAN 불일치 기록); 검증+(na-04b-dtp-native) (test/labs-na.test.js)
 
 ## 장의 질문
 스위치 몇 대에 걸쳐 있는 부서별 PC를 서로 다른 브로드캐스트 도메인으로 나누면서, 같은 부서끼리는 층이 달라도 통신하게 하려면 어떻게 설정하는가?
@@ -25,7 +25,7 @@
 - VTP: VLAN 정보를 트렁크로 퍼뜨리는 프로토콜. 도메인·암호, server·client·transparent, 설정 리비전 번호, 높은 리비전의 스위치가 도메인 VLAN을 덮어쓰는 사고와 예방 절차까지. VTP 버전 3과 pruning은 언급만 한다.
 
 ## 준비와 완료 기준
-- 준비: 랩 `na-04a-vlan-trunk`, 새 랩 `na-04b-dtp-native`(가칭), 랩 `na-04c-vtp`.
+- 준비: 랩 `na-04a-vlan-trunk`, 랩 `na-04b-dtp-native`, 랩 `na-04c-vtp`.
 - 완료 기준: 같은 VLAN끼리는 층이 달라도 ping이 되고 다른 VLAN끼리는 안 되며, 세 랩 채점 100%.
 
 ## 절 구성
@@ -73,14 +73,14 @@
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(na-04a-vlan-trunk)
 
-### 실습 4-2 DTP 협상과 native VLAN 불일치 고치기 (약 30분) — 새 랩 `na-04b-dtp-native`(가칭)
+### 실습 4-2 DTP 협상과 native VLAN 불일치 고치기 (약 30분) — 랩 `na-04b-dtp-native`
 - 상황: 누리마켓 본사 2층 공사가 끝났지만 분배 스위치가 아직 오지 않아 `HQ-A1`(1층)과 `HQ-A2`(2층)를 임시로 직접 이었다. 같은 영업팀인데 층이 다르면 통신이 안 된다는 티켓이 들어왔다.
-- 토폴로지: `HQ-A1` Gi0/1 ↔ `HQ-A2` Gi0/1. 각 층에 영업 PC(VLAN 10)와 개발 PC(VLAN 20) 한 대씩. 주소 `10.20.10.0/24`, `10.20.20.0/24`, 관리 `10.20.99.0/24`.
-- 시작 상태: 두 스위치에 VLAN 10·20·30·40·99·999와 PC 포트 배정은 되어 있다. 링크 양 끝은 기본값(dynamic auto)이고 `HQ-A2` Gi0/1에만 `switchport trunk native vlan 999`가 들어 있다.
+- 토폴로지: `HQ-A1` Gi0/1 ↔ `HQ-A2` Gi0/1. 층마다 영업 PC(VLAN 10, Fa0/1)와 개발 PC(VLAN 20, Fa0/7) 한 대씩: PC10-1 `10.20.10.21`, PC20-1 `10.20.20.21`, PC10-2 `10.20.10.22`, PC20-2 `10.20.20.22`. 관리 Vlan99 `10.20.99.11`·`.12`.
+- 시작 상태: 두 스위치에 VLAN 10·20·30·40·99·999(이름 SALES·DEV·ADMIN·GUEST·MGMT·NATIVE)와 PC 포트 배정(Fa0/1-6 VLAN 10, Fa0/7-12 VLAN 20, Fa0/13-18 VLAN 30 — 4~10장 새 랩 공통)은 되어 있다. 링크 양 끝은 기본값(dynamic auto)이고 `HQ-A2` Gi0/1에만 `switchport trunk native vlan 999`가 들어 있다.
 - 하는 일: 증상 확인(층 사이 영업 PC ping 실패) → `show interfaces switchport`로 Operational Mode가 static access인 것을 찾고 원인 추론 → `HQ-A1`만 trunk로 바꿔 `HQ-A2`(auto)가 트렁크가 되는 것 관찰 → `show logging`에서 native 불일치 메시지 확인 → 양 끝을 trunk 고정·nonegotiate·native 999·허용 10,20,30,40,99로 정리 → 두 스위치 Vlan99 관리 주소 → 재발 확인.
-- 확인: `show interfaces switchport`, `show interfaces trunk`, `show logging`, 층 사이 ping.
+- 확인: `show interfaces gi0/1 switchport`, `show interfaces trunk`, `show logging`, 층 사이 ping, `HQ-A1` → `10.20.99.12` ping.
 - 원상복구: 랩 다시 불러오기. 5장은 분배 스위치를 넣은 새 토폴로지로 시작한다.
-- 엔진: 엔진 있음(src/engine/l2.js 182~199행 computeDtp: 한쪽 nonegotiate면 상대 auto는 access, src/network.js 252~263행 `%CDP-4-NATIVE_VLAN_MISMATCH`). 랩은 새로 씀.
+- 엔진: 검증+(na-04b-dtp-native; test/labs-na.test.js에서 다른 정답(`allowed vlan add`) 100%, `HQ-A2` dynamic auto 유지·`HQ-A1` native 1·VLAN 99 허용 누락·`HQ-A2` 협상 유지가 각각 실패)
 
 ### 실습 4-3 VTP 도메인 구성과 새 스위치 안전하게 추가하기 (약 45분) — 랩 `na-04c-vtp`
 - 상황: 누리마켓 본사 사무동 스위치 다섯 대의 VLAN을 SW-CORE 한 곳에서 관리한다. 다른 지점에서 쓰던 SW-NEW는 같은 도메인·암호에 리비전 22를 가지고 있다.
@@ -91,7 +91,7 @@
 
 ## 채점
 - na-04a-vlan-trunk: `vlan`(DS1 VLAN 20·999 이름, AS1 Fa0/5 → 20, AS2 Fa0/12 → 30), `config`(AS1 Fa0/18 access 30 + voice 50), `trunk`(DS1 Gi0/1, AS2 Gi0/1), `show`(DS1 `show interfaces trunk` native 999 두 포트, AS1 허용 VLAN 20,30,50,99), `ping`(같은 VLAN 2쌍, 다른 VLAN expect:false, AS1 → AS2 관리 SVI).
-- na-04b-dtp-native(새로 씀): `trunk`(두 스위치 Gi0/1), `show`(`HQ-A1`·`HQ-A2` `show interfaces trunk`의 `Gi0/1 on 802.1q trunking 999`와 허용 VLAN `10,20,30,40,99`), `config`(양 끝 `switchport nonegotiate`), `ping`(층 사이 영업·개발 PC, 다른 VLAN expect:false, `HQ-A1` → `HQ-A2` 관리 주소).
+- na-04b-dtp-native: `trunk`(두 스위치 Gi0/1), `show`(`show interfaces gi0/1 switchport`의 Administrative Mode trunk·Negotiation of Trunking Off, `show interfaces trunk`의 `Gi0/1 … trunking 999`와 허용 VLAN `10,20,30,40,99`, `HQ-A1` Vlan99 up/up), `ping`(층 사이 VLAN 10·20, `HQ-A1` → `HQ-A2` 관리 주소, VLAN 10 → 20 실패 expect:false).
 - na-04c-vtp: `show`(다섯 대 `show vtp status` 도메인·모드, SW-ACC2 `show vtp password`, SW-CORE `show vlan brief`에 900·610·620 absent), `vlan`(VTP로 받은 VLAN과 포트 배정, SW-TEST 로컬 VLAN 900), `trunk`(SW-ACC2 Gi0/2), `ping`(3쌍).
 
 ## 영상
@@ -119,7 +119,7 @@
 - [4] Cisco, Catalyst 2960-X "VLAN Configuration Guide"의 VLAN·트렁크·VTP 장 (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 새 랩 `na-04b-dtp-native`의 "한쪽만 trunk로 바꾸면 상대 auto가 트렁크가 됨"은 중간 관찰이라 채점하지 않는다. 최종 상태(양 끝 고정)만 채점한다.
+1. 랩 `na-04b-dtp-native`의 "한쪽만 trunk로 바꾸면 상대 auto가 트렁크가 됨"은 중간 관찰이라 채점하지 않는다. 최종 상태(양 끝 고정)만 채점한다.
 2. 개념 순서 충돌: `na-04a` 과제 3번과 채점 `voice`는 음성 VLAN(NB 9장)을 요구한다. 이 장에서는 "전화기용 두 번째 VLAN이 있다"는 한 줄로만 다루거나, 랩에서 이 과제를 NB 9장으로 옮길지 소유자가 정한다.
 3. 4.4절의 native 불일치 메시지는 CDP가 낸다. CDP는 NF 5장 개념이므로 메시지 이름만 읽고 넘어간다.
 4. 4.6절 누리마켓 포트 배정 규칙(층별 포트 범위)과 native 전용 VLAN(제안: 999 NATIVE, 어떤 포트에도 배정하지 않음)은 SERIES.md 5절에 없다. 원고 쓰기 전에 정한다.

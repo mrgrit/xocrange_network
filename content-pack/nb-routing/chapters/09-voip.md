@@ -4,7 +4,7 @@
 - 선수: NA 4장(VLAN, 트렁크, 802.1Q), NA 5장(라우터 하위 인터페이스), NB 4장(DHCP 풀·옵션)
 - 시나리오: 누리마켓 본사에 IP 전화를 들이는 설계(음성 VLAN, CME 위치)를 정한다. 실습 9-1은 본사 영업팀 토폴로지(영업 VLAN 10 `10.20.10.0/24`, 음성 VLAN 50 `10.20.50.0/24`, CME가 DHCP를 직접 맡음)로 한다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nb-09a-voip-cucme, test/voip.test.js 337·388행 다른 정답·오답). 등록 실패 사유·PoE·CDP 음성 VLAN 알림은 엔진 있음(test/voip.test.js 75~155행). 새 랩 1개
+- 엔진: 검증+(nb-09a-voip-cucme, test/voip.test.js 337·388행 다른 정답·오답). 등록 실패 사유·PoE·CDP 음성 VLAN 알림은 엔진 있음(test/voip.test.js 75~155행). 검증+(nb-09b-phone-registration-ts, test/labs-nb.test.js 다른 정답 1종·오답 3종)
 
 ## 장의 질문
 전화기와 PC가 케이블 하나를 나눠 쓸 때 두 트래픽을 어떻게 가르고, 전화기는 전원·주소·설정 파일·내선 번호를 어떤 순서로 받아 통화할 수 있게 되는가?
@@ -81,18 +81,18 @@ SW1의 Fa0/1~3에 `switchport access vlan 10`, `switchport voice vlan 50`을 넣
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nb-09a-voip-cucme).
 
-### 실습 9-2 등록되지 않은 전화기 (약 30분) — 새로 씀 `nb-09b-phone-registration-ts`(가칭)
+### 실습 9-2 등록되지 않은 전화기 (약 30분) — 랩 `nb-09b-phone-registration-ts`
 - 상황(티켓): "새로 들인 전화기 3대가 모두 화면에 등록 중만 뜨고 전화가 안 된다. Phone1 뒤의 PC도 인터넷이 안 된다."
 - 토폴로지: 실습 9-1과 같은 구성(CME, SW1, Phone1~3, PC1·PC2).
-- 시작 상태: 9-1 정답에서 세 곳을 바꿈. 음성 풀의 옵션 150이 다른 주소, SW1 Fa0/1 `power inline never`, SW1 Fa0/2 `no cdp enable`.
+- 시작 상태: 9-1 정답에서 세 곳을 바꿈(`drill`로 주입). 음성 풀의 옵션 150이 `10.20.100.10`(없는 TFTP 서버), SW1 Fa0/1 `power inline never`, SW1 Fa0/2 `no cdp enable`.
 - 하는 일: (CME) `show ephone`으로 증상 확인 → 옵션 150 주소를 바로잡고 Phone3 등록 확인 → (SW1) `show power inline`으로 Phone1 원인 찾기 → Phone2 주소 대역이 데이터 VLAN인 것에서 CDP 원인 찾기 → 고칠 때마다 재확인.
 - 확인: `show ephone registered`에 세 대, 세 쌍 통화 "연결됨", PC1 데이터 VLAN 주소.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(실패 사유 `notftp`·`tftp`·`power` test/voip.test.js 75~155행, `phone`·`call` 검사 `src/grader/index.js`). 새로 씀.
+- 엔진: 검증+(nb-09b-phone-registration-ts, test/labs-nb.test.js 다른 정답 1종·오답 3종). 근거: 실패 사유 `notftp`·`tftp`·`power` test/voip.test.js 75~155행, `phone`·`call` 검사 `src/grader/index.js`.
 
 ## 채점
 - nb-09a-voip-cucme: `vlan`(VLAN 10 DATA, 100 VOICE), `trunk`(Gi0/1), `show`(Fa0/3 Voice VLAN 100), `config`(CoS 신뢰, 옵션 150, SCCP 주소, `auto assign`), `phone`(Phone1~3 등록·번호), `hostIp`(Phone1 음성 대역, PC1·PC2 데이터 대역), `call`(세 쌍), `ping`. 18항목 26점.
-- nb-09b-phone-registration-ts: `phone`(Phone1·2·3 cme CME, 번호 1001~1003 중 하나), `call`(Phone1 → Phone2, Phone2 → Phone3), `hostIp`(Phone2 dhcp `10.20.50.0/24`, PC1 dhcp `10.20.10.0/24`), `config` absent(SW1 `power inline never`, `no cdp enable`), `config`(옵션 150 `10.20.50.1`).
+- nb-09b-phone-registration-ts: `nb-09a`의 검사 18항목 26점을 그대로 쓴다(`drill`). `vlan`, `trunk`, `show`(Voice VLAN), `config`(CoS 신뢰, 옵션 150 `10.20.50.1`, SCCP 주소, `auto assign`), `phone`(Phone1~3 등록·번호), `hostIp`(Phone1 음성 대역, PC1·PC2 데이터 대역), `call`(세 쌍), `ping`. 고장 세 곳이 각각 다른 검사를 떨어뜨리는지는 오답 3종으로 확인했다.
 
 ## 영상
 - 강의편(약 10분): 훅 "전화기는 켜졌는데 뒤에 꽂은 PC가 인터넷이 안 된다. 범인은 스위치 포트 전원 설정 한 줄"(15초, PoE never 재현) → 같은 포트의 두 VLAN(MAC 주소 표) → PoE·CDP 화면 → CoS 위치 도식(효과는 시뮬레이터에 없다고 밝힘) → 등록 다섯 단계 도식 → `ephone-dn`과 `ephone` 관계 표 → 통화 결과 화면 → 정리: "전원, VLAN, 주소, 파일, 등록 순서대로" → 다음 편 예고(지금까지 배운 것을 한 번에).
@@ -122,4 +122,4 @@ SW1의 Fa0/1~3에 `switchport access vlan 10`, `switchport voice vlan 50`을 넣
 - 개념 색인: PoE, CDP 음성 VLAN 알림, CoS 신뢰 경계, DHCP 옵션 150이 색인에 없거나(PoE·CoS·옵션 150) 다른 장(CDP는 NF 5장)에 있다. `nb-09a`가 모두 요구하므로 NB 9장에 넣자고 제안한다.
 - 시나리오: 음성 VLAN은 50(`10.20.50.0/24`)으로 정했고 `nb-09a`가 이 번호를 쓴다. n2에 넣을 때 CME 위치(`HQ-R1`)를 정해야 한다. 그 경우 전화기 DHCP가 릴레이를 거치는데, 릴레이를 거친 전화기 등록은 엔진 시험이 없다(`src/engine/voice.js` 117~119행은 `serverDev`의 풀을 읽는다). 랩을 쓰기 전에 확인한다.
 - 엔진 빈 곳: 시뮬레이션 모드의 TFTP·SCCP 기록.
-- 새 랩 1개(`nb-09b-phone-registration-ts`)를 써야 한다. NG 팩의 장애 드릴과 겹치지 않게, 이 장은 등록 단계 이해를 목표로 하고 NG는 n2·n3 위의 고장 주입으로 둔다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-09b-phone-registration-ts`). NG 팩의 장애 드릴과 겹치지 않게, 이 장은 등록 단계 이해를 목표로 하고 NG는 n2·n3 위의 고장 주입으로 둔다.

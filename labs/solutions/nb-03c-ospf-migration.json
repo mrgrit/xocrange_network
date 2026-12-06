@@ -1,0 +1,7 @@
+{
+ "config": {
+  "HQ-R1": "router ospf 1\n        router-id 10.0.20.1\n        passive-interface default\n        no passive-interface GigabitEthernet0/0\n        no passive-interface GigabitEthernet0/1\n        network 10.255.0.0 0.0.0.3 area 0\n        network 10.255.0.4 0.0.0.3 area 0\n        network 10.0.20.1 0.0.0.0 area 0\n        default-information originate\n        exit\n        no ip route 10.20.0.0 255.255.0.0 10.255.0.2\n        no ip route 10.20.0.0 255.255.0.0 10.255.0.6",
+  "HQ-D1": "router ospf 1\n        router-id 10.0.20.2\n        passive-interface default\n        no passive-interface GigabitEthernet0/1\n        network 10.255.0.0 0.0.0.3 area 0\n        network 10.20.0.0 0.0.255.255 area 0\n        network 10.0.20.2 0.0.0.0 area 0\n        exit\n        no ip route 0.0.0.0 0.0.0.0 10.255.0.1",
+  "HQ-D2": "router ospf 1\n        router-id 10.0.20.3\n        passive-interface default\n        no passive-interface GigabitEthernet0/1\n        network 10.255.0.4 0.0.0.3 area 0\n        network 10.20.0.0 0.0.255.255 area 0\n        network 10.0.20.3 0.0.0.0 area 0\n        exit\n        no ip route 0.0.0.0 0.0.0.0 10.255.0.5"
+ }
+}

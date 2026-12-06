@@ -1,0 +1,5 @@
+{
+ "config": {
+  "HUB": "interface range FastEthernet0/21 - 22\n channel-group 1 mode active"
+ }
+}

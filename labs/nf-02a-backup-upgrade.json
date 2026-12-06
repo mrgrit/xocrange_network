@@ -118,7 +118,7 @@
         "name": "BR1-update.cfg",
         "size": 87,
         "kind": "text",
-        "date": 1796530726750,
+        "date": 1796541290155,
         "content": "ip domain-name bs.nurimarket.example\nntp server 10.20.100.10\nlogging host 10.20.100.10\n"
        }
       ]

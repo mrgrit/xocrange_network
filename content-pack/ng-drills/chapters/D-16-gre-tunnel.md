@@ -4,6 +4,7 @@
 - 선수: NG 3, NB(GRE)
 - 바탕 랩: `nb-08a-ppp-chap-gre`(누리마켓 본사–부산 물류센터, HQ·BR·ISP)
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d16-gre-tunnel)
 
 ## 상황(티켓)
 INC-D16(신고: 부산 물류센터). "부산 PC가 본사 PC에 닿지 않는다. 부산 인터넷은 된다. 어제 부산 라우터 BR을 교체하고 설정을 옮겼다."
@@ -50,7 +51,7 @@ HQ `ping 10.255.0.2`, PC-HQ ↔ PC-BR `ping`, 양쪽 `show interfaces Tunnel0`�
 V-14(약 6분): 티켓 → Tunnel0 up/up 화면 → "그런데 건너편이 안 된다" → 양쪽 `show interfaces Tunnel0` 나란히 → 주소 한 자리 차이(203.0.113.2와 203.0.113.20) → 조치 → 채점 → GRE keepalive 한 마디.
 
 ## 엔진
-엔진 있음(바탕 랩 nb-08a-ppp-chap-gre 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 Tunnel0 up/up 유지 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d16-gre-tunnel). 랩 파일 `labs/src/ng-d16-gre-tunnel.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기
 
 ## 실제 장비와의 차이
 실제 IOS도 keepalive가 없으면 목적지로 가는 경로만으로 터널이 up이 된다. 시뮬레이터의 GRE keepalive 지원 여부는 확인하지 않았으므로 원고에서 keepalive로 down을 만드는 시연은 하지 않는다.

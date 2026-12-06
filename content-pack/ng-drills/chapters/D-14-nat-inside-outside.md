@@ -4,6 +4,7 @@
 - 선수: NG 3(NAT 점검 순서)
 - 바탕 랩: `nb-05a-nat`(누리마켓 본사 경계, BORDER·ISP·REMOTE)
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d14-nat-inside-outside)
 
 ## 상황(티켓)
 INC-D14(신고: 전 직원·외부 고객). "사무실 PC가 인터넷에 안 나가고, 외부에서 공개 웹 서버에도 못 들어온다. 어젯밤 BORDER의 인터페이스 설정을 새 템플릿으로 다시 넣었다."
@@ -59,7 +60,7 @@ NAT 점검 순서(지정 → 대상 → 변환표)에 따른 결과, 조치, 재
 V-12(약 6분): 티켓 → 양방향 실패와 빈 변환표 → BORDER 자신의 `ping` 성공으로 라우팅 배제 → `show ip nat statistics`의 두 줄 → 조치 → 변환표에 항목이 생기는 화면 → 채점.
 
 ## 엔진
-엔진 있음(바탕 랩 nb-05a-nat 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 `show ip nat statistics` 인터페이스 목록 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드·`debug ip nat`
+검증+(ng-d14-nat-inside-outside). 랩 파일 `labs/src/ng-d14-nat-inside-outside.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기·`debug ip nat`
 
 ## 열린 문제
 `clear ip nat translation *`을 빼고 주입하면 정답 때 만들어진 PAT 항목이 남아 pat-xlate 검사가 계속 통과한다. 주입 단계에 반드시 넣는다.

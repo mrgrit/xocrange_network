@@ -4,7 +4,7 @@
 - 선수: NB 1장(기본 경로), NB 3장(OSPF 기본 경로 전파), NB 4장(누리마켓 DHCP)
 - 시나리오: 누리마켓 본사 DHCP → `HQ-R1`이 회사 공인 블록 `192.0.2.0/28`과 바깥 인터페이스 주소로 주소를 변환해 본사 PC가 인터넷에 나가고, 사내 웹 서버 하나가 포트 포워딩으로 공개된다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nb-05a-nat). 동적 NAT 풀·포트 포워딩은 엔진 있음(`src/engine/acl.js` `natOut`, nd-04a-services 포트 포워딩). NAT 변환은 시뮬레이션 모드에 기록됨. 새 랩 1개
+- 엔진: 검증(nb-05a-nat). 동적 NAT 풀·포트 포워딩은 엔진 있음(`src/engine/acl.js` `natOut`, nd-04a-services 포트 포워딩). NAT 변환은 시뮬레이션 모드에 기록됨. 검증+(nb-05b-pat-portforward, test/labs-nb.test.js 다른 정답 1종·오답 4종)
 
 ## 장의 질문
 인터넷에서 라우팅되지 않는 사설 주소의 PC들이 공인 주소 몇 개로 어떻게 인터넷에 나가고, 바깥에서는 안쪽 서버에 어떻게 들어오는가?
@@ -80,18 +80,18 @@ WEB-IN을 `192.0.2.20`으로 정적 변환하고, 변환 항목이 트래픽이 
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nb-05a-nat).
 
-### 실습 5-2 누리마켓 인터넷 연결: 풀 소진에서 PAT와 포트 포워딩까지 (약 40분) — 새로 씀 `nb-05b-pat-portforward`(가칭)
+### 실습 5-2 누리마켓 인터넷 연결: 풀 소진에서 PAT와 포트 포워딩까지 (약 40분) — 랩 `nb-05b-pat-portforward`
 - 상황: 본사 PC가 인터넷에 나가야 한다. ISP가 `192.0.2.0/28`을 회사 몫으로 라우팅해 준다. 사내 웹 서버 하나를 바깥에 공개한다.
-- 토폴로지: 4장 실습 4-2의 결과 + VLAN 30 웹 서버 `WEB-HQ`(`10.20.30.5`). `ISP1`에는 `192.0.2.0/28 → HQ-R1` 정적 경로가 있다.
+- 토폴로지: 4장 실습 4-2의 결과 + VLAN 30 웹 서버 `WEB-HQ`(`10.20.30.5`, `HQ-A1` Fa0/5). `ISP1`에는 `192.0.2.0/28 → HQ-R1`(203.0.113.2) 정적 경로가 있다.
 - 시작 상태: 4-2 정답.
-- 하는 일: (HQ-R1) G0/0·G0/1 inside, G0/2 outside → ACL 1(`10.20.0.0/16`)과 풀 `192.0.2.1`~`192.0.2.2`로 동적 NAT(overload 없이) → PC 세 대로 `INET` ping, 세 번째 실패와 `show ip nat statistics` 확인 → 같은 규칙을 G0/2 주소 PAT로 교체 → `WEB-HQ` TCP 80을 `192.0.2.10:80`으로 포트 포워딩.
-- 확인: 세 PC → `INET` ping, `show ip nat translations`의 `203.0.113.2:포트` 항목, `INET`에서 `telnet 192.0.2.10 80` 연결.
+- 하는 일: (HQ-R1) G0/0·G0/1 inside, G0/2 outside → ACL 1(`10.20.0.0/16`)과 풀 `192.0.2.1`~`192.0.2.2`로 동적 NAT(overload 없이) → PC 세 대로 `INET` ping, 세 번째 실패와 `show ip nat statistics` 확인 → 풀 규칙을 지우고(`clear ip nat translation *` 뒤) 같은 ACL을 G0/2 주소 PAT로 교체 → `WEB-HQ` TCP 80을 `192.0.2.10:80`으로 포트 포워딩.
+- 확인: 네 PC → `INET` ping, `show ip nat translations`의 `203.0.113.2:포트` 항목과 정적 항목, `INET`에서 `telnet 192.0.2.10 80` 연결, `INET` → `192.0.2.10` ping은 응답 없음(포트 하나만 공개).
 - 원상복구: 6장 실습 6-3의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(동적 풀·소진 `src/engine/acl.js` 180~191행, 정적 PAT `src/ios/config.js` 795~802행, 포트 포워딩 `nd-04a-services`). 새로 씀.
+- 엔진: 검증+(nb-05b-pat-portforward, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거: 동적 풀·소진 `src/engine/acl.js` 180~191행, 정적 PAT `src/ios/config.js` 795~802행, 포트 포워딩 `nd-04a-services`.
 
 ## 채점
 - nb-05a-nat: `route`(BORDER 기본 경로), `config`(inside·outside, 정적 NAT, ACL 1 + overload), `ping`(PC → REMOTE, REMOTE → 192.0.2.20), `show`(PAT 항목, 정적 항목), `ping` expect false(REMOTE → 10.20.10.80). 11항목 18점.
-- nb-05b-pat-portforward: `config`(HQ-R1 inside 두 곳·outside, `ip nat inside source list 1 interface GigabitEthernet0/2 overload`, 정적 PAT 줄), `ping`(VLAN 10·20·40 PC → INET), `show`(`show ip nat translations`의 `203\.0\.113\.2:\d+`), `tcp`(INET → `192.0.2.10:80`), `ping` expect false(INET → `10.20.30.5`).
+- nb-05b-pat-portforward: `config`(HQ-R1 inside 두 곳·outside, ACL 1 = `10.20.0.0/16`, `ip nat inside source list 1 interface GigabitEthernet0/2 overload`, 풀을 쓰는 규칙 없음), `ping`(VLAN 10·20·30·40 PC → INET), `show`(`show ip nat translations`의 `203.0.113.2:포트` 항목, 정적 항목 `192.0.2.10:80`), `tcp`(INET → `192.0.2.10:80`), `ping` expect false(INET → `192.0.2.10`, 포트 하나만 공개). 14항목 22점.
 
 ## 영상
 - 강의편(약 10분): 훅 "PC 세 대 중 세 번째만 인터넷에 못 나간다. 공인 주소 두 개짜리 풀이 바닥났다"(15초) → 사설 주소 응답이 ISP에서 버려지는 재생 → RFC 1918 표 → NAT 전후 출발지 비교(시뮬레이션 모드) → 네 가지 주소 이름 도식 → 정적 NAT·동적 NAT·PAT 비교 표 → 포트 포워딩 한 장면 → 정리: "NAT는 나갈 때 출발지를, 들어올 때 목적지를 바꾼다" → 다음 편 예고(들어오는 트래픽을 고르는 ACL).
@@ -121,4 +121,4 @@ WEB-IN을 `192.0.2.20`으로 정적 변환하고, 변환 항목이 트래픽이 
 - 개념 색인: 동적 NAT 풀이 색인에 없다. `nb-10b`이 풀 PAT를 요구하므로 이 장에 넣는다.
 - 개념 색인: 표준 ACL을 주소 목록으로 쓰는 법이 이 장에서 먼저 필요하다(ACL은 6장). 5장과 6장의 순서를 바꾸는 방법(ACL → NAT)도 있다. 소유자 결정.
 - 엔진 빈 곳: NAT 변환 시간 초과. 5.5절의 "항목이 남아 있는 동안 반납되지 않음"은 실제 장비에서는 시간이 지나면 풀린다는 설명을 덧붙여야 한다.
-- 새 랩 1개(`nb-05b-pat-portforward`)를 써야 한다. 웹 서버 주소를 DHCP 제외 범위 안(`.5`)에 둔 것은 엔진에 충돌 검사가 없어서이기도 하다(4장 열린 문제).
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-05b-pat-portforward`). 웹 서버 주소를 DHCP 제외 범위 안(`.5`)에 둔 것은 엔진에 충돌 검사가 없어서이기도 하다(4장 열린 문제).

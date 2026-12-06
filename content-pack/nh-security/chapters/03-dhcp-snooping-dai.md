@@ -4,7 +4,7 @@
 - 선수: NB 4장(DHCP 4단계 교환, 릴레이), NA 2장(ARP), 이 팩 2장
 - 시나리오: 누리마켓 n2 → 본사 영업 VLAN에서 단말이 엉뚱한 주소를 받는 사고, 감사 지적(스누핑 없음, ARP 검사 없음) 조치
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nh-03a-dhcp-snooping-dai), 엔진 있음(`test/l2sec.test.js` 42·72·95·109·140줄). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작
+- 엔진: 검증(nh-03a-dhcp-snooping-dai), 검증+(nh-03b-ip-source-guard, nh-03c-snooping-relay). 빈 곳: ARP 위장·IP 위장 공격, 속도 제한 동작
 
 ## 장의 질문
 스위치는 어떤 근거로 DHCP 응답, ARP 응답, IP 패킷의 출발지를 믿거나 버리는가?
@@ -22,7 +22,7 @@
 - IP Source Guard: 포트별 출발지 IP(또는 IP·MAC) 필터, 고정 바인딩까지
 
 ## 준비와 완료 기준
-- 준비: nh-03a-dhcp-snooping-dai, 새 랩 nh-03b-ip-source-guard, nh-03c-snooping-relay.
+- 준비: nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay.
 - 완료 기준: 불법 DHCP 서버의 응답이 버려지고 단말이 정상 주소를 받으며, 고정 주소 장비가 DAI·IP Source Guard를 통과하고, 바인딩에 없는 주소를 쓰는 단말은 막히고 채점이 100%.
 
 ## 절 구성
@@ -64,24 +64,24 @@ ARP는 응답을 검증하지 않으므로 아무 단말이나 게이트웨이 �
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nh-03a-dhcp-snooping-dai)
 
-### 실습 3-2 IP Source Guard (약 30분) — 랩 `nh-03b-ip-source-guard` 새로 씀
-- 상황: 감사 지적 9번. 영업 VLAN에서 누군가 주소를 고정으로 바꿔 다른 사람 주소를 쓴 흔적.
-- 하는 일: HQ-A1에서 스누핑이 켜져 있는지 확인 → 사용자 포트에 `ip verify source` → 고정 주소로 바꾼 PC의 차단 확인 → 영업 프린터에 `ip source binding` → 다시 시험.
-- 확인: DHCP PC → 게이트웨이 성공, 고정 주소를 쓴 PC → 게이트웨이 실패, 프린터 → 게이트웨이 성공.
+### 실습 3-2 IP Source Guard (약 30분) — 랩 `nh-03b-ip-source-guard` 검증+(nh-03b-ip-source-guard)
+- 상황: 감사 지적 9번. 영업 VLAN에서 SALES-3이 주소를 고정(10.20.10.150)으로 바꿔 쓰고 있다. HQ-A1은 이미 스누핑 중(VLAN 10, 업링크 신뢰, 옵션 82 끔)이고 DHCP 서버는 HQ-D1(Vlan10 10.20.10.1)이다. 영업 프린터 PRN-1(10.20.10.20 고정, Fa0/10)은 허가된 고정 주소 장비다.
+- 하는 일: HQ-A1에서 스누핑과 바인딩 확인 → 단말 포트 Fa0/1~24에 `ip verify source`(업링크 제외) → `show ip verify source`에서 SALES-3 포트의 deny-all 확인 → PRN-1의 MAC을 `ipconfig /all`로 찾아 `ip source binding` → 다시 시험.
+- 확인: DHCP PC → 게이트웨이 성공, SALES-3 → 게이트웨이 실패, PRN-1 → 게이트웨이 성공.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`test/l2sec.test.js` 140줄, `src/ios/config-l2sec.js` 159줄)
+- 엔진: 검증+(nh-03b-ip-source-guard; 다른 정답·오답 검사 `test/labs-nh.test.js`)
 
-### 실습 3-3 두 층에 걸친 스누핑과 릴레이 (약 45분) — 랩 `nh-03c-snooping-relay` 새로 씀
-- 상황: 본사 2개 층(HQ-A1, HQ-A2)에 스누핑·DAI를 넓힌다. DHCP 서버는 관리 VLAN 99의 서버이고 HQ-D1이 릴레이한다.
-- 하는 일: 두 접근 스위치 스누핑·DAI(VLAN 10·20) → 업링크 트렁크 신뢰 → HQ-D1 릴레이에서 옵션 82 처리 → 단말 주소 갱신과 바인딩 확인.
-- 확인: 각 층 단말이 정상 주소, 스위치마다 바인딩 수, 층 사이 통신.
+### 실습 3-3 두 층에 걸친 스누핑과 릴레이 (약 45분) — 랩 `nh-03c-snooping-relay` 검증+(nh-03c-snooping-relay)
+- 상황: 본사 2개 층(HQ-A1, HQ-A2)에 스누핑·DAI를 넓힌다. DHCP 서버 SRV는 서버 대역 VLAN 100(10.20.100.10, 서버 장비의 DHCP 풀 SALES·DEV)에 있고 HQ-D1이 Vlan10·Vlan20에서 `ip helper-address`로 릴레이한다(초안의 「관리 VLAN 99의 서버」를 주소 계획의 서버 대역으로 바꿨다).
+- 하는 일: 두 접근 스위치 스누핑·DAI(VLAN 10·20) → 업링크 트렁크 Gi0/1 신뢰(스누핑·DAI) → HQ-D1 `show logging`으로 옵션 82 원인 확인 → HQ-D1에서 릴레이 정보 신뢰(접근 스위치에서 옵션 82를 끄는 방법도 정답) → 네 단말 주소 갱신과 바인딩 확인.
+- 확인: 각 층 단말이 정상 주소, 스위치마다 바인딩 2개, SALES-11 → DEV-21(층·VLAN 건넘), DEV-11 → SRV.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`test/l2sec.test.js` 95줄 릴레이 옵션 82)
+- 엔진: 검증+(nh-03c-snooping-relay; 다른 정답은 접근 스위치의 `no ip dhcp snooping information option`)
 
 ## 채점
 - nh-03a-dhcp-snooping-dai: `show`(스누핑·신뢰 포트·바인딩 3개·DAI·ARP ACL), `hostIp`(정상 서브넷), `config`(DAI 신뢰, NVR 포트 비신뢰), `ping`.
-- nh-03b-ip-source-guard: `show`(`show ip verify source`의 포트 상태), `config`(`ip verify source`, `ip source binding`), `ping`(DHCP PC 성공, 고정 주소 PC expect false, 프린터 성공).
-- nh-03c-snooping-relay: `show`(스위치별 스누핑 VLAN·신뢰 포트, 바인딩 수, DAI 활성), `hostIp`(층별 단말), `ping`.
+- nh-03b-ip-source-guard: `show`(`show ip verify source`의 Fa0/3 deny-all·Fa0/1 바인딩 주소, `show ip source binding`의 PRN-1 static), `config`(Fa0/3·Fa0/24 `ip verify source`, 업링크 absent), `ping`(DHCP PC 성공, SALES-3 expect false, 프린터 성공, SALES → 프린터 성공).
+- nh-03c-snooping-relay: `show`(스위치별 스누핑 VLAN 10,20·업링크 신뢰, 바인딩 2개, VLAN 10·20 DAI 활성), `config`(업링크 DAI 신뢰), `hostIp`(네 단말), `ping`(층·VLAN 건넘, 서버, 게이트웨이).
 
 ## 영상
 - 강의편(약 10분): "출근했더니 모든 PC가 192.168.0.x" 훅 → DORA 경쟁을 시뮬레이션 모드로 재생 → 스누핑 신뢰 포트 → 옵션 82 함정(로그 한 줄) → ARP 위장 원리와 DAI 판정 순서 → IP Source Guard → 바인딩 하나가 세 기능에 쓰이는 도식 → 정리, 다음 편(ACL 심화) 예고.
@@ -108,4 +108,4 @@ ARP는 응답을 검증하지 않으므로 아무 단말이나 게이트웨이 �
 ## 열린 문제
 - 공격 단말이 들어오면: 가짜 DHCP 서버를 공격 단말에서 띄우고, ARP 위장으로 게이트웨이 트래픽을 가로채는 장면과 DAI의 `%SW_DAI-4-DHCP_SNOOPING_DENY` 로그를 공격 일지와 대조한다. 출발지 위장 패킷으로 IP Source Guard를 시험한다. 이때 IP Source Guard 근사(`l2sec.js` 202~206줄)를 실제 출발지 필터로 바꿔야 한다.
 - 빈 곳: ARP 위장·IP 위장 공격, 스누핑·DAI 속도 제한의 동작.
-- 새 랩 nh-04, nh-05를 써야 한다. nh-05는 NB 4장의 릴레이 토폴로지를 바탕으로 쓰면 주소를 맞추기 쉽다.
+- 랩 nh-03b, nh-03c는 2026-12-06에 썼다.

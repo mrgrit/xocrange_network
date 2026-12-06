@@ -4,7 +4,7 @@
 - 선수: NF 1(startup-config, 백업), NF 2(boot system, 플래시)
 - 시나리오: 누리마켓 n2 → 퇴사자가 바꿔 둔 암호를 복구하고, 이미지가 지워진 장비를 ROMMON에서 살려 내 관리 권한이 운영팀으로 돌아온다
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nf-03a-password-recovery, test/ops.test.js 'lab nf-03a: another correct answer', 'leaving out each key step') / 엔진 있음(test/ops.test.js 'switch password recovery: Mode button, flash_init, rename config.text', 'rommon tftpdnld restores an image into an empty flash', 'Break is only accepted while booting')
+- 엔진: 검증+(nf-03a-password-recovery, test/ops.test.js 'lab nf-03a: another correct answer', 'leaving out each key step') / 엔진 있음(test/ops.test.js 'switch password recovery: Mode button, flash_init, rename config.text', 'rommon tftpdnld restores an image into an empty flash', 'Break is only accepted while booting') / 검증+(nf-03b-switch-password-recovery), 검증+(nf-03c-rommon-image-restore) — `test/labs-ndnf.test.js`에 랩마다 다른 정답과 오답 3종
 
 ## 장의 질문
 암호도 이미지도 없는 장비의 관리 권한을 어떻게 되찾는가?
@@ -24,7 +24,7 @@
 
 ## 준비와 완료 기준
 - 준비: `nf-03a-password-recovery`, `nf-03b-switch-password-recovery`, `nf-03c-rommon-image-restore` 랩. CLI 창 위쪽의 「전원 껐다 켜기」·「Break」(스위치는 「Mode 단추」) 단추 위치를 확인한다.
-- 완료 기준: 세 장비 모두 새 암호로 로그인되고 기존 설정이 살아 있으며, 레지스터가 0x2102이고 채점이 100%다.
+- 완료 기준: EDGE와 HQ-A2가 새 암호로 로그인되고 기존 설정이 살아 있으며(EDGE 레지스터 0x2102), BS-R1이 내려받은 이미지로 부팅해 부산 LAN이 본사와 통신하고 세 랩 채점이 100%다.
 
 ## 절 구성
 ### 3.1 장비가 켜지는 순서
@@ -71,24 +71,24 @@ nf-03a 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기 
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nf-03a-password-recovery)
 
-### 실습 3-2 접근 스위치 암호 복구 (약 25분) — 새로 씀 `nf-03b-switch-password-recovery`
-- 상황: 티켓 OPS-0302(요청: 본사 3층). "HQ-A2의 enable 암호가 맞지 않는다. VLAN과 포트 설정은 그대로 두고 암호만 바꿔라."
-- 하는 일: 전원 껐다 켜기 → Mode 단추 → `flash_init` → `rename flash:config.text flash:config.old` → `boot` → 설정 대화 건너뛰기 → 이름 되돌리기 → `copy flash:config.text system:running-config` → 새 enable secret → `write memory`.
-- 확인: `show vlan brief`(VLAN 유지), 콘솔에서 새 암호로 `enable`.
+### 실습 3-2 접근 스위치 암호 복구 (약 25분) — 검증+(nf-03b-switch-password-recovery)
+- 상황: 티켓 OPS-0302(요청: 본사 3층). "HQ-A2의 enable 암호가 맞지 않는다. VLAN과 포트 설정은 그대로 두고 암호만 바꿔라." HQ-A2(HQ-D1 Fa0/3 아래, 관리 주소 10.20.99.12, HQ-PC2가 Fa0/5)는 저장된 설정으로 동작 중이고 콘솔 암호도 모른다. 새 암호는 콘솔 A2-Con26, enable secret A2-Recover26.
+- 하는 일: 전원 껐다 켜기 → Break(실제 장비의 Mode 단추) → `flash_init` → `rename flash:config.text flash:config.old` → `boot` → 설정 대화 건너뛰기 → 이름 되돌리기 → `copy flash:config.text system:running-config` → 새 콘솔 암호와 enable secret → `write memory`.
+- 확인: `show vlan brief`(VLAN 10 포트 유지), OPS-PC → 10.20.99.12, HQ-PC2 → NOC-SRV `ping`, 콘솔 재로그인 후 새 암호로 `enable`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/ops.test.js 'switch password recovery')
+- 엔진: 검증+(nf-03b-switch-password-recovery)
 
-### 실습 3-3 플래시가 지워진 라우터 살리기 (약 25분) — 새로 씀 `nf-03c-rommon-image-restore`
-- 상황: 티켓 OPS-0303(요청: 야간 작업자). "업그레이드 중 실수로 `erase flash:`를 했고 재시작하자 BS-R1이 rommon에서 멈췄다." NOC-SRV에는 2장에서 올려 둔 이미지가 있다.
-- 하는 일: BS-R1 ROMMON에서 `dir flash:` → 변수 설정(IP_ADDRESS, IP_SUBNET_MASK, DEFAULT_GATEWAY, TFTP_SERVER, TFTP_FILE) → `tftpdnld` → `reset` → `boot system` 확인 → 저장.
-- 확인: `show version`, `show flash:`, 창고 PC → 본사 ping.
+### 실습 3-3 플래시가 지워진 라우터 살리기 (약 25분) — 검증+(nf-03c-rommon-image-restore)
+- 상황: 티켓 OPS-0303(요청: 야간 작업자). "업그레이드 중 실수로 `erase flash:`를 했고 재시작하자 BS-R1이 rommon에서 멈췄다." NOC-SRV TFTP에 15.5(3)M4a 이미지가 있고, BS-R1의 startup-config는 NVRAM에 그대로 있다.
+- 하는 일: BS-R1 ROMMON에서 `dir flash:` → 변수 설정(ROM 모니터는 첫 이더넷 포트 Gi0/0을 쓰므로 IP_ADDRESS 10.255.0.6, IP_SUBNET_MASK 255.255.255.252, DEFAULT_GATEWAY 10.255.0.5, TFTP_SERVER NOC-SRV, TFTP_FILE 새 이미지) → `set` → `tftpdnld` → `reset` → `boot system flash:<이미지>` → 저장.
+- 확인: `show version`, `show flash:`, BS-PC1 → NOC-SRV `ping`, HQ-R1 `show ip ospf neighbor`, `show startup-config`의 boot system 줄.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/ops.test.js 'rommon tftpdnld restores an image into an empty flash')
+- 엔진: 검증+(nf-03c-rommon-image-restore)
 
 ## 채점
 - nf-03a-password-recovery: `cli`(새 콘솔 암호와 enable secret으로 privilege 15), `show`(`show version` 레지스터), `config`(hostname·기본 경로·배너 복원), `ping`, `show`(startup-config에 옛 해시 absent, 0x2142 absent).
-- nf-03b-switch-password-recovery: `cli`(새 enable 암호로 `show privilege` 15), `vlan`(기존 VLAN과 포트), `show`(startup-config에 새 secret), `saved`.
-- nf-03c-rommon-image-restore: `flashFile`(이미지), `show`(`show version` 버전과 "System image file"), `ping`(창고 PC → 본사), `show`(`show version` 레지스터 0x2102).
+- nf-03b-switch-password-recovery(11점, 6항목, 시작 54.5%): `cli`(콘솔 A2-Con26 로그인 → enable A2-Recover26 → `show privilege` 15), `vlan`(VLAN 10 SALES와 Fa0/1·Fa0/5·Fa0/10), `ping`(OPS-PC → 10.20.99.12, HQ-PC2 → NOC-SRV), `show`(startup-config에 옛 enable 해시 absent), `saved`. 시작 점수가 높은 것은 VLAN·통신 항목이 "그대로 두기"를 보기 때문이다.
+- nf-03c-rommon-image-restore(11점, 7항목, 시작 0%): `flashFile`(새 이미지), `show`(`show version` 버전과 "System image file"), `ping`(BS-PC1 → NOC-SRV), `ospfNeighbors`(BS-R1 1개), `config`(boot system), `show`(startup-config에 boot system), `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 "암호를 몰라도 5분이면 라우터를 연다"(콘솔 앞 장면) → 부팅 순서 도식 → 레지스터 비트 슬라이드 → 실제 화면: Break가 부팅 뒤에는 무시되는 장면 → 라우터·스위치 절차 비교 표 → 물리 보안 한 줄 → 4장 떡밥("로그의 시각이 장비마다 다르다").
@@ -112,5 +112,5 @@ nf-03a 절차를 한 단계씩 쓴다. 레지스터 0x2142로 부팅 → 초기 
 - [3] Cisco, ROM Monitor Recovery / tftpdnld 문서 (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- 새 랩 2개(nf-04, nf-05). 두 랩 모두 시작 상태에 ROM 모니터·boot loader 상태가 있어야 하는데, 이 상태는 저장·불러오기에서 유지된다(test/ops.test.js 'state survives save/load: … ROM monitor'). 랩 검사로 다시 확인한다.
+- (해결) 새 랩 2개를 `nf-03b-switch-password-recovery`, `nf-03c-rommon-image-restore`로 썼다. nf-03b는 정상 동작 상태에서 시작해 학습자가 부트 로더로 들어가고, nf-03c는 build에서 `erase flash:`와 `reload`로 rommon 상태를 만든다. 둘 다 랩 검사(저장·불러오기 후 동일)를 통과한다.
 - 빈 곳: `no service password-recovery`. `service` 명령은 timestamps·dhcp·config·tcp-keepalives만 받고(`src/ios/config.js` 106행), `show version`은 늘 "The password-recovery mechanism is enabled."를 찍는다(`src/ios/ops.js` 153행). 장비실 출입 통제와 함께 NH 1과 범위를 나눈다.

@@ -4,7 +4,7 @@
 - 선수: NA 1장
 - 시나리오: 누리마켓 n0 → 평면망 사무실에서 PC 사이 통신이 어떻게 이루어지는지 확인하고, 2층 확장을 앞두고 브로드캐스트 도메인의 범위를 잰다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(test/sim.test.js "switch floods a broadcast and an unknown unicast, forwards a known one", "routed ping: ARP before ICMP …"), 보유 랩 없음 — 새 랩 2개
+- 엔진: 엔진 있음(test/sim.test.js "switch floods a broadcast and an unknown unicast, forwards a known one", "routed ping: ARP before ICMP …"), 보유 랩 없음; 검증+(na-02a-mac-arp), 검증+(na-02b-broadcast-domain) (test/labs-na.test.js)
 
 ## 장의 질문
 PC1이 같은 사무실의 PC3에 `ping`을 보낼 때, PC와 스위치는 각각 무엇을 보고 프레임을 어디로 보내는가?
@@ -23,7 +23,7 @@ PC1이 같은 사무실의 PC3에 `ping`을 보낼 때, PC와 스위치는 각�
 - 명령 줄임형: `sh ip int br` 같은 줄임이 통한다는 것을 한 번 소개한다. 본문은 전체 형태를 쓴다(SERIES.md 7절).
 
 ## 준비와 완료 기준
-- 준비: 1장 `na-01b-save-reload`를 마친 `HQ-A1`. 새 랩 `na-02a-mac-arp`, `na-02b-broadcast-domain`(가칭).
+- 준비: 랩 `na-02a-mac-arp`, `na-02b-broadcast-domain`. `na-02a`의 `HQ-A1`에는 1장 끝 상태의 이름·관리 주소가 들어 있다.
 - 완료 기준: 시뮬레이션 모드에서 PC1 → PC3 ping의 ARP 요청·응답과 ICMP 이벤트를 순서대로 설명할 수 있고, 두 랩 채점 100%.
 
 ## 절 구성
@@ -58,27 +58,27 @@ PC의 기본 게이트웨이 설정을 보고, 다른 네트워크로 갈 때 PC
 - 그림 후보: 도식 2-4 홉마다 바뀌는 L2 머리글, 화면 2-5 라우터 이벤트의 들어온·나간 계층
 
 ## 실습
-### 실습 2-1 평면망에서 ARP와 MAC 주소 표 관찰 (약 30분) — 새 랩 `na-02a-mac-arp`(가칭)
-- 상황: 누리마켓 n0 사무실. PC3과만 통신이 안 된다는 문의가 들어왔다.
-- 토폴로지: `HQ-A1` 1대, PC1~PC4(Fa0/1~4), 프린터 서버 PRN1(Fa0/10). 주소 `10.20.10.0/24`.
-- 시작 상태: PC3은 주소 `10.20.10.33`에 마스크가 /28로 틀려 PC1(`10.20.10.11`)을 다른 네트워크로 판단하고, 게이트웨이도 없다. PC4는 주소가 없다. `HQ-A1` MAC 표는 비어 있다.
-- 하는 일: PC1 → PRN1 ping을 시뮬레이션 모드로 재생해 ARP와 학습을 읽음 → PC1 → PC3 실패 이벤트에서 ARP는 오갔지만 PC3이 에코 응답을 보내지 못하는 지점을 찾아 원인 추론(결정 문장은 원고 쓸 때 실제 출력으로 확인) → PC3 마스크 수정, PC4 주소 설정 → 다시 재생해 `show mac address-table`에 다섯 장비가 학습되는지 확인.
-- 확인: PC `arp -a`, `HQ-A1` `show mac address-table`, 시뮬레이션 이벤트의 결정 문장.
+### 실습 2-1 평면망에서 ARP와 MAC 주소 표 관찰 (약 30분) — 랩 `na-02a-mac-arp`
+- 상황: 누리마켓 n0 사무실. "PC3에서만 통신이 안 된다", "새로 들인 PC4가 안 붙는다"는 문의 두 건이 들어왔다.
+- 토폴로지: `HQ-A1`(Vlan1 `10.20.10.2`) 1대, PC1~PC4(Fa0/1~4, `.11`·`.12`·`.33`·`.14`), 프린터 서버 PRN1(Fa0/10, `.10`). 주소 `10.20.10.0/24`, 라우터 없음.
+- 시작 상태: PC3은 `10.20.10.33/28`(마스크 오류)이라 PC1(`.11`)을 다른 네트워크로 판단하고, 게이트웨이도 없다. PC4는 주소가 없다. `HQ-A1` MAC 표는 비어 있다.
+- 하는 일: PC1 → PRN1 ping을 시뮬레이션 모드로 재생해 ARP 플러딩과 학습을 읽음 → PC1 → PC3 실패 이벤트에서 ARP는 오갔지만 PC3이 에코 응답을 보내지 못하는 지점을 찾아 원인 추론 → PC3 마스크 수정, PC4 주소 설정 → 다시 재생해 `show mac address-table`에 ping한 네 장비가 각 포트로 학습되고 프레임을 보내지 않은 PC2는 없는 것을 확인.
+- 확인: PC `ipconfig`·`arp -a`, `HQ-A1` `show mac address-table`, 시뮬레이션 이벤트의 결정 문장.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/sim.test.js 플러딩·학습 시험, src/engine/trace.js 284~295행 결정 문장). 랩은 새로 씀.
+- 엔진: 검증+(na-02a-mac-arp; test/labs-na.test.js에서 다른 정답 100%, PC3 `/28` 유지·PC4 주소 없음·PC3 `/16`이 각각 실패)
 
-### 실습 2-2 브로드캐스트 도메인 나누기 (약 25분) — 새 랩 `na-02b-broadcast-domain`(가칭)
+### 실습 2-2 브로드캐스트 도메인 나누기 (약 25분) — 랩 `na-02b-broadcast-domain`
 - 상황: 2층 확장 시험. 2층 스위치 `HQ-A2`를 1층에 그대로 이었을 때와 실습용 라우터로 나눴을 때 브로드캐스트가 어디까지 가는지 비교한다(라우터는 시나리오 밖 실습 장비).
-- 토폴로지: `HQ-A1`(PC1·PC2), `HQ-A2`(PC5·PC6), 실습용 라우터 R1(Gi0/0 ↔ `HQ-A1`, Gi0/1 ↔ `HQ-A2`), 그리고 `HQ-A1`–`HQ-A2` 직결 링크(shutdown 상태로 제공).
-- 시작 상태: R1 인터페이스에 주소가 없고 shutdown. 2층 PC는 `10.20.20.0/24` 주소만 있고 게이트웨이가 없다.
-- 하는 일: 직결 링크를 열어 ARP가 2층까지 가는 것을 관찰 → 다시 닫음 → R1 Gi0/0·Gi0/1에 주소와 `no shutdown` → 양쪽 PC에 기본 게이트웨이 → 1층 → 2층 ping을 재생해 ARP가 라우터에서 멈추고 라우터가 2층 쪽 ARP를 새로 하는 것을 확인.
-- 확인: R1 `show ip interface brief`, PC `ipconfig`, 시뮬레이션 이벤트(ARP 필터).
+- 토폴로지: `HQ-A1`(PC1 `10.20.10.11`·PC2 `.12`), `HQ-A2`(PC5 `10.20.20.15`·PC6 `.16`), 실습용 라우터 R1(Gi0/0 `10.20.10.1` ↔ `HQ-A1` Gi0/1, Gi0/1 `10.20.20.1` ↔ `HQ-A2` Gi0/1), `HQ-A1` Gi0/2 ↔ `HQ-A2` Gi0/2 직결 링크(`HQ-A1` 쪽 shutdown으로 제공).
+- 시작 상태: R1 인터페이스에 주소가 없고 shutdown. 1층·2층 PC는 주소만 있고 게이트웨이가 없다.
+- 하는 일: 직결 링크를 열고 PC1 → PC2 ping을 재생해 ARP 요청이 `HQ-A2`와 2층 PC까지 플러딩되는 것을 관찰 → 다시 닫음 → R1 Gi0/0·Gi0/1에 주소와 `no shutdown` → 양쪽 PC에 기본 게이트웨이 → 1층 → 2층 ping을 재생해 ARP가 R1에서 멈추고 R1이 2층 쪽 ARP를 새로 하는 것을 확인 → R1 `show arp`와 PC1 `arp -a` 비교.
+- 확인: R1 `show ip interface brief`·`show arp`, PC `ipconfig`·`arp -a`, 시뮬레이션 이벤트(ARP 필터).
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/sim.test.js "routed ping: ARP before ICMP, routing and TTL decisions, reply delivered"). 랩은 새로 씀.
+- 엔진: 검증+(na-02b-broadcast-domain; test/labs-na.test.js에서 다른 정답 100%, `HQ-A2` 쪽에서 닫아도 100%, 직결 링크 열어 둠·PC5 게이트웨이 없음·R1 Gi0/1 꺼짐이 각각 실패). 엔진은 ARP 브로드캐스트의 MAC 학습을 목적지까지 가는 경로에서만 하므로(src/engine/forward.js 144~149행) 직결 링크를 열어도 `HQ-A2` MAC 표에 1층 PC가 생기지 않는다. 플러딩은 시뮬레이션 모드 이벤트로 보인다(열린 문제 5).
 
 ## 채점
-- na-02a-mac-arp(새로 씀): `hostIp`(PC3·PC4가 `10.20.10.0/24` 안의 주소), `show`(PC3 `ipconfig`의 Subnet Mask 255.255.255.0 — 라우터가 없어 hostIp의 gwIface로 마스크를 볼 수 없다), `ping`(PC1 → PC3, PC4 → PRN1), `show`(`HQ-A1` `show mac address-table`에 Fa0/3·Fa0/4 항목 — ping 검사 뒤에 두어 채점 중 ping으로 표가 찬 상태를 본다, 열린 문제 2).
-- na-02b-broadcast-domain(새로 씀): `show`(R1 `show ip interface brief`의 Gi0/0·Gi0/1 up/up), `hostIp`(gwIface로 PC 게이트웨이 = R1 인터페이스 주소), `ping`(PC1 → PC5, PC6 → PC2), `config`(`HQ-A1` 직결 포트에 `shutdown`이 다시 들어갔는지. `iface` 검사는 status:down일 때 down/down만 맞다고 보므로 관리상 shutdown은 `config`나 `show interfaces status`의 disabled로 본다).
+- na-02a-mac-arp: `show`(PC3 `ipconfig`의 마스크 255.255.255.0, PC4 `ipconfig`의 주소·마스크 — 라우터가 없어 `hostIp`의 gwIface로 마스크를 볼 수 없다), `ping`(PC1 → PRN1·PC3, PC4 → PC1, PC3 → PRN1), `show`(`HQ-A1` `show mac address-table`의 Fa0/3·Fa0/4 항목, PC4·PC3 `arp -a` — ping 검사 뒤에 두어 채점 중 ping으로 표가 찬 상태를 본다, 열린 문제 2).
+- na-02b-broadcast-domain: `show`(R1 `show ip interface brief`의 Gi0/0·Gi0/1 주소와 up/up), `hostIp`(gwIface로 네 PC 게이트웨이 = R1 인터페이스 주소), `ping`(PC1 → PC5, PC6 → PC2, PC1 → PC2), `show`(R1 `show arp`에 PC5가 Gi0/1로, PC1 `arp -a`에 게이트웨이), `show`(`HQ-A2` `show interfaces status`의 Gi0/2가 disabled 또는 notconnect — 어느 쪽에서 닫아도 맞음).
 
 ## 영상
 - 강의편(약 10분): 훅 — "ping 한 번 쳤는데 프레임은 몇 개 오갔을까요?" 이벤트 목록이 주르륵 늘어나는 장면(15초) → ARP 요청·응답 도식 → 시뮬레이션 모드로 ARP 브로드캐스트 복사본이 한 단계에 퍼지는 장면 → MAC 표가 빈 상태와 찬 상태의 전달 비교 → 충돌·브로드캐스트 도메인 도식 → 라우터에서 멈춘 ARP → 정리와 다음 편(주소를 어떻게 나눌지) 예고
@@ -111,3 +111,4 @@ PC의 기본 게이트웨이 설정을 보고, 다른 네트워크로 갈 때 PC
 2. 채점 빈 곳: 학습자가 시뮬레이션 이벤트를 읽었는지, "Fa0/3에 학습된 MAC은 무엇인가" 같은 답을 받는 문답형 검사가 `src/grader/index.js`에 없다. MAC 표 `show` 검사는 채점 중 ping이 표를 채우므로 사실상 연결 검사와 같다. 문답형 검사(`answer`) 또는 "이 랩에서 시뮬레이션 이벤트 N개 이상 재생" 같은 검사가 있어야 한다.
 3. 엔진 빈 곳: 허브(반이중)가 없어 충돌 도메인은 설명만 한다. 넣을지 소유자가 정한다(우선순위 낮음).
 4. 2.5절은 기본 게이트웨이와 라우터 전달을 보이지만 라우팅 표는 NB 1장이다. 라우터는 연결된 두 네트워크 사이만 전달하므로 라우팅 표 설명 없이 진행할 수 있다.
+5. 엔진 빈 곳: ARP 요청(브로드캐스트)이 지나간 모든 스위치가 출발지 MAC을 배우지 않고, 목적지까지 가는 경로의 스위치만 배운다(src/engine/forward.js 144~149행; DHCP DISCOVER는 464~466행에서 플러딩 전체가 배운다). 그래서 `na-02b` 1단계에서 "`HQ-A2` MAC 표에 1층 PC가 Gi0/2로 생김"을 보일 수 없고, 브로드캐스트 경계 채점은 직결 링크 상태로 대신했다. 원고에는 시뮬레이션 모드의 플러딩 이벤트로 설명한다.

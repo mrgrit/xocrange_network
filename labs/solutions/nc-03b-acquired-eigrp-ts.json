@@ -1,0 +1,7 @@
+{
+ "config": {
+  "AQ-R2": "no router eigrp 55\n        router eigrp 50\n        network 10.255.50.0 0.0.0.3\n        network 10.50.21.0 0.0.0.255\n        passive-interface g0/1\n        no auto-summary",
+  "AQ-R3": "key chain AQ-KEY\n        key 1\n        key-string Aq50-Link",
+  "AQ-R4": "router eigrp 50\n        no passive-interface g0/0\n        network 10.50.23.0 0.0.0.255"
+ }
+}

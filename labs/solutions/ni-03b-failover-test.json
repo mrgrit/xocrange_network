@@ -1,0 +1,5 @@
+{
+ "config": {
+  "HQ-D1": "interface Vlan10\n        standby 10 preempt\n        interface Vlan20\n        standby 20 preempt"
+ }
+}

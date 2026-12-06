@@ -4,7 +4,7 @@
 - 선수: NA 1~6장
 - 시나리오: 누리마켓 n1 진행. 분배 스위치 `HQ-D1`·`HQ-D2` 사이에 링크를 하나 더 깔고 두 링크를 LACP로 묶어 Port-channel 1 트렁크로 쓴다. STP가 묶음을 링크 하나로 보는 것을 확인한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(na-07a-etherchannel), 엔진 있음(test/protocols.test.js "LACP EtherChannel bundles and carries a trunk; mismatch stays individual"), 빈 곳: 부하 분산 — 새 랩 1개
+- 엔진: 검증(na-07a-etherchannel), 엔진 있음(test/protocols.test.js "LACP EtherChannel bundles and carries a trunk; mismatch stays individual"), 빈 곳: 부하 분산; 검증+(na-07b-channel-mismatch) (test/labs-na.test.js)
 
 ## 장의 질문
 두 스위치 사이에 링크를 여러 개 깔았는데 STP가 하나만 남기고 막는다면, 모두를 쓰려면 어떻게 묶고 묶음이 제대로 되었는지 어떻게 확인하는가?
@@ -22,7 +22,7 @@
 - 부하 분산: 흐름마다 출발지·목적지 MAC 또는 IP의 해시로 멤버 하나를 고르는 원리, 흐름 하나는 멤버 하나만 쓴다는 것, `port-channel load-balance`. 시뮬레이터에 없으므로 설명만 한다(열린 문제 1).
 
 ## 준비와 완료 기준
-- 준비: 랩 `na-07a-etherchannel`, 새 랩 `na-07b-channel-mismatch`(가칭, 6장 `na-06b-root-cost` 끝 상태 + Fa0/24 링크).
+- 준비: 랩 `na-07a-etherchannel`, 랩 `na-07b-channel-mismatch`(6장 `na-06b-root-cost` 끝 상태 + Fa0/24 링크).
 - 완료 기준: 묶음 양 끝이 `Po1(SU)`와 멤버 `(P)`로 보이고 Port-channel 위로 트렁크가 동작하며, 두 랩 채점 100%.
 
 ## 절 구성
@@ -64,18 +64,18 @@
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(na-07a-etherchannel)
 
-### 실습 7-2 분배 스위치 사이 묶음 고치기 (약 30분) — 새 랩 `na-07b-channel-mismatch`(가칭)
+### 실습 7-2 분배 스위치 사이 묶음 고치기 (약 30분) — 랩 `na-07b-channel-mismatch`
 - 상황: 협력업체가 `HQ-D1`·`HQ-D2` 사이에 Fa0/24 링크를 추가하고 묶음 설정을 넣었는데, `show etherchannel summary`가 이상하다는 티켓이 왔다.
 - 토폴로지: 6장 `na-06b-root-cost` 끝 상태에 `HQ-D1` Fa0/24 ↔ `HQ-D2` Fa0/24 추가.
-- 시작 상태: `HQ-D1` Fa0/23-24는 `channel-group 1 mode on`, `HQ-D2` Fa0/23-24는 `channel-group 1 mode passive`. 6장에서 Fa0/23에 준 STP 비용이 남아 있다.
-- 하는 일: 증상(`HQ-D1` 멤버 `(s)`, `HQ-D2` 멤버 `(I)`) 확인 → 7.2절 조합 표로 가설 → `HQ-D1`을 `mode active`로 바꿈 → Po1 트렁크(native 999, 허용 10,20,30,40,99) → `HQ-D2`의 VLAN 10 루트 포트가 층 스위치 쪽으로 옮겨 간 것을 발견하고 Port-channel 1에 비용 지정 → 재발 확인.
-- 확인: 양쪽 `show etherchannel summary`, `show interfaces trunk`, `HQ-D2` `show spanning-tree vlan 10`, PC 사이 ping.
+- 시작 상태: `HQ-D1` Fa0/23-24는 `channel-group 1 mode on`, `HQ-D2` Fa0/23-24는 `channel-group 1 mode passive`(Fa0/24는 Fa0/23과 같은 트렁크 설정). Port-channel 1은 첫 멤버의 트렁크 설정을 물려받았지만 `switchport nonegotiate`는 빠져 있다(열린 문제). 6장에서 Fa0/23에 준 STP 비용이 남아 있다.
+- 하는 일: 증상(`HQ-D1` 멤버 `(s)`, `HQ-D2` 멤버 `(I)`) 확인 → 7.2절 조합 표로 가설 → `HQ-D1`을 `mode active`로 바꿈(`HQ-D2` 멤버 설정은 기준에 맞아 그대로) → Po1이 트렁크 기준(nonegotiate, native 999, 허용 10,20,30,40,99)을 따르는지 확인하고 빠진 nonegotiate 추가 → `HQ-D2`의 VLAN 10 루트 포트가 층 스위치 쪽으로 옮겨 간 것(Po1 비용 12 > 8)을 발견하고 양쪽 Port-channel 1에 비용 지정 → 재발 확인.
+- 확인: 양쪽 `show etherchannel summary`, `show interfaces trunk`, `show interfaces port-channel 1 switchport`, `HQ-D2` `show spanning-tree vlan 10`, PC 사이 ping.
 - 원상복구: 랩 다시 불러오기. 8장 새 랩 없음, 10장 종합 평가가 이 끝 상태를 요구사항으로 다시 만든다.
-- 엔진: 엔진 있음(src/engine/l2.js 97~143행: `on`과 협상 모드가 만나면 `on` 쪽 `s`, 협상 쪽 `I`; 274~280행 Port-channel 비용 12). 랩은 새로 씀.
+- 엔진: 검증+(na-07b-channel-mismatch; test/labs-na.test.js에서 다른 정답(멤버별 모드 변경, VLAN별 Po1 비용 3) 100%, `HQ-D1` passive·Po1 비용 없음·한쪽만 비용·`HQ-D2` Po1 협상 유지가 각각 실패). `failover` 검사로 멤버 Fa0/23이 끊겨도 Po1이 루트 포트로 남는지 본다. passive끼리는 묶이지 않고 두 포트가 따로(I) 전달하므로 층 스위치 쪽 막힘은 유지된다.
 
 ## 채점
 - na-07a-etherchannel: `show`(HUB `show etherchannel summary`의 Po1(SU) LACP·Po2(SU) PAgP와 멤버 (P), LIB-SW·GYM-SW 같은 줄, HUB `show interfaces trunk` Po2 허용 10,20), `config`(LIB-SW `channel-group 1 mode passive`, GYM-SW `channel-group 2 mode auto`), `trunk`(HUB Fa0/21, GYM-SW Fa0/23 — 멤버로 묻으면 Port-channel 상태를 본다), `ping`(같은 VLAN 2쌍, 다른 VLAN expect:false).
-- na-07b-channel-mismatch(새로 씀): `show`(`HQ-D1`·`HQ-D2` `show etherchannel summary`의 `Po1(SU) LACP Fa0/23(P) Fa0/24(P)`, `HQ-D2` `show spanning-tree vlan 10`의 `Po1 Root FWD`, `show interfaces trunk`의 Po1 native 999), `trunk`(`HQ-D1` Fa0/23), `config`(`HQ-D1` `channel-group 1 mode active`), `ping`(층·VLAN을 가로지르는 2쌍).
+- na-07b-channel-mismatch: `show`(양쪽 `show etherchannel summary`의 `Po1(SU) LACP Fa0/23(P) Fa0/24(P)`, `show interfaces trunk`의 `Po1 on 802.1q trunking 999`와 허용 목록, `HQ-D2` VLAN 10·`HQ-D1` VLAN 30의 `Po1 Root FWD`, `HQ-A1` VLAN 10 Gi0/2 Altn BLK), `config`(양쪽 Port-channel1 `switchport nonegotiate`), `ping`(층 사이, `HQ-D2` 관리 주소), `failover`(`HQ-D1` Fa0/23 shutdown 뒤에도 Po1 Root FWD와 ping).
 
 ## 영상
 - 강의편(약 10분): 훅 — "케이블을 두 배로 깔았는데 속도는 그대로입니다"(15초) → STP가 병렬 링크 하나를 막은 화면 → 묶음 도식 → LACP·PAgP 조합 표 → 정상·불일치 `show etherchannel summary` 나란히 → 해시 부하 분산 도식 → 정리와 다음 편(선 없는 접속) 예고

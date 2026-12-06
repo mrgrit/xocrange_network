@@ -1,0 +1,74 @@
+{
+ "config": {
+  "HQ-R1": "ip tacacs source-interface Loopback0\n      tacacs server TAC-2\n      address ipv4 10.20.100.12\n      key Nuri#Tac26\n      exit\n      aaa group server tacacs+ NURI-TAC\n      server name TAC-1\n      server name TAC-2\n      exit\n      aaa authentication login default group NURI-TAC local\n      username breakglass privilege 15 secret Em3rgency!\n      aaa authentication login CONSOLE local\n      line con 0\n      login authentication CONSOLE",
+  "BS-R1": "ip tacacs source-interface Loopback0\n      tacacs server TAC-2\n      address ipv4 10.20.100.12\n      key Nuri#Tac26\n      exit\n      aaa group server tacacs+ NURI-TAC\n      server name TAC-1\n      server name TAC-2\n      exit\n      aaa authentication login default group NURI-TAC local\n      username breakglass privilege 15 secret Em3rgency!\n      aaa authentication login CONSOLE local\n      line con 0\n      login authentication CONSOLE"
+ },
+ "servers": {
+  "TAC1": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "HQ-R1",
+      "ip": "10.0.20.1",
+      "key": "Nuri#Tac26",
+      "proto": "tacacs"
+     },
+     {
+      "name": "BS-R1",
+      "ip": "10.0.30.1",
+      "key": "Nuri#Tac26",
+      "proto": "tacacs"
+     }
+    ],
+    "users": [
+     {
+      "username": "netadmin",
+      "password": "Tac#Admin26",
+      "privilege": 15
+     }
+    ]
+   }
+  },
+  "TAC2": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "HQ-R1",
+      "ip": "10.0.20.1",
+      "key": "Nuri#Tac26",
+      "proto": "tacacs"
+     },
+     {
+      "name": "BS-R1",
+      "ip": "10.0.30.1",
+      "key": "Nuri#Tac26",
+      "proto": "tacacs"
+     }
+    ],
+    "users": [
+     {
+      "username": "netadmin",
+      "password": "Tac#Admin26",
+      "privilege": 15
+     }
+    ]
+   }
+  }
+ },
+ "steps": [
+  {
+   "device": "HQ-SW",
+   "config": "interface range FastEthernet0/1 - 2\nshutdown"
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "test aaa group NURI-TAC netadmin Tac#Admin26 legacy"
+   ]
+  },
+  {
+   "device": "HQ-SW",
+   "config": "interface range FastEthernet0/1 - 2\nno shutdown"
+  }
+ ]
+}

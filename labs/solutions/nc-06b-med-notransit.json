@@ -1,0 +1,7 @@
+{
+ "config": {
+  "HQ-R1": "ip prefix-list NURI-PUBLIC seq 5 permit 192.0.2.0/28\n        ip prefix-list NURI-PUBLIC seq 10 permit 192.0.2.16/28\n        ip prefix-list HQ-BLOCK seq 5 permit 192.0.2.0/28\n        ip prefix-list DC-BLOCK seq 5 permit 192.0.2.16/28\n        no route-map ISP1-OUT\n        route-map ISP1-OUT permit 10\n        match ip address prefix-list HQ-BLOCK\n        set metric 10\n        route-map ISP1-OUT permit 20\n        match ip address prefix-list DC-BLOCK\n        set metric 50\n        router bgp 64500\n        neighbor 203.0.113.1 prefix-list NURI-PUBLIC out",
+  "DC-R1": "ip prefix-list NURI-PUBLIC seq 5 permit 192.0.2.0/28\n        ip prefix-list NURI-PUBLIC seq 10 permit 192.0.2.16/28\n        ip prefix-list HQ-BLOCK seq 5 permit 192.0.2.0/28\n        ip prefix-list DC-BLOCK seq 5 permit 192.0.2.16/28\n        no route-map ISP1-OUT\n        route-map ISP1-OUT permit 10\n        match ip address prefix-list DC-BLOCK\n        set metric 10\n        route-map ISP1-OUT permit 20\n        match ip address prefix-list HQ-BLOCK\n        set metric 50\n        router bgp 64500\n        neighbor 203.0.113.17 prefix-list NURI-PUBLIC out",
+  "HQ-R2": "ip prefix-list NURI-PUBLIC seq 5 permit 192.0.2.0/28\n        ip prefix-list NURI-PUBLIC seq 10 permit 192.0.2.16/28\n        router bgp 64500\n        neighbor 198.51.100.9 prefix-list NURI-PUBLIC out"
+ }
+}

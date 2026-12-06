@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-R1": "no ipv6 route ::/0 2001:db8:e1::1\n        ipv6 route ::/0 GigabitEthernet0/0 2001:db8:e1::1\n        ipv6 router ospf 1\n        default-information originate metric 10",
+  "HQ-R2": "ipv6 router ospf 1\n        default-information originate metric 50"
+ }
+}

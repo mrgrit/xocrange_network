@@ -1,0 +1,5 @@
+{
+ "config": {
+  "SOUTH": "router ospf 20\n no network 10.255.0.0 0.0.0.15 area 1\n network 10.255.0.0 0.0.0.15 area 0"
+ }
+}

@@ -1,0 +1,6 @@
+{
+ "config": {
+  "DC-R2": "router bgp 64500\n        neighbor 10.0.20.1 route-reflector-client\n        neighbor 10.0.20.4 route-reflector-client",
+  "HQ-R2": "ip prefix-list NURI-PUBLIC seq 15 permit 192.0.2.0/27\n        router bgp 64500\n        aggregate-address 192.0.2.0 255.255.255.224 summary-only"
+ }
+}

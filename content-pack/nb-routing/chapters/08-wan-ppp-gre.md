@@ -4,7 +4,7 @@
 - 선수: NB 1장(직렬 인터페이스, 기본 경로), NB 3장(OSPF, 점대점 네트워크 유형), NB 5장(PAT)
 - 시나리오: 누리마켓 본사 HSRP → 부산 물류센터 `BS-R1`이 ISP와 PPP CHAP 직렬 회선으로 연결되고, 본사 `HQ-R1`과 GRE 터널 위 OSPF로 사설망이 이어진다
 - 분량 목표: 교재 약 26쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nb-08a-ppp-chap-gre, test/labs-a.test.js 110행 다른 정답·오답 4종). 터널 위 OSPF는 엔진 있음(test/labs-a.test.js "OSPF forms an adjacency over a GRE tunnel"). GRE 캡슐화는 시뮬레이션 모드에 기록됨. 새 랩 1개
+- 엔진: 검증+(nb-08a-ppp-chap-gre, test/labs-a.test.js 110행 다른 정답·오답 4종). 터널 위 OSPF는 엔진 있음(test/labs-a.test.js "OSPF forms an adjacency over a GRE tunnel"). GRE 캡슐화는 시뮬레이션 모드에 기록됨. 검증+(nb-08b-branch-gre, test/labs-nb.test.js 다른 정답 1종·오답 5종)
 
 ## 장의 질문
 멀리 떨어진 지사를 통신사 회선과 인터넷 위로 이을 때, 회선 위에서는 상대를 어떻게 확인하고, 사설 주소는 공인망을 어떻게 건너가는가?
@@ -79,18 +79,18 @@ HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nb-08a-ppp-chap-gre).
 
-### 실습 8-2 누리마켓 부산 물류센터 연결 (약 45분) — 새로 씀 `nb-08b-branch-gre`(가칭)
+### 실습 8-2 누리마켓 부산 물류센터 연결 (약 45분) — 랩 `nb-08b-branch-gre`
 - 상황: 부산 물류센터가 문을 연다. 통신사가 직렬 회선(PPP, CHAP)을 깔아 주었고, 본사와는 인터넷 위 터널로 잇는다.
-- 토폴로지: 7장 실습 7-2의 결과 + `BS-R1`, 부산 LAN(`10.30.10.0/24`, PC 두 대). `ISP1`의 Se0/1/0이 DCE이고 `username BS-R1 password …`와 CHAP이 설정되어 있다.
+- 토폴로지: 7장 실습 7-2의 결과 + `BS-R1`(Se0/1/0 `203.0.113.6/30`, Loopback0 `10.0.30.1`), 접근 스위치 `BS-A1`, 부산 LAN(`10.30.10.0/24`, PC-BS1·PC-BS2). `ISP1`의 Se0/1/0(`203.0.113.5`)이 DCE이고 `username BS-R1 password …`와 CHAP이 설정되어 있다.
 - 시작 상태: 7-2 정답. `BS-R1`은 인터페이스 주소만 있다.
-- 하는 일: (BS-R1 Se0/1/0) PPP·CHAP과 사용자 항목 → (BS-R1) `ISP1` 쪽 기본 경로, 부산 LAN PAT → (HQ-R1·BS-R1) Tunnel0(출발지 각자 바깥 인터페이스, 목적지 상대 공인 주소) → (HQ-R1·BS-R1) OSPF에 Tunnel0과 부산 LAN 넣기(부산 LAN passive, 공인 대역 제외) → 공인 대역을 OSPF에 넣었다가 빼며 재귀 경로를 관찰(관찰 결과는 원고 쓸 때 확인).
-- 확인: `BS-R1` LCP Open, `HQ-R1`의 OSPF 이웃 3개(HQ-D1, HQ-D2, BS-R1), `HQ-D1` `show ip route 10.30.10.0`의 `Known via "ospf 1"`, 부산 PC → VLAN 10 PC ping과 `tracert`, 부산 PC → `INET` ping.
+- 하는 일: (BS-R1 Se0/1/0) PPP·CHAP과 사용자 항목 → (BS-R1) `ISP1` 쪽 기본 경로, 부산 LAN PAT → (HQ-R1·BS-R1) Tunnel0(출발지 각자 바깥 인터페이스, 목적지 상대 공인 주소) → (HQ-R1·BS-R1) OSPF에 Tunnel0과 부산 LAN 넣기(부산 LAN passive, 공인 대역 제외) → `HQ-R1`의 공인 링크를 OSPF에 넣었다가 빼며 재귀 경로를 관찰. 이 엔진에서는 경로가 흔들리지 않고 `HQ-R1`의 BS-R1 이웃이 사라지며 PC-BS1 → PC-10 ping이 실패한다(실제 장비는 `%TUN-5-RECURDOWN` 뒤 터널이 내려갔다 올라오기를 되풀이한다).
+- 확인: `BS-R1` LCP Open, `HQ-R1`의 OSPF 이웃 3개(HQ-D1, HQ-D2, BS-R1), `HQ-D1` `show ip route 10.30.10.0`의 `Known via "ospf 1"`, 부산 PC → VLAN 10 PC ping과 `tracert 10.20.30.5`(ISP 주소 없음), 부산 PC → `INET` ping.
 - 원상복구: 9장으로 넘기지 않는다(9장은 별도 토폴로지). 10장 실습 10-3에서 같은 구성을 처음부터 다시 짓는다.
-- 엔진: 엔진 있음(PPP CHAP `src/engine/l2.js` 74~95행, 터널 위 OSPF test/labs-a.test.js, PAT `src/engine/acl.js`). 새로 씀.
+- 엔진: 검증+(nb-08b-branch-gre, test/labs-nb.test.js 다른 정답 1종·오답 5종). 근거: PPP CHAP `src/engine/l2.js` 74~95행, 터널 위 OSPF test/labs-a.test.js, PAT `src/engine/acl.js`.
 
 ## 채점
 - nb-08a-ppp-chap-gre: `iface`(HQ Se0/1/0 up), `show`(Encapsulation PPP), `config`(HQ `ppp authentication chap`), `show`(HQ·BR 기본 경로, Tunnel0 up/up, 터널 경유 경로), `ping`(HQ → 터널 건너편, PC 간), `show` absent(ISP `show ip route`에 `10.10.0.0`·`10.20.0.0` 없음). 13항목 20점.
-- nb-08b-branch-gre: `iface`(BS-R1 Serial0/1/0 up), `show`(BS-R1 `show interfaces serial 0/1/0`의 `LCP Open`), `ospfNeighbors`(HQ-R1 3개), `show`(HQ-D1 `show ip route 10.30.10.0`의 `Known via "ospf 1"`), `show`(PC-BS1 `tracert 10.20.10.11`에 `10.255.1.1`), `show` absent(같은 출력에 `198.51.100.1` 없음), `ping`(PC-BS1 → VLAN 10 PC, PC-BS1 → INET), `show` absent(ISP1 `show ip route`에 `10.30.` 없음).
+- nb-08b-branch-gre: `iface`(BS-R1 Se0/1/0 up/up), `show`(`show interfaces serial 0/1/0`의 `LCP Open`), `config`(BS-R1 `ppp authentication chap`, 양방향), `show`(BS-R1 기본 경로 → 203.0.113.5, PAT 항목 `203.0.113.6:포트`), `show`(두 장비 Tunnel0 up/up), `ping`(HQ-R1 → 10.255.1.2), `ospfNeighbors`(HQ-R1 3개), `show`(BS-R1 Router ID 10.0.30.1·부산 LAN passive, HQ-D1 `show ip route 10.30.10.0`의 `Known via "ospf 1"`, BS-R1 `show ip route 10.20.10.0`의 Tunnel0 경유), `show` absent(두 장비 `show ip ospf interface brief`에 공인 링크 없음), `ping`(PC-BS1 → PC-10·INET, PC-20 → PC-BS2), `show`(PC-BS1 `tracert 10.20.30.5`에 `203.0.113.` 없음), `show` absent(ISP1 `show ip route`에 사설 대역 없음). 20항목 30점.
 
 ## 영상
 - 강의편(약 10분): 훅 "본사와 지사는 서로 ping이 되는데 중간의 통신사 라우터는 우리 주소를 하나도 모른다"(15초, ISP `show ip route` 화면) → 전용 회선·터널 비교 → 캡슐화 불일치로 line protocol down 장면 → CHAP 3단계 도식 → GRE 헤더 구조 도식 → 시뮬레이션 모드의 GRE 역캡슐화 줄 → 재귀 경로 도식 → 정리: "회선 위에서는 인증, 그 위에서는 포장" → 다음 편 예고(같은 케이블로 전화도 쓴다).
@@ -119,6 +119,6 @@ HQ·BR에 `interface Tunnel0`, 주소 `/30`, `tunnel source`(인터페이스 또
 
 ## 열린 문제
 - 엔진 빈 곳: 터널 line protocol이 전송 경로를 따르지 않는다. NG 드릴 D-16(GRE 출발지·목적지 오류)의 증상이 실제와 달라질 수 있다.
-- 엔진 확인 필요: 공인 대역을 OSPF에 넣었을 때 재귀 경로가 엔진에서 어떻게 나타나는지(이웃이 사라지는지, 경로가 흔들리는지) 시험이 없다. 실습 8-2의 관찰 단계는 확인 뒤에 확정한다.
+- ~~엔진 확인 필요: 재귀 경로가 엔진에서 어떻게 나타나는지.~~ 확인(2026-12-06): 터널 인터페이스는 up/up으로 남고 터널 위 OSPF 인접만 조용히 사라진다(`src/engine/tunnel.js` underlay 도달성 검사, `src/engine/l2.js` 34~38행). 그래서 `nb-08b`는 "공인 링크가 OSPF에 없음"을 `show ip ospf interface brief`로 채점한다.
 - 개념 색인: 직렬 링크의 DCE·`clock rate`는 1장으로 옮기자고 제안했다(1장 열린 문제). 이 장은 캡슐화·PPP·CHAP을 맡는다.
-- 새 랩 1개(`nb-08b-branch-gre`)를 써야 한다. `ISP1`의 CHAP 암호는 랩 파일에만 두고 원고·영상에서는 랩이 준 값을 쓴다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-08b-branch-gre`). `ISP1`의 CHAP 암호는 랩 파일에만 두고 원고·영상에서는 랩이 준 값을 쓴다.

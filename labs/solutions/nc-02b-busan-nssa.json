@@ -1,0 +1,6 @@
+{
+ "config": {
+  "BS-R1": "router ospf 1\n        no area 30 stub\n        area 30 nssa no-summary",
+  "BS-R2": "ip route 10.30.200.0 255.255.255.0 10.255.0.22\n        ip route 10.30.201.0 255.255.255.0 10.255.0.22\n        router ospf 1\n        no area 30 stub\n        area 30 nssa\n        redistribute static subnets\n        summary-address 10.30.200.0 255.255.254.0"
+ }
+}

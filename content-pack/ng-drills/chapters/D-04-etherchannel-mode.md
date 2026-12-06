@@ -4,6 +4,7 @@
 - 선수: NG 2
 - 바탕 랩: `na-07a-etherchannel`(누리마켓 본사, 분배 HUB·1층 LIB-SW·2층 GYM-SW)
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d04-etherchannel-mode)
 
 ## 상황(티켓)
 INC-D04(신고: 1층 영업팀). "1층 PC에서 2층 PC로 통신이 안 된다. 어제 분배 스위치 HUB의 포트 설정을 표준 문서에 맞춰 정리했다고 한다."
@@ -50,7 +51,7 @@ interface range FastEthernet0/21 - 22
 V-04(약 7분): 티켓 → 1층만 끊긴 범위 → 물리 정상 → `show etherchannel summary` 플래그 읽기(SD, I) → 모드 조합표(passive–passive) → 조치 → SU·P 확인 → 채점.
 
 ## 엔진
-엔진 있음(바탕 랩 na-07a-etherchannel 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 summary 플래그 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d04-etherchannel-mode). 랩 파일 `labs/src/ng-d04-etherchannel-mode.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기
 
 ## 열린 문제
 실제 장비에서 묶이지 않은 멤버 포트는 개별 포트로 STP에 참여해 한 가닥으로 통신이 될 수도 있다. 시뮬레이터에서는 묶이지 않은 멤버가 VLAN 1 access 포트로 남아 통신이 끊겼다. 원고에서 이 차이를 단정하지 말고, 실제 장비 결과는 원고 쓸 때 확인한다.

@@ -1,0 +1,5 @@
+{
+ "config": {
+  "HQ-R1": "vrf definition PT-A\n        rd 64500:11\n        address-family ipv4\n        exit-address-family\n        vrf definition PT-B\n        rd 64500:12\n        address-family ipv4\n        exit-address-family\n        interface g0/0\n        vrf forwarding PT-A\n        ip address 10.255.10.1 255.255.255.252\n        interface g0/1\n        vrf forwarding PT-B\n        ip address 10.255.10.1 255.255.255.252\n        router eigrp NURI\n        address-family ipv4 unicast vrf PT-A autonomous-system 10\n        network 10.255.10.0 0.0.0.3\n        exit-address-family\n        exit\n        ip sla 5\n        icmp-echo 10.255.10.2\n        vrf PT-B\n        frequency 5\n        exit\n        ip sla schedule 5 life forever start-time now\n        track 5 ip sla 5 reachability\n        ip route vrf PT-B 172.16.10.0 255.255.255.0 10.255.10.2 track 5"
+ }
+}

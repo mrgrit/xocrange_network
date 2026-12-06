@@ -1,0 +1,36 @@
+{
+ "config": {
+  "HQ-SW": "vlan 10\n        name DATA\n        vlan 110\n        name VOICE\n        interface GigabitEthernet0/1\n        switchport mode trunk\n        interface range FastEthernet0/1 - 3\n        switchport mode access\n        switchport access vlan 10\n        switchport voice vlan 110\n        auto qos voip cisco-phone\n        interface FastEthernet0/5\n        switchport mode access\n        switchport access vlan 10\n        interface FastEthernet0/24\n        power inline never\n        do write memory",
+  "BR-SW": "vlan 20\n        name DATA\n        vlan 120\n        name VOICE\n        interface GigabitEthernet0/1\n        switchport mode trunk\n        interface range FastEthernet0/1 - 2\n        switchport mode access\n        switchport access vlan 20\n        switchport voice vlan 120\n        auto qos voip cisco-phone\n        interface FastEthernet0/24\n        power inline never\n        do write memory",
+  "HQ-CME": "interface Serial0/1/0\n        clock rate 2000000\n        interface GigabitEthernet0/0\n        no shutdown\n        interface GigabitEthernet0/0.10\n        encapsulation dot1Q 10\n        ip address 192.168.10.1 255.255.255.0\n        interface GigabitEthernet0/0.110\n        encapsulation dot1Q 110\n        ip address 192.168.110.1 255.255.255.0\n        ip dhcp excluded-address 192.168.10.1 192.168.10.10\n        ip dhcp excluded-address 192.168.110.1 192.168.110.10\n        ip dhcp pool HQ-DATA\n        network 192.168.10.0 255.255.255.0\n        default-router 192.168.10.1\n        ip dhcp pool HQ-VOICE\n        network 192.168.110.0 255.255.255.0\n        default-router 192.168.110.1\n        option 150 ip 192.168.110.1\n        router ospf 1\n        network 10.0.12.0 0.0.0.3 area 0\n        network 192.168.10.0 0.0.0.255 area 0\n        network 192.168.110.0 0.0.0.255 area 0\n        telephony-service\n        max-ephones 4\n        max-dn 4\n        ip source-address 192.168.110.1 port 2000\n        auto assign 1 to 4\n        create cnf-files\n        ephone-dn 1\n        number 1001\n        ephone-dn 2\n        number 1002\n        ephone-dn 3\n        number 1003\n        ephone-dn 4\n        number 1004\n        dial-peer voice 20 voip\n        destination-pattern 2...\n        session target ipv4:192.168.120.1\n        codec g711ulaw",
+  "BR-CME": "interface GigabitEthernet0/0\n        no shutdown\n        interface GigabitEthernet0/0.20\n        encapsulation dot1Q 20\n        ip address 192.168.20.1 255.255.255.0\n        interface GigabitEthernet0/0.120\n        encapsulation dot1Q 120\n        ip address 192.168.120.1 255.255.255.0\n        ip dhcp excluded-address 192.168.20.1 192.168.20.10\n        ip dhcp excluded-address 192.168.120.1 192.168.120.10\n        ip dhcp pool BR-DATA\n        network 192.168.20.0 255.255.255.0\n        default-router 192.168.20.1\n        ip dhcp pool BR-VOICE\n        network 192.168.120.0 255.255.255.0\n        default-router 192.168.120.1\n        option 150 ip 192.168.120.1\n        router ospf 1\n        network 10.0.12.0 0.0.0.3 area 0\n        network 192.168.20.0 0.0.0.255 area 0\n        network 192.168.120.0 0.0.0.255 area 0\n        telephony-service\n        max-ephones 2\n        max-dn 2\n        ip source-address 192.168.120.1 port 2000\n        auto assign 1 to 2\n        create cnf-files\n        ephone-dn 1\n        number 2001\n        ephone-dn 2\n        number 2002\n        dial-peer voice 10 voip\n        destination-pattern 1...\n        session target ipv4:192.168.110.1\n        codec g711ulaw"
+ },
+ "hosts": {
+  "HQ-PC1": {
+   "dhcp": true
+  },
+  "BR-PC1": {
+   "dhcp": true
+  },
+  "HQ-PC2": {
+   "dhcp": true,
+   "cipc": {
+    "tftp": "192.168.110.1"
+   }
+  }
+ },
+ "steps": [
+  {
+   "device": "HQ-CME",
+   "exec": [
+    "write memory"
+   ]
+  },
+  {
+   "device": "BR-CME",
+   "exec": [
+    "write memory"
+   ]
+  }
+ ]
+}

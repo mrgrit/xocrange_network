@@ -67,23 +67,23 @@ R2·R3의 `show ip bgp`에 ISP 경로가 있지만 다음 홉이 ISP 링크 주�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-05a-bgp-basics)
 
-### 실습 5-2 누리마켓 두 ISP 연결 (약 50분) — 새로 씀 `nc-05b-dual-isp`(가칭)
+### 실습 5-2 누리마켓 두 ISP 연결 (약 50분) — 검증+(`nc-05b-dual-isp`)
 - 상황: ISP2 회선이 개통되었다. 두 ISP에 회사 공인 대역을 알리고, 두 경계 라우터가 서로 알게 한다.
-- 토폴로지: `HQ-R1`(ISP1 쪽, `203.0.113.0/30`) – `ISP1`(AS 64501), `HQ-R2`(ISP2 쪽, 가칭 `198.51.100.8/30`) – `ISP2`(AS 64502), `ISP1`–`ISP2` 연결, `INET`(`203.0.113.200`, ISP1 뒤). `HQ-R1`·`HQ-R2`는 OSPF 영역 0으로 루프백(`10.0.20.1`, 가칭 `10.0.20.4`)을 서로 안다. 공개 서버 `192.0.2.10`이 `HQ-D1` 뒤에 있다.
+- 토폴로지: `HQ-R1`(ISP1 쪽, `203.0.113.0/30`) – `ISP1`(AS 64501), `HQ-R2`(ISP2 쪽, `198.51.100.8/30`) – `ISP2`(AS 64502), `INET`(`203.0.113.200`, ISP1 뒤). ISP1과 ISP2 사이 연결은 없다. `HQ-R1`·`HQ-R2`는 `HQ-D1`을 거쳐 OSPF 영역 0으로 루프백(`10.0.20.1`, `10.0.20.4`)과 공개 대역 `192.0.2.0/28`을 서로 안다. 공개 서버 `PUB`(`192.0.2.10`)가 `HQ-D1` 뒤에 있다.
 - 시작 상태: ISP1·ISP2·INET은 고정 설정(수정 금지). `HQ-R1`·`HQ-R2`에는 BGP가 없다. 기존 NAT·기본 경로는 그대로 둔다.
-- 하는 일: (HQ-R1·HQ-R2) AS 64500과 각 ISP와의 eBGP → 두 라우터 사이 루프백 iBGP(`update-source`, `next-hop-self`) → (HQ-R1·HQ-R2) `ip route 192.0.2.0 255.255.255.240 Null0` 고정 경로와 `network 192.0.2.0 mask 255.255.255.240` → 두 ISP에서 `show ip bgp` 확인.
-- 확인: `ISP1`·`ISP2`의 `show ip bgp`에 `192.0.2.0/28`(Path `64500 i`), `HQ-R2`의 `show ip bgp`에 ISP1 경로의 다음 홉이 `HQ-R1` 루프백, 공개 서버 → `INET` ping.
+- 하는 일: (HQ-R1·HQ-R2) AS 64500과 각 ISP와의 eBGP → 두 라우터 사이 루프백 iBGP(`update-source`, `next-hop-self`) → (HQ-R1·HQ-R2) `network 192.0.2.0 mask 255.255.255.240`(OSPF로 받은 경로가 network 문을 만족시키므로 Null0 고정 경로는 쓰지 않는다) → 두 ISP에서 `show ip bgp` 확인.
+- 확인: `ISP1`·`ISP2`의 `show ip bgp`에 `192.0.2.0/28`(Path `64500 i`), `HQ-R2`의 `show ip bgp`에 ISP1 경로의 다음 홉이 `HQ-R1` 루프백(반대쪽도 같음), ISP 링크 대역은 OSPF에 없음, 공개 서버 → `INET` ping.
 - 원상복구: 랩 다시 불러오기. 정답 상태가 6장 누리마켓 랩의 시작 설정이 된다.
-- 엔진: 엔진 있음(routing-adv.test.js 'BGP: local-preference, prepend, weight, route reflector, aggregate'의 eBGP·iBGP·next-hop-self 부분, nc-05a)
+- 엔진: 검증+(nc-05b-dual-isp). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
-### 실습 5-3 BGP 이웃이 안 붙을 때 (약 35분) — 새로 씀 `nc-05c-bgp-neighbor-ts`(가칭)
+### 실습 5-3 BGP 이웃이 안 붙을 때 (약 35분) — 검증+(`nc-05c-bgp-neighbor-ts`)
 - 상황: 티켓 "ISP2 회선 공사 뒤 BGP 세션 두 개가 안 올라옴. ISP 쪽은 변경 없음 확인."
 - 토폴로지: 실습 5-2의 정답 구성을 바탕으로 한다.
-- 시작 상태(주입한 고장): `HQ-R2`의 ISP2 이웃 `remote-as`가 64520으로 틀림, `HQ-R1`–`HQ-R2` iBGP에서 `HQ-R2` 쪽 `update-source` 누락, ISP2가 요구하는 `neighbor ... password`가 `HQ-R2`에 없음(ISP2에는 설정되어 있음).
+- 시작 상태(주입한 고장): `HQ-R2`의 ISP2 이웃 `remote-as`가 64520으로 틀림, `HQ-R1`–`HQ-R2` iBGP에서 `HQ-R2` 쪽 `update-source` 누락, `HQ-R2`의 ISP2 이웃이 `neighbor ... shutdown` 상태(공사 때 내려 두고 잊음).
 - 하는 일: (HQ-R1·HQ-R2) `show ip bgp summary`로 Idle·Active 줄 찾기 → `show ip bgp neighbors <주소>`·`show running-config | section bgp` 비교 → 한 가지씩 고치고 상태 재확인 → 장애 기록 작성.
 - 확인: 두 라우터의 모든 이웃 줄이 숫자(PfxRcd)로 끝남, 두 ISP에 `192.0.2.0/28`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(코드 근거 l3.js 917행 password 비교, 916행 remote-as 비교, 912행 update-source로 출발 주소 결정). 시험 파일 없음 → 랩과 함께 시험 추가
+- 엔진: 검증+(nc-05c-bgp-neighbor-ts). password 고장은 엔진이 `neighbor ... password` 줄을 저장하지 않아(src/ios/config.js 677행) shutdown 고장으로 바꿨다. update-source가 빠지면 엔진은 한쪽만 Established로 보일 수 있어 양쪽 받은 접두사 수로 채점한다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-05a-bgp-basics: `show`(R1 eBGP 수립과 받은 경로 2, R3 iBGP 이웃 2, R2 다음 홉 10.0.20.1, ISP Path 64500), `config`(R3 update-source), `route`(R3 `B` 2개, R1 `B 10.40.100.0/24`, ISP `B` 3개), `ping`(PC-HQ → WEB, 198.51.100.1).

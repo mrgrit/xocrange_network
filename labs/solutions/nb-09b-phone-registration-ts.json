@@ -1,0 +1,6 @@
+{
+ "config": {
+  "CME": "ip dhcp pool VOICE\n        no option 150\n        option 150 ip 10.20.50.1",
+  "SW1": "interface FastEthernet0/1\n        power inline auto\n        interface FastEthernet0/2\n        cdp enable"
+ }
+}

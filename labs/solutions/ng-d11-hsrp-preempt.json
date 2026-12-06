@@ -1,0 +1,5 @@
+{
+ "config": {
+  "GW-A": "interface GigabitEthernet0/0\n standby 10 preempt"
+ }
+}

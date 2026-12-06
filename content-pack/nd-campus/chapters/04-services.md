@@ -4,7 +4,7 @@
 - 선수: 3장, NB 4(DHCP·릴레이), NB 5(NAT·PAT), NA 8(WLC·경량 AP, 가지 실습)
 - 시나리오: L3가 끝난 물류센터 → 서버 SRV1이 DHCP·DNS·NTP·Syslog를 맡고, EDGE가 인터넷과 웹 포트 포워딩을 연다. 창고 스캐너가 무선으로 붙는다
 - 분량 목표: 교재 약 32쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nd-04a-services) — 오답 6종(CORE2 릴레이 누락, DNS 레코드 없음, 포트 포워딩 없음, ACC2 Syslog 누락, EDGE NTP 누락, SRV1 NTP 꺼짐). 가지 실습은 엔진 있음(`test/wireless.test.js` "lightweight AP: discovery by option 43, static controller, broadcast …", 서버 DHCP 풀의 `wlc` 칸 `src/engine/wireless.js:173-183`, 검증(na-08b-wlc-enterprise)) — 새 랩 1개
+- 엔진: 검증+(nd-04a-services) — 오답 6종(CORE2 릴레이 누락, DNS 레코드 없음, 포트 포워딩 없음, ACC2 Syslog 누락, EDGE NTP 누락, SRV1 NTP 꺼짐). 가지 실습은 엔진 있음(`test/wireless.test.js` "lightweight AP: discovery by option 43, static controller, broadcast …", 서버 DHCP 풀의 `wlc` 칸 `src/engine/wireless.js:173-183`, 검증(na-08b-wlc-enterprise)) / 검증+(nd-04b-wireless) — `test/labs-ndnf.test.js`에 다른 정답(STP priority 값, 다른 풀·인터페이스 이름, 점 없는 옵션 43)과 오답 4종(CORE2 passive 누락, 옵션 43 누락, ACC3 업링크에 VLAN 40 누락, SC-2 PSK 틀림)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -73,16 +73,16 @@ WLC 하나와 경량 AP 두 대를 접근 스위치 빈 포트에 붙이고, 스
 - 원상복구: 랩 다시 불러오기. 5장 랩은 이 단계의 정답 상태에서 시작한다.
 - 엔진: 검증+(nd-04a-services).
 
-### 실습 4-2 창고 스캐너 무선 붙이기 (약 50분) — 새로 씀 `nd-04b-wireless`
+### 실습 4-2 창고 스캐너 무선 붙이기 (약 50분) — 검증+(nd-04b-wireless)
 - 상황: 창고 현장에서 핸디 스캐너를 무선으로 쓰겠다는 추가 요구가 들어왔다. 기존 서비스를 깨지 않고 VLAN 하나와 무선을 더한다.
-- 하는 일: 시작 상태는 3단계 정답(`buildStage(L, 4)`)에 WLC·LAP 2대·스캐너 노트북 2대를 더한 것 → 다섯 스위치에 VLAN 40 SCANNER, 업링크·Po1 허용 목록에 40 추가 → 두 코어 SVI 40·HSRP·릴레이 → SRV1에 SCANNER 풀과 AP 풀(컨트롤러 주소) → WLC에 WLAN(VLAN 40, WPA2-PSK) → 스캐너 연결.
-- 확인: WLC 화면의 AP 2대, 스캐너 `ipconfig`, 스캐너 → SRV1 `ping`, PC-ST1 → INET `ping`이 그대로 되는지.
+- 하는 일: 시작 상태는 서비스 단계 정답(`buildStage(L, 4)`)에 WLC1(ACC3 Fa0/20), LAP1·LAP2(ACC1·ACC2 Fa0/21), 스캐너 노트북 SC-1·SC-2를 더한 것 → 다섯 스위치에 VLAN 40 SCANNER, 업링크·Po1 허용 목록에 40 추가(기존 목록 유지) → VLAN 40 STP 루트 CORE2 → LAP 포트는 VLAN 99 접근 포트, WLC 포트는 트렁크(native 999) → 두 코어 SVI 40(.2·.3)·HSRP 40(가상 .1, CORE2 Active)·릴레이·OSPF passive → SRV1 DHCP 화면에는 옵션 43 칸이 없으므로 AP 풀은 CORE1 IOS DHCP로(10.80.99.0/24, 10.80.99.1~150 제외, 옵션 43에 WLC 관리 주소) → SRV1에 SCANNER 풀 → WLC에 관리 주소(VLAN 100), 동적 인터페이스(VLAN 40), WLAN NURI-SCAN(WPA2-PSK) → 스캐너 연결.
+- 확인: WLC 화면의 AP 2대, 스캐너 `ipconfig`, 스캐너 → SRV1 `ping`, SC-2 → www.campus.nurimarket.example, PC-ST1 → INET `ping`이 그대로 되는지.
 - 원상복구: 랩 다시 불러오기. 5장으로 넘기지 않는다.
-- 엔진: 엔진 있음(머리 참고).
+- 엔진: 검증+(nd-04b-wireless).
 
 ## 채점
 - `nd-04a-services`(100점, 네 영역): DHCP(`hostIp` dhcp·서브넷 4건, `show` ipconfig 임대 범위·게이트웨이·DNS 3건, `config` 릴레이 4건), DNS·웹(`show` 이름 ping 2건, `tcp` 사내 80, `tcp` INET → 203.0.113.2:80), NAT(`route` S·O*E2 3건, `ping` INET 4건, `show` PAT·포트 포워딩 항목 2건, `config` NAT inside), NTP·Syslog(`show` ntp status 5건, `syslog` 4건, `show` trap 수준 2건, `config` 타임스탬프 2건).
-- `nd-04b-wireless`(새로 씀): `vlan`(VLAN 40 이름), `show`(트렁크 허용 목록에 40), `show`(standby brief Vl40), `wireless`(LAP 2대 각각 WLC 가입, WLC의 SSID가 VLAN 40·wpa2-psk·aps 2·clients 2), `wireless`(스캐너 연결), `hostIp`(스캐너 dhcp, 10.80.40.0/24), `ping`(스캐너 → SRV1), `ping`(PC-ST1 → INET, 회귀 확인).
+- `nd-04b-wireless`(56점, 31항목, 다섯 영역, 시작 7.1%): L2(`vlan` 다섯 스위치 VLAN 40 SCANNER, `show` Po1·ACC3 업링크 허용 목록에 40, `trunk` WLC 포트, `stpRoot` VLAN 40 CORE2, `vlan` LAP 포트 VLAN 99), L3(`show` SVI 40 주소 2건, standby brief CORE2 Active 110 P·CORE1 Standby P, OSPF passive 2건, `config` 릴레이 2건, AP 풀 옵션 43), 무선(`wireless` LAP1·LAP2 가입, WLAN NURI-SCAN wpa2-psk VLAN 40), 스캐너(`wireless` 연결 2건, `hostIp` dhcp 10.80.40.0/24 2건, `ping` SC-1 → SRV1, `show` SC-2 이름 ping), 유지(`ping` PC-ST1 → INET, `hostIp` PC-SU2 WAREHOUSE 풀, `show` CORE2 VLAN 20 Active).
 
 ## 영상
 - 강의편(약 10분): 훅 — PC를 DHCP로 바꿨는데 169.254 주소가 뜨는 장면(릴레이 없음) → 서버 집중 배치 도식 → 시뮬레이션 모드로 DISCOVER가 코어 릴레이를 거쳐 SRV1로 가는 장면 → O*E2 줄 읽기 → PAT와 포트 포워딩 표 비교 → NTP stratum 계층 도식 → 교훈 "서비스는 한곳, 전달은 두 코어" → 다음 편 떡밥(이 망을 아무나 꽂아도 되는가).
@@ -115,3 +115,4 @@ WLC 하나와 경량 AP 두 대를 접근 스위치 빈 포트에 붙이고, 스
 1. NTP·Syslog는 개념 색인상 NF 4에서 처음 설명하는데 ND는 2권, NF는 3권이다. ND에서 개요를 설명하고 NF 4를 심화로 둘지 소유자가 정한다(OUTLINE 7절 5).
 2. 가지 실습은 VLAN 40을 새로 넣는다. 1장 VLAN 표와 SERIES.md 주소 계획에 스캐너 VLAN을 미리 올릴지 정한다.
 3. 대안으로 IP 전화(음성 VLAN·CUCME, 검증(nb-09a-voip-cucme))를 가지 실습으로 쓸 수 있다(OUTLINE 7절 6).
+4. 서버 DHCP 풀의 옵션 43(`wlc` 칸)은 엔진에 있지만(`src/engine/wireless.js:181`) 랩 도구 `setServer`(`tools/lab-kit.mjs`)와 서버 설정 화면에서 넣을 수 없다. 그래서 AP 풀을 CORE1 IOS DHCP로 만든다. 서버 화면에 칸이 생기면 SRV1 하나로 모을 수 있다.

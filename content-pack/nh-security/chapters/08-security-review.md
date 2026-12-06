@@ -4,7 +4,7 @@
 - 선수: 이 팩 1~7장
 - 시나리오: 누리마켓 n2 → 감사 보고서의 지적 사항 전체를 조치하고 재감사를 받는 n2 보강판
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(1~7장 근거). 공격 단말 이후 공격 일지·탐지 대조로 확장
+- 엔진: 검증+(nh-08a-security-audit). 공격 단말 이후 공격 일지·탐지 대조로 확장
 
 ## 장의 질문
 지적 사항이 열두 건일 때 무엇부터 고치고, 고쳤다는 것을 무엇으로 증명하는가?
@@ -23,7 +23,7 @@
 - 설정 충돌: 한 기능이 다른 기능을 깨는 예(스누핑과 DHCP 서버, ACL과 IPsec·OSPF·DHCP)
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-08a-security-audit(누리마켓 n2 전체: HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP1, 서버·PC·AP), 감사 보고서(랩 지문 `meta.notes`에 넣음).
+- 준비: nh-08a-security-audit(15대: INET, ISP1, HQ-R1, HQ-D1, HQ-A1, BS-R1, BS-PC, SRV, ADMIN, SALES-1, SALES-2, GUEST-PC, ROGUE-R, ROGUE-DHCP, STRAY-NB), 감사 보고서(랩 지문의 [감사 지적 사항]에 넣음).
 - 완료 기준: 지적 사항 전부 조치, 통과·차단 시험표의 모든 줄이 기대 결과와 같고, 모든 장비 설정이 저장되며 채점이 100%(영역별 점수표).
 
 ## 절 구성
@@ -52,20 +52,20 @@
 - 그림 후보: 표 8-4 재감사 보고서 양식
 
 ## 실습
-### 실습 8-1 누리마켓 사내망 보안 보강 (약 120분) — 랩 `nh-08a-security-audit` 새로 씀(종합 평가)
+### 실습 8-1 누리마켓 사내망 보안 보강 (약 120분) — 랩 `nh-08a-security-audit` 검증+(nh-08a-security-audit)(종합 평가)
 - 상황: 감사 보고서 지적 사항 12건(장비 접근 3, 접근 포트 2, DHCP·ARP 2, 경계 ACL 2, 제어 평면 1, AAA 1, VPN 1). 모범 답안의 설정 순서는 지문에 쓰지 않는다.
 - 하는 일: 장비별 백업 확인 → 지적 사항 위험도·순서 결정 → 1~7장의 방법으로 조치(장비·기능 하나씩) → 기능마다 회귀 시험 → 통과·차단 시험표 작성 → 저장 → 재감사 보고서.
 - 확인: 시험표 모든 줄의 기대 결과 일치, 채점 영역별 점수.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(1~7장 각 실습의 근거)
+- 엔진: 검증+(nh-08a-security-audit; 지적 사항마다 핵심 설정을 하나씩 뺀 오답 검사 `test/labs-nh.test.js`). 1~7장 랩과 같은 엔진 근거를 쓴다.
 
 ## 채점
-- nh-08a-security-audit: 영역별 점수표(`scoreTable`, nd-05a 방식). 장비 접근(`config`, `remote`, `cli`), 접근 포트(`show` port-security, `iface`, `config`), DHCP·ARP(`show` 스누핑·DAI, `hostIp`, `ping`), 경계 ACL(`tcp` 허용·expect false, `ping` 손님 차단), 제어 평면(`ospfNeighbors`, `show` absent), AAA(`show` test aaa, `cli`), VPN(`ipsecSa`, `ping`), 저장(`saved` 전 장비). 세부 표는 [../OUTLINE.md](../OUTLINE.md) 3절.
+- nh-08a-security-audit: 영역별 점수표(`scoreTable`, nd-05a 방식). 장비 접근(`config` enable secret·access-class, `remote` SSH 통과·텔넷과 관리 VLAN 밖 SSH 차단), 접근 포트(`show` port-security, `show interfaces status`로 STRAY-NB 포트와 빈 포트 꺼짐), DHCP·ARP(`show` 스누핑·신뢰·바인딩·DAI, `hostIp`, `ping`), 경계 ACL(`tcp` 허용, `remote` 바깥 → SSH expect false, `ping` 손님 차단, `config` permit ip any any 삭제·established·GUEST-IN), 제어 평면(`show` ROGUE-R 이웃 absent, `route` 주입 경로 expect false, `ospfNeighbors`, `config` MD5), AAA(`show` test aaa, `config` 방식 목록, `failover` RADIUS 장애 때 breakglass), VPN(`ping`, `ipsecSa`, `config` tunnel protection, `route`), 저장(`saved` HQ-R1·HQ-D1·HQ-A1·BS-R1). 세부 표는 [../OUTLINE.md](../OUTLINE.md) 3절.
 - 랩 검증에 "핵심 설정을 하나씩 뺀 오답 실패" 검사를 지적 사항마다 하나씩 넣는다(`docs/content-pack-estimate.md` 6절).
 
 ## 영상
 - 강의편(약 10분): 감사 보고서 12건을 한 화면에 띄우는 훅("이 중 하나만 고친다면?") → 위험도 두 축 → 설정 충돌 사례 세 가지 → 통과·차단 시험표 → 관찰과 판단 구분 → 시험하지 못한 위험과 공격 단말 예고 → 팩 정리, 다음 팩(NI) 예고.
-- 실습편(약 10분): nh-13 초기화 → 바깥 ACL부터 조이다가 VPN이 끊기는 장면 → `show crypto isakmp sa`로 원인 확인 → UDP 500·ESP 허용 → 회귀 시험 → 남은 영역은 빠르게 결과만 → 채점 100%와 영역별 점수.
+- 실습편(약 10분): nh-08a 초기화 → 바깥 ACL부터 조이다가 VPN이 끊기는 장면 → `show crypto isakmp sa`로 원인 확인 → GRE 대신 UDP 500·ESP 허용 → 회귀 시험 → 남은 영역은 빠르게 결과만 → 채점 100%와 영역별 점수.
 
 ## 실제 장비와의 차이
 - 1~7장의 「실제 장비와의 차이」를 그대로 따른다. 특히 받아들이지만 동작하지 않는 명령(OUTLINE.md 6절)은 채점에 넣지 않는다.
@@ -85,5 +85,5 @@
 ## 열린 문제
 - 공격 단말이 들어오면: 이 장을 퍼플팀 형식으로 바꾼다. 학습자가 공격 단말로 가짜 DHCP·ARP 위장·MAC 폭주·포트 검색·무차별 로그인을 하고 공격 일지(시각·출발지·입력)를 남긴 뒤, 장비 로그·계수기·Syslog 서버에서 조사 기록을 써서 대조한다(보안 교재 원칙 3~5). 이를 위해 ACL `log` 메시지, AAA 인증 기록, 장비 로그의 Syslog 전송이 함께 있어야 한다(Syslog 전송은 있음, `test/mgmt.test.js` 53줄).
 - ASA·ZPF가 들어오면 경계 영역을 방화벽으로 바꾸고 4장 4.3절을 실습 절로 올린다.
-- 새 랩 nh-13을 써야 한다. 랩 하나에 장비가 15대 이상이 되므로 화면 배치·채점 시간을 원고 쓸 때 확인한다.
+- 랩 nh-08a는 2026-12-06에 썼다(15대). HQ-D2·HQ-A2·무선은 넣지 않았고, 손님은 유선 GUEST-PC(VLAN 40)로, AAA는 TACACS+ 대신 SRV의 RADIUS로 시험한다. 화면 배치는 원고 쓸 때 확인한다.
 - 감사 보고서 원문(지적 사항 12건과 근거 출력)은 랩을 쓴 뒤 시뮬레이터에서 실제로 낸 출력으로 만든다.

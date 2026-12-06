@@ -4,7 +4,7 @@
 - 선수: NF 1(NOC-SRV), NB 6(ACL), NB 3(OSPF 이웃 — 로그 사례)
 - 시나리오: 누리마켓 n2 → 모든 장비가 NOC-SRV 기준 시간(KST)으로 맞고, 장비 로그가 밀리초 타임스탬프와 함께 NOC-SRV에 모인다
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nf-04a-mgmt-services, NTP·Syslog 항목) / 엔진 있음(test/mgmt.test.js 'NTP: syncs to a server through the network, not when an ACL drops UDP 123', 'syslog: messages reach the server and the trap level filters them', 'clock set, timezone and timestamps', grader `syslog`)
+- 엔진: 검증(nf-04a-mgmt-services, NTP·Syslog 항목) / 엔진 있음(test/mgmt.test.js 'NTP: syncs to a server through the network, not when an ACL drops UDP 123', 'syslog: messages reach the server and the trap level filters them', 'clock set, timezone and timestamps', grader `syslog`) / 검증+(nf-04b-ntp-hierarchy), 검증+(nf-04c-syslog-collection) — `test/labs-ndnf.test.js`에 랩마다 다른 정답과 오답 4종
 
 ## 장의 질문
 여러 장비의 로그를 한 줄의 시간 순서로 읽으려면 무엇을 맞춰야 하는가?
@@ -24,7 +24,7 @@
 - 로그 출발지 인터페이스: 서버가 보는 장비 주소를 루프백으로 고정하는 이유.
 
 ## 준비와 완료 기준
-- 준비: `nf-04b-ntp-hierarchy`(HQ-R1, HQ-D1, HQ-A1, BS-R1, NOC-SRV). nf-04a은 5장에서 끝까지 한다.
+- 준비: `nf-04b-ntp-hierarchy`, `nf-04c-syslog-collection`(공통 축소망 HQ-R1, HQ-D1, HQ-A1, BS-R1, NOC-SRV). nf-04a은 5장에서 끝까지 한다.
 - 완료 기준: HQ-R1이 stratum 2, 스위치가 stratum 3으로 동기화되고(인증 사용), NOC-SRV Syslog 탭에 네 장비의 로그가 타임스탬프와 함께 들어오며 채점이 100%다.
 
 ## 절 구성
@@ -72,24 +72,24 @@ HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 �
 - 원상복구: 5장에서 이어서 한다.
 - 엔진: 검증(nf-04a-mgmt-services)
 
-### 실습 4-2 누리마켓 NTP 계층과 인증 (약 30분) — 새로 씀 `nf-04b-ntp-hierarchy`
+### 실습 4-2 누리마켓 NTP 계층과 인증 (약 30분) — 검증+(nf-04b-ntp-hierarchy)
 - 상황: 티켓 OPS-0402(요청: 정보보호팀). "감사에서 장비 시각이 서로 다르다는 지적을 받았다. NOC-SRV를 기준으로 계층을 만들고 인증을 걸어라. 스위치는 NOC-SRV가 아니라 HQ-R1에서 시간을 받는다."
-- 하는 일: HQ-R1·BS-R1 → NOC-SRV(키 1) → HQ-D1·HQ-A1 → HQ-R1(키 1) → 시간대 KST → 키 하나를 틀려 보고 고치기.
+- 하는 일: 시작 상태에서 NOC-SRV는 키 1(NuriTime26)로 인증된 NTP를 주고, HQ-D1에는 폐기된 서버 10.20.100.99가 남아 있다 → HQ-R1·BS-R1 → NOC-SRV(키 1) → HQ-D1·HQ-A1 → HQ-R1 루프백 10.0.20.1(키 1) → 옛 서버 지우기 → 시간대 KST → 키 하나를 틀려 보고 고치기.
 - 확인: 장비마다 `show ntp status`의 stratum과 기준 주소, `show clock`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/mgmt.test.js NTP 인증·`ntp master` 계층, 3단 계층은 시뮬레이터에서 stratum 3 확인)
+- 엔진: 검증+(nf-04b-ntp-hierarchy). 서버에 동기화된 라우터는 stratum+1로 NTP를 준다. 인증된 NTP를 주는 라우터에도 키가 정의되어 있어야 한다.
 
-### 실습 4-3 로그 수집과 경과 재구성 (약 30분) — 새로 씀 `nf-04c-syslog-collection`
+### 실습 4-3 로그 수집과 경과 재구성 (약 30분) — 검증+(nf-04c-syslog-collection)
 - 상황: 티켓 OPS-0403(요청: 운영팀장). "어젯밤 물류센터 연결이 3분 끊겼다는데 아무도 이유를 모른다. 앞으로는 모든 장비 로그가 NOC-SRV에 모이게 하고, 같은 일을 재현해 경과를 남겨라."
-- 하는 일: 네 장비에 타임스탬프·로그 호스트·trap informational·출발지 루프백 → 지정된 링크를 내렸다 올리기 → NOC-SRV에서 경과표 작성 → 링크 원상복구 → 저장.
-- 확인: NOC-SRV Syslog 탭, `show logging`의 Logging to 줄.
+- 하는 일: 시작 상태에서 BS-R1만 폐기된 서버 10.20.100.99로 warnings 이상을 보낸다 → 네 장비에 `service timestamps log datetime msec`·로그 호스트 NOC-SRV·trap informational·출발지(라우터·HQ-D1은 Loopback0, HQ-A1은 Vlan99) → BS-R1 옛 호스트 지우기 → BS-R1 Gi0/1을 내렸다 올리기 → NOC-SRV에서 경과표 작성 → 저장.
+- 확인: NOC-SRV Syslog 탭(보낸 주소가 루프백인지), `show logging`의 Trap logging·Logging to·Logging Source-Interface 줄, BS-PC1 → NOC-SRV `ping`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/mgmt.test.js syslog, grader `syslog`)
+- 엔진: 검증+(nf-04c-syslog-collection)
 
 ## 채점
 - nf-04a-mgmt-services(과제 1·2 항목): `show`(show ntp status), `config`(service timestamps), `show`(show logging 호스트·trap).
-- nf-04b-ntp-hierarchy: `show`(장비마다 `show ntp status`의 stratum과 기준 주소), `config`(`ntp authenticate`, `ntp trusted-key 1`, `clock timezone KST 9`), `show`(`show clock`에 KST).
-- nf-04c-syslog-collection: `syslog`(장비 4대 → NOC-SRV, sev 5), `show`(`show logging`에 trap informational, Logging Source-Interface), `config`(service timestamps log datetime msec), `iface`(내렸던 링크 up), `saved`. 경과표는 채점하지 않고 보고서로 제출한다.
+- nf-04b-ntp-hierarchy(17점, 13항목, 시작 0%): `show`(`show ntp status` HQ-R1·BS-R1 stratum 2 기준 NOC-SRV, HQ-D1·HQ-A1 stratum 3 기준 10.0.20.1), `config`(장비마다 `ntp authenticate`와 `ntp trusted-key 1`), `show`(장비마다 `show clock`에 KST), `show`(HQ-D1 `show ntp associations`에 10.20.100.99 absent).
+- nf-04c-syslog-collection(22점, 18항목, 시작 22.7%): `syslog`(장비 4대 → NOC-SRV, sev 6이라 trap informational이어야 도착), `config`(장비마다 `service timestamps log datetime msec`), `show`(장비마다 Logging Source-Interface), `show`(BS-R1 Logging to 10.20.100.99 absent), `ping`(BS-PC1 → NOC-SRV로 Gi0/1 원상복구 확인), `saved` 4건. 경과표는 채점하지 않고 보고서로 제출한다.
 
 ## 영상
 - 강의편(약 10분): 훅 "같은 장애, 두 장비의 로그가 7시간 차이 난다" → stratum 계층 도식 → 시뮬레이션 모드의 NTP 패킷 흐름 → 심각도 0~7 슬라이드 → 실제 화면: trap warnings에서 링크 로그가 서버에 오지 않는 장면 → 경과표 양식 → 5장 떡밥("구성도가 없다").
@@ -114,6 +114,6 @@ HQ-R1과 NOC-SRV, 스위치와 HQ-R1 사이에 키를 맞춘다. 키 하나를 �
 - [3] Cisco IOS Network Management Configuration Guide, Basic System Management(NTP), System Message Logging (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-- 새 랩 2개(nf-06, nf-07). 3단 NTP 계층(서버에 동기화된 라우터가 다시 스위치의 서버가 됨)은 시뮬레이터에서 스위치 stratum 3, 기준 라우터 주소로 나오는 것을 스크래치 스크립트로 확인했다. 시험 파일에는 아직 없으므로 랩을 쓸 때 시험을 더한다.
-- `syslog` 검사는 받은 것만 확인한다(`expect: false` 없음, `src/grader/index.js` 227~237행). trap 수준 필터는 `show logging`의 Trap logging 줄로 채점한다.
+- (해결) 새 랩 2개를 `nf-04b-ntp-hierarchy`, `nf-04c-syslog-collection`으로 썼다. 3단 NTP 계층(스위치 stratum 3, 기준 HQ-R1 루프백)은 `test/labs-ndnf.test.js`의 다른 정답·오답 검사로 확인한다.
+- `syslog` 검사는 받은 것만 확인한다(`expect: false` 없음, `src/grader/index.js` 227~237행). 검사에 `sev`를 주면 그 심각도의 시험 메시지를 만들므로, nf-04c는 sev 6으로 trap informational 여부까지 본다.
 - HSRP·STP 상태 변화 로그가 없어(OUTLINE 7절) 4.6 경과표 사례는 링크·OSPF 로그로 한정한다.

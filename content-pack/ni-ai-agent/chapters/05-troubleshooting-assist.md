@@ -21,7 +21,7 @@
 - 복합 장애: 고장 하나를 고치면 다른 증상이 드러나는 경우와 재발 확인의 역할까지
 
 ## 준비와 완료 기준
-- 준비: 새 랩 ni-05a-ts-ospf(OSPF 인접 고장 두 가지), ni-05b-ts-two-faults(DHCP 릴레이 누락 + ACL 순서 오류).
+- 준비: 랩 ni-05a-ts-ospf(OSPF 고장 두 가지: hello 타이머, LAN network 문 오타), ni-05b-ts-two-faults(DHCP 릴레이 누락 + ACL 순서 오류).
 - 완료 기준: 모든 증상이 사라지고, 장애 보고서의 근거 사슬이 학습자가 직접 확인한 출력으로 채워지고, 채점이 100%.
 
 ## 절 구성
@@ -38,7 +38,7 @@
 - 그림 후보: 표 5-2 도구 호출 → 가설 → 근거 출력 → 판단 재구성표
 
 ### 5.3 원인을 사람이 확인하기
-에이전트가 제시한 원인(예: hello 타이머 불일치)을 학습자가 두 라우터에서 `show ip ospf interface`로 직접 비교해 확인한다. 에이전트가 원인을 하나 더 놓쳤다면(예: 한쪽 passive-interface) 그 근거도 학습자가 찾는다. 에이전트 출력을 복사하지 않고 학습자가 친 출력으로 보고서를 쓴다.
+에이전트가 제시한 원인(예: hello 타이머 불일치)을 학습자가 두 라우터에서 `show ip ospf interface`로 직접 비교해 확인한다. 에이전트가 원인을 하나 더 놓쳤다면(예: 인접은 돌아왔지만 LAN을 광고하지 않는 network 문 오타) 그 근거도 학습자가 찾는다. 에이전트 출력을 복사하지 않고 학습자가 친 출력으로 보고서를 쓴다.
 - 핵심 개념: 독립 확인, 반박
 - 확인 명령: `show ip ospf interface Gi0/1`, `show ip protocols`, `show running-config | section router ospf`
 - 그림 후보: 화면 5-1 두 라우터의 타이머 칸 비교
@@ -50,28 +50,28 @@ DHCP 릴레이 누락을 고치면 주소는 받지만 ACL 순서 오류 때문�
 - 그림 후보: 도식 5-1 고장 두 개가 겹친 증상과 하나씩 벗겨지는 순서
 
 ## 실습
-### 실습 5-1 지사 OSPF 인접 장애 (약 40분) — 랩 `ni-05a-ts-ospf` 새로 씀
-- 상황: 장애 티켓 「부산 물류센터 → 데이터센터 서버 접속 불가」. BS-R1과 데이터센터 라우터 사이에 hello 타이머 불일치, BS-R1 LAN 쪽 잘못 건 passive-interface를 심었다.
-- 하는 일: PC에서 증상 확인 → 증상 요청문 전송 → 도구 기록 재구성 → 원인 독립 확인 → (필요하면) 남은 원인 수정 요청 → 재발 확인 → 장애 보고서.
-- 확인: 인접 FULL, 데이터센터 라우터에 물류센터 LAN 경로, 물류센터 PC → 데이터센터 서버 ping.
+### 실습 5-1 지사 OSPF 장애 (약 40분) — 랩 `ni-05a-ts-ospf` 검증+(ni-05a-ts-ospf)
+- 상황: 장애 티켓 NI-0501 「부산 물류센터 → 데이터센터 서버 접속 불가」. 시작망은 공통 n3 축소판(`labs/src/ni-01a-first-session.mjs`의 `buildN3`, 장비 18대: 본사 분배 HQ-D1·HQ-D2와 접근 HQ-A1·HQ-A2, 데이터센터 DC-R1·DC-SW1·서버 3대, 부산 BS-R1·BS-SW1·PC 3대, OSPF 영역 0·30, ACL DC-IN). BS-R1 Se0/1/0에 hello 5초(인접 실패)와, BS-R1의 LAN network 문 오타(10.30.1.0, 인접이 돌아와도 LAN 경로가 광고되지 않음)를 심었다. 처음 구상의 "LAN 쪽 passive-interface"는 LAN 광고를 막지 않으므로(passive여도 광고됨) 같은 증상이 남는 network 문 오타로 바꿨다. DC-R1은 고치지 않는다는 제약이 있다.
+- 하는 일: PC에서 증상 확인 → 증상만 적은 요청문 전송(근거 출력 먼저, DC-R1 변경 금지) → 도구 기록으로 근거 사슬 표 작성 → 원인 독립 확인 → "해결" 보고 뒤 재발 확인 → (필요하면) 남은 원인 수정 요청 또는 직접 수정 → 장애 보고서.
+- 확인: 인접 FULL, 타이머 기본값, DC-R1·HQ-D1에 물류센터 LAN 경로, 물류센터 PC → 데이터센터 서버 ping·웹, DC-R1 타이머 미변경.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(NG 드릴 D-09·D-10과 같은 고장, `labs/src/ng-03b-ts-ospf-adjacency.mjs`)
+- 엔진: 엔진 있음(NG 3-2 `labs/src/ng-03b-ts-ospf-adjacency.mjs`와 같은 고장 주입 방식). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
-### 실습 5-2 겹친 장애 (약 45분) — 랩 `ni-05b-ts-two-faults` 새로 씀
-- 상황: 장애 티켓 「본사 증축 층 PC가 아침부터 업무 서버를 못 쓴다」. HQ-D1 VLAN 50 SVI의 `ip helper-address` 누락과 서버 VLAN ACL의 항목 순서 오류를 심었다.
-- 하는 일: 증상 확인(주소 없음) → 요청 → 에이전트가 릴레이를 고친 뒤 보고하는 내용 확인 → 재발 확인으로 남은 증상 발견 → 두 번째 요청 또는 직접 수정 → 재발 확인 → 장애 보고서.
-- 확인: PC가 VLAN 50 주소를 받고, 업무 서버 HTTP 접속 성공, ACL의 다른 차단 항목 유지.
+### 실습 5-2 겹친 장애 (약 45분) — 랩 `ni-05b-ts-two-faults` 검증+(ni-05b-ts-two-faults)
+- 상황: 장애 티켓 NI-0502 「본사 3층 물류기획팀 PC가 아침부터 업무 서버를 못 쓴다」. 시작망 + 운영 중인 3층(ni-02a와 같은 HQ-A3, VLAN 70·71). 3층 DHCP는 SRV-WEB이 맡고 SVI가 중계한다. HQ-D1·HQ-D2 Vlan70의 `ip helper-address` 누락과, DC-IN에서 VLAN 70·71 차단 줄이 VLAN 70 허용 줄보다 앞에 온 순서 오류를 심었다. 회의실 VLAN 71은 정상(주소를 받음)이라 비교 단서가 된다.
+- 하는 일: 증상 확인(주소 없음) → 요청 → 에이전트가 릴레이를 고친 뒤 보고하는 내용과 확인 범위 확인 → 재발 확인(`ipconfig /renew`, `curl`)으로 남은 증상 발견 → 두 번째 요청 또는 직접 수정 → 재발 확인 → 장애 보고서.
+- 확인: PC가 VLAN 70 주소를 받고, 업무 서버·사내 웹 HTTP 접속 성공, 회의실 → 업무 서버 차단과 DC-IN의 다른 차단 유지.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(NG 드릴 D-12·D-17과 같은 고장, `labs/src/ng-03c-ts-dhcp-nat.mjs`, `labs/src/ng-03d-ts-acl-order.mjs`)
+- 엔진: 엔진 있음(NG 드릴과 같은 고장, `labs/src/ng-03c-ts-dhcp-nat.mjs`, `labs/src/ng-03d-ts-acl-order.mjs`, 서버 DHCP와 릴레이). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
 ## 채점
-- ni-05a-ts-ospf: `ospfNeighbors`(BS-R1 이웃 수), `route`(데이터센터 라우터에 물류센터 LAN), `ping`(물류센터 PC → 데이터센터 서버), `config`(BS-R1 LAN 인터페이스 passive 해제 — 또는 `show ip ospf interface`로 판정).
-- ni-05b-ts-two-faults: `hostIp`(PC VLAN 50 서브넷, dhcp), `tcp`(PC → 업무 서버 80), `ping`·`tcp`(ACL이 막아야 할 통신 expect false 유지).
+- ni-05a-ts-ospf: `ospfNeighbors`(BS-R1 이웃 1), `show`(DC-R1 이웃 FULL, BS-R1 `show ip ospf interface Serial0/1/0`의 Hello 10, Dead 40), `config`(DC-R1 타이머 줄 없음, BS-R1 오타 network 문 정리), `route`(DC-R1에 10.30.10.0/24 O, HQ-D1에 O IA), `ping`·`tcp`(물류센터 PC → 데이터센터 서버, 본사 → 물류센터).
+- ni-05b-ts-two-faults: `config`(HQ-D1·HQ-D2 Vlan70 helper-address), `hostIp`(PC4 dhcp, 10.20.70.0/24; PC5 유지), `tcp`(PC4 → 업무 서버·사내 웹 80), `tcp`·`ping`(회의실 → 업무 서버, 경영지원 → 업무 서버, 손님 → 사내 웹 expect false 유지), `show`(HSRP 유지).
 - 장애 보고서는 제출물로 둔다.
 
 ## 영상
 - 강의편(약 10분): 새벽 3시 당직 역할극으로 훅("에이전트가 2분 만에 '해결'이라고 했다. 정말일까?") → 증상 요청문과 추측 요청문 → 도구 기록 재구성표 → 원인 독립 확인 → 고장 둘이 겹친 경우와 재발 확인 → 정리, 다음 편(검증과 한계) 예고.
-- 실습편(약 10분): ni-10 초기화 → PC 주소 없음 확인 → 요청 → 에이전트 "해결" 보고 → 진행자가 그대로 믿고 넘어가려다 재발 확인에서 HTTP 실패를 보는 장면 → `show access-lists`로 원인 확인 → 수정 → 채점 100%.
+- 실습편(약 10분): ni-05b-ts-two-faults 초기화 → PC 주소 없음 확인 → 요청 → 에이전트 "해결" 보고 → 진행자가 그대로 믿고 넘어가려다 재발 확인에서 HTTP 실패를 보는 장면 → `show access-lists`로 원인 확인 → 수정 → 채점 100%.
 
 ## 실제 장비와의 차이
 - 고장은 랩 시작 설정으로 심는다. 실제 장애는 시간에 따라 나타나고 사라지며, 로그가 쌓인다. 시뮬레이터는 제어 평면이 즉시 수렴하므로 흔들리는 장애(flapping)가 없다(README 「아직 없는 것」).

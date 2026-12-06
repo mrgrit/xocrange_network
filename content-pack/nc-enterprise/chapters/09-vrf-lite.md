@@ -65,14 +65,14 @@ EIGRP 명명 모드에서 VRF 주소 계열을 여는 방법을 보인다. 정�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-09a-vrf-lite)
 
-### 실습 9-2 누리마켓 협력사 두 곳 연결 (약 45분) — 새로 씀 `nc-09b-partner-vrf`(가칭)
+### 실습 9-2 누리마켓 협력사 두 곳 연결 (약 45분) — 검증+(`nc-09b-partner-vrf`)
 - 상황: 티켓 "물류 협력사 PT-A(EIGRP 사용), PT-B(정적 경로만 가능) 연결 요청. 두 회사 모두 172.16.10.0/24. PT-B 회선은 협력사 쪽 장비가 자주 멈추므로 멈추면 경로를 거둘 것."
 - 토폴로지: `HQ-R1`, `PT-A`(라우터, 172.16.10.0/24), `PT-B`(라우터, 172.16.10.0/24), 각 협력사 PC 하나, 사내 `HQ-D1`과 사내 PC. 링크 주소도 두 협력사 모두 10.255.10.0/30으로 같다(제안 값).
 - 시작 상태: 협력사 라우터는 설정 완료(PT-A는 EIGRP AS 10, PT-B는 기본 경로만). `HQ-R1`의 협력사 쪽 인터페이스는 주소 없음.
-- 하는 일: (HQ-R1) `vrf definition PT-A`·`PT-B`와 RD → 인터페이스를 VRF에 넣고 주소 → `router eigrp NURI` 아래 `address-family ipv4 unicast vrf PT-A autonomous-system 10` → `ip sla 5`(icmp-echo, `vrf PT-B`)와 track 5 → `ip route vrf PT-B 172.16.10.0 255.255.255.0 10.255.10.2 track 5` → (연습) PT-B 인터페이스 shutdown으로 경로가 빠지는지 확인.
+- 하는 일: (HQ-R1) `vrf definition PT-A`·`PT-B`와 RD → 인터페이스를 VRF에 넣고 주소 → `router eigrp NURI` 아래 `address-family ipv4 unicast vrf PT-A autonomous-system 10` → `ip sla 5`(icmp-echo, `vrf PT-B`)와 track 5 → `ip route vrf PT-B 172.16.10.0 255.255.255.0 10.255.10.2 track 5` → (연습) PT-B 쪽 장애로 경로가 빠지는지 확인.
 - 확인: `show vrf`, `show ip route vrf PT-A`의 `D 172.16.10.0/24`, `show ip route vrf PT-B`의 `S 172.16.10.0/24`, `ping vrf PT-A 172.16.10.1`·`ping vrf PT-B 172.16.10.1` 성공, 전역 `show ip route`에 172.16.10.0 없음, 사내 PC → 172.16.10.10 실패, `show track 5` Up.
-- 원상복구: 랩 다시 불러오기. 채점은 PT-B 회선을 살린 상태에서 한다.
-- 엔진: EIGRP VRF 주소 계열·IP SLA `vrf`·VRF 추적 정적 경로는 저자가 실행해 확인했다(D·S 경로 설치, `ping vrf` 성공, PT-B shutdown 시 track Down과 경로 제거). 시험이 없으므로 랩과 함께 시험을 추가한다
+- 원상복구: 랩 다시 불러오기. 채점은 PT-B 회선을 살린 상태에서 하고, 경로 회수는 failover 검사(망 복사본에서 `PT-B` Gi0/0 주소 제거 뒤 track Down, PT-B 경로 제거, PT-A 영향 없음)로 본다.
+- 엔진: 검증+(nc-09b-partner-vrf). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-09a-vrf-lite: `show`(`show vrf`의 VRF·RD·인터페이스, `show ip route vrf`의 S·O 경로, `ping vrf` 성공률, 전역 표에 협력사 대역이 없음을 `absent`로), `route`(CE-B가 172.16.20.0/24를 O로 받음), `ping`(같은 협력사 두 거점, 다른 협력사 대역은 `expect: false`).

@@ -73,14 +73,14 @@ EIGRP 쪽 외부 경로(D EX)가 하나 있는 상태에서 두 경계 라우터
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-04a-redistribution)
 
-### 실습 4-2 되먹임 찾기와 거리 조정 (약 45분) — 새로 씀 `nc-04b-redist-feedback`(가칭)
+### 실습 4-2 되먹임 찾기와 거리 조정 (약 45분) — 검증+(`nc-04b-redist-feedback`)
 - 상황: 티켓 "인수 회사 경계 라우터 두 대에 실습 4-1과 같은 태그 필터로 상호 재분배를 걸었는데, 본사에서 인수 회사의 협력사 대역(`10.50.200.0/24`)으로 가는 접속만 끊김."
 - 토폴로지: `nc-04a`와 같은 사각형 구조를 누리마켓 이름으로 바꾼다. `HQ-R1`(OSPF) – `AQ-B1`·`AQ-B2`(경계) – `AQ-R1`(EIGRP, `10.50.200.0/24`를 정적 경로로 EIGRP에 재분배해 `D EX`로 광고) + 본사 PC.
 - 시작 상태: 두 경계 라우터가 태그 필터(실습 4-1과 같은 route-map)로 상호 재분배하고 있다. 거리 조정은 없다. 본사 PC의 `tracert 10.50.200.1`이 `HQ-R1`과 `AQ-B1` 사이를 오가고 ping은 실패한다.
 - 하는 일: (본사 PC) `tracert`로 증상 확인 → (AQ-B1·AQ-B2) `show ip route 10.50.200.0`에서 "Known via ospf, distance 110" 확인 → 원인 가설(AD 역전) 기록 → (AQ-B1·AQ-B2) `distance ospf external 171` → 다시 확인 → 장애 기록 작성.
 - 확인: 두 경계 라우터의 `10.50.200.0/24`가 `D EX`(AD 170), 본사 PC `tracert`가 `AQ-R1`까지 끝남.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(코드 근거 `src/ios/config-routing.js` 292행 `distance ospf`). 저자 실행으로 확인한 것: `nc-04a` 정답 + EIGRP 외부 경로 1개에서 R1–R2 루프와 ping 실패(저장·불러오기 후에도 같음), 두 경계 라우터에 `distance ospf external 171`을 넣으면 `D EX`(AD 170)로 돌아오고 ping 성공. 시험 파일 없음 → 랩과 함께 시험 추가
+- 엔진: 엔진 있음(코드 근거 `src/ios/config-routing.js` 292행 `distance ospf`). 저자 실행으로 확인한 것: `nc-04a` 정답 + EIGRP 외부 경로 1개에서 R1–R2 루프와 ping 실패(저장·불러오기 후에도 같음), 두 경계 라우터에 `distance ospf external 171`을 넣으면 `D EX`(AD 170)로 돌아오고 ping 성공. 검증+(nc-04b-redist-feedback). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-04a-redistribution: `config`(R2 prefix-list, R3 route-map 태그 deny), `route`(R1 `O E2` 2개, R4 `D EX` 2개), `show`(R1 Type-5 태그 90, R4 임시 블록 없음, R4 다음 홉 두 개), `ping`(PC-HQ ↔ PC-LAB, 인수 회사 서버 대역·공인 서비스 대역), `ping` expect false(PC-LAB → 임시 블록).

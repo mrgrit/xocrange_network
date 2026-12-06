@@ -4,7 +4,7 @@
 - 선수: NF 1(백업·TFTP), NB 6(ACL)
 - 시나리오: 누리마켓 n2 → 부산 물류센터 라우터가 새 IOS로 동작하고, 옛 이미지가 예비 부팅 이미지로 남는다
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nf-02a-backup-upgrade, test/ops.test.js에 다른 정답·오답 검사) / 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase and local copies on flash', 'reload boots the boot system image, falls back to the first image')
+- 엔진: 검증+(nf-02a-backup-upgrade, test/ops.test.js에 다른 정답·오답 검사) / 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase and local copies on flash', 'reload boots the boot system image, falls back to the first image') / 검증+(nf-02b-flash-space-upgrade) — `test/labs-ndnf.test.js`에 다른 정답(백업·삭제 순서 바꿈, `no boot system` 뒤 두 줄)과 오답 3종(npe 이미지 백업 없이 삭제, 예비 boot 줄 누락, 재시작 안 함)
 
 ## 장의 질문
 이미지를 바꾸다 장비가 켜지지 않는 일을 어떻게 막는가?
@@ -63,16 +63,16 @@
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nf-02a-backup-upgrade)
 
-### 실습 2-2 플래시가 모자란 스위치·라우터 업그레이드 (약 30분) — 새로 씀 `nf-02b-flash-space-upgrade`
-- 상황: 티켓 OPS-0202(요청: 운영팀). "HQ-R1을 새 이미지로 올리려는데 `copy tftp: flash:`가 'Not enough space on device'로 실패한다." 시작 상태에서 HQ-R1 플래시에 옛 이미지와 시험용 이미지가 차 있다.
-- 하는 일: HQ-R1 `show flash:`로 용량 계산 → 지울 파일 고르기(동작 중 이미지는 남김) → 지울 파일을 NOC-SRV로 백업 → `delete` → 새 이미지 받기 → `boot system` 두 줄 → 저장·재시작.
+### 실습 2-2 플래시가 모자란 라우터 업그레이드 (약 30분) — 검증+(nf-02b-flash-space-upgrade)
+- 상황: 티켓 OPS-0202(요청: 운영팀). "HQ-R1을 새 이미지로 올리려는데 `copy tftp: flash:`가 'Not enough space on device'로 실패한다." 시작 상태에서 HQ-R1 플래시(256,487,424바이트)에 동작 중인 15.1(4)M4 이미지 말고도 되돌린 업그레이드의 15.3(3)M8 이미지(97,794,040바이트)와 기능 시험용 npe 15.4(3)M2 이미지(41,234,568바이트)가 남아 있다. 새 이미지는 108,140,024바이트다.
+- 하는 일: HQ-R1 `show flash:`로 용량 계산 → 지울 두 이미지를 `copy flash: tftp:`로 NOC-SRV에 같은 이름으로 보관 → `delete` → `copy tftp: flash:`로 새 이미지 → `boot system` 두 줄(새 이미지, 동작 중이던 이미지) → 저장·재시작.
 - 확인: `show flash:`의 남은 용량, `show version`, NOC-SRV TFTP 탭의 백업한 이미지.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(test/ops.test.js 'Not enough space on device', 'delete, rename, erase')
+- 엔진: 검증+(nf-02b-flash-space-upgrade)
 
 ## 채점
 - nf-02a-backup-upgrade: `show`(ACL UDP 허용), `tftpFile`(BR1-confg, SW-BR-confg, BR1-after.cfg), `flashFile`(새 이미지, 옛 이미지), `config`(병합 줄, boot system 순서), `show`(startup-config, `show version` 버전·이미지).
-- nf-02b-flash-space-upgrade: `flashFile`(새 이미지 있음, 시험용 이미지 absent, 동작 이미지 있음), `tftpFile`(지운 이미지의 백업, 크기는 `detail`로 확인), `config`(boot system 순서), `show`(`show version`의 새 버전), `saved`.
+- nf-02b-flash-space-upgrade(16점, 10항목, 시작 18.8%): `tftpFile`(지운 두 이미지의 보관본), `flashFile`(두 이미지 absent, 예비 15.1 있음, 새 이미지 있음), `config`(boot system 두 줄 순서), `show`(`show version`에 15.5(3)M4a와 System image file), `saved`, `ping`(재시작 뒤 HQ-PC1 → BS-PC1).
 
 ## 영상
 - 강의편(약 10분): 훅 "업그레이드 다음 날 장비가 ROMMON에서 멈췄다"(새 이미지만 남기고 지운 사고를 말로 설정) → 이미지 이름 분해 슬라이드 → `show flash:` 용량 계산 실제 화면 → boot system 순서 도식 → 예비 이미지로 부팅되는 화면 → 작업 계획서 → 3장 떡밥("이미지도 암호도 없을 때").
@@ -95,5 +95,5 @@
 - [2] RFC 1350, The TFTP Protocol (Revision 2). https://www.rfc-editor.org/rfc/rfc1350
 
 ## 열린 문제
-- 새 랩 nf-03의 시작 상태(플래시를 미리 채움)는 build에서 `copy tftp: flash:`를 여러 번 실행해 만든다. 라우터 플래시 총량은 `show flash:` 출력(사용 33,591,768 + 남음 222,895,656바이트)에서 계산해 시험용 이미지 크기를 정한다.
+- (해결) `nf-02b-flash-space-upgrade`의 시작 상태는 build에서 이미지 파일을 플래시 저장소에 직접 넣어 만든다(build 안에서는 망 수렴이 없어 TFTP 전송을 쓸 수 없다). 플래시 총량 256,487,424바이트에 맞춰 두 이미지를 지워야만 새 이미지가 들어가게 크기를 정했다.
 - `verify /md5`·`more` 명령이 있으면 2.5를 실습으로 바꿀 수 있다(OUTLINE 7절 우선 3).

@@ -1,0 +1,30 @@
+{
+ "steps": [
+  {
+   "device": "BS-R1",
+   "input": [
+    "dir flash:",
+    "IP_ADDRESS=10.255.0.6",
+    "IP_SUBNET_MASK=255.255.255.252",
+    "DEFAULT_GATEWAY=10.255.0.5",
+    "TFTP_SERVER=10.20.100.20",
+    "TFTP_FILE=c2900-universalk9-mz.SPA.155-3.M4a.bin",
+    "set",
+    "tftpdnld",
+    "y",
+    "reset"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "config": "boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin"
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

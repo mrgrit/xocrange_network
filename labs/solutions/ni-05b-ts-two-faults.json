@@ -1,0 +1,12 @@
+{
+ "config": {
+  "HQ-D1": "interface Vlan70\n        ip helper-address 10.40.100.10",
+  "HQ-D2": "interface Vlan70\n        ip helper-address 10.40.100.10",
+  "DC-R1": "ip access-list extended DC-IN\n        no 90\n        75 permit tcp 10.20.70.0 0.0.0.255 host 10.40.100.20 eq www"
+ },
+ "hosts": {
+  "HQ-PC4": {
+   "dhcp": true
+  }
+ }
+}

@@ -4,11 +4,11 @@
 
 | 장 | 제목 | 장의 질문 | 실습(랩) | 새 개념 | 엔진 상태 |
 |---|---|---|---|---|---|
-| 1 | [요구사항과 주소 계획](01-requirements-addressing.md) | 장비 설정을 시작하기 전에 어떤 문서를 무엇부터 만들어야 하는가? | 새로 씀 `nd-01a-addressing` | 계층형 캠퍼스 설계, 축소 코어, 요구사항 문서, 주소 계획표·포트 배정표, 전송 링크 블록 | 엔진 있음(grader `subnet`·`noOverlap`) |
+| 1 | [요구사항과 주소 계획](01-requirements-addressing.md) | 장비 설정을 시작하기 전에 어떤 문서를 무엇부터 만들어야 하는가? | `nd-01a-addressing` | 계층형 캠퍼스 설계, 축소 코어, 요구사항 문서, 주소 계획표·포트 배정표, 전송 링크 블록 | 검증+(nd-01a-addressing) |
 | 2 | [2계층 구축](02-layer2.md) | 코어 두 대와 접근 스위치 세 대의 업링크를 루프 없이, 두 코어가 나눠 쓰게 하려면 무엇을 정해야 하는가? | `nd-02a-layer2` | VLAN별 루트 배치로 업링크 나눠 쓰기, VTP transparent를 고르는 이유, 미사용 native VLAN | 검증+(nd-02a-layer2) |
-| 3 | [3계층 구축](03-layer3.md) | 코어 한 대가 멈춰도 단말의 게이트웨이와 외부 경로가 살아 있게 하려면 L3를 어떻게 짜야 하는가? | `nd-03a-layer3`, 새로 씀 `nd-03b-failover` | 전송 VLAN과 라우티드 포트, STP 루트–HSRP Active 정렬, ECMP, HSRP 인터페이스 추적 | 검증+(nd-03a-layer3), 엔진 있음(HSRP 추적) |
-| 4 | [서비스 구축](04-services.md) | 단말이 전원을 켜는 순간부터 주소·이름·인터넷·시각·로그가 자동으로 맞춰지게 하려면 무엇을 어디에 두어야 하는가? | `nd-04a-services`, 새로 씀 `nd-04b-wireless` | 서버 집중 배치와 이중 릴레이, OSPF 기본 경로 전파, 정적 PAT(포트 포워딩), NTP·Syslog 개요 | 검증+(nd-04a-services), 엔진 있음(WLC·LAP) |
-| 5 | [보안 적용과 인수 시험](05-security.md) | 다 지은 망을 어떤 보안 설정으로 잠그고, 요구사항대로 동작한다는 것을 무엇으로 보이는가? | `nd-05a-security`, 새로 씀 `nd-05b-final` | 옵션 82와 릴레이 충돌, 관리 평면 분리, SVI ACL 정책, 인수 시험 계획표 | 검증+(nd-05a-security), 엔진 있음 |
+| 3 | [3계층 구축](03-layer3.md) | 코어 한 대가 멈춰도 단말의 게이트웨이와 외부 경로가 살아 있게 하려면 L3를 어떻게 짜야 하는가? | `nd-03a-layer3`, `nd-03b-failover` | 전송 VLAN과 라우티드 포트, STP 루트–HSRP Active 정렬, ECMP, HSRP 인터페이스 추적 | 검증+(nd-03a-layer3), 검증+(nd-03b-failover) |
+| 4 | [서비스 구축](04-services.md) | 단말이 전원을 켜는 순간부터 주소·이름·인터넷·시각·로그가 자동으로 맞춰지게 하려면 무엇을 어디에 두어야 하는가? | `nd-04a-services`, `nd-04b-wireless` | 서버 집중 배치와 이중 릴레이, OSPF 기본 경로 전파, 정적 PAT(포트 포워딩), NTP·Syslog 개요 | 검증+(nd-04a-services), 검증+(nd-04b-wireless) |
+| 5 | [보안 적용과 인수 시험](05-security.md) | 다 지은 망을 어떤 보안 설정으로 잠그고, 요구사항대로 동작한다는 것을 무엇으로 보이는가? | `nd-05a-security`, `nd-05b-final` | 옵션 82와 릴레이 충돌, 관리 평면 분리, SVI ACL 정책, 인수 시험 계획표 | 검증+(nd-05a-security), 검증+(nd-05b-final) |
 
 ## 학습 흐름
 

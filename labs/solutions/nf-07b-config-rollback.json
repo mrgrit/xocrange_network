@@ -1,0 +1,45 @@
+{
+ "steps": [
+  {
+   "device": "BS-R1",
+   "exec": [
+    "show ip route",
+    "show running-config"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config tftp:",
+    "10.20.100.20",
+    "BS-R1-OPS0702-fail.cfg"
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy tftp: running-config",
+    "10.20.100.20",
+    "BS-R1-OPS0702-pre.cfg",
+    ""
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy tftp: startup-config",
+    "10.20.100.20",
+    "BS-R1-OPS0702-pre.cfg",
+    ""
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "reload",
+    "no",
+    ""
+   ]
+  }
+ ]
+}

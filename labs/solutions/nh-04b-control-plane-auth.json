@@ -1,0 +1,15 @@
+{
+ "config": {
+  "HQ-R1": "interface GigabitEthernet0/0\n      ip ospf authentication message-digest\n      ip ospf message-digest-key 1 md5 Nuri#Ospf26\n      exit\n      ntp authentication-key 1 md5 Nuri#Time26\n      ntp trusted-key 1\n      ntp authenticate\n      no ntp server 10.20.100.10\n      ntp server 10.20.100.10 key 1",
+  "HQ-D1": "interface Vlan99\n      ip ospf authentication message-digest\n      ip ospf message-digest-key 1 md5 Nuri#Ospf26\n      exit\n      ntp authentication-key 1 md5 Nuri#Time26\n      ntp trusted-key 1\n      ntp authenticate\n      no ntp server 10.20.100.10\n      ntp server 10.20.100.10 key 1",
+  "HQ-D2": "interface Vlan99\n      ip ospf authentication message-digest\n      ip ospf message-digest-key 1 md5 Nuri#Ospf26\n      exit\n      ntp authentication-key 1 md5 Nuri#Time26\n      ntp trusted-key 1\n      ntp authenticate\n      no ntp server 10.20.100.10\n      ntp server 10.20.100.10 key 1"
+ },
+ "servers": {
+  "SRV": {
+   "ntp": {
+    "keyId": 1,
+    "key": "Nuri#Time26"
+   }
+  }
+ }
+}

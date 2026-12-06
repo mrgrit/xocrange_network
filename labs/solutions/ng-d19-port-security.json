@@ -1,0 +1,5 @@
+{
+ "config": {
+  "OFFICE-SW": "interface FastEthernet0/2\n no switchport port-security mac-address sticky 0019.e8a7.3c42\n shutdown\n no shutdown"
+ }
+}

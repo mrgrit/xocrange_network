@@ -1,0 +1,78 @@
+{
+ "config": {
+  "DC-SW2": "vlan 60\n        name OPS\n        interface GigabitEthernet0/1\n        switchport trunk allowed vlan add 60\n        interface FastEthernet0/1\n        switchport trunk allowed vlan add 60",
+  "DC-R1": "interface GigabitEthernet0/0.60\n        encapsulation dot1Q 60\n        ip address 10.40.60.1 255.255.255.0\n        ip dhcp excluded-address 10.40.60.1 10.40.60.10\n        ip dhcp pool OPS\n        network 10.40.60.0 255.255.255.0\n        default-router 10.40.60.1"
+ },
+ "wireless": {
+  "WLC1": {
+   "ifaces": [
+    {
+     "name": "ops",
+     "vlan": 60,
+     "ip": "10.40.60.5/24",
+     "gateway": "10.40.60.1"
+    }
+   ],
+   "radius": [
+    {
+     "ip": "10.40.100.12",
+     "port": 1812,
+     "secret": "Ops#Radius1"
+    }
+   ],
+   "wlans": [
+    {
+     "id": 1,
+     "profile": "OPS",
+     "ssid": "NURI-OPS",
+     "security": "wpa2-ent",
+     "iface": "ops"
+    }
+   ]
+  },
+  "OPS-NB1": {
+   "ssid": "NURI-OPS",
+   "security": "wpa2-ent",
+   "user": "ops1",
+   "password": "Ops#Pass1"
+  },
+  "OPS-NB2": {
+   "ssid": "NURI-OPS",
+   "security": "wpa2-ent",
+   "user": "ops2",
+   "password": "Ops#Pass2"
+  }
+ },
+ "hosts": {
+  "OPS-NB1": {
+   "dhcp": true
+  },
+  "OPS-NB2": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV-RAD": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "WLC1",
+      "ip": "10.40.100.5",
+      "key": "Ops#Radius1",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "ops1",
+      "password": "Ops#Pass1"
+     },
+     {
+      "username": "ops2",
+      "password": "Ops#Pass2"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -65,14 +65,14 @@ R2에서 `aggregate-address 10.40.0.0 255.255.0.0 summary-only`를 넣고 R2 BGP
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-07a-bgp-route-reflector)
 
-### 실습 7-2 RR 클라이언트 지정 누락 진단과 ISP2 집약 (약 45분) — 새로 씀 `nc-07b-rr-ts`(가칭)
+### 실습 7-2 RR 클라이언트 지정 누락 진단과 ISP2 집약 (약 45분) — 검증+(`nc-07b-rr-ts`)
 - 상황: 티켓 "데이터센터 BGP를 RR 구조로 바꾼 뒤 본사 라우터 `HQ-R1`에 ISP2 경로가 없고, `HQ-R2`에 ISP1 경로가 없음."
 - 토폴로지: 6장 누리마켓 정답 + `DC-R2`(RR). BGP 라우터는 `HQ-R1`·`HQ-R2`·`DC-R1`·`DC-R2`, iBGP는 모두 `DC-R2`와만 루프백으로 맺는다. OSPF 영역 0이 루프백을 나른다.
 - 시작 상태(주입한 고장): `DC-R2`에서 `DC-R1`만 클라이언트로 지정되어 있고 `HQ-R1`·`HQ-R2`는 비클라이언트. 풀 메시 세션은 이미 지워져 있다.
 - 하는 일: (HQ-R1·HQ-R2) `show ip bgp`에서 빠진 경로 확인 → (DC-R2) `show ip bgp neighbors`로 클라이언트 표시 비교 → 규칙 표로 원인 판정 → (DC-R2) 클라이언트 지정 추가 → (HQ-R2) `aggregate-address 192.0.2.0 255.255.255.224 summary-only` → (HQ-R2) 6장에서 건 ISP2 방향 prefix-list에 `192.0.2.0/27` 허용 줄 추가 → (ISP2·ISP1) 결과 확인. 집약 경로는 iBGP로도 퍼져 ISP1에도 /27이 가지만 ISP1은 더 긴 /28을 계속 쓴다는 것을 같이 확인한다.
 - 확인: 네 라우터 모두 ISP1·ISP2 경로를 가짐, `DC-R2` `show ip bgp neighbors <HQ-R1 루프백>`에 "Route-Reflector Client", ISP2 `show ip bgp`에 `192.0.2.0/27` 한 줄이고 /28 없음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(routing-adv.test.js RR·aggregate). 비클라이언트끼리 반사하지 않는 동작은 엔진 코드(l3.js 998~1001행)로만 확인했다. 시험 파일 없음 → 랩과 함께 시험 추가
+- 엔진: 엔진 있음(routing-adv.test.js RR·aggregate). 비클라이언트끼리 반사하지 않는 동작은 엔진 코드(l3.js 998~1001행)로만 확인했다. 검증+(nc-07b-rr-ts). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-07a-bgp-route-reflector: `show`(R1 Route-Reflector Client, R1 iBGP 이웃 3, R3 풀 메시 아님 `absent`, R3 ISP 대역 다음 홉 R2, R2 suppressed, ISP 상세 경로 없음), `route`(R3·R4 반사 경로 `B`, ISP `B 10.40.0.0/16`), `ping`(PC3 → WEB, PC4).

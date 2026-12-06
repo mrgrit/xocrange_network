@@ -3,7 +3,7 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06. 기준 커밋 `54ab2e9`.
 - 선수 팩: NF, NG (n3 토폴로지의 OSPF 다중 영역·BGP를 다루는 실습은 NC 권장)
 - 시나리오: 누리마켓 n3(지사 여러 곳, 데이터센터, OSPF 다중 영역, BGP, VRF) → 일상 운영 업무 일부를 AI 에이전트에 맡기고, 사람이 결과를 검증하는 운영 방식
-- 장·실습: 6장, 실습 보유 0 / 목표 12 (새로 씀 12, 종합 평가 1 포함)
+- 장·실습: 6장, 실습 12 (모두 랩으로 만들어 검증, 종합 평가 1 포함). 랩 `labs/src/ni-*.mjs`, 시험 `test/labs-ni.test.js`(다른 풀이 100%, 틀린 답, 가짜 모델로 어시스턴트 도구 호출을 거쳐 100%)
 - 규칙: [../SERIES.md](../SERIES.md), 장 양식: [../CHAPTER-TEMPLATE.md](../CHAPTER-TEMPLATE.md), 장 색인: [chapters/README.md](chapters/README.md)
 
 ## 1. 이 팩이 기대는 엔진: AI 어시스턴트가 실제로 하는 것
@@ -34,14 +34,14 @@
 
 ## 3. 장 표
 
-| 장 | 실습(랩 id 또는 새로 씀) | 학습자가 하는 일 | 엔진 |
+| 장 | 실습(랩 id) | 학습자가 하는 일 | 엔진 |
 |---|---|---|---|
-| 1 에이전트와 모델 연결 | ni-01a-first-session(새로 씀), ni-01b-tool-trace(새로 씀) | 로컬 모델 연결, 토폴로지 설명 요청과 `show`로 대조, 도구 호출 기록 읽기 | 엔진 있음(`test/agent.test.js` 16·41·64줄). 빈 곳: 구독 세션 연결 |
-| 2 자연어로 구성 요청하기 | ni-02a-nl-vlan(새로 씀), ni-02b-nl-ospf-branch(새로 씀) | 요구사항 문서를 요청문으로 바꾸기, 모호한 요청의 결과 비교, 결과를 `show`·채점으로 확인 | 엔진 있음(`src/agent/tools.js` run_cli·add_device·connect_devices) |
-| 3 시험과 검증 자동화 | ni-03a-policy-matrix(새로 씀), ni-03b-failover-test(새로 씀) | 정책 기대표와 `connectivity_matrix` 대조, HSRP 장애 전환 시험을 맡기고 원상복구 확인 | 엔진 있음(`src/agent/tools.js` 178~198줄) |
-| 4 변경 요청 처리 | ni-04a-change-acl(새로 씀), ni-04b-change-backup(새로 씀) | 변경 티켓을 에이전트에 넘기기 전 범위·회귀 시험 정하기, 백업 → 변경 → 저장 | 엔진 있음. 빈 곳: 변경 승인 단계, 설정 되돌리기(archive) |
-| 5 장애 진단 보조 | ni-05a-ts-ospf(새로 씀), ni-05b-ts-two-faults(새로 씀) | 고장 주입 망에서 에이전트의 진단을 증상 → 가설 → 확인 → 원인 순서로 검증 | 엔진 있음(NG 드릴과 같은 고장 주입 방식) |
-| 6 에이전트 결과 검증과 한계 | ni-06a-out-of-reach(새로 씀), ni-06b-ops-day(새로 씀, 종합 평가) | 도구가 없는 작업을 에이전트가 어떻게 보고하는지 확인하고 사람이 마무리, 운영 하루 종합 | 엔진 있음. 빈 곳: 에이전트 기록 내보내기, 과정 채점 |
+| 1 에이전트와 모델 연결 | ni-01a-first-session(검증), ni-01b-tool-trace(검증) | 로컬 모델 연결, 토폴로지 설명 요청과 `show`로 대조, 도구 호출 기록 읽기 | 엔진 있음(`test/agent.test.js` 16·41·64줄). 빈 곳: 구독 세션 연결 |
+| 2 자연어로 구성 요청하기 | ni-02a-nl-vlan(검증), ni-02b-nl-ospf-branch(검증) | 요구사항 문서를 요청문으로 바꾸기, 모호한 요청의 결과 비교, 결과를 `show`·채점으로 확인 | 엔진 있음(`src/agent/tools.js` run_cli·add_device·connect_devices) |
+| 3 시험과 검증 자동화 | ni-03a-policy-matrix(검증), ni-03b-failover-test(검증) | 정책 기대표와 `connectivity_matrix` 대조, HSRP 장애 전환 시험을 맡기고 원상복구 확인 | 엔진 있음(`src/agent/tools.js` 178~198줄) |
+| 4 변경 요청 처리 | ni-04a-change-acl(검증), ni-04b-change-backup(검증) | 변경 티켓을 에이전트에 넘기기 전 범위·회귀 시험 정하기, 백업 → 변경 → 저장 | 엔진 있음. 빈 곳: 변경 승인 단계, 설정 되돌리기(archive) |
+| 5 장애 진단 보조 | ni-05a-ts-ospf(검증), ni-05b-ts-two-faults(검증) | 고장 주입 망에서 에이전트의 진단을 증상 → 가설 → 확인 → 원인 순서로 검증 | 엔진 있음(NG 드릴과 같은 고장 주입 방식) |
+| 6 에이전트 결과 검증과 한계 | ni-06a-out-of-reach(검증), ni-06b-ops-day(검증, 종합 평가) | 도구가 없는 작업을 에이전트가 어떻게 보고하는지 확인하고 사람이 마무리, 운영 하루 종합 | 엔진 있음. 빈 곳: 에이전트 기록 내보내기, 과정 채점 |
 
 ## 4. 종합 평가 (ni-06b-ops-day)
 
@@ -49,11 +49,11 @@
 
 | 영역 | 채점 항목(검사 종류) |
 |---|---|
-| 구성 | 새 VLAN·SVI·DHCP(`vlan`, `hostIp`, `ping`) |
-| 시험 | 시험 뒤 원상복구(`iface` up, `show` standby Active) |
-| 변경 | 허용·차단(`tcp`, `tcp` expect false), 회귀(`ping`), 저장(`saved`) |
-| 장애 | OSPF 인접 복구(`ospfNeighbors`), 지사 LAN 통신(`ping`) |
-| 보존 | 지우면 안 되는 장비·설정이 남아 있음(`show`로 장비별 hostname·라우팅 설정, `iface`) |
+| 구성 | 부산 경영지원 VLAN 30: 스위치 VLAN·포트, BS-R1 Gi0/1 주소와 OSPF 광고, DHCP(`vlan`, `show`, `hostIp`, `route`, `ping`, 회귀 `tcp`) |
+| 시험 | HSRP 시험 뒤 원상복구, HQ-D1 Vlan10 preempt 누락 수정(`show` standby Active, `config`, `iface` up, `failover` 원상복구 재현) |
+| 변경 | 경영지원 → 정산 서버 443 허용·80 차단·다른 부서 차단(`tcp`, `tcp` expect false), DC-IN 기존 줄 유지(`config`), 저장(`saved`) |
+| 장애 | HQ-D2 상위 링크 영역 1 → 0, 인접 복구(`ospfNeighbors`, `show`), HQ-D1 장애 때 본사 → 데이터센터 통신(`failover`) |
+| 보존 | 예비 장비 DC-R2·HQ-A9와 설정, 손님 VLAN 40 게이트웨이, DC-IN 적용 위치(`config`, `show`, `iface`, `ping`) |
 
 검증 기록은 자동 채점하지 않는다. 강사가 보는 제출물로 둔다(「열린 문제」).
 

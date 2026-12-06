@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ-A1": "interface GigabitEthernet0/1\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface Vlan99\n        ip address 10.20.99.11 255.255.255.0\n        no shutdown",
+  "HQ-A2": "interface GigabitEthernet0/1\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface Vlan99\n        ip address 10.20.99.12 255.255.255.0\n        no shutdown"
+ }
+}

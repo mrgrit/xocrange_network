@@ -4,7 +4,7 @@
 - 선수: NA 8장(802.11, SSID, WPA2-PSK·Enterprise, WLC와 경량 AP — na-08a, na-08b), 이 팩 4장(ACL), 5장(RADIUS)
 - 시나리오: 누리마켓 n2 → 부산 물류센터 무선 감사(직원이 공유 암호 하나를 돌려 씀, 손님 무선이 사내 VLAN에 붙어 있음) 조치
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(`test/wireless.test.js` 90·136·253줄, na-08b 확장). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X, EAP 방식·인증서
+- 엔진: 검증+(nh-07a-wlan-enterprise, nh-07b-guest-isolation). 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X, EAP 방식·인증서
 
 ## 장의 질문
 무선은 벽 밖에서도 들리는데, 누가 어느 망에 붙을 수 있는지를 무엇으로 정하는가?
@@ -22,7 +22,7 @@
 - 숨김 SSID·MAC 필터의 한계, WPA3의 개선점(설명만)
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-07a-wlan-enterprise(부산 물류센터 자율형 AP, na-08b 확장), nh-07b-guest-isolation(na-08b과 같은 WLC 구조).
+- 준비: nh-07a-wlan-enterprise(부산 물류센터 자율형 AP1, BS-R1·BS-SW·BS-SRV, 노트북 3대), nh-07b-guest-isolation(na-08b 정답 상태에서 시작하는 연결 실습).
 - 완료 기준: 직원 노트북은 각자 계정으로 WPA2-Enterprise에 붙고, 옛 공유 암호만 아는 노트북은 붙지 못하며, 손님 노트북은 인터넷 웹에는 가고 사내 서버·관리망에는 가지 못하며 채점이 100%.
 
 ## 절 구성
@@ -51,27 +51,27 @@ NA 8장의 세 보안 방식을 한 줄씩 상기하고, 인증 주체(없음, �
 - 그림 후보: 도식 7-2 손님 트래픽이 허용·차단되는 지점
 
 ## 실습
-### 실습 7-1 직원 무선을 WPA2-Enterprise로 (약 40분) — 랩 `nh-07a-wlan-enterprise` 새로 씀
+### 실습 7-1 직원 무선을 WPA2-Enterprise로 (약 40분) — 랩 `nh-07a-wlan-enterprise` 검증+(nh-07a-wlan-enterprise)
 - 상황: 감사 지적 16번. 부산 물류센터 직원 SSID `NURI-BS`가 공유 암호 하나를 쓰고, 그 암호가 퇴사자 노트북(OLD-NB)에도 저장되어 있다.
 - 하는 일: AP 설정 창에서 현재 보안 확인 → 서버 AAA에 AP(RADIUS 클라이언트)와 직원 계정 등록 → AP의 `NURI-BS`를 WPA2-Enterprise와 RADIUS로 변경 → 직원 노트북 무선 설정을 계정 방식으로 변경 → OLD-NB 확인.
 - 확인: 직원 노트북 두 대 연결(WPA2-Enterprise), OLD-NB 연결 실패, 직원 노트북 → 물류센터 서버 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`test/wireless.test.js` 136줄 자율형 AP WPA2-Enterprise, `src/grader/wireless.js`)
+- 엔진: 검증+(nh-07a-wlan-enterprise; 다른 정답·오답 검사 `test/labs-nh.test.js`)
 
-### 실습 7-2 손님 무선 격리 (약 35분) — 랩 `nh-07b-guest-isolation` 새로 씀
+### 실습 7-2 손님 무선 격리 (약 35분) — 랩 `nh-07b-guest-isolation` 검증+(nh-07b-guest-isolation)
 - 상황: 감사 지적 17번. 손님 무선(VLAN 40) 노트북에서 사내 서버와 WLC 관리 주소에 접속된다.
-- 하는 일: R1 서브인터페이스 Gi0/0.40의 현재 ACL 확인 → 이름 ACL `GUEST-IN` 작성(사내·관리 대역 deny, DHCP·DNS·웹 permit) → 들어오는 방향 적용 → 손님·직원 노트북에서 시험.
-- 확인: 손님 → 사내 서버 ping 실패, 손님 → WLC 관리 주소 실패, 손님 → 바깥 웹 TCP 80 성공, 직원 → 사내 서버 성공, 손님 노트북이 DHCP 주소를 계속 받음.
+- 하는 일: R1 서브인터페이스 Gi0/0.40의 현재 ACL 확인 → 이름 ACL `GUEST-IN` 작성(DHCP·DNS permit, 사내 대역 10.20.0.0/16 deny, 웹 80·443 permit) → 들어오는 방향 적용 → 손님·직원 노트북에서 시험.
+- 확인: 손님 → 사내 서버 ping·웹 실패, 손님 → WLC 관리 주소(10.20.100.5) 실패, 손님 → 다른 VLAN 게이트웨이 실패, 손님 → 바깥 웹 TCP 80 성공, 직원 → 사내 서버 ping·웹 성공, 손님 노트북이 `ipconfig /renew` 뒤에도 DHCP 주소를 받음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(무선 연결 `test/wireless.test.js` 253줄, ACL `test/scenario.test.js` 152줄)
+- 엔진: 검증+(nh-07b-guest-isolation; 시작 = na-08b 정답 + SRV·WEB 웹 서비스). DHCP 요청은 ACL을 거치지 않아(`src/engine/forward.js` 461줄 dhcpAcquire) bootps를 빠뜨려도 주소를 받는다. 지문에는 실제 장비 기준으로 허용 순서를 쓰고 bootps 항목은 채점하지 않는다.
 
 ## 채점
-- nh-07a-wlan-enterprise: `wireless`(AP의 `NURI-BS` security wpa2-ent, 직원 노트북 두 대 연결·security wpa2-ent, OLD-NB expect false), `ping`(직원 → 서버), `hostIp`(직원 노트북 서브넷).
-- nh-07b-guest-isolation: `ping`(손님 → 사내 서버 expect false, 손님 → WLC 관리 주소 expect false, 직원 → 사내 서버 성공), `tcp`(손님 → 바깥 웹 80 성공), `hostIp`(손님 노트북 VLAN 40 서브넷), `config`(Gi0/0.40에 `ip access-group GUEST-IN in`).
+- nh-07a-wlan-enterprise: `wireless`(AP1의 `NURI-BS` security wpa2-ent, 직원 노트북 두 대 연결·security wpa2-ent, OLD-NB expect false, AP1 연결 단말 2대), `ping`(직원 → BS-SRV), `hostIp`(직원 노트북 10.30.10.0/24).
+- nh-07b-guest-isolation: `ping`(손님 → 사내 서버·WLC 관리 주소·10.20.10.1 expect false, 직원 → 사내 서버 성공), `tcp`(손님 → 사내 웹 80 expect false, 손님 → 바깥 웹 80 성공, 직원 → 사내 웹 성공), `hostIp`(손님 노트북 10.20.40.0/24), `wireless`(손님 연결 유지), `config`(Gi0/0.40에 `ip access-group GUEST-IN in`, GUEST-IN에 DNS 허용).
 
 ## 영상
 - 강의편(약 10분): "퇴사자 노트북이 아직 회사 무선에 붙는다" 훅 → 보안 방식별 인증 주체 표 → 숨김 SSID·MAC 필터가 막지 못하는 이유 → 802.1X 세 역할 도식 → 손님망 분리 도식 → WPA3·클라이언트 격리는 무엇을 더 하는가 → 정리, 다음 편(보안 종합) 예고.
-- 실습편(약 10분): nh-11 초기화 → OLD-NB가 연결된 장면 → AP만 Enterprise로 바꾸고 서버 등록을 빠뜨려 직원까지 끊기는 장면(연결 실패 원인: RADIUS 서버 응답 없음) → 서버에 AP 등록 → 직원 연결, OLD-NB 실패 → 채점 100%. nh-12는 결과만 보인다.
+- 실습편(약 10분): nh-07a 초기화 → OLD-NB가 연결된 장면 → AP만 Enterprise로 바꾸고 서버 등록을 빠뜨려 직원까지 끊기는 장면(연결 실패 원인: RADIUS 서버 응답 없음) → 서버에 AP 등록 → 직원 연결, OLD-NB 실패 → 채점 100%. nh-07b는 결과만 보인다.
 
 ## 실제 장비와의 차이
 - 무선 장비는 GUI 설정 창만 있고 CLI가 없다(README 지원 범위). 원고는 SERIES.md 3절에 따라 GUI로 쓴다.
@@ -96,4 +96,4 @@ NA 8장의 세 보안 방식을 한 줄씩 상기하고, 인증 주체(없음, �
 - 공격 단말이 들어오면: 같은 SSID·같은 PSK를 쓰는 가짜 AP(evil twin)를 세워 노트북이 가까운 쪽에 붙는 장면, 무선 엿보기로 PSK 방식의 위험을 보인다. 엔진은 범위 안 가장 가까운 AP에 연결하므로(`test/wireless.test.js` 90줄) 가짜 AP 장면 일부는 지금도 만들 수 있다. 원고 쓸 때 시험해 보고 공격 단말 없이 쓸지 정한다.
 - 빈 곳: WPA3, 클라이언트 격리, 유선 802.1X(`dot1x`, `authentication port-control`), EAP 방식·인증서.
 - PLAN.md 4절 개념 색인의 「802.1X」는 무선 WPA2-Enterprise 안의 역할로만 다룬다. 유선 802.1X는 엔진이 생긴 뒤 이 장에 절을 더한다.
-- 새 랩 nh-11, nh-12를 써야 한다. na-08b은 NA 8장 랩이므로 이 장에서는 다시 쓰지 않고 구조만 이어받는다.
+- 랩 nh-07a, nh-07b는 2026-12-06에 썼다. nh-07b는 na-08b을 고치지 않고 불러와 정답을 적용한 상태에서 시작한다. 손님 ACL의 10.30.0.0/16 차단은 na-08b에 부산 대역이 없어 랩에서는 다루지 않는다.

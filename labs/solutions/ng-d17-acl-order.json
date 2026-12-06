@@ -1,0 +1,5 @@
+{
+ "config": {
+  "CORE": "ip access-list extended SRV-POLICY\n no 10"
+ }
+}

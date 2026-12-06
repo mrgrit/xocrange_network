@@ -1,0 +1,6 @@
+{
+ "config": {
+  "AQ-B1": "router ospf 1\n        distance ospf external 171",
+  "AQ-B2": "router ospf 1\n        distance ospf external 171"
+ }
+}

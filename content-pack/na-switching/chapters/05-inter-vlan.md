@@ -4,7 +4,7 @@
 - 선수: NA 1~4장
 - 시나리오: 누리마켓 n1 진행. 분배 L3 스위치 `HQ-D1`이 들어와 층 스위치 `HQ-A1`·`HQ-A2`와 트렁크로 이어지고, 부서 VLAN의 게이트웨이(`10.20.v.1`)가 `HQ-D1`의 SVI에 생긴다
 - 분량 목표: 교재 약 30쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(na-05a-router-on-a-stick), 검증(na-05b-l3-switch-intervlan), 엔진 있음(test/protocols.test.js "L3 switch SVIs route between VLANs; HSRP active/standby") — 새 랩 1개
+- 엔진: 검증(na-05a-router-on-a-stick), 검증(na-05b-l3-switch-intervlan), 엔진 있음(test/protocols.test.js "L3 switch SVIs route between VLANs; HSRP active/standby"); 검증+(na-05c-hq-svi) (test/labs-na.test.js)
 
 ## 장의 질문
 VLAN으로 나눈 부서끼리 통신해야 할 때, 라우터 한 대와 트렁크로 할지 L3 스위치로 할지 어떻게 정하고 각각 어떻게 설정하는가?
@@ -23,7 +23,7 @@ VLAN으로 나눈 부서끼리 통신해야 할 때, 라우터 한 대와 트렁
 - 라우티드 포트: L3 스위치 포트를 `no switchport`로 라우터 인터페이스처럼 쓰는 것과 쓰임새(상위 장비 연결).
 
 ## 준비와 완료 기준
-- 준비: 랩 `na-05a-router-on-a-stick`, 랩 `na-05b-l3-switch-intervlan`, 새 랩 `na-05c-hq-svi`(가칭).
+- 준비: 랩 `na-05a-router-on-a-stick`, 랩 `na-05b-l3-switch-intervlan`, 랩 `na-05c-hq-svi`.
 - 완료 기준: 서로 다른 VLAN의 PC 사이 ping이 성공하고, 세 랩 채점 100%. `na-05`가 끝난 상태가 6장 토폴로지의 출발점이다.
 
 ## 절 구성
@@ -78,19 +78,19 @@ L3 스위치에서 `ip routing`을 켜지 않으면 SVI에 주소가 있어도 V
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(na-05b-l3-switch-intervlan)
 
-### 실습 5-3 누리마켓 본사 게이트웨이를 SVI로 (약 35분) — 새 랩 `na-05c-hq-svi`(가칭)
+### 실습 5-3 누리마켓 본사 게이트웨이를 SVI로 (약 35분) — 랩 `na-05c-hq-svi`
 - 상황: 분배 스위치 `HQ-D1`이 도착했다. 4장의 임시 직결을 걷고 층 스위치를 `HQ-D1`에 트렁크로 잇고, 부서 사이 통신과 관리 접속을 연다.
-- 토폴로지: `HQ-D1`(L3 스위치) Gi0/1 ↔ `HQ-A1` Gi0/1, Gi0/2 ↔ `HQ-A2` Gi0/1. 층마다 영업(VLAN 10)·개발(20)·경영지원(30) PC 한 대씩. 손님 무선 VLAN 40은 8장에서 AP를 붙인다.
-- 시작 상태: `HQ-A1`·`HQ-A2`에 VLAN과 PC 포트 배정은 되어 있다. `HQ-D1`은 호스트 이름만 있다. 트렁크와 SVI는 없다. PC는 주소만 있고 게이트웨이가 없다.
-- 하는 일: `HQ-D1`에 VLAN 10·20·30·40·99·999 → 두 다운링크에 캡슐화 지정과 트렁크(native 999, 허용 10,20,30,40,99) → 층 스위치 업링크 트렁크 → `ip routing`과 SVI 다섯 개(`10.20.v.1/24`) → 층 스위치 Vlan99 주소(`10.20.99.11`·`.12`)와 `ip default-gateway` → PC 게이트웨이.
-- 확인: `HQ-D1` `show ip interface brief`, `show interfaces trunk`, 층과 VLAN을 가로지르는 ping, PC에서 `HQ-A2` 관리 주소 ping.
-- 원상복구: 랩 다시 불러오기. 6장 새 랩은 이 끝 상태에 `HQ-D2`를 더해 시작한다.
-- 엔진: 엔진 있음(test/protocols.test.js L3 스위치 SVI 라우팅, `na-05b` 검증). 랩은 새로 씀.
+- 토폴로지: `HQ-D1`(L3 스위치) Gi0/1 ↔ `HQ-A1` Gi0/1, Gi0/2 ↔ `HQ-A2` Gi0/1. 층마다 영업(VLAN 10, Fa0/1)·개발(20, Fa0/7)·경영지원(30, Fa0/13) PC 한 대씩: PCv-1 `10.20.v.21`, PCv-2 `10.20.v.22`. 손님 무선 VLAN 40은 8장에서 AP를 붙이지만 SVI는 지금 만든다.
+- 시작 상태: `HQ-A1`·`HQ-A2`에 VLAN과 PC 포트 배정은 되어 있고 업링크는 기본값이다. `HQ-D1`은 호스트 이름만 있다. PC는 주소만 있고 게이트웨이가 없다.
+- 하는 일: `HQ-D1`에 VLAN 10·20·30·40·99·999(이름 포함) → 두 다운링크에 캡슐화 지정과 트렁크(4장 기준: trunk 고정, nonegotiate, native 999, 허용 10,20,30,40,99) → 층 스위치 업링크 트렁크(같은 기준) → `ip routing`과 SVI 다섯 개(`10.20.v.1/24`) → 층 스위치 Vlan99 주소(`10.20.99.11`·`.12`)와 `ip default-gateway 10.20.99.1` → PC 게이트웨이.
+- 확인: `HQ-D1` `show ip interface brief`, `show interfaces trunk`, 층과 VLAN을 가로지르는 ping, PC에서 층 스위치 관리 주소 ping.
+- 원상복구: 랩 다시 불러오기. 6장 `na-06b`와 9장 `na-09a`는 이 끝 상태를 시작 상태로 넣어 둔다.
+- 엔진: 검증+(na-05c-hq-svi; test/labs-na.test.js에서 다른 정답 100%, `ip routing` 누락·`HQ-A2` 기본 게이트웨이 누락·Gi0/2 캡슐화 누락(trunk 모드 거부)·Vlan40 누락이 각각 실패)
 
 ## 채점
 - na-05a-router-on-a-stick: `vlan`(SW-A VLAN 20 Fa0/7, SW-B VLAN 40 Fa0/9), `trunk`(SW-A Gi0/1, SW-B Gi0/2), `show`(SW-A `show interfaces trunk` native 99), `config`(GW1 Gi0/1.30 dot1Q 30과 주소, Gi0/1.99 `dot1Q 99 native`), `route`(GW1 `10.20.40.0/24` code C), `ping`(5쌍).
 - na-05b-l3-switch-intervlan: `config`(`ip routing`, Gi0/1 `no switchport`와 주소), `vlan`(FLOOR1 10 Fa0/6, CORE1 100 Fa0/10), `trunk`(CORE1 Gi0/2), `show`(Vlan20 up/up), `route`(C `10.255.0.0/30`·`10.20.100.0/24`, S `0.0.0.0/0`), `ping`(4쌍).
-- na-05c-hq-svi(새로 씀): `config`(`HQ-D1` `ip routing`, 층 스위치 `ip default-gateway 10.20.99.1`), `trunk`(`HQ-D1` Gi0/1·Gi0/2), `show`(`HQ-D1` `show ip interface brief`의 Vlan10·Vlan99 up/up, `show interfaces trunk` native 999), `hostIp`(gwIface `{device:'HQ-D1', port:'Vlan10'}` 등으로 PC 게이트웨이), `ping`(1층 영업 → 2층 개발, 2층 경영지원 → 1층 영업, PC → `HQ-A2` 관리 주소).
+- na-05c-hq-svi: `vlan`(`HQ-D1` VLAN 10 SALES, 999 NATIVE), `show`(`HQ-D1` `show interfaces trunk`의 Gi0/1·Gi0/2 native 999와 허용 목록, Gi0/2 Negotiation of Trunking Off, 층 스위치 Gi0/1 native 999, `show ip interface brief`의 Vlan10·20·30·40·99 up/up), `config`(`ip routing`, 층 스위치 Vlan99 주소와 `ip default-gateway 10.20.99.1`), `ping`(PC10-1 → PC20-2, PC20-1 → PC30-2, PC30-1 → PC10-2, PC → 층 스위치 관리 주소 둘).
 
 ## 영상
 - 강의편(약 10분): 훅 — VLAN을 잘 나눴더니 이번엔 영업팀이 개발팀 파일 서버에 아예 못 붙는다는 항의(15초) → 게이트웨이 ARP 실패 장면 → 세 방식 비교 도식 → 트렁크를 오르내리는 태그 애니메이션(시뮬레이션 모드) → L3 스위치 안의 SVI 도식 → 두 방식의 이벤트 목록 비교 → 정리와 다음 편(스위치를 두 대로 늘리면 생기는 루프) 예고
@@ -116,5 +116,5 @@ L3 스위치에서 `ip routing`을 켜지 않으면 SVI에 주소가 있어도 V
 
 ## 열린 문제
 1. 개념 순서 충돌: `na-05b` 과제 6번과 채점 `route`(S `0.0.0.0/0`, C 경로), `na-05a` 채점 `route`(C)는 라우팅 표·기본 경로(NB 1장)를 쓴다. 제안: 이 장은 "따라 입력, NB 1장에서 설명"으로 두거나, `na-05b` 시작 상태에 기본 경로를 미리 넣고 채점 `default`를 빼는 랩 수정. 소유자 결정.
-2. 새 랩 `na-05c-hq-svi`는 6장(`HQ-D2` 추가)·10장 종합 평가의 바탕 토폴로지다. 랩 사이에 끝 상태를 이어받는 기능은 없으므로 다음 랩의 시작 상태에 앞 랩 정답을 넣어 만든다.
+2. `na-05c-hq-svi`는 6장(`HQ-D2` 추가)·9장(IPv6)의 바탕 토폴로지다. 다음 랩은 이 랩 모듈을 불러와 `build` 뒤에 정답을 적용(`applySolution`)해 시작 상태를 만든다(labs/src/na-06b-root-cost.mjs, na-09a-slaac-linklocal.mjs). 이 랩 정답을 바꾸면 두 랩의 채점도 다시 돌린다.
 3. SVI autostate(src/engine/l2.js 431~444행)는 트렁크가 VLAN을 허용만 해도 SVI를 올린다. 실제 장비도 STP 전달 상태의 포트가 있으면 up이므로 같다고 보지만, 원고 쓸 때 VLAN 40(포트 없음, 트렁크로만 허용) SVI 상태를 실제로 확인한다.

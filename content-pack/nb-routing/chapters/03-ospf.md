@@ -4,7 +4,7 @@
 - 선수: NB 1장(관리 거리, 기본 경로), NB 2장(동적 라우팅, passive-interface, 기본 경로 전파)
 - 시나리오: 누리마켓 n1 + `HQ-R1` → 본사 세 장비(`HQ-R1`, `HQ-D1`, `HQ-D2`)가 OSPF 영역 0으로 묶이고 정적 경로를 걷어 낸다
 - 분량 목표: 교재 약 34쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nb-03a-ospf-single-area). SVI 위 OSPF는 엔진 있음(nd-03a-layer3). 이웃 실패 사유 `debug ip ospf`는 엔진 있음(test/labs-a.test.js). 새 랩 2개
+- 엔진: 검증(nb-03a-ospf-single-area). SVI 위 OSPF는 엔진 있음(nd-03a-layer3). 이웃 실패 사유 `debug ip ospf`는 엔진 있음(test/labs-a.test.js). 검증+(nb-03b-ospf-cost-p2p, test/labs-nb.test.js 다른 정답 1종·오답 4종), 검증+(nb-03c-ospf-migration, test/labs-nb.test.js 다른 정답 1종·오답 4종)
 
 ## 장의 질문
 라우터들이 링크의 상태와 비용을 서로 알려 각자 같은 지도를 갖게 되면, 경로를 어떻게 고르고 이웃 관계는 무엇으로 정해지는가?
@@ -81,28 +81,29 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nb-03a-ospf-single-area).
 
-### 실습 3-2 점대점 링크와 비용으로 경로 고르기 (약 30분) — 새로 씀 `nb-03b-ospf-cost-p2p`(가칭)
+### 실습 3-2 점대점 링크와 비용으로 경로 고르기 (약 30분) — 랩 `nb-03b-ospf-cost-p2p`
 - 상황: 라우터 세 대가 삼각형으로 이어진 사옥 간 망. 한 링크는 임대 회선이라 평소에는 쓰지 않고 싶다.
 - 토폴로지: R1·R2·R3을 기가비트 이더넷으로 삼각형 연결, 각자 루프백 `10.0.20.n/32`(본사 루프백 계획 `10.0.s.n`, n = 1·2·3)와 LAN 하나.
 - 시작 상태: 인터페이스 주소만 있다.
 - 하는 일: (R1·R2·R3) 인터페이스 모드에서 `ip ospf 1 area 0`으로 OSPF 켜기 → 라우터 ID가 루프백에서 정해지는 것 확인 → 세 링크를 point-to-point로 → (R1·R3) 임대 회선 양쪽에 `ip ospf cost 100` → R1에서 R3 LAN이 R2 경유로 바뀌는 것 확인.
 - 확인: `show ip ospf neighbor`가 `FULL/  -`, `show ip protocols`의 Router ID가 루프백 주소, R1 `show ip route ospf`에서 R3 LAN이 R2 주소 경유.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`ip ospf <pid> area` `src/ios/config.js` 496행, 네트워크 유형 492행, 비용 482행, 라우터 ID 선택 `src/engine/l3.js` `chooseRid`). 새로 씀.
+- 채점 추가: LAN(Gi0/0) passive, `failover` 검사로 R1–R2 링크를 끊었을 때 R1 → R3 LAN이 임대 회선으로 넘어가는지 본다.
+- 엔진: 검증+(nb-03b-ospf-cost-p2p, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거: `ip ospf <pid> area` `src/ios/config.js` 496행, 네트워크 유형 492행, 비용 482행, 라우터 ID 선택 `src/engine/l3.js` `chooseRid`.
 
-### 실습 3-3 누리마켓 본사 OSPF (약 35분) — 새로 씀 `nb-03c-ospf-migration`(가칭)
+### 실습 3-3 누리마켓 본사 OSPF (약 35분) — 랩 `nb-03c-ospf-migration`
 - 상황: 정적 경로로 묶은 본사망에 지사가 붙을 예정이라 동적 라우팅으로 바꾼다.
 - 토폴로지: 1장 실습 1-3의 결과.
 - 시작 상태: 1-3 정답(정적 경로 포함). 루프백이 설정되어 있다.
 - 하는 일: (HQ-R1·HQ-D1·HQ-D2) OSPF 프로세스 1, 라우터 ID = 루프백 → `passive-interface default` 후 상향 링크만 `no passive-interface` → OSPF 경로가 표에 없는 것을 보고 원인(관리 거리) 판단 → 정적 경로 삭제 → (HQ-R1) `default-information originate`.
 - 확인: `HQ-R1` 이웃 2개, `HQ-D1`의 `O*E2 0.0.0.0/0`, `HQ-R1`의 `10.20.10.0/24`가 `O` 코드로 다음 홉 두 개, PC → `203.0.113.2` ping.
 - 원상복구: 4장 실습 4-2의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(SVI·passive·OSPF `nd-03a-layer3` 랩). 새로 씀.
+- 엔진: 검증+(nb-03c-ospf-migration, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거: SVI·passive·OSPF `nd-03a-layer3` 랩.
 
 ## 채점
 - nb-03a-ospf-single-area: `show`(Router ID, DR·BDR·DROTHER 줄, passive "No Hellos", `[110/20]`, Reference bandwidth), `ospfNeighbors`(NORTH·EDGE 2개), `route`(SOUTH `O*E2`), `ping`. 12항목 19점.
-- nb-03b-ospf-cost-p2p: `ospfNeighbors`(R1 2개), `show`(`show ip ospf neighbor`의 `FULL/  -`), `show`(`show ip protocols`의 Router ID 10.0.20.1), `show`(R1 `show ip route ospf`의 R3 LAN 다음 홉 = R2), `config`(임대 회선 양쪽 `ip ospf cost 100`), `ping`.
-- nb-03c-ospf-migration: `ospfNeighbors`(HQ-R1 2개), `route`(HQ-D1·HQ-D2 `0.0.0.0/0` `O*E2`), `route`(HQ-R1 `10.20.10.0/24` 코드 O), `config` absent(HQ-R1 `ip route 10.20.0.0 255.255.0.0`), `show`(HQ-D1 `show ip ospf neighbor`에 SVI 이웃 없음), `ping`.
+- nb-03b-ospf-cost-p2p: `config`(인터페이스 모드 `ip ospf 1 area 0`), `show` absent(R1·R3 `network` 줄 없음, `router-id` 줄 없음), `show`(R1·R3 `show ip protocols`의 Router ID = Loopback0, R1 passive Gi0/0), `show`(R1·R2 `show ip ospf neighbor`의 이웃 2개 `FULL/  -`), `show`(`show ip ospf interface GigabitEthernet0/2`의 `POINT_TO_POINT, Cost: 100` 양쪽), `show`(R1 `show ip route ospf`의 `10.20.30.0/24 [110/3] via 10.255.0.2`, R3 반대 방향), `failover`(R1 Gi0/1 `shutdown` → 임대 회선 경유, PC-1 → PC-3), `ping`. 16항목 25점.
+- nb-03c-ospf-migration: `ospfNeighbors`(HQ-R1 2개), `show`(세 장비 Router ID = 루프백), `config`(세 장비 `passive-interface default`), `show`(HQ-D1 `show ip ospf neighbor`에 SVI 이웃 없음), `show`(HQ-R1 `show ip route 10.20.10.0`이 OSPF, 다음 홉 두 개), `route`(HQ-R1 `10.20.99.0/24` O, HQ-D1 → HQ-R1 Loopback0 O, HQ-D1·HQ-D2 `0.0.0.0/0` `O*E2`), `config` absent(HQ-R1 `10.20.0.0/16`, HQ-D1·HQ-D2 정적 기본 경로), `route`(HQ-R1 ISP1 쪽 정적 기본 경로 유지), `ping`(PC-10·PC-20 → 203.0.113.2). 19항목 32점.
 
 ## 영상
 - 강의편(약 10분): 훅 "hello 간격 하나가 달라서 이웃이 안 맺어진다. `debug ip ospf hello`가 이유를 찍는다"(15초) → RIP이 직렬을 고른 장면 회상 → 링크 상태 다섯 단계 도식 → 와일드카드 마스크 비트 대조 → 이웃 상태 도식과 hello 필드 표 → DR/BDR 인접 수 비교 → 비용 공식 계산 → 정리: "OSPF는 비용을 더하고, 이웃은 hello가 맞아야 맺는다" → 다음 편 예고(주소를 자동으로 나눠 주는 DHCP).
@@ -132,4 +133,4 @@ hello가 무엇을 싣는지(라우터 ID, 영역, 마스크, hello·dead 간격
 - 엔진 빈 곳: 이웃 중간 상태와 hello·LSA의 시뮬레이션 모드 기록.
 - 개념 색인: 와일드카드 마스크는 색인상 6장이지만 이 장의 `network` 명령이 먼저 요구한다. 3장으로 옮기고 6장은 ACL에서의 쓰임(host·any, 범위 매칭)만 맡기자고 제안한다.
 - 개념 색인: OSPF 네트워크 유형(point-to-point)이 색인에 없다. `nb-10b`이 요구하므로 이 장에 넣는다.
-- 새 랩 2개(`nb-03b-ospf-cost-p2p`, `nb-03c-ospf-migration`)를 써야 한다.
+- ~~새 랩 2개를 써야 한다.~~ 완료(2026-12-06, `nb-03b-ospf-cost-p2p`, `nb-03c-ospf-migration`).

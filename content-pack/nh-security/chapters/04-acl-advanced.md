@@ -4,7 +4,7 @@
 - 선수: NB 6장(표준·확장·이름 ACL, 와일드카드, 암묵적 deny), NB 3장(OSPF), NB 5장(NAT), NF 4장 권장(NTP)
 - 시나리오: 누리마켓 n2 → 경계 라우터 HQ-R1의 바깥 ACL 정비, 라우팅·시간 동기화의 위조 방지
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(`src/engine/acl.js` 71~132줄, `src/ios/config.js` 493~495·701~709줄, `test/mgmt.test.js` 21줄). 빈 곳: time-range, object-group, ACL log 메시지, 방화벽(ZPF)
+- 엔진: 검증+(nh-04a-acl-established, nh-04b-control-plane-auth). 빈 곳: time-range, object-group, ACL log 메시지, 방화벽(ZPF), `show ip ospf interface`의 인증 표시
 
 ## 장의 질문
 "안에서 시작한 연결은 돌려받고, 바깥에서 시작한 연결은 막는다"를 ACL만으로 어디까지 할 수 있고, 라우터끼리 주고받는 정보는 어떻게 믿는가?
@@ -25,7 +25,7 @@
 - 시간 기반 ACL(time-range)과 객체 그룹(object-group): 역할만(설명만)
 
 ## 준비와 완료 기준
-- 준비: 새 랩 nh-04a-acl-established, nh-04b-control-plane-auth.
+- 준비: 랩 nh-04a-acl-established, nh-04b-control-plane-auth.
 - 완료 기준: 안쪽 PC의 바깥 웹 접속은 되고 바깥에서 안쪽으로의 TCP 연결은 거부되며, 본사 라우터끼리 OSPF 인접은 인증과 함께 FULL이고 키 없는 라우터와는 인접이 없으며 채점이 100%.
 
 ## 절 구성
@@ -66,33 +66,34 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 그림 후보: 표 4-4 기능, 쓰는 상황, 시뮬레이터 상태
 
 ## 실습
-### 실습 4-1 바깥 ACL 정비 (약 40분) — 랩 `nh-04a-acl-established` 새로 씀
-- 상황: 감사 지적 10·11번. HQ-R1 바깥 ACL `OUTSIDE-IN`이 `permit ip any any`로 끝나 사실상 열려 있고, 항목 순서가 뒤섞여 있다.
-- 하는 일: HQ-R1에서 백업 확인 → 적중 수로 쓰이지 않는 항목 찾기 → 순번 편집으로 공개 웹 서버(DMZ 주소) 허용 항목 끼워 넣기 → `established`와 ICMP 응답 허용 → 마지막 `permit ip any any` 제거 → remark.
-- 확인: 영업 PC → 인터넷 웹(ISP 쪽 서버) TCP 80 성공, 인터넷 서버 → 영업 PC TCP 연결 거부, 인터넷 → 공개 웹 서버 TCP 80 성공, 적중 수 증가.
+### 실습 4-1 바깥 ACL 정비 (약 40분) — 랩 `nh-04a-acl-established` 검증+(nh-04a-acl-established)
+- 상황: 감사 지적 10·11번. HQ-R1 바깥 ACL `OUTSIDE-IN`(10 공개 서버 HTTPS, 20 echo-reply, 30 10/8 위장 차단, 40 옛 TFTP 시험 항목, 50 `permit ip any any`)이 사실상 열려 있어, 인터넷(INET 198.51.100.200)에서 HQ-R1 VTY와 공개 서버(WEB-PUB 192.0.2.10, 회사 공인 대역 192.0.2.0/28)의 사내용 FTP에 닿는다. 영업 LAN은 PAT로 나간다.
+- 하는 일: HQ-R1에서 백업과 적중 수 확인 → 순번 10과 20 사이에 공개 웹(HTTP) 허용 항목 끼워 넣기 → 순번으로 TFTP 항목과 `permit ip any any` 지우기 → `established`와 ICMP unreachable 허용 → 맨 앞에 remark.
+- 확인: SALES-PC → INET 웹 성공(돌아오는 TCP), SALES-PC → INET ping 성공, INET → 공개 웹 성공, INET → 공개 서버 FTP 거부, INET → HQ-R1 텔넷 거부. 영업 PC는 PAT 뒤에 있어 바깥에서 먼저 연결할 주소가 없으므로, 「바깥에서 안쪽으로」 차단 시험은 공개 서버의 사내용 포트와 라우터 VTY로 한다.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/engine/acl.js` 75·132줄 established, `src/ios/config.js` 701줄 순번 편집)
+- 엔진: 검증+(nh-04a-acl-established; `src/engine/acl.js` established). running-config에는 순번이 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 되므로, 끼워 넣은 위치는 항목 순서로 채점하고 적중 수는 [확인]에서만 본다.
 
-### 실습 4-2 라우팅과 시간의 위조 막기 (약 40분) — 랩 `nh-04b-control-plane-auth` 새로 씀
-- 상황: 감사 지적 12·13번. 본사 OSPF에 인증이 없고, 장비 시계가 인증 없는 NTP 서버를 따른다.
-- 하는 일: HQ-R1·HQ-D1·HQ-D2의 OSPF 인터페이스에 MD5 인증 → 분배 VLAN에 꽂힌 ROGUE-R(키 없음)과 인접이 사라지는지 확인 → NTP 서버와 장비에 같은 인증 키 → 동기화 확인.
-- 확인: 정상 라우터 사이 인접 FULL, ROGUE-R와 인접 없음, ROGUE-R가 광고하던 경로가 라우팅 표에서 사라짐, `show ntp status` 동기화.
+### 실습 4-2 라우팅과 시간의 위조 막기 (약 40분) — 랩 `nh-04b-control-plane-auth` 검증+(nh-04b-control-plane-auth)
+- 상황: 감사 지적 12·13번. 본사 OSPF(HQ-R1 Gi0/0, HQ-D1·HQ-D2 Vlan99가 관리 VLAN 99에서 인접)에 인증이 없어, 관리 VLAN에 꽂힌 ROGUE-R가 10.40.100.0/24(데이터센터 서버 대역이라 주장)를 광고한다. 장비 시계는 인증 없는 NTP 서버 SRV(10.20.100.10)를 따른다.
+- 하는 일: HQ-R1에서 ROGUE-R 이웃과 주입 경로 확인 → HQ-R1·HQ-D1·HQ-D2에 MD5 인증(키 1, 인터페이스 단위 또는 영역 단위) → 한쪽만 걸었을 때 정상 이웃까지 끊기는 것 확인 → ROGUE-R 탈락 확인 → SRV 설정 창에서 NTP 키 → 세 장비에 `ntp authenticate`·키·신뢰 키·`ntp server … key 1`.
+- 확인: 정상 이웃 FULL, ROGUE-R 없음, 주입 경로 사라짐, 정상 경로·PC 간 통신 유지, `show ntp status` 동기화.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/engine/l3.js` 278~296줄 OSPF 인증 비교, `src/engine/services.js` 84~90줄 NTP 키 검사, `test/mgmt.test.js` 21줄)
+- 엔진: 검증+(nh-04b-control-plane-auth; `src/engine/l3.js` OSPF 인증 비교, `src/engine/services.js` NTP 키 검사). `show ip ospf interface`에 인증 줄이 없어(`src/ios/show.js` 311~334줄) 인증 설정은 running-config로 채점한다.
 
 ## 채점
-- nh-04a-acl-established: `tcp`(안쪽 → 바깥 80 성공, 바깥 → 안쪽 expect false, 바깥 → 공개 서버 80 성공), `ping`(안쪽 → 바깥 성공), `config`(`OUTSIDE-IN`에 established 항목, `permit ip any any` absent, Gi0/1 in 적용), `show`(`show access-lists`에 적중 수).
-- nh-04b-control-plane-auth: `ospfNeighbors`(HQ-R1 이웃 수), `show`(`show ip ospf neighbor`에 ROGUE-R 라우터 ID absent, `show ip ospf interface`에 message digest, `show ntp status`의 synchronized), `route`(ROGUE-R 주입 경로 expect false), `config`(MD5 키).
+- nh-04a-acl-established: `tcp`(SALES-PC → INET 80 성공, INET → 공개 서버 80 성공, INET → 공개 서버 21 expect false), `ping`(안쪽 → 바깥 성공), `remote`(INET → HQ-R1 telnet expect false), `config`(443 항목과 echo-reply 사이의 공개 웹 항목, established, unreachable, remark, `permit ip any any`·TFTP absent, Gi0/1 in 적용).
+- nh-04b-control-plane-auth: `show`(HQ-R1 이웃 10.0.20.2·10.0.20.3 FULL, ROGUE-R 라우터 ID absent, `show ntp status` synchronized), `ospfNeighbors`(HQ-D2), `route`(주입 경로 expect false, 정상 경로 O), `config`(MD5 키·인증, 장비별 NTP 인증 세 줄), `ping`, `failover`(HQ-D2 키를 바꾸면 unsynchronized, 인증이 실제로 강제되는지).
 
 ## 영상
 - 강의편(약 10분): "permit ip any any 한 줄이 모든 걸 무력화한다" 훅 → 적중 수로 쓰이지 않는 항목 찾기 → SYN·ACK와 established를 시뮬레이션 모드로 재생 → established의 한계와 방화벽 → 꽂기만 하면 경로를 주입하는 라우터 장면 → OSPF·NTP 인증 → 정리, 다음 편(AAA) 예고.
-- 실습편(약 10분): nh-07 초기화 → ROGUE-R가 경로를 주입한 라우팅 표 → HQ-R1에만 인증을 걸어 정상 이웃까지 끊기는 장면(한쪽만 설정한 실수) → 나머지 장비에 키 → 정상 이웃 복구와 ROGUE-R 탈락 → NTP 동기화 → 채점 100%. nh-06은 결과만 보인다.
+- 실습편(약 10분): nh-04b 초기화 → ROGUE-R가 경로를 주입한 라우팅 표 → HQ-R1에만 인증을 걸어 정상 이웃까지 끊기는 장면(한쪽만 설정한 실수) → 나머지 장비에 키 → 정상 이웃 복구와 ROGUE-R 탈락 → NTP 동기화 → 채점 100%. nh-04a는 결과만 보인다.
 
 ## 실제 장비와의 차이
 - ACL `log`·`log-input`은 구문만 받아들이고 `%SEC-6-IPACCESSLOGP` 메시지를 만들지 않는다(`src/engine/acl.js` 56·76줄, 이 메시지를 내는 곳 없음).
 - `established`는 세그먼트의 ACK 표시만 본다(`src/engine/acl.js` 132줄). 시뮬레이터의 TCP는 연결 설정과 요청·응답 한 쌍만 만든다(`docs/sim-mode.md` 42줄).
 - time-range, object-group이 없다(`src/ios`·`src/engine`에 없음).
-- OSPF MD5는 키 값을 비교해 일치 여부만 판정하며 실제 해시를 계산하지 않는다(`src/engine/l3.js` 279~282줄).
+- OSPF MD5는 키 값을 비교해 일치 여부만 판정하며 실제 해시를 계산하지 않는다(`src/engine/l3.js` 279~282줄). `show ip ospf interface`에 「Message digest authentication enabled」 줄이 없다(`src/ios/show.js` 311~334줄). 인증 설정은 running-config로 확인한다.
+- 이름 ACL의 순번은 running-config에 저장되지 않아 다시 불러오면 10 단위로 다시 매겨지고, 적중 수도 0으로 돌아간다.
 
 ## 확인 문제 후보
 - 적중 수가 있는 `show access-lists`를 주고 끼워 넣을 순번과 지울 항목을 고르게 한다(목표 1).
@@ -110,4 +111,4 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 공격 단말이 들어오면: 바깥에서 포트 검색을 하고 ACL 적중 수와 로그로 탐지하는 실습, ACK를 켠 위조 세그먼트로 `established`의 한계를 직접 보이는 실습을 더한다. ACL `log` 메시지가 엔진에 있어야 공격 일지 ↔ 장비 로그 대조가 된다.
 - 빈 곳: time-range, object-group, ACL log 메시지, ASA·ZPF(우선 1, `docs/content-pack-estimate.md` 4절).
 - PLAN.md 4절 개념 색인은 이 장을 「시간·객체 그룹 ACL, 관리 평면 보호」로 적었으나 앞의 둘은 엔진에 없어 설명만 한다. 색인을 「ACL 편집·established, 제어·관리 평면 인증」으로 바꿀지 소유자가 정한다.
-- 새 랩 nh-06, nh-07을 써야 한다. ROGUE-R는 일반 라우터 장비로 만든다.
+- 랩 nh-04a, nh-04b는 2026-12-06에 썼다. ROGUE-R는 일반 라우터 장비다.

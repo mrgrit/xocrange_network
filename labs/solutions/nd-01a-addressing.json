@@ -1,0 +1,40 @@
+{
+ "config": {
+  "CORE1": "ip routing\n        interface vlan 20\n        ip address 10.80.200.1 255.255.255.0\n        no shutdown\n        interface vlan 10\n        ip address 10.80.201.1 255.255.255.128\n        no shutdown\n        interface vlan 100\n        ip address 10.80.201.129 255.255.255.224\n        no shutdown\n        interface vlan 99\n        ip address 10.80.201.161 255.255.255.240\n        no shutdown\n        interface gi0/1\n        no switchport\n        ip address 10.80.201.178 255.255.255.252\n        no shutdown\n        ip route 0.0.0.0 0.0.0.0 10.80.201.177",
+  "CORE2": "ip routing\n        interface gi0/1\n        no switchport\n        ip address 10.80.201.182 255.255.255.252\n        no shutdown\n        ip route 0.0.0.0 0.0.0.0 10.80.201.181",
+  "EDGE": "interface gi0/0\n        ip address 10.80.201.177 255.255.255.252\n        no shutdown\n        interface gi0/1\n        ip address 10.80.201.181 255.255.255.252\n        no shutdown\n        ip route 10.80.200.0 255.255.254.0 10.80.201.178",
+  "ACC1": "interface vlan 99\n        ip address 10.80.201.171 255.255.255.240\n        no shutdown\n        ip default-gateway 10.80.201.161",
+  "ACC2": "interface vlan 99\n        ip address 10.80.201.172 255.255.255.240\n        no shutdown\n        ip default-gateway 10.80.201.161",
+  "ACC3": "interface vlan 99\n        ip address 10.80.201.173 255.255.255.240\n        no shutdown\n        ip default-gateway 10.80.201.161"
+ },
+ "hosts": {
+  "PC-ST1": {
+   "ip": "10.80.201.51/25",
+   "gw": "10.80.201.1"
+  },
+  "PC-ST2": {
+   "ip": "10.80.201.52/25",
+   "gw": "10.80.201.1"
+  },
+  "PC-SU1": {
+   "ip": "10.80.200.51/24",
+   "gw": "10.80.200.1"
+  },
+  "PC-SU2": {
+   "ip": "10.80.200.52/24",
+   "gw": "10.80.200.1"
+  },
+  "SRV1": {
+   "ip": "10.80.201.140/27",
+   "gw": "10.80.201.129"
+  },
+  "WEB": {
+   "ip": "10.80.201.141/27",
+   "gw": "10.80.201.129"
+  },
+  "ADMIN": {
+   "ip": "10.80.201.174/28",
+   "gw": "10.80.201.161"
+  }
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "config": {
+  "HQ-R1": "ip access-list extended OUTSIDE-IN\n        5 remark 2026-12 audit 10-11: outside-initiated traffic denied except public web\n        15 permit tcp any host 192.0.2.10 eq www\n        no 40\n        no 50\n        60 permit tcp any any established\n        70 permit icmp any any unreachable"
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "config": {
+  "SW-A": "interface GigabitEthernet0/2\n switchport trunk allowed vlan all"
+ }
+}

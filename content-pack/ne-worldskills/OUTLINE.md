@@ -3,7 +3,7 @@
 - 상태: **초안, 소유자 검토 전.** 2026-12-06 작성. 기준 커밋 54ab2e9.
 - 독자: 기능경기대회 IT네트워크시스템 직종 훈련생. 과제마다 전제 팩(NA~ND, 일부 NF·NG·NH)을 머리에 적는다.
 - 시나리오: 없음. 과제 문서 형식을 따른다(SERIES.md 5절).
-- 과제 12개, 보유 1 / 목표 12. 과제 하나 = 4시간 = 랩 하나. 모든 과제가 종합 평가다.
+- 과제 12개, 보유 12 / 목표 12(E-02~E-12는 2026-12-06 검증+, 다른 정답·오답 시험 `test/labs-ne.test.js`). 과제 하나 = 4시간 = 랩 하나. 모든 과제가 종합 평가다.
 - 대회 정보의 근거는 `docs/labs-research.md` 2절(마이스터넷 IT네트워크시스템 직종 설명서 2024 개정)뿐이다. 공개과제 원문은 아직 입수하지 않았으므로(PLAN.md 6절 5) 아래 과제는 설명서의 작업 항목과 NCS 능력단위에 맞춘 제안이고, 실제 출제 문장이 아니다.
 
 ## 1. 대회 4과제에 대해 확인된 것
@@ -18,21 +18,21 @@
 | 과제 | 랩 | 학습자가 하는 일 | 전제 팩 | 엔진 |
 |---|---|---|---|---|
 | E-01 사내 네트워크 구축 | `ne-e01-campus` | VLAN·VTP·트렁크·LACP·STP, L3 스위치, DHCP 릴레이, OSPF, PAT, DNS, SSH, 포트 보안 | NA, NB | 검증(ne-e01-campus) |
-| E-02 본사·지사 라우팅과 인터넷 | 새로 씀 `ne-e02-hq-branch` | 지사 둘을 PPP CHAP·GRE로 잇고 OSPF, 지사 DHCP, PAT·정적 NAT, 표준·확장·이름 ACL | NA, NB | 엔진 있음 |
-| E-03 무선 LAN 통합 | 새로 씀 `ne-e03-wireless` | SOHO 공유기, 자율 AP 두 SSID·트렁크, WLC·LAP, WPA2-Enterprise(RADIUS), 손님망 격리 | NA 8, NB 4·6, NH 7 권장 | 엔진 있음 |
-| E-04 IP 전화 구축 | 새로 씀 `ne-e04-voip` | 음성 VLAN·PoE·option 150, CUCME 두 곳, 소프트폰, dial-peer 사이트 간 통화 | NB 9, NC 12 | 엔진 있음 |
-| E-05 VPN으로 지사 연결 | 새로 씀 `ne-e05-vpn` | crypto map과 NAT 제외, GRE over IPsec 위 OSPF, VTI | NB 5·8, NH 6 | 엔진 있음 |
-| E-06 장비 관리 | 새로 씀 `ne-e06-device-mgmt` | TFTP·FTP 백업, IOS 업그레이드와 boot system, 라우터·스위치 암호 복구, NTP·Syslog | NF 1~5 | 엔진 있음 |
-| E-07 IPv6 이중 스택 | 새로 씀 `ne-e07-ipv6` | 이중 스택 주소, SLAAC, OSPFv3·기본 경로, IPv6 ACL | NA 9, NC 11 | 엔진 있음, 빈 곳: DHCPv6·AAAA·IPv6 HSRP |
-| E-08 서버 서비스 | 새로 씀 `ne-e08-servers` | DNS·DHCP·HTTP/HTTPS·FTP·TFTP·NTP·Syslog·AAA 서버, 정적 NAT, 서비스 ACL | NB 4~6, NF 1·4 | 엔진 있음, 빈 곳: 웹 페이지 편집 |
-| E-09 이중화 | 새로 씀 `ne-e09-redundancy` | VLAN별 루트·MST, LACP·PAgP, HSRP 추적·VRRP, IP SLA로 ISP 이중 기본 경로 | NA 6·7, NB 7, NC 8·10 | 엔진 있음 |
-| E-10 ISP 이중 연결과 BGP | 새로 씀 `ne-e10-bgp` | eBGP 두 ISP, iBGP next-hop-self, 광고 필터, local-preference·AS-path prepend | NC 5~7 | 엔진 있음 |
-| E-11 보안 | 새로 씀 `ne-e11-security` | 장비 접근 보안, AAA, 포트 보안, 스누핑·DAI·IP Source Guard, established ACL | NF 6, NH 1~5 | 엔진 있음 |
-| E-12 고장 난 망 복구 | 새로 씀 `ne-e12-troubleshoot` | 고장 12개가 주입된 망을 복구하고 장애 보고서 작성 | NG 1~3, NA, NB | 엔진 있음 |
+| E-02 본사·지사 라우팅과 인터넷 | `ne-e02-hq-branch` | 지사 둘을 PPP CHAP·GRE로 잇고 OSPF, 지사 DHCP, PAT·정적 NAT, 표준·확장·이름 ACL | NA, NB | 검증+(ne-e02-hq-branch) |
+| E-03 무선 LAN 통합 | `ne-e03-wireless` | SOHO 공유기, 자율 AP 두 SSID·트렁크, WLC·LAP, WPA2-Enterprise(RADIUS), 손님망 격리 | NA 8, NB 4·6, NH 7 권장 | 검증+(ne-e03-wireless) |
+| E-04 IP 전화 구축 | `ne-e04-voip` | 음성 VLAN·PoE·option 150, CUCME 두 곳, 소프트폰, dial-peer 사이트 간 통화 | NB 9, NC 12 | 검증+(ne-e04-voip) |
+| E-05 VPN으로 지사 연결 | `ne-e05-vpn` | crypto map과 NAT 제외, GRE over IPsec 위 OSPF, VTI | NB 5·8, NH 6 | 검증+(ne-e05-vpn) |
+| E-06 장비 관리 | `ne-e06-device-mgmt` | TFTP·FTP 백업, IOS 업그레이드와 boot system, 라우터·스위치 암호 복구, NTP·Syslog | NF 1~5 | 검증+(ne-e06-device-mgmt) |
+| E-07 IPv6 이중 스택 | `ne-e07-ipv6` | 이중 스택 주소, SLAAC, OSPFv3·기본 경로, IPv6 ACL | NA 9, NC 11 | 검증+(ne-e07-ipv6), 빈 곳: DHCPv6·AAAA·IPv6 HSRP |
+| E-08 서버 서비스 | `ne-e08-servers` | DNS·DHCP·HTTP/HTTPS·FTP·TFTP·NTP·Syslog·AAA 서버, 정적 NAT, 서비스 ACL | NB 4~6, NF 1·4 | 검증+(ne-e08-servers), 빈 곳: 웹 페이지 편집 |
+| E-09 이중화 | `ne-e09-redundancy` | VLAN별 루트·MST, LACP·PAgP, HSRP 추적·VRRP, IP SLA로 ISP 이중 기본 경로 | NA 6·7, NB 7, NC 8·10 | 검증+(ne-e09-redundancy) |
+| E-10 ISP 이중 연결과 BGP | `ne-e10-bgp` | eBGP 두 ISP, iBGP next-hop-self, 광고 필터, local-preference·AS-path prepend | NC 5~7 | 검증+(ne-e10-bgp) |
+| E-11 보안 | `ne-e11-security` | 장비 접근 보안, AAA, 포트 보안, 스누핑·DAI·IP Source Guard, established ACL | NF 6, NH 1~5 | 검증+(ne-e11-security) |
+| E-12 고장 난 망 복구 | `ne-e12-troubleshoot` | 고장 12개가 주입된 망을 복구하고 장애 보고서 작성 | NG 1~3, NA, NB | 검증+(ne-e12-troubleshoot) |
 
 ## 3. 종합 평가 운영
 
-- 과제마다 100점, 영역별 배점표(`labs/lib/util.mjs` `scoreTable`, `test/labs-b.test.js` "score tables: 100 points …"과 같은 방식). E-01은 지금 17항목 52점이라 4시간판으로 늘리며 100점으로 맞춘다(E-01 열린 문제).
+- 과제마다 100점, 영역별 배점표(`labs/lib/util.mjs` `scoreTable`, `test/labs-b.test.js` "score tables: 100 points …"과 같은 방식). E-02~E-12는 100점·영역별 배점표로 만들었다(`test/labs-ne.test.js`의 배점표 시험). E-01은 지금 17항목 52점이라 4시간판으로 늘리며 100점으로 맞춘다(E-01 열린 문제).
 - 모의 대회: 훈련 기간 중 E-01·E-09·E-11·E-12를 4시간 실전 조건으로 한 번씩 치르고, 나머지는 영역별로 나누어 연습한다. 시간 측정은 지금 사람이 한다(열린 문제: 시험 모드).
 - 채점 결과 외에 과제마다 자가 채점표(요구사항 번호 → 확인 명령 → 기대 결과)를 내게 한다. 대회에서 채점표를 보여 주지 않는다는 가정에서 스스로 확인하는 습관을 기른다.
 
@@ -66,7 +66,13 @@
 |---|---|---|---|
 | 2 | 웹 페이지 편집 | `src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답 | E-08 |
 | 2 | DHCPv6, DNS AAAA, IPv6 HSRP | `ipv6 nd managed-config-flag` 등은 숨은 명령으로 받기만 함(`src/ios/config6.js:161`), `standby … ip`는 IPv4만(`src/ios/config.js:516`) | E-07 |
-| 2 | 장애 주입 검사, BGP·HSRP 전용 검사, IPv6 `hostIp`, `iface`의 관리자 down 판정 | 검사 목록 `src/grader/index.js:45-239`, `hostIp`는 IPv4만(`:149-167`), `iface`는 `up/up`·`down/down`만(`:179-183`) | E-09, E-10, E-07 |
+| 2 | BGP·HSRP 전용 검사, IPv6 `hostIp`, `iface`의 관리자 down 판정 (장애 주입은 `failover` 검사로 해결, E-07·E-08·E-09·E-10·E-11에서 씀) | 검사 목록 `src/grader/index.js:45-239`, `hostIp`는 IPv4만(`:149-167`), `iface`는 `up/up`·`down/down`만(`:179-183`) | E-09, E-10, E-07 |
+| 2 | 서버 DHCP가 같은 MAC에 기존 임대를 풀과 상관없이 다시 내줌(VLAN을 옮긴 PC가 옛 대역 주소를 받음) | `src/engine/forward.js:446-447` | E-12(고장 배치로 피함) |
+| 2 | 통화 중 busy를 채점할 수 없음 | `call` 검사가 `ignoreCalls: true`로 부름(`src/grader/index.js` call) | E-04 |
+| 2 | `copy startup-config running-config` 뒤 인터페이스가 shutdown으로 돌아오지 않음 | `src/ios/cli.js:632` `applyConfig` | E-06 |
+| 3 | 랩 도구 `setServer`에 DHCP 옵션 43(`wlc`)·HTTPS 항목 없음 | `tools/lab-kit.mjs` setServer (엔진은 옵션 43 지원 `src/engine/wireless.js:180`) | E-03, E-08 |
+| 3 | `default-information originate`가 `metric` → `metric-type` 순서만 받음 | `src/ios/config.js:600` | E-07, E-10 |
+| 3 | IOS DHCP 풀 `network`가 길이 표기(`/24`)를 받지 않음 | `src/ios/config.js` DHCP pool | E-03 |
 | 3 | 4시간 시험 모드(남은 시간, 제출 후 채점) | `web/ui`에 시험 타이머 없음(`web/ui/sim.js`의 timer는 시뮬레이션 단계용) | 전 과제 |
 | 3 | `login block-for` 동작 | `dot1x` 0건, `login …`은 받아서 저장만(`src/ios/config.js:328`) | E-11 |
 | 3 | 고장 자동 생성기 | `docs/content-pack-estimate.md` 4절 | E-12 |

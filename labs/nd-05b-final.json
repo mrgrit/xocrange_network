@@ -1,0 +1,1072 @@
+{
+ "format": "xoc-netsim",
+ "version": 1,
+ "meta": {
+  "name": "ND 5-2 — 팩 종합 평가: 사무동·창고동 캠퍼스망 구축",
+  "notes": "[상황] 누리마켓 물류센터 2단계 공사가 끝나 사무동과 창고동 두 건물을 잇는 새 캠퍼스망을 개통한다. 장비는 랙에 올라가 케이블까지 연결되었고 장비 이름만 설정되어 있다. ISP 장비와 인터넷 웹 서버 INET은 통신사가 관리하며 이미 동작한다. 아래 요구사항 문서만 보고 주소 계획표와 포트 배정표를 쓴 다음, L2 → L3 → 서비스 → 보안 순서로 구축하고 인수 시험표로 확인한다. 계획표와 시험표는 제출물이고, 자동 채점은 장비 상태로만 한다.\n\n[토폴로지]\n- 코어: CORE-A, CORE-B (L3 스위치). CORE-A Fa0/23-24 ↔ CORE-B Fa0/23-24\n- 사무동 접근: OF-A1, OF-A2 / 창고동 접근: WH-A1, WH-A2 (L2 스위치). 각 접근 스위치의 Gi0/1은 CORE-A, Gi0/2는 CORE-B로 올라간다.\n  - OF-A1 ↔ 코어 Fa0/1, OF-A2 ↔ 코어 Fa0/2, WH-A1 ↔ 코어 Fa0/3, WH-A2 ↔ 코어 Fa0/4 (두 코어 모두 같은 번호)\n- 경계: CORE-A Gi0/1 ↔ EDGE Gi0/0, CORE-B Gi0/1 ↔ EDGE Gi0/1, EDGE Gi0/2 ↔ ISP Gi0/0\n- 단말: PC-OF1(OF-A1 Fa0/1), PC-OF2(OF-A2 Fa0/1), PC-WH1(WH-A1 Fa0/1), PC-WH2(WH-A2 Fa0/1)\n- 사무동 전산실(OF-A2): SRV(Fa0/20), WEB(Fa0/21), ADMIN(Fa0/24)\n\n[요구사항 문서]\n1. 사용자 집단과 주소\n   | VLAN | 이름 | 사용자 | 필요 주소 수(여유·게이트웨이 포함) | 위치 |\n   |---|---|---|---|---|\n   | 10 | OFFICE | 사무동 PC | 300 | OF-A1·OF-A2 Fa0/1-19 |\n   | 20 | WAREHOUSE | 창고동 단말 | 120 | WH-A1·WH-A2 Fa0/1-19 |\n   | 99 | MGMT | 스위치 6대 관리 주소, 관리자 PC ADMIN | 25 | OF-A2 Fa0/24 |\n   | 100 | SERVER | SRV, WEB | 20 | OF-A2 Fa0/20-21 |\n   | 999 | NATIVE | 트렁크 native 전용, 사용자 없음 | — | |\n   - 배정 블록은 10.80.128.0/22이다. VLAN 서브넷과 코어–EDGE 링크(/30)는 모두 이 블록 안에서 서로 겹치지 않게, 필요 주소 수를 담는 가장 작은 크기로 자른다.\n   - EDGE의 ISP 쪽 주소는 203.0.113.2/30, ISP는 203.0.113.1이다.\n2. 2계층\n   - 다섯 VLAN을 모든 스위치에 이름과 함께 만든다. 스위치 간 링크는 802.1Q 트렁크(native VLAN 999, 허용은 위 다섯 VLAN), 코어 간 두 링크는 LACP로 묶는다.\n   - STP는 Rapid PVST+이다. 사무 계열(VLAN 10·99)은 CORE-A, 창고·서버 계열(VLAN 20·100)은 CORE-B가 루트이고, 다른 코어가 예비 루트다.\n3. 3계층과 이중화\n   - 두 코어가 모든 VLAN의 게이트웨이를 HSRP로 함께 맡는다. Active는 그 VLAN의 STP 루트와 같은 코어이고, 장애 뒤 복구되면 Active를 되찾는다.\n   - 단말이 쓰는 게이트웨이는 코어 한 대가 통째로 멈춰도 바뀌지 않아야 한다.\n   - 코어와 EDGE는 OSPF 영역 0으로 경로를 주고받는다. 사용자·관리·서버 VLAN에서는 OSPF 이웃을 맺지 않는다. EDGE는 ISP로 가는 기본 경로를 코어에 알린다.\n4. 서비스\n   - PC는 SRV에서 DHCP로 주소·게이트웨이·DNS를 받는다. 서버와 ADMIN은 고정 주소다.\n   - SRV는 DNS 서버이며 www.wh.nurimarket.example은 WEB을 가리킨다. SRV는 NTP 서버와 Syslog 서버도 맡는다.\n   - 망 장비 7대(EDGE, 코어 2, 접근 4)는 SRV에서 시각을 받고 SRV로 로그를 보낸다. 접근 스위치는 관리 VLAN 주소로 통신한다.\n   - 배정 블록 전체는 EDGE의 ISP 쪽 주소 하나로 인터넷에 나간다(PAT). 인터넷에서 203.0.113.2의 TCP 80으로 들어오는 요청은 WEB의 80으로 보낸다.\n5. 보안\n   - 사용자 포트(Fa0/1-19)는 포트 보안을 켜고 MAC 주소를 2개까지만 배운다.\n   - 접근 스위치는 VLAN 10·20에서 DHCP 스누핑을 하며, DHCP 서버로 가는 업링크만 믿는다. PC는 스누핑을 켠 뒤 주소를 받는다.\n   - 망 장비 7대는 SSH(로컬 계정 netadmin, 암호 Wh#Admin26)로만 관리하고, MGMT VLAN에서 오는 접속만 받는다.\n   - 창고 단말(VLAN 20)은 사무 VLAN(10)과 관리 VLAN(99)에 닿을 수 없다. 서버와 인터넷에는 닿는다.\n6. 마감: 망 장비 7대의 설정을 모두 저장한다.\n\n[확인]\n- 인수 시험표를 요구사항 문서의 문장마다 한 줄씩 만들고, 각 줄에 확인 명령(show, ping, tracert, ssh 등)과 결과를 적는다.\n- 코어 한 대가 멈추는 경우는 CORE-A의 포트를 모두 내려 시험하고, 시험이 끝나면 원상복구한다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. 주소 설계 | 13 |\n| 2. 2계층 | 14 |\n| 3. 3계층·이중화 | 16 |\n| 4. 서비스 | 16 |\n| 5. 보안 | 16 |\n| 6. 저장 | 7 |\n| 합계 | 82 |",
+  "id": "nd-05b-final",
+  "track": "ND 캠퍼스망",
+  "level": 3,
+  "minutes": 150,
+  "topics": [
+   "요구사항 문서",
+   "VLSM",
+   "VLAN·트렁크",
+   "LACP",
+   "Rapid PVST+",
+   "HSRP",
+   "OSPF",
+   "DHCP 릴레이",
+   "DNS",
+   "PAT·포트 포워딩",
+   "NTP·Syslog",
+   "포트 보안",
+   "DHCP 스누핑",
+   "SSH·관리 ACL",
+   "VLAN 간 정책 ACL"
+  ]
+ },
+ "devices": [
+  {
+   "id": "INET",
+   "type": "server",
+   "x": 1060,
+   "y": 40,
+   "host": {
+    "ipMode": "static",
+    "ip": "203.0.113.200",
+    "prefix": 25,
+    "gateway": "203.0.113.129",
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": true,
+      "page": "<h1>Welcome</h1>"
+     },
+     "https": {
+      "enabled": true
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     },
+     "ftp": {
+      "enabled": true
+     },
+     "telnet": false
+    }
+   }
+  },
+  {
+   "id": "ISP",
+   "type": "router",
+   "x": 860,
+   "y": 40,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname ISP\n!\ninterface GigabitEthernet0/0\n ip address 203.0.113.1 255.255.255.252\n!\ninterface GigabitEthernet0/1\n ip address 203.0.113.129 255.255.255.128\n!\ninterface GigabitEthernet0/2\n no ip address\n shutdown\n!\ninterface Serial0/1/0\n no ip address\n shutdown\n!\ninterface Serial0/1/1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "EDGE",
+   "type": "router",
+   "x": 560,
+   "y": 60,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname EDGE\n!\ninterface GigabitEthernet0/0\n no ip address\n shutdown\n!\ninterface GigabitEthernet0/1\n no ip address\n shutdown\n!\ninterface GigabitEthernet0/2\n no ip address\n shutdown\n!\ninterface Serial0/1/0\n no ip address\n shutdown\n!\ninterface Serial0/1/1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "CORE-A",
+   "type": "l3switch",
+   "x": 340,
+   "y": 210,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname CORE-A\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "CORE-B",
+   "type": "l3switch",
+   "x": 780,
+   "y": 210,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname CORE-B\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "OF-A1",
+   "type": "switch",
+   "x": 120,
+   "y": 400,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname OF-A1\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "OF-A2",
+   "type": "switch",
+   "x": 420,
+   "y": 400,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname OF-A2\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "WH-A1",
+   "type": "switch",
+   "x": 700,
+   "y": 400,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname WH-A1\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "WH-A2",
+   "type": "switch",
+   "x": 1000,
+   "y": 400,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname WH-A2\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "PC-OF1",
+   "type": "pc",
+   "x": 80,
+   "y": 580,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-OF2",
+   "type": "pc",
+   "x": 260,
+   "y": 580,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "SRV",
+   "type": "server",
+   "x": 400,
+   "y": 600,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": true,
+      "page": "<h1>Welcome</h1>"
+     },
+     "https": {
+      "enabled": true
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     },
+     "ftp": {
+      "enabled": true
+     },
+     "telnet": false
+    }
+   }
+  },
+  {
+   "id": "WEB",
+   "type": "server",
+   "x": 520,
+   "y": 600,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": true,
+      "page": "<h1>Welcome</h1>"
+     },
+     "https": {
+      "enabled": true
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     },
+     "ftp": {
+      "enabled": true
+     },
+     "telnet": false
+    }
+   }
+  },
+  {
+   "id": "ADMIN",
+   "type": "pc",
+   "x": 640,
+   "y": 580,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-WH1",
+   "type": "pc",
+   "x": 760,
+   "y": 580,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-WH2",
+   "type": "pc",
+   "x": 1000,
+   "y": 580,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  }
+ ],
+ "links": [
+  {
+   "a": "INET|FastEthernet0",
+   "b": "ISP|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "ISP|GigabitEthernet0/0",
+   "b": "EDGE|GigabitEthernet0/2",
+   "dce": "a"
+  },
+  {
+   "a": "CORE-A|GigabitEthernet0/1",
+   "b": "EDGE|GigabitEthernet0/0",
+   "dce": "a"
+  },
+  {
+   "a": "CORE-B|GigabitEthernet0/1",
+   "b": "EDGE|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "CORE-A|FastEthernet0/23",
+   "b": "CORE-B|FastEthernet0/23",
+   "dce": "a"
+  },
+  {
+   "a": "CORE-A|FastEthernet0/24",
+   "b": "CORE-B|FastEthernet0/24",
+   "dce": "a"
+  },
+  {
+   "a": "OF-A1|GigabitEthernet0/1",
+   "b": "CORE-A|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "OF-A1|GigabitEthernet0/2",
+   "b": "CORE-B|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "OF-A2|GigabitEthernet0/1",
+   "b": "CORE-A|FastEthernet0/2",
+   "dce": "a"
+  },
+  {
+   "a": "OF-A2|GigabitEthernet0/2",
+   "b": "CORE-B|FastEthernet0/2",
+   "dce": "a"
+  },
+  {
+   "a": "WH-A1|GigabitEthernet0/1",
+   "b": "CORE-A|FastEthernet0/3",
+   "dce": "a"
+  },
+  {
+   "a": "WH-A1|GigabitEthernet0/2",
+   "b": "CORE-B|FastEthernet0/3",
+   "dce": "a"
+  },
+  {
+   "a": "WH-A2|GigabitEthernet0/1",
+   "b": "CORE-A|FastEthernet0/4",
+   "dce": "a"
+  },
+  {
+   "a": "WH-A2|GigabitEthernet0/2",
+   "b": "CORE-B|FastEthernet0/4",
+   "dce": "a"
+  },
+  {
+   "a": "PC-OF1|FastEthernet0",
+   "b": "OF-A1|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-OF2|FastEthernet0",
+   "b": "OF-A2|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "SRV|FastEthernet0",
+   "b": "OF-A2|FastEthernet0/20",
+   "dce": "a"
+  },
+  {
+   "a": "WEB|FastEthernet0",
+   "b": "OF-A2|FastEthernet0/21",
+   "dce": "a"
+  },
+  {
+   "a": "ADMIN|FastEthernet0",
+   "b": "OF-A2|FastEthernet0/24",
+   "dce": "a"
+  },
+  {
+   "a": "PC-WH1|FastEthernet0",
+   "b": "WH-A1|FastEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-WH2|FastEthernet0",
+   "b": "WH-A2|FastEthernet0/1",
+   "dce": "a"
+  }
+ ],
+ "checks": [
+  {
+   "id": "d-10",
+   "part": "plan",
+   "title": "OFFICE(VLAN 10) 300대를 담는 가장 작은 서브넷, 블록 안",
+   "points": 2,
+   "type": "subnet",
+   "device": "CORE-A",
+   "port": "Vlan10",
+   "hosts": 300,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-20",
+   "part": "plan",
+   "title": "WAREHOUSE(VLAN 20) 120대, 블록 안",
+   "points": 2,
+   "type": "subnet",
+   "device": "CORE-A",
+   "port": "Vlan20",
+   "hosts": 120,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-99",
+   "part": "plan",
+   "title": "MGMT(VLAN 99) 25개, 블록 안",
+   "points": 2,
+   "type": "subnet",
+   "device": "CORE-A",
+   "port": "Vlan99",
+   "hosts": 25,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-100",
+   "part": "plan",
+   "title": "SERVER(VLAN 100) 20개, 블록 안",
+   "points": 2,
+   "type": "subnet",
+   "device": "CORE-A",
+   "port": "Vlan100",
+   "hosts": 20,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-link-a",
+   "part": "plan",
+   "title": "CORE-A–EDGE 링크 /30, 블록 안",
+   "points": 1,
+   "type": "subnet",
+   "device": "CORE-A",
+   "port": "GigabitEthernet0/1",
+   "hosts": 2,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-link-b",
+   "part": "plan",
+   "title": "CORE-B–EDGE 링크 /30, 블록 안",
+   "points": 1,
+   "type": "subnet",
+   "device": "CORE-B",
+   "port": "GigabitEthernet0/1",
+   "hosts": 2,
+   "block": "10.80.128.0/22"
+  },
+  {
+   "id": "d-overlap",
+   "part": "plan",
+   "title": "네 VLAN과 두 링크가 겹치지 않음",
+   "points": 3,
+   "type": "noOverlap",
+   "ifaces": [
+    {
+     "device": "CORE-A",
+     "port": "Vlan10"
+    },
+    {
+     "device": "CORE-A",
+     "port": "Vlan20"
+    },
+    {
+     "device": "CORE-A",
+     "port": "Vlan99"
+    },
+    {
+     "device": "CORE-A",
+     "port": "Vlan100"
+    },
+    {
+     "device": "CORE-A",
+     "port": "GigabitEthernet0/1"
+    },
+    {
+     "device": "CORE-B",
+     "port": "GigabitEthernet0/1"
+    }
+   ]
+  },
+  {
+   "id": "v-of1",
+   "part": "l2",
+   "title": "OF-A1 VLAN 10 OFFICE, PC-OF1 포트",
+   "points": 1,
+   "type": "vlan",
+   "device": "OF-A1",
+   "vlan": 10,
+   "name": "OFFICE",
+   "ports": [
+    "Fa0/1"
+   ]
+  },
+  {
+   "id": "v-wh1",
+   "part": "l2",
+   "title": "WH-A1 VLAN 20 WAREHOUSE, PC-WH1 포트",
+   "points": 1,
+   "type": "vlan",
+   "device": "WH-A1",
+   "vlan": 20,
+   "name": "WAREHOUSE",
+   "ports": [
+    "Fa0/1"
+   ]
+  },
+  {
+   "id": "v-srv",
+   "part": "l2",
+   "title": "OF-A2 VLAN 100 SERVER, SRV·WEB 포트",
+   "points": 1,
+   "type": "vlan",
+   "device": "OF-A2",
+   "vlan": 100,
+   "name": "SERVER",
+   "ports": [
+    "Fa0/20",
+    "Fa0/21"
+   ]
+  },
+  {
+   "id": "v-mgmt",
+   "part": "l2",
+   "title": "OF-A2 VLAN 99 MGMT, ADMIN 포트",
+   "points": 1,
+   "type": "vlan",
+   "device": "OF-A2",
+   "vlan": 99,
+   "name": "MGMT",
+   "ports": [
+    "Fa0/24"
+   ]
+  },
+  {
+   "id": "v-native",
+   "part": "l2",
+   "title": "CORE-B VLAN 999 NATIVE",
+   "points": 1,
+   "type": "vlan",
+   "device": "CORE-B",
+   "vlan": 999,
+   "name": "NATIVE"
+  },
+  {
+   "id": "trunk-of1",
+   "part": "l2",
+   "title": "OF-A1 Gi0/1 트렁크",
+   "points": 1,
+   "type": "trunk",
+   "device": "OF-A1",
+   "port": "Gi0/1"
+  },
+  {
+   "id": "trunk-wh2",
+   "part": "l2",
+   "title": "WH-A2 Gi0/2 트렁크",
+   "points": 1,
+   "type": "trunk",
+   "device": "WH-A2",
+   "port": "Gi0/2"
+  },
+  {
+   "id": "native",
+   "part": "l2",
+   "title": "WH-A1 업링크 native VLAN 999",
+   "points": 1,
+   "type": "show",
+   "device": "WH-A1",
+   "command": "show interfaces trunk",
+   "match": "(?=[\\s\\S]*^Gi0/1\\s+\\S+\\s+802\\.1q\\s+trunking\\s+999$)(?=[\\s\\S]*^Gi0/2\\s+\\S+\\s+802\\.1q\\s+trunking\\s+999$)"
+  },
+  {
+   "id": "lacp",
+   "part": "l2",
+   "title": "코어 간 LACP Po1(두 멤버)",
+   "points": 2,
+   "type": "show",
+   "device": "CORE-A",
+   "command": "show etherchannel summary",
+   "match": "Po1\\(SU\\)\\s+LACP\\s+Fa0/23\\(P\\) Fa0/24\\(P\\)"
+  },
+  {
+   "id": "root-a10",
+   "part": "l2",
+   "title": "VLAN 10 STP 루트 CORE-A",
+   "points": 1,
+   "type": "stpRoot",
+   "device": "CORE-A",
+   "vlan": 10
+  },
+  {
+   "id": "root-a99",
+   "part": "l2",
+   "title": "VLAN 99 STP 루트 CORE-A",
+   "points": 1,
+   "type": "stpRoot",
+   "device": "CORE-A",
+   "vlan": 99
+  },
+  {
+   "id": "root-b20",
+   "part": "l2",
+   "title": "VLAN 20 STP 루트 CORE-B",
+   "points": 1,
+   "type": "stpRoot",
+   "device": "CORE-B",
+   "vlan": 20
+  },
+  {
+   "id": "root-b100",
+   "part": "l2",
+   "title": "VLAN 100 STP 루트 CORE-B",
+   "points": 1,
+   "type": "stpRoot",
+   "device": "CORE-B",
+   "vlan": 100
+  },
+  {
+   "id": "h-a10",
+   "part": "l3",
+   "title": "CORE-A VLAN 10 HSRP Active",
+   "points": 2,
+   "type": "show",
+   "device": "CORE-A",
+   "command": "show standby brief",
+   "match": "^Vl10\\s+\\d+\\s+\\d+\\s+P?\\s*Active\\s"
+  },
+  {
+   "id": "h-a99",
+   "part": "l3",
+   "title": "CORE-A VLAN 99 HSRP Active",
+   "points": 1,
+   "type": "show",
+   "device": "CORE-A",
+   "command": "show standby brief",
+   "match": "^Vl99\\s+\\d+\\s+\\d+\\s+P?\\s*Active\\s"
+  },
+  {
+   "id": "h-b20",
+   "part": "l3",
+   "title": "CORE-B VLAN 20 HSRP Active",
+   "points": 2,
+   "type": "show",
+   "device": "CORE-B",
+   "command": "show standby brief",
+   "match": "^Vl20\\s+\\d+\\s+\\d+\\s+P?\\s*Active\\s"
+  },
+  {
+   "id": "h-b100",
+   "part": "l3",
+   "title": "CORE-B VLAN 100 HSRP Active",
+   "points": 1,
+   "type": "show",
+   "device": "CORE-B",
+   "command": "show standby brief",
+   "match": "^Vl100\\s+\\d+\\s+\\d+\\s+P?\\s*Active\\s"
+  },
+  {
+   "id": "h-b10",
+   "part": "l3",
+   "title": "CORE-B VLAN 10 HSRP Standby",
+   "points": 1,
+   "type": "show",
+   "device": "CORE-B",
+   "command": "show standby brief",
+   "match": "^Vl10\\s+\\d+\\s+\\d+\\s+P?\\s*Standby\\s"
+  },
+  {
+   "id": "ospf-edge",
+   "part": "l3",
+   "title": "EDGE OSPF 이웃 2개(두 코어)",
+   "points": 2,
+   "type": "ospfNeighbors",
+   "device": "EDGE",
+   "count": 2
+  },
+  {
+   "id": "passive",
+   "part": "l3",
+   "title": "CORE-A Vlan10 OSPF passive",
+   "points": 1,
+   "type": "show",
+   "device": "CORE-A",
+   "command": "show ip ospf interface Vlan10",
+   "match": "No Hellos \\(Passive interface\\)"
+  },
+  {
+   "id": "edge-rt",
+   "part": "l3",
+   "title": "EDGE → PC-WH2 (사용자 VLAN 경로)",
+   "points": 2,
+   "type": "ping",
+   "from": "EDGE",
+   "toHost": "PC-WH2"
+  },
+  {
+   "id": "fo-core",
+   "part": "l3",
+   "title": "CORE-A 전체 고립 → 사무 PC가 가상 게이트웨이로 서버·인터넷 통신",
+   "points": 4,
+   "type": "failover",
+   "fault": [
+    {
+     "device": "CORE-A",
+     "config": "interface range fa0/1 - 24\n shutdown\n interface range gi0/1 - 2\n shutdown"
+    }
+   ],
+   "checks": [
+    {
+     "id": "of-srv",
+     "type": "ping",
+     "from": "PC-OF1",
+     "toHost": "SRV"
+    },
+    {
+     "id": "of-inet",
+     "type": "ping",
+     "from": "PC-OF1",
+     "to": "203.0.113.200"
+    },
+    {
+     "id": "admin-wh",
+     "type": "ping",
+     "from": "ADMIN",
+     "toHost": "WEB"
+    }
+   ]
+  },
+  {
+   "id": "dhcp-of1",
+   "part": "svc",
+   "title": "PC-OF1 DHCP 임대",
+   "points": 1,
+   "type": "hostIp",
+   "device": "PC-OF1",
+   "dhcp": true
+  },
+  {
+   "id": "dhcp-of2",
+   "part": "svc",
+   "title": "PC-OF2 DHCP 임대",
+   "points": 1,
+   "type": "hostIp",
+   "device": "PC-OF2",
+   "dhcp": true
+  },
+  {
+   "id": "dhcp-wh1",
+   "part": "svc",
+   "title": "PC-WH1 DHCP 임대",
+   "points": 1,
+   "type": "hostIp",
+   "device": "PC-WH1",
+   "dhcp": true
+  },
+  {
+   "id": "dhcp-wh2",
+   "part": "svc",
+   "title": "PC-WH2 DHCP 임대",
+   "points": 1,
+   "type": "hostIp",
+   "device": "PC-WH2",
+   "dhcp": true
+  },
+  {
+   "id": "dns",
+   "part": "svc",
+   "title": "PC-OF2 → www.wh.nurimarket.example (이름 해석)",
+   "points": 2,
+   "type": "show",
+   "device": "PC-OF2",
+   "command": "ping www.wh.nurimarket.example",
+   "match": "Pinging www\\.wh\\.nurimarket\\.example \\[10\\.80\\.1(?:2[89]|3[01])\\.\\d+\\][\\s\\S]*Reply from"
+  },
+  {
+   "id": "pat",
+   "part": "svc",
+   "title": "PC-WH2 → INET (PAT)",
+   "points": 2,
+   "type": "ping",
+   "from": "PC-WH2",
+   "to": "203.0.113.200"
+  },
+  {
+   "id": "pf",
+   "part": "svc",
+   "title": "INET → 203.0.113.2:80 (웹 포트 포워딩)",
+   "points": 2,
+   "type": "tcp",
+   "from": "INET",
+   "to": "203.0.113.2",
+   "port": 80
+  },
+  {
+   "id": "log-edge",
+   "part": "svc",
+   "title": "EDGE 로그 → SRV",
+   "points": 1,
+   "type": "syslog",
+   "device": "EDGE",
+   "server": "SRV"
+  },
+  {
+   "id": "log-core",
+   "part": "svc",
+   "title": "CORE-B 로그 → SRV",
+   "points": 1,
+   "type": "syslog",
+   "device": "CORE-B",
+   "server": "SRV"
+  },
+  {
+   "id": "log-acc",
+   "part": "svc",
+   "title": "WH-A2 로그 → SRV",
+   "points": 1,
+   "type": "syslog",
+   "device": "WH-A2",
+   "server": "SRV"
+  },
+  {
+   "id": "ntp-edge",
+   "part": "svc",
+   "title": "EDGE NTP 동기(SRV)",
+   "points": 1,
+   "type": "show",
+   "device": "EDGE",
+   "command": "show ntp status",
+   "match": "Clock is synchronized, stratum 2, reference is 10\\.80\\.1(?:2[89]|3[01])\\.\\d+"
+  },
+  {
+   "id": "ntp-core",
+   "part": "svc",
+   "title": "CORE-A NTP 동기(SRV)",
+   "points": 1,
+   "type": "show",
+   "device": "CORE-A",
+   "command": "show ntp status",
+   "match": "Clock is synchronized, stratum 2, reference is 10\\.80\\.1(?:2[89]|3[01])\\.\\d+"
+  },
+  {
+   "id": "ntp-acc",
+   "part": "svc",
+   "title": "OF-A1 NTP 동기(SRV)",
+   "points": 1,
+   "type": "show",
+   "device": "OF-A1",
+   "command": "show ntp status",
+   "match": "Clock is synchronized, stratum 2, reference is 10\\.80\\.1(?:2[89]|3[01])\\.\\d+"
+  },
+  {
+   "id": "psec-of1",
+   "part": "sec",
+   "title": "OF-A1 사용자 포트 포트 보안",
+   "points": 1,
+   "type": "show",
+   "device": "OF-A1",
+   "command": "show port-security interface fa0/1",
+   "match": "Port Security\\s+: Enabled"
+  },
+  {
+   "id": "psec-wh1",
+   "part": "sec",
+   "title": "WH-A1 사용자 포트 포트 보안",
+   "points": 1,
+   "type": "show",
+   "device": "WH-A1",
+   "command": "show port-security interface fa0/1",
+   "match": "Port Security\\s+: Enabled"
+  },
+  {
+   "id": "snoop-wh1",
+   "part": "sec",
+   "title": "WH-A1 DHCP 스누핑 바인딩(PC-WH1)",
+   "points": 2,
+   "type": "show",
+   "device": "WH-A1",
+   "command": "show ip dhcp snooping binding",
+   "match": "dhcp-snooping\\s+20\\s+FastEthernet0/1$"
+  },
+  {
+   "id": "snoop-of1",
+   "part": "sec",
+   "title": "OF-A1 DHCP 스누핑 바인딩(PC-OF1)",
+   "points": 1,
+   "type": "show",
+   "device": "OF-A1",
+   "command": "show ip dhcp snooping binding",
+   "match": "dhcp-snooping\\s+10\\s+FastEthernet0/1$"
+  },
+  {
+   "id": "ssh-admin",
+   "part": "sec",
+   "title": "ADMIN → EDGE SSH 허용",
+   "points": 2,
+   "type": "remote",
+   "from": "ADMIN",
+   "to": "203.0.113.2",
+   "proto": "ssh"
+  },
+  {
+   "id": "telnet-admin",
+   "part": "sec",
+   "title": "ADMIN → EDGE 텔넷 거부",
+   "points": 1,
+   "type": "remote",
+   "from": "ADMIN",
+   "to": "203.0.113.2",
+   "proto": "telnet",
+   "expect": false
+  },
+  {
+   "id": "ssh-user",
+   "part": "sec",
+   "title": "PC-OF1 → EDGE SSH 거부(관리 VLAN 밖)",
+   "points": 2,
+   "type": "remote",
+   "from": "PC-OF1",
+   "to": "203.0.113.2",
+   "proto": "ssh",
+   "expect": false
+  },
+  {
+   "id": "vty-core",
+   "part": "sec",
+   "title": "CORE-B vty SSH만",
+   "points": 1,
+   "type": "config",
+   "device": "CORE-B",
+   "match": "^line vty 0 (?:4|15)\\n(?: .*\\n)*? transport input ssh$"
+  },
+  {
+   "id": "vty-acc",
+   "part": "sec",
+   "title": "WH-A2 vty SSH만",
+   "points": 1,
+   "type": "config",
+   "device": "WH-A2",
+   "match": "^line vty 0 (?:4|15)\\n(?: .*\\n)*? transport input ssh$"
+  },
+  {
+   "id": "pol-wh-of",
+   "part": "sec",
+   "title": "PC-WH1 → PC-OF2 차단",
+   "points": 2,
+   "type": "ping",
+   "from": "PC-WH1",
+   "toHost": "PC-OF2",
+   "expect": false
+  },
+  {
+   "id": "pol-wh-mgmt",
+   "part": "sec",
+   "title": "PC-WH2 → ADMIN 차단",
+   "points": 1,
+   "type": "ping",
+   "from": "PC-WH2",
+   "toHost": "ADMIN",
+   "expect": false
+  },
+  {
+   "id": "pol-wh-web",
+   "part": "sec",
+   "title": "PC-WH1 → WEB 허용",
+   "points": 1,
+   "type": "ping",
+   "from": "PC-WH1",
+   "toHost": "WEB"
+  },
+  {
+   "id": "saved-edge",
+   "part": "save",
+   "title": "EDGE 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "EDGE"
+  },
+  {
+   "id": "saved-core-a",
+   "part": "save",
+   "title": "CORE-A 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "CORE-A"
+  },
+  {
+   "id": "saved-core-b",
+   "part": "save",
+   "title": "CORE-B 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "CORE-B"
+  },
+  {
+   "id": "saved-of-a1",
+   "part": "save",
+   "title": "OF-A1 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "OF-A1"
+  },
+  {
+   "id": "saved-of-a2",
+   "part": "save",
+   "title": "OF-A2 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "OF-A2"
+  },
+  {
+   "id": "saved-wh-a1",
+   "part": "save",
+   "title": "WH-A1 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "WH-A1"
+  },
+  {
+   "id": "saved-wh-a2",
+   "part": "save",
+   "title": "WH-A2 설정 저장",
+   "points": 1,
+   "type": "saved",
+   "device": "WH-A2"
+  }
+ ]
+}

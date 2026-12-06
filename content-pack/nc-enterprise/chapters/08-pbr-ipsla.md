@@ -65,14 +65,14 @@ track 1을 IP SLA 1에 묶고 기본 경로 두 개(추적 경로, AD 10 플로�
 - 원상복구: 랩 다시 불러오기. 마지막 상태는 주 회선이 살아 있어야 채점된다.
 - 엔진: 검증(nc-08a-pbr-ipsla)
 
-### 실습 8-2 ISP1 상단 장애와 사내 기본 경로 전환 (약 45분) — 새로 씀 `nc-08b-sla-default`(가칭)
+### 실습 8-2 ISP1 상단 장애와 사내 기본 경로 전환 (약 45분) — 검증+(`nc-08b-sla-default`)
 - 상황: 티켓 "어제 14시 ISP1 내부 장애로 30분간 인터넷 불통. 회선 링크는 계속 up이라 전환이 일어나지 않음. 재발 방지 조치 요청."
-- 토폴로지: BGP를 뺀 축소판. `HQ-R1`(ISP1), `HQ-R2`(ISP2), `HQ-D1`(사내, OSPF 영역 0), `ISP1`·`ISP2`·`INET`. `ISP1`의 `INET` 쪽 링크를 끊으면 `HQ-R1`–`ISP1` 링크는 up인 채로 인터넷만 끊긴다.
+- 토폴로지: BGP를 뺀 축소판. `HQ-R1`(ISP1), `HQ-R2`(ISP2), `HQ-D1`(사내, OSPF 영역 0), `ISP1`·`ISP2`와 두 ISP가 만나는 `IX` 라우터 뒤의 `INET`(`203.0.113.200`). `ISP1`의 `IX` 쪽 링크를 끊으면 `HQ-R1`–`ISP1` 링크는 up인 채로 인터넷만 끊긴다.
 - 시작 상태: `HQ-R1`·`HQ-R2` 모두 정적 기본 경로와 `default-information originate`가 있고 메트릭이 같다(`HQ-D1`은 두 경로를 같이 씀). IP SLA·track 없음.
-- 하는 일: (HQ-R1) `ip sla 1`의 대상을 ISP1 너머 주소(INET 쪽)로 정하고 스케줄 → track 1 → 기본 경로에 `track 1` → (HQ-R1·HQ-R2) `default-information originate metric 10`·`metric 50`으로 평소 출구를 `HQ-R1`로 → (ISP1, 연습) `INET` 쪽 링크 shutdown → `HQ-D1`에서 기본 경로 변화 확인 → 복구.
+- 하는 일: (HQ-R1) `ip sla 1`의 대상을 ISP1 너머 주소(`INET`)로, 출발 인터페이스를 ISP1 쪽으로 정하고 스케줄 → 감시 대상 /32를 ISP1 쪽 다음 홉에 고정(전환 뒤 SLA가 ISP2로 돌아 나가 Up으로 되돌아가지 않게) → track 1 → 기본 경로에 `track 1` → (HQ-R1·HQ-R2) `default-information originate metric 10`·`metric 50`으로 평소 출구를 `HQ-R1`로 → (ISP1, 연습) `IX` 쪽 링크 shutdown → `HQ-D1`에서 기본 경로 변화 확인 → 복구.
 - 확인: 평소 `HQ-D1` `show ip route 0.0.0.0`의 다음 홉이 `HQ-R1`, 장애 중 `HQ-R2`, `HQ-R1` `show logging`에 `%TRACK-6-STATE: 1 ip sla 1 reachability Up -> Down`, 사내 PC → `INET` ping이 장애 중에도 성공.
-- 원상복구: 랩 다시 불러오기. 채점은 장애를 푼 상태에서 한다.
-- 엔진: 엔진 있음(routing-adv.test.js tracked static과 `%TRACK-6-STATE` 로그). 기본 경로가 사라지면 `default-information originate`가 멈추는 동작과 `metric` 옵션은 엔진 코드만 있음(`src/engine/l3.js` 565~570행, 시험 없음 → 랩과 함께 시험 추가)
+- 원상복구: 랩 다시 불러오기. 채점은 장애를 푼 상태에서 하고, 장애 전환은 failover 검사(망 복사본에서 `ISP1` Gi0/1 shutdown 뒤 track Down·로그·`HQ-D1` 기본 경로 [110/50]·ping)로 본다.
+- 엔진: 검증+(nc-08b-sla-default). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-08a-pbr-ipsla: `config`(IP SLA 1 icmp-echo와 출발 인터페이스, 스케줄, 기본 경로의 track 1, AD 10 플로팅 경로, Gi0/2.40 `ip policy`), `show`(track 1 Up, 추적 기본 경로 설치, PC-STAFF·PC-GUEST `tracert`, route-map 적중), `ping`(두 PC → WEB).

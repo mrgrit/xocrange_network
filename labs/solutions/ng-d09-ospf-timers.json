@@ -1,0 +1,5 @@
+{
+ "config": {
+  "EDGE": "interface GigabitEthernet0/0\n no ip ospf hello-interval"
+ }
+}

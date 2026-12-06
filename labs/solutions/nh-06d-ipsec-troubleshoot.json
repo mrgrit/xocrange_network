@@ -1,0 +1,14 @@
+{
+ "config": {
+  "BRANCH": "crypto isakmp policy 10\n        group 14\n        exit\n        no access-list 110\n        access-list 110 permit ip 10.30.10.0 0.0.0.255 10.20.10.0 0.0.0.255",
+  "HQ": "no ip nat inside source list 1 interface GigabitEthernet0/1 overload\n        ip nat inside source list 120 interface GigabitEthernet0/1 overload"
+ },
+ "steps": [
+  {
+   "device": "HQ",
+   "exec": [
+    "clear ip nat translation *"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "config": {
+  "SW1": "vlan 99\n        name AP-MGMT\n        interface range FastEthernet0/1 - 2\n        switchport mode access\n        switchport access vlan 99\n        interface GigabitEthernet0/1\n        switchport mode trunk\n        do write memory",
+  "SW2": "vlan 10\n        name STAFF\n        vlan 30\n        name CONF\n        vlan 99\n        name AP-MGMT\n        interface GigabitEthernet0/1\n        switchport mode trunk\n        interface FastEthernet0/1\n        switchport mode trunk\n        switchport trunk native vlan 99\n        switchport trunk allowed vlan 10,30,99\n        do write memory",
+  "MLS1": "interface FastEthernet0/1\n        switchport trunk encapsulation dot1q\n        switchport mode trunk\n        switchport trunk allowed vlan 10,20,100\n        ip dhcp excluded-address 172.16.99.1 172.16.99.20\n        ip dhcp pool AP-POOL\n        network 172.16.99.0 255.255.255.0\n        default-router 172.16.99.1\n        option 43 hex f104.ac10.6405\n        interface Vlan10\n        ip helper-address 172.16.100.10\n        interface Vlan20\n        ip helper-address 172.16.100.10\n        interface Vlan30\n        ip helper-address 172.16.100.10\n        ip access-list extended GUEST-IN\n        deny ip 172.16.20.0 0.0.0.255 172.16.0.0 0.0.255.255\n        permit ip any any\n        interface Vlan20\n        ip access-group GUEST-IN in\n        do write memory"
+ },
+ "servers": {
+  "SRV1": {
+   "dhcp": [
+    {
+     "name": "STAFF",
+     "gateway": "172.16.10.1",
+     "dns": "198.51.100.100",
+     "start": "172.16.10.100",
+     "mask": "255.255.255.0",
+     "max": 100
+    },
+    {
+     "name": "GUEST",
+     "gateway": "172.16.20.1",
+     "dns": "198.51.100.100",
+     "start": "172.16.20.100",
+     "mask": "255.255.255.0",
+     "max": 100
+    },
+    {
+     "name": "CONF",
+     "gateway": "172.16.30.1",
+     "dns": "198.51.100.100",
+     "start": "172.16.30.100",
+     "mask": "255.255.255.0",
+     "max": 100
+    }
+   ],
+   "aaa": {
+    "clients": [
+     {
+      "name": "WLC1",
+      "ip": "172.16.100.5",
+      "key": "WsRad#2026",
+      "proto": "radius"
+     },
+     {
+      "name": "AP1",
+      "ip": "172.16.99.10",
+      "key": "WsRad#2026",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "hong",
+      "password": "Hong#2026"
+     },
+     {
+      "username": "choi",
+      "password": "Choi#2026"
+     }
+    ]
+   }
+  }
+ },
+ "wireless": {
+  "WR-SHOP": {
+   "wan": {
+    "mode": "static",
+    "ip": "203.0.113.6/30",
+    "gateway": "203.0.113.5",
+    "dns": "198.51.100.100"
+   },
+   "lan": {
+    "ip": "192.168.10.1/24"
+   },
+   "dhcp": {
+    "enabled": true,
+    "start": "192.168.10.50",
+    "count": 30,
+    "dns": "198.51.100.100"
+   },
+   "nat": true,
+   "radio": {
+    "enabled": true,
+    "ssid": "WS-SHOP",
+    "security": "wpa2-psk",
+    "psk": "Shop#2026",
+    "channel": 1
+   }
+  },
+  "AP1": {
+   "mgmt": {
+    "mode": "static",
+    "ip": "172.16.99.10/24",
+    "gateway": "172.16.99.1"
+   },
+   "channel": 11,
+   "nativeVlan": 99,
+   "ssids": [
+    {
+     "ssid": "WS-CONF",
+     "security": "wpa2-ent",
+     "vlan": 30
+    },
+    {
+     "ssid": "WS-BOARD",
+     "security": "wpa2-psk",
+     "psk": "Board#2026",
+     "vlan": 10,
+     "hidden": true
+    }
+   ],
+   "radius": {
+    "ip": "172.16.100.10",
+    "secret": "WsRad#2026"
+   }
+  },
+  "WLC1": {
+   "mgmt": {
+    "ip": "172.16.100.5/24",
+    "gateway": "172.16.100.1",
+    "vlan": 100
+   },
+   "ifaces": [
+    {
+     "name": "staff",
+     "vlan": 10,
+     "ip": "172.16.10.5/24",
+     "gateway": "172.16.10.1"
+    },
+    {
+     "name": "guest",
+     "vlan": 20,
+     "ip": "172.16.20.5/24",
+     "gateway": "172.16.20.1"
+    }
+   ],
+   "radius": [
+    {
+     "ip": "172.16.100.10",
+     "port": 1812,
+     "secret": "WsRad#2026"
+    }
+   ],
+   "wlans": [
+    {
+     "id": 1,
+     "profile": "STAFF",
+     "ssid": "WS-STAFF",
+     "security": "wpa2-ent",
+     "iface": "staff"
+    },
+    {
+     "id": 2,
+     "profile": "GUEST",
+     "ssid": "WS-GUEST",
+     "security": "wpa2-psk",
+     "psk": "Guest#2026",
+     "iface": "guest"
+    }
+   ]
+  },
+  "SHOP-NB": {
+   "ssid": "WS-SHOP",
+   "security": "wpa2-psk",
+   "psk": "Shop#2026"
+  },
+  "CONF-NB": {
+   "ssid": "WS-CONF",
+   "security": "wpa2-ent",
+   "user": "choi",
+   "password": "Choi#2026"
+  },
+  "BOARD-NB": {
+   "ssid": "WS-BOARD",
+   "security": "wpa2-psk",
+   "psk": "Board#2026"
+  },
+  "STAFF-NB": {
+   "ssid": "WS-STAFF",
+   "security": "wpa2-ent",
+   "user": "hong",
+   "password": "Hong#2026"
+  },
+  "GUEST-NB": {
+   "ssid": "WS-GUEST",
+   "security": "wpa2-psk",
+   "psk": "Guest#2026"
+  }
+ },
+ "hosts": {
+  "SHOP-NB": {
+   "dhcp": true
+  },
+  "SHOP-PC": {
+   "dhcp": true
+  },
+  "CONF-NB": {
+   "dhcp": true
+  },
+  "BOARD-NB": {
+   "dhcp": true
+  },
+  "STAFF-NB": {
+   "dhcp": true
+  },
+  "GUEST-NB": {
+   "dhcp": true
+  }
+ }
+}

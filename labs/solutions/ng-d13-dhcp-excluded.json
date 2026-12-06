@@ -1,0 +1,27 @@
+{
+ "config": {
+  "GW": "ip dhcp excluded-address 10.20.10.1 10.20.10.20"
+ },
+ "steps": [
+  {
+   "device": "GW",
+   "exec": [
+    "clear ip dhcp binding *"
+   ]
+  },
+  {
+   "device": "PC-A1",
+   "exec": [
+    "ipconfig /release",
+    "ipconfig /renew"
+   ]
+  },
+  {
+   "device": "PC-A2",
+   "exec": [
+    "ipconfig /release",
+    "ipconfig /renew"
+   ]
+  }
+ ]
+}

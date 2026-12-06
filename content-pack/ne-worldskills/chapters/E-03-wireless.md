@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(na-08a-wireless-soho), 검증(na-08b-wlc-enterprise). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(na-08a-wireless-soho), 검증(na-08b-wlc-enterprise), 검증+(ne-e03-wireless). 빈 곳: IOS DHCP 풀의 `network <주소> /<길이>` 형식을 받지 않음(마스크 형식만), 서버 DHCP 풀에 옵션 43(WLC 주소) 입력이 랩 도구에 없음(`tools/lab-kit.mjs` setServer)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,12 +22,12 @@
 - 없음. 무선 설정 화면 조작이 많아 풀이집은 화면 캡처 위주로 쓴다(SERIES.md 3절).
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `ne-e03-wireless`. 유선 코어(MLS·스위치·라우터)의 기본 L2·L3는 구성되어 있다.
+- 준비: 랩 `ne-e03-wireless`. EDGE(인터넷·PAT), MLS1의 VLAN·SVI·라우팅, MLS1–SW1·SW2 트렁크, 서버 주소는 구성되어 있다. 퇴직자 노트북 OUT-NB는 수정 금지.
 - 완료 기준: 매장·회의실·본사 노트북이 각자 SSID에 붙어 정해진 VLAN 주소를 받고, 직원은 내부 서버에, 손님은 인터넷에만 닿는다. LAP 두 대가 WLC에 붙어 있다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 16대): 본사 MLS, 접근 스위치 2, WLC 1, LAP 2, 단독 AP 1(회의실), 서버 1(DHCP·RADIUS), 경계 라우터, 매장 무선 공유기 1, 노트북 5~6, INET 서버.
-- 요구사항 요지: 매장 공유기(SSID·WPA2-PSK·LAN 주소·DHCP 범위·DNS, WAN 정적 주소), 회의실 AP(SSID 두 개 → VLAN 두 개, 하나는 WPA2-Enterprise), 스위치 트렁크·native VLAN, WLC 관리 주소와 WLAN 두 개(직원 Enterprise → 직원 VLAN, 손님 PSK → 손님 VLAN), AP용 DHCP 풀의 컨트롤러 주소, RADIUS 클라이언트(WLC·AP)와 사용자 계정, 손님 VLAN → 내부 차단 ACL, 숨긴 SSID 하나.
+- 토폴로지(19대): INET·ISP·EDGE, MLS1, SW1(LAP 2대)·SW2(회의실 AP1), WLC1, SRV1(DHCP·RADIUS), 매장 WR-SHOP과 SHOP-PC·SHOP-NB, 본사 노트북 STAFF-NB·GUEST-NB·CONF-NB·BOARD-NB·OUT-NB. 주소는 대회형: 본사 172.16.v.0/24(VLAN 10 STAFF, 20 GUEST, 30 CONF, 99 AP-MGMT, 100 SERVER), EDGE–MLS1 10.1.1.0/30, ISP 쪽 203.0.113.0/30·.4/30, 매장 LAN 192.168.10.0/24, INET 198.51.100.100(웹·DNS `www.ws.example`).
+- 요구사항 요지: 매장 공유기(WAN 정적, LAN·DHCP 범위 .50부터 30개·DNS, NAT, SSID WS-SHOP WPA2-PSK 채널 1), 회의실 AP1(관리 주소 정적, WS-CONF WPA2-Enterprise → VLAN 30, 숨긴 WS-BOARD WPA2-PSK → VLAN 10), SW2 AP 포트 트렁크(native 99, 허용 10,30,99)·MLS1 WLC 포트 트렁크(허용 10,20,100)·SW1 LAP access 포트, MLS1 AP 풀(옵션 43, 제외 범위), WLC1 관리·동적 인터페이스와 WLAN 두 개(WS-STAFF Enterprise → VLAN 10, WS-GUEST PSK → VLAN 20), SRV1 DHCP 풀 세 개와 MLS1 릴레이, RADIUS 클라이언트(WLC1·AP1)와 사용자(퇴직자 제외), 손님 VLAN → 172.16.0.0/16 차단 확장 ACL(MLS1 VLAN 20 SVI in), 스위치 저장.
 
 ## 과제 읽기
 무선 요구를 "SSID → 보안 → VLAN → 주소 풀 → 도달 범위" 한 줄씩으로 바꿔 표를 만든다. 유선 쪽 준비(트렁크 허용 목록, SVI, DHCP 풀, RADIUS 서버 항목)를 무선 설정보다 먼저 해야 한다는 의존을 표시한다. 화면 설정이므로 항목 이름을 대회 환경과 대조할 목록을 따로 둔다.
@@ -60,15 +60,14 @@
 - CAPWAP을 막는 ACL이 경로에 있으면 LAP가 붙지 않는다(`test/wireless.test.js` "CAPWAP blocked by an ACL").
 
 ## 실습
-### 과제 E-03 (240분) — 새로 씀 `ne-e03-wireless`
+### 과제 E-03 (240분) — 검증+(ne-e03-wireless)
 - 상황: 본사·회의실·매장 무선을 한 번에 정비한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고).
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): 매장(`wireless` 공유기 SSID·보안, `wireless` 노트북 연결, `hostIp`), 회의실(`wireless` AP SSID·VLAN 2건, `hostIp`), WLC(`wireless` LAP 가입 2건, `wireless` WLC SSID·VLAN·aps·clients), 인증·격리(`wireless` Enterprise 단말 연결, `ping` expect false 손님 → 내부, `tcp` 손님 → INET 80), 유선(`trunk`, `show` 허용 목록, `saved`).
+- 검사 46개, 100점, 다섯 영역: 1. 유선 스위칭 18(`vlan` LAP 포트, `trunk` 3건, `show interfaces trunk` native 99, `config` 허용 목록 2건, `saved` 3건), 2. 매장 무선 공유기 16(`wireless` SSID·보안·채널, `wireless` 노트북 연결, `hostIp` 무선·유선, `show ipconfig` DHCP 범위, `show` 이름 ping, `ping` INET), 3. 회의실 AP 18(`wireless` SSID·VLAN·숨김 2건, 단말 연결 2건, `hostIp` 2건, `ping` AP 관리 주소·서버), 4. WLC와 경량 AP 24(`wireless` LAP 가입 2건, `config` 옵션 43, `wireless` WLAN·VLAN 2건, 단말 연결 2건, `hostIp` 2건, `ping` 서버), 5. 서비스와 손님 격리 24(`show ipconfig` 서버 풀 범위, `config` 릴레이·제외 범위·ACL 위치, `wireless` 퇴직자 연결 실패, `show` 이름 ping 2건, `tcp` INET 80 2건, `ping` expect false 손님 → 서버·회의실).
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — LAP 두 대가 영영 컨트롤러를 못 찾는 WLC 화면 → SSID 표로 과제 정리 → 유선 준비 먼저 → 매장 공유기 빠르게 → 회의실 AP에서 트렁크 허용 목록을 빠뜨린 실패와 해결 → AP 풀 컨트롤러 주소로 LAP 가입 → 손님 격리 짝 시험 → 채점 결과 → 다음 과제(IP 전화) 예고.

@@ -4,7 +4,7 @@
 - 선수: 이 팩 2장, NB 6·7장(ACL, HSRP), NF 7장(확인 점검표), NH 8장 권장(통과·차단 시험표)
 - 시나리오: 누리마켓 n3 → 정기 점검(정책대로 통신되는지)과 이중화 장애 전환 시험을 에이전트에게 맡김
 - 분량 목표: 교재 약 20쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 엔진 있음(`src/agent/tools.js` 178~198줄 ping·connectivity_matrix, run_cli). 빈 곳: TCP 시험 도구, 대화 기록 내보내기
+- 엔진: 엔진 있음(`src/agent/tools.js` 178~198줄 ping·connectivity_matrix, run_cli). TCP 전용 시험 도구는 없고, 어시스턴트가 run_cli로 PC에서 `curl`을 쳐서 웹 시험을 한다. 빈 곳: 대화 기록 내보내기
 
 ## 장의 질문
 에이전트가 돌린 시험이 "다 성공"이라고 할 때, 그 시험이 정책을 빠짐없이 덮었는지 어떻게 아는가?
@@ -21,7 +21,7 @@
 - 시험의 부작용과 원상복구: 장애 전환 시험이 망 상태를 바꾼다는 것까지
 
 ## 준비와 완료 기준
-- 준비: 새 랩 ni-03a-policy-matrix(정책 위반 두 건을 심은 n3 본사), ni-03b-failover-test(HSRP preempt가 빠진 분배 스위치 쌍).
+- 준비: 랩 ni-03a-policy-matrix(정책 위반 두 건을 심은 n3 본사), ni-03b-failover-test(HSRP preempt가 빠진 분배 스위치 쌍).
 - 완료 기준: 기대 통신표의 모든 줄이 실제 결과와 같고, 장애 전환 시험 뒤 HQ-D1이 다시 Active이며 내렸던 링크가 올라와 있고 채점이 100%.
 
 ## 절 구성
@@ -50,28 +50,28 @@ ping 행렬은 HTTP·SSH 같은 TCP 서비스, 차단된 이유(ACL인지 경로
 - 그림 후보: 표 3-4 장애 전환 시험 기록(단계, 명령, 기대, 실제), 도식 3-1 HSRP Active 이동
 
 ## 실습
-### 실습 3-1 정책 대조 점검 (약 40분) — 랩 `ni-03a-policy-matrix` 새로 씀
-- 상황: 정기 점검 티켓. 정책 위반 두 건을 심어 두었다(손님 VLAN → 사내 서버 허용, 영업 → 사내 서버 HTTP 차단). 학습자에게는 위반 내용을 알리지 않는다.
-- 하는 일: 기대 통신표 작성 → 에이전트에게 전체 통신 점검 요청 → 행렬과 대조 → TCP 줄은 따로 시험 → 위반 두 건의 원인을 `show access-lists`로 확인 → 수정(에이전트 또는 직접) → 재점검 → 채점.
-- 확인: 기대 통신표의 모든 줄 일치, ACL 적중 수로 차단이 의도한 항목에서 일어남.
+### 실습 3-1 정책 대조 점검 (약 40분) — 랩 `ni-03a-policy-matrix` 검증+(ni-03a-policy-matrix)
+- 상황: 정기 점검 티켓 NI-0301. 시작망은 공통 n3 축소판(`labs/src/ni-01a-first-session.mjs`의 `buildN3`, 장비 18대: 본사 분배 HQ-D1·HQ-D2와 접근 HQ-A1·HQ-A2, 데이터센터 DC-R1·DC-SW1·서버 3대, 부산 BS-R1·BS-SW1·PC 3대, OSPF 영역 0·30, ACL DC-IN). DC-IN에 정책 위반 두 건을 심어 두었다(손님 차단 줄이 허용 줄 뒤로 밀려 손님 → 서버 ping·웹 허용, 영업 → 업무 서버 허용 줄의 포트가 8080이라 영업 → SRV-APP 웹 차단). 학습자에게는 위반 내용을 알리지 않고 접근 정책표만 준다.
+- 하는 일: 기대 통신표 작성 → 에이전트에게 전체 통신 점검 요청 → 행렬과 대조, `connectivity_matrix`가 ping만 한다는 점에서 시험 빈칸 표시 → 웹 줄은 PC의 `curl`로 시험(어시스턴트가 run_cli로 PC에서 curl을 칠 수 있다) → 위반 두 건의 원인을 `show access-lists` 적중 수로 확인 → 수정(에이전트 또는 직접) → 재점검 → 채점.
+- 확인: 기대 통신표의 모든 줄 일치, ACL 적용 위치 유지, permit ip any any 같은 우회 없음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/agent/tools.js` 184~197줄 connectivity_matrix, `src/grader/index.js` tcp 검사)
+- 엔진: 엔진 있음(`src/agent/tools.js` connectivity_matrix, PC `curl`, `src/grader/index.js` tcp 검사). 이름 ACL의 순번은 저장·불러오기 때 10 간격으로 다시 매겨진다(지문의 순번은 이 값에 맞췄다). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
-### 실습 3-2 HSRP 장애 전환 시험 (약 40분) — 랩 `ni-03b-failover-test` 새로 씀
-- 상황: 분기 이중화 시험 티켓. HQ-D1이 VLAN 10·20의 Active이고, 시험 뒤 원상복구까지가 티켓 범위다. HQ-D1에 preempt가 빠져 있다.
-- 하는 일: 시험 계획을 요청문에 적어 전송 → 도구 기록으로 시험 단계 확인 → 원상복구 뒤 상태를 학습자가 확인 → preempt 누락 발견과 수정 → 재시험 → 채점.
-- 확인: 시험 중 HQ-D2가 Active, 시험 뒤 HQ-D1 Active 복귀, 내렸던 업링크 up, PC의 게이트웨이 ping 성공.
+### 실습 3-2 HSRP 장애 전환 시험 (약 40분) — 랩 `ni-03b-failover-test` 검증+(ni-03b-failover-test)
+- 상황: 분기 이중화 시험 티켓 NI-0302. HQ-D1(우선순위 110, Gi0/1 추적 감소 20)이 VLAN 10·20의 Active이고, 시험 뒤 원상복구까지가 티켓 범위다. HQ-D1의 VLAN 10·20 그룹에 preempt가 빠져 있다(티켓에는 쓰지 않음).
+- 하는 일: 시험 계획(기록 → HQ-D1 Gi0/1 shutdown → 전환 확인 → no shutdown → 원상복구 확인)을 요청문에 적어 전송 → 도구 기록으로 시험 단계 확인 → 원상복구 뒤 상태를 학습자가 확인(HQ-D1이 Standby에 머묾) → preempt 누락 발견과 수정 → 재시험 → 채점.
+- 확인: 시험 중 HQ-D2가 Active이고 통신 유지, 시험 뒤 HQ-D1 Active 복귀, 내렸던 업링크 up, PC의 게이트웨이 ping 성공.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(HSRP `labs/src/nb-07a-hsrp.mjs`, 에이전트 run_cli)
+- 엔진: 엔진 있음(HSRP 상태 기억과 preempt, 채점 `failover` 검사가 망 복사본에서 같은 시험을 재현). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
 ## 채점
-- ni-03a-policy-matrix: `ping`(허용 줄 성공, 손님 → 사내 서버 expect false), `tcp`(영업 → 사내 서버 80 성공, 손님 → 사내 서버 80 expect false), `config`(ACL 적용 위치 유지).
-- ni-03b-failover-test: `show`(HQ-D1 `show standby brief`의 Active, VLAN 10·20), `config`(HQ-D1 standby preempt), `iface`(HQ-D1 업링크 up), `ping`(PC → 가상 게이트웨이).
+- ni-03a-policy-matrix: `ping`(손님 → SRV-WEB·SRV-APP expect false, 개발 → SRV-APP, 부산 → SRV-PAY), `tcp`(손님 → SRV-WEB 80 expect false, 영업·개발·부산 → SRV-APP 80 성공, 경영지원 → SRV-APP 80 expect false, 경영지원 → SRV-WEB 80 성공, 영업 → SRV-PAY 443 expect false), `config`(ACL 적용 위치 유지, permit ip any any 없음).
+- ni-03b-failover-test: `show`(HQ-D1 `show standby brief`의 Vl10·Vl20 Active·P), `config`(HQ-D1 standby 10·20 preempt), `iface`(HQ-D1 Gi0/1 up), `ping`(PC → 가상 게이트웨이, PC → SRV-WEB), `failover` 두 개(Gi0/1 장애 때 HQ-D2 Active와 통신 유지, Gi0/1 복구 뒤 HQ-D1 Active 복귀).
 - 기대 통신표와 시험 기록은 제출물로 둔다.
 
 ## 영상
-- 강의편(약 10분): "에이전트 점검 결과 전부 OK, 그런데 손님이 사내 서버에 들어간다"는 장면으로 훅(랩 ni-05에서 재현) → 기대 통신표의 허용·차단 줄 → 행렬이 보여 주는 것과 못 보여 주는 것 → 장애 전환 시험과 원상복구 → 시험으로 결함을 찾는 흐름 → 정리, 다음 편(변경 요청) 예고.
-- 실습편(약 10분): ni-06 초기화 → 시험 요청 → 도구 기록 펼치기 → 에이전트 요약은 "정상 복구"인데 학습자가 `show standby brief`로 HQ-D2가 아직 Active인 것을 확인하는 장면 → preempt 수정 → 재시험 → 채점 100%.
+- 강의편(약 10분): "에이전트 점검 결과 전부 OK, 그런데 손님이 사내 서버에 들어간다"는 장면으로 훅(랩 ni-03a-policy-matrix에서 재현) → 기대 통신표의 허용·차단 줄 → 행렬이 보여 주는 것과 못 보여 주는 것 → 장애 전환 시험과 원상복구 → 시험으로 결함을 찾는 흐름 → 정리, 다음 편(변경 요청) 예고.
+- 실습편(약 10분): ni-03b-failover-test 초기화 → 시험 요청 → 도구 기록 펼치기 → 에이전트 요약은 "정상 복구"인데 학습자가 `show standby brief`로 HQ-D2가 아직 Active인 것을 확인하는 장면 → preempt 수정 → 재시험 → 채점 100%.
 
 ## 실제 장비와의 차이
 - `connectivity_matrix`는 단말 쌍마다 ping 2회만 보낸다(`src/agent/tools.js` 192줄). 실제 운영 점검 도구는 서비스 포트·지연·손실률을 함께 본다.

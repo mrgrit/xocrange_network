@@ -1,0 +1,38 @@
+{
+ "config": {
+  "HQ-D1": "spanning-tree mode rapid-pvst\n        spanning-tree vlan 10,20,99 root primary\n        spanning-tree vlan 30,40 root secondary\n        vlan 10\n        name SALES\n        vlan 20\n        name DEV\n        vlan 30\n        name ADMIN\n        vlan 40\n        name GUEST\n        vlan 99\n        name MGMT\n        vlan 999\n        name NATIVE\n        interface range GigabitEthernet0/1 - 2\n        switchport trunk encapsulation dot1q\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface range FastEthernet0/23 - 24\n        channel-group 1 mode active\n        interface Port-channel1\n        switchport trunk encapsulation dot1q\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        spanning-tree cost 4\n        interface Vlan99\n        ip address 10.20.99.1 255.255.255.0\n        no shutdown",
+  "HQ-D2": "spanning-tree mode rapid-pvst\n        spanning-tree vlan 30,40 root primary\n        spanning-tree vlan 10,20,99 root secondary\n        vlan 10\n        name SALES\n        vlan 20\n        name DEV\n        vlan 30\n        name ADMIN\n        vlan 40\n        name GUEST\n        vlan 99\n        name MGMT\n        vlan 999\n        name NATIVE\n        interface range GigabitEthernet0/1 - 2\n        switchport trunk encapsulation dot1q\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface range FastEthernet0/23 - 24\n        channel-group 1 mode active\n        interface Port-channel1\n        switchport trunk encapsulation dot1q\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        spanning-tree cost 4\n        interface Vlan99\n        ip address 10.20.99.3 255.255.255.0\n        no shutdown\n        exit\n        ip default-gateway 10.20.99.1",
+  "HQ-A1": "spanning-tree mode rapid-pvst\n        vlan 10\n        name SALES\n        vlan 20\n        name DEV\n        vlan 30\n        name ADMIN\n        vlan 40\n        name GUEST\n        vlan 99\n        name MGMT\n        vlan 999\n        name NATIVE\n        interface range FastEthernet0/1 - 6\n        switchport mode access\n        switchport access vlan 10\n        interface range FastEthernet0/7 - 12\n        switchport mode access\n        switchport access vlan 20\n        interface range FastEthernet0/13 - 18\n        switchport mode access\n        switchport access vlan 30\n        interface FastEthernet0/24\n        switchport mode access\n        switchport access vlan 99\n        interface range FastEthernet0/1 - 18 , FastEthernet0/24\n        spanning-tree portfast\n        spanning-tree bpduguard enable\n        interface range FastEthernet0/19 - 23\n        shutdown\n        interface range GigabitEthernet0/1 - 2\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface Vlan99\n        ip address 10.20.99.11 255.255.255.0\n        no shutdown\n        exit\n        ip default-gateway 10.20.99.1",
+  "HQ-A2": "spanning-tree mode rapid-pvst\n        vlan 10\n        name SALES\n        vlan 20\n        name DEV\n        vlan 30\n        name ADMIN\n        vlan 40\n        name GUEST\n        vlan 99\n        name MGMT\n        vlan 999\n        name NATIVE\n        interface range FastEthernet0/1 - 6\n        switchport mode access\n        switchport access vlan 10\n        interface range FastEthernet0/7 - 12\n        switchport mode access\n        switchport access vlan 20\n        interface range FastEthernet0/13 - 18\n        switchport mode access\n        switchport access vlan 30\n        interface FastEthernet0/24\n        switchport mode access\n        switchport access vlan 99\n        interface range FastEthernet0/1 - 18 , FastEthernet0/24\n        spanning-tree portfast\n        spanning-tree bpduguard enable\n        interface range FastEthernet0/19 - 23\n        shutdown\n        interface range GigabitEthernet0/1 - 2\n        switchport mode trunk\n        switchport nonegotiate\n        switchport trunk native vlan 999\n        switchport trunk allowed vlan 10,20,30,40,99\n        interface Vlan99\n        ip address 10.20.99.12 255.255.255.0\n        no shutdown\n        exit\n        ip default-gateway 10.20.99.1"
+ },
+ "steps": [
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-D2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A2",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

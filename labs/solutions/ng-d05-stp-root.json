@@ -1,0 +1,5 @@
+{
+ "config": {
+  "LINE-1": "no spanning-tree vlan 200,201 priority"
+ }
+}

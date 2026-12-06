@@ -1,0 +1,70 @@
+{
+ "steps": [
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "show cdp neighbors",
+    "show cdp neighbors detail"
+   ]
+  },
+  {
+   "device": "HQ-R1",
+   "config": "\ninterface GigabitEthernet0/0\n description HQ-D1 Gi0/1\ninterface GigabitEthernet0/1\n description BS-R1 Gi0/0\ninterface GigabitEthernet0/2\n description ISP1 Gi0/0"
+  },
+  {
+   "device": "HQ-D1",
+   "config": "lldp run\ninterface GigabitEthernet0/1\n description HQ-R1 Gi0/0\ninterface FastEthernet0/1\n description HQ-A1 Gi0/1"
+  },
+  {
+   "device": "HQ-A1",
+   "config": "lldp run\ninterface GigabitEthernet0/1\n description HQ-D1 Fa0/1"
+  },
+  {
+   "device": "BS-R1",
+   "config": "lldp run\ninterface GigabitEthernet0/0\n description HQ-R1 Gi0/1\ninterface GigabitEthernet0/1\n description BS-SW1 Gi0/1"
+  },
+  {
+   "device": "BS-SW1",
+   "config": "lldp run\ninterface GigabitEthernet0/1\n description BS-R1 Gi0/1"
+  },
+  {
+   "device": "HQ-R1",
+   "config": "lldp run\ninterface GigabitEthernet0/2\n no cdp enable\n no lldp transmit"
+  },
+  {
+   "device": "HQ-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-D1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "HQ-A1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "BS-R1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  },
+  {
+   "device": "BS-SW1",
+   "exec": [
+    "copy running-config startup-config",
+    ""
+   ]
+  }
+ ]
+}

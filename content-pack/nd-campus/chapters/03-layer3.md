@@ -4,7 +4,7 @@
 - 선수: 2장, NA 5(SVI·라우티드 포트), NB 3(OSPF), NB 7(HSRP)
 - 시나리오: L2가 끝난 물류센터 → 두 코어가 VLAN 간 라우팅과 게이트웨이 이중화를 맡고, EDGE와 OSPF로 경로를 주고받는다. 코어 업링크 장애에도 게이트웨이가 넘어간다
 - 분량 목표: 교재 약 32쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nd-03a-layer3) — 오답 4종(SVI passive 누락, CORE1 우선순위 기본값, Po1에 VLAN 900 누락, router-id 누락). 가지 실습은 엔진 있음(HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, `src/ios/config.js:519`, 검증(nb-07a-hsrp)의 `standby 60 track GigabitEthernet0/1 60`) — 새 랩 1개
+- 엔진: 검증+(nd-03a-layer3) — 오답 4종(SVI passive 누락, CORE1 우선순위 기본값, Po1에 VLAN 900 누락, router-id 누락). 가지 실습은 엔진 있음(HSRP 인터페이스 추적 `src/engine/l3.js:1087-1093`, `src/ios/config.js:519`, 검증(nb-07a-hsrp)의 `standby 60 track GigabitEthernet0/1 60`) / 검증+(nd-03b-failover) — `test/labs-ndnf.test.js`에 다른 정답(짧은 인터페이스 이름, 다른 순서)과 오답 3종(감소 10, CORE1 Vlan99 추적 누락, CORE2가 Po1 멤버를 추적)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 장의 질문
@@ -65,16 +65,16 @@ EDGE 라우팅 표에 사용자 서브넷들이 O로 들어오는지 보고, `sh
 - 원상복구: 랩 다시 불러오기. 4장 랩은 이 단계의 정답 상태에서 시작한다.
 - 엔진: 검증+(nd-03a-layer3).
 
-### 실습 3-2 코어 업링크 장애 시험 (약 40분) — 새로 씀 `nd-03b-failover`
-- 상황: 개통 전 시험에서 "코어 업링크 하나가 끊겨도 사무 VLAN 단말이 인터넷 경로를 잃지 않고 우회가 최단이어야 한다"는 요구를 확인한다.
-- 하는 일: 시작 상태는 2단계 정답(`buildStage(L, 3)`) → CORE1 SVI 10·99에 Gi0/1 추적(감소 20), CORE2 SVI 20·100에 Gi0/1 추적 → CORE1 콘솔에서 Gi0/1 `shutdown` → 시험 기록표에 결과 기록 → CORE1 Fa0/23 `shutdown`으로 Po1 확인.
-- 확인: CORE2 `show standby brief`, EDGE `show ip route 10.80.10.0`, PC-ST1 `tracert 10.80.0.5`.
-- 원상복구: 랩 다시 불러오기. 4장으로 넘기지 않는다.
-- 엔진: 엔진 있음(머리 참고). 채점은 학습자가 내린 상태에서 한다(열린 문제 1).
+### 실습 3-2 코어 업링크 장애 시험 (약 40분) — 검증+(nd-03b-failover)
+- 상황: 개통 전 시험에서 "코어 업링크 하나가 끊겨도 단말이 외부 경로를 잃지 않고 우회가 최단이어야 한다"는 요구를 확인한다. 추적이 없으면 CORE1 Gi0/1을 내려도 PC-ST1의 tracert가 CORE1 → CORE2 → EDGE로 돈다.
+- 하는 일: 시작 상태는 3계층 정답(`buildStage(L, 3)`) → CORE1 SVI 10·99, CORE2 SVI 20·100에 각자 Gi0/1 추적(감소 20) → CORE1 Gi0/1, CORE2 Gi0/1, CORE1 Fa0/23을 차례로 내려 시험 기록표에 결과를 적는다 → 시험이 끝나면 내린 포트를 모두 다시 올린다.
+- 확인: `show standby brief`(장애 전후 우선순위 110 → 90, Active 이동), EDGE `show ip route 10.80.10.0`, PC-ST1 `tracert 10.80.0.5`, PC-SU2 `tracert 10.80.0.1`, CORE1 `show etherchannel summary`.
+- 원상복구: 학습자가 시험 뒤 포트를 다시 올리는 것까지 채점한다. 4장으로 넘기지 않는다.
+- 엔진: 검증+(nd-03b-failover). 장애 시험은 채점기 `failover` 검사가 망의 복사본에서 포트를 내려 본다(열린 문제 1 해결).
 
 ## 채점
 - `nd-03a-layer3`(100점, 네 영역): L3(`config` ip routing 2건, `show` SVI·라우티드 포트·EDGE 주소·Vlan900 6건, Po1 허용 목록 900, `ping` 코어 간), HSRP(`show` standby brief Active·Standby·우선순위·preempt 9건, `ping` 가상 게이트웨이 2건, ACC1 → EDGE), OSPF(`ospfNeighbors` 3건, `route` O 2건, `show` ECMP 다음 홉 둘, passive 정규식 2건, router-id), 통신(`ping` 4건).
-- `nd-03b-failover`(새로 씀): `config`(standby track 4건), `show`(CORE1 `show ip interface brief`에 Gi0/1 administratively down — `iface`는 관리자 shutdown을 판정하지 못함, 열린 문제 3), `show`(CORE2 standby brief에서 Vl10·Vl99 Active, CORE1 Vl10 우선순위 90), `route`(EDGE 10.80.10.0/24), `show`(EDGE `show ip route 10.80.10.0`에 10.80.0.6만), `show`(PC-ST1 `tracert` 홉 수), `show`(Po1 SU와 Fa0/24(P)), `ping`(PC-ST1 → EDGE).
+- `nd-03b-failover`(45점, 14항목, 다섯 영역, 시작 24.4%): 추적 설정(`config` standby track 4건), 평상시(`show` standby brief 두 코어 Active 우선순위 110), CORE1 업링크 장애(`failover` 3건: CORE2가 Vl10·Vl99 Active 우선순위 100이고 CORE1 Vl10은 90 Standby / PC-ST1 `tracert 10.80.0.5`가 10.80.10.3 경유 2홉 / EDGE의 10.80.10.0이 10.80.0.6으로만, ADMIN → EDGE), CORE2 업링크 장애(`failover` 2건: CORE1이 Vl20·Vl100 Active / PC-SU2 tracert 2홉), Po1 멤버 장애와 원상복구(`failover` Fa0/23을 내려도 Po1(SU)·Fa0/24(P)와 코어 간 ping, `show` EDGE OSPF 이웃이 두 Gi 포트에 다 있음, `iface` CORE1 Fa0/23 up).
 
 ## 영상
 - 강의편(약 10분): 훅 — 코어 업링크를 뽑았는데 ping은 되는데 경로가 한 바퀴 도는 `tracert` 화면 → L3 인터페이스 세 종류 슬라이드 → STP 루트와 HSRP Active 정렬 도식 → passive 전후 이웃 비교 → EDGE ECMP 두 줄 → 추적으로 Active가 넘어가는 시뮬레이터 장면 → 교훈 "살아 있는 것과 최단인 것은 다르다" → 다음 편 떡밥(주소를 손으로 넣지 않는 망).
@@ -97,6 +97,7 @@ EDGE 라우팅 표에 사용자 서브넷들이 O로 들어오는지 보고, `sh
 - [3] Cisco, First Hop Redundancy Protocols Configuration Guide — HSRP (원고 쓸 때 URL 확인)
 
 ## 열린 문제
-1. 장애 주입 검사가 없다(`src/grader/index.js:45-239`). 지금은 학습자가 `shutdown`한 상태를 채점한다. 채점기가 링크를 내렸다 올리는 검사를 만들면 시작 상태 그대로 전환을 시험할 수 있다.
+1. (해결) 채점기의 `failover` 검사(망 복사본에 장애를 넣고 안쪽 검사를 돌림)로 `nd-03b-failover`가 시작 상태 그대로 전환을 시험한다. 학습자가 직접 내린 포트는 원상복구 항목(`up-gi`, `up-po`)으로 확인한다.
 2. HSRP 상태를 묻는 전용 검사가 없어 `show standby brief` 정규식을 쓴다(nd-03a `stb()`). 출력 형식이 바뀌면 함께 고쳐야 한다.
-3. `iface` 검사는 `up/up`과 `down/down`만 맞춘다(`src/grader/index.js:179-183`). `shutdown`한 포트는 `administratively down`이라(`src/engine/l2.js:31`) 이 검사로 판정하지 못한다. 지금은 `show ip interface brief` 정규식을 쓰고, `iface`에 관리자 down 상태를 더하는 안을 엔진 쪽에 넘긴다.
+3. `iface` 검사는 `up/up`과 `down/down`만 맞춘다(`src/grader/index.js:179-183`). `failover`로 장애를 시험하므로 `nd-03b-failover`는 관리자 down을 판정할 필요가 없고, 원상복구는 `iface` up으로 본다.
+4. HSRP 추적에 `decrement` 키워드와 track 객체가 없다(`src/ios/config.js:519`). 랩은 `standby <그룹> track <인터페이스> <감소값>` 형식만 쓴다.

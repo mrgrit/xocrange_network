@@ -4,7 +4,7 @@
 - 선수: NA 1~9장
 - 시나리오: 누리마켓 n1 완성. 요구사항 문서 하나로 본사 2개 층 사내망(부서 VLAN, 분배 L3 스위치 2대 + 접근 스위치, EtherChannel, Rapid-PVST, WLC와 경량 AP, 이중 스택)을 처음부터 구축하고 저장한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(na-10a-basics-assessment), 검증+(na-10b-switching-assessment), 엔진 있음(1~9장의 검사 종류 전부, `saved`) — 새 랩 2개(팩 종합 평가)
+- 엔진: 검증+(na-10a-basics-assessment), 검증+(na-10b-switching-assessment), 엔진 있음(1~9장의 검사 종류 전부, `saved`); 검증+(na-10c-hq-l2-build), 검증+(na-10d-hq-l3-complete) (test/labs-na.test.js)
 
 ## 장의 질문
 요구사항 문서만 받았을 때, 1~9장에서 배운 설정을 어떤 순서로 쌓고 단계마다 무엇으로 확인해야 실수 없이 사내망 하나를 완성하는가?
@@ -19,7 +19,7 @@
 - 없음. 이 장은 1~9장의 개념을 묶어 쓴다. 다만 구축 순서와 단계별 점검표(요구사항 → 설계 → 구축 → 확인 → 저장)를 작업 방법으로 정리한다. 변경 관리·문서화 개념은 NF 7장에서 다룬다.
 
 ## 준비와 완료 기준
-- 준비: 랩 `na-10a-basics-assessment`, 랩 `na-10b-switching-assessment`, 새 랩 `na-10c-hq-l2-build`·`na-10d-hq-l3-complete`(가칭). 요구사항 문서(랩 지문).
+- 준비: 랩 `na-10a-basics-assessment`, 랩 `na-10b-switching-assessment`, 랩 `na-10c-hq-l2-build`·`na-10d-hq-l3-complete`. 요구사항 문서(랩 지문).
 - 완료 기준: 네 랩 채점 100%. 두 실기 평가는 제한 시간(60분, 90분) 안에 끝내는 것을 목표로 한다.
 
 ## 절 구성
@@ -74,29 +74,29 @@ SVI와 `ip routing`, 층 스위치 기본 게이트웨이, WLC·LAP와 두 WLAN,
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(na-10b-switching-assessment; test/labs-b.test.js·labs-b-alt.mjs)
 
-### 실습 10-3 누리마켓 본사 2계층 구축 (약 60분) — 새 랩 `na-10c-hq-l2-build`(가칭, 종합 평가 1)
+### 실습 10-3 누리마켓 본사 2계층 구축 (약 60분) — 랩 `na-10c-hq-l2-build`(종합 평가 1)
 - 상황: 본사 2개 층 장비가 케이블만 연결된 채 도착했다. 요구사항 문서의 2계층 부분을 구축한다.
-- 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치, Fa0/23-24 직결 2가닥), `HQ-A1`·`HQ-A2`(Gi0/1 → `HQ-D1`, Gi0/2 → `HQ-D2`), 층마다 부서 PC 3대(VLAN 10·20·30), 관리 PC 1대(VLAN 99).
-- 시작 상태: 호스트 이름만 있음. PC 주소는 들어 있음(IPv4).
-- 하는 일: 네 스위치 VLAN 10·20·30·40·99·999와 이름 → 층 스위치 액세스 포트와 미사용 포트 shutdown → 업링크 트렁크(nonegotiate, native 999, 허용 10,20,30,40,99) → `HQ-D1`–`HQ-D2` LACP Po1 트렁크 → Rapid-PVST, VLAN 10·20·99 루트 `HQ-D1`, 30·40 루트 `HQ-D2`, Po1 비용 → PC 포트 PortFast·BPDU Guard → 관리 SVI(층 스위치 `10.20.99.11`·`.12`, `HQ-D2` `10.20.99.3`)와 `HQ-D1` `10.20.99.1` → 저장.
-- 확인: 4~7장 확인 명령, 같은 VLAN 층 사이 ping, 관리 PC → 네 스위치 관리 주소 ping.
-- 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(4~7장 검사, `saved`). 랩은 새로 씀.
+- 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치, Fa0/23-24 직결 2가닥), `HQ-A1`·`HQ-A2`(Gi0/1 → `HQ-D1`, Gi0/2 → `HQ-D2`), 층마다 부서 PC 3대(VLAN 10·20·30, Fa0/1·7·13), 관리 PC NMS1(`HQ-A1` Fa0/24, VLAN 99, `10.20.99.100`).
+- 시작 상태: 호스트 이름만 있음. PC 주소·게이트웨이는 들어 있음(IPv4).
+- 하는 일: 네 스위치 VLAN 10·20·30·40·99·999와 이름 → 층 스위치 액세스 포트(Fa0/1-6 VLAN 10, 7-12 VLAN 20, 13-18 VLAN 30, Fa0/24 VLAN 99)와 미사용 포트 Fa0/19-23 shutdown → 업링크 트렁크(nonegotiate, native 999, 허용 10,20,30,40,99) → `HQ-D1`–`HQ-D2` LACP Po1 트렁크 → Rapid-PVST, VLAN 10·20·99 루트 `HQ-D1`, 30·40 루트 `HQ-D2`, Po1 비용 → 사용자 포트 PortFast·BPDU Guard → 관리 SVI(`HQ-D1` `10.20.99.1`, `HQ-D2` `.3`, 층 스위치 `.11`·`.12`)와 기본 게이트웨이 → 네 스위치 저장.
+- 확인: 4~7장 확인 명령, 같은 VLAN 층 사이 ping, NMS1 → 네 스위치 관리 주소 ping.
+- 원상복구: 랩 다시 불러오기. 실습 10-4 `na-10d`는 이 끝 상태를 시작 상태로 넣어 둔다.
+- 엔진: 검증+(na-10c-hq-l2-build; test/labs-na.test.js에서 다른 정답(priority 값, Po1 비용 3, 전역 PortFast·BPDU Guard 기본값, `write memory`) 100%, `HQ-A2` 저장 안 함·Po1 비용 없음·Po1 비용 6·미사용 포트 켜 둠·`HQ-A2` 업링크 VLAN 99 누락이 각각 실패). 전역 PortFast 기본값을 업링크를 트렁크로 바꾸기 전에 넣으면 업링크가 BPDU Guard로 err-disabled 된다(실제 장비와 같음, 원고의 주의 상자).
 
-### 실습 10-4 누리마켓 본사 3계층·무선·IPv6 완성 (약 60분) — 새 랩 `na-10d-hq-l3-complete`(가칭, 종합 평가 2)
+### 실습 10-4 누리마켓 본사 3계층·무선·IPv6 완성 (약 60분) — 랩 `na-10d-hq-l3-complete`(종합 평가 2)
 - 상황: 2계층이 끝난 본사에 부서 사이 통신, 무선, IPv6를 올리고 n1을 완성한다.
-- 토폴로지: 실습 10-3 끝 상태 + WLC1(`HQ-D1`에 트렁크), LAP 2대(층마다), 손님 노트북 1대, 직원 노트북 1대, RADIUS 서버 SRV(VLAN 99).
-- 시작 상태: 2계층 정답 적용됨. 무선 클라이언트용 DHCP 풀과 SRV의 인증 서비스는 미리 설정됨(NB 4장·NH 5장 전이므로, 열린 문제 2).
-- 하는 일: `HQ-D1` `ip routing`과 SVI `10.20.v.1` → 층 스위치 `ip default-gateway` → LAP 고정 주소·정적 컨트롤러(VLAN 99) → WLC 관리·동적 인터페이스, RADIUS 등록, WLAN 손님(VLAN 40, PSK)·직원(VLAN은 소유자 결정, Enterprise) → `HQ-D1` `ipv6 unicast-routing`과 SVI `2001:db8:20:v::1/64`·`fe80::1` → PC SLAAC → 저장.
-- 확인: `show ip interface brief`, `show ipv6 interface brief`, WLC "AP·클라이언트" 탭, 노트북 `netsh wlan show interfaces`, VLAN 사이 IPv4·IPv6 ping.
+- 토폴로지: 실습 10-3 끝 상태 + WLC1(`HQ-D1` Fa0/1 트렁크), LAP1·LAP2(층 스위치 Fa0/19), 직원 노트북 STAFF1(LAP1 근처)·손님 노트북 GUEST1(LAP2 근처), RADIUS 서버 SRV(`HQ-A2` Fa0/24, VLAN 99, `10.20.99.10`).
+- 시작 상태: 2계층 정답 적용·저장됨. `HQ-D1`의 무선 사용자용 DHCP 풀(VLAN 10·40, `.1`~`.50` 제외), SRV의 RADIUS 서비스(클라이언트 WLC1, 직원 계정), 노트북 두 대의 무선 프로필과 DHCP 설정은 미리 넣어 두었다(NB 4장·NH 5장 전이므로, 열린 문제 2).
+- 하는 일: `HQ-D1` `ip routing`과 SVI `10.20.v.1`(v = 10·20·30·40) → `HQ-D1` Fa0/1 트렁크(nonegotiate, native 999, 허용 10,40,99) → 층 스위치 Fa0/19를 VLAN 99 액세스로 열고 PortFast·BPDU Guard → LAP 고정 주소(`10.20.99.21`·`.22`)와 정적 컨트롤러 `10.20.99.5` → WLC 관리 인터페이스(`10.20.99.5`, VLAN 99)·동적 인터페이스(staff VLAN 10, guest VLAN 40), RADIUS 등록, WLAN 직원(NURI-STAFF, WPA2-Enterprise, staff)·손님(NURI-GUEST, WPA2-PSK, guest) → `HQ-D1` `ipv6 unicast-routing`과 SVI `2001:db8:20:v::1/64`·`fe80::1`(v = 10·20·30) → PC SLAAC → 바꾼 스위치 저장.
+- 확인: `show ip interface brief`, `show ipv6 interface brief`, WLC "AP·클라이언트" 탭, 노트북 `netsh wlan show interfaces`·`ipconfig`, VLAN 사이 IPv4·IPv6 ping.
 - 원상복구: 랩 다시 불러오기. NB 1장이 이 끝 상태에 경계 라우터를 더해 시작한다.
-- 엔진: 엔진 있음(5·8·9장 검사, `saved`; L3 스위치 SVI IPv6는 9장 열린 문제 2의 시험 추가 필요). 랩은 새로 씀.
+- 엔진: 검증+(na-10d-hq-l3-complete; test/labs-na.test.js에서 다른 정답(WLAN ID·프로필·인터페이스 이름 다름) 100%, `ip routing` 누락·WLC 트렁크 VLAN 99 누락·LAP2 포트 꺼짐·`HQ-A1` 저장 안 함이 각각 실패). 직원 무선 VLAN은 10(영업)으로 두었다. IPv6 PC 사이 ping의 목적지(SLAAC 주소)는 랩 파일이 장비 MAC에서 계산한다.
 
 ## 채점
 - na-10a-basics-assessment: 배점표 6영역. `config`(호스트 이름, enable secret, 콘솔, 암호 암호화, 배너, `no ip domain-lookup`, 도메인·사용자·SSH v2, IPv6 라우팅, 설명, 스위치 게이트웨이), `remote`(SSH 성공·텔넷 거부), `show`(`show ip interface brief`, `show ipv6 interface brief`, PC `ipconfig` 주소·마스크·게이트웨이), `saved`(세 장비), `ping`(IPv4·IPv6·스위치 → PC).
 - na-10b-switching-assessment: 배점표 7영역(합계 100점). `show`(`show vlan brief` 이름, `show interfaces status` disabled, `show interfaces trunk` native·허용, `show etherchannel summary`, `show ip dhcp binding`, `show port-security interface`, `show spanning-tree vlan` rstp·우선순위·Altn), `vlan`, `trunk`, `config`(nonegotiate, 하위 인터페이스, 게이트웨이, sticky, 엣지 포트), `hostIp`(DHCP 3대), `stpRoot`(VLAN 20·30·50 S1), `ping`.
-- na-10c-hq-l2-build(새로 씀): `show`(네 스위치 `show vlan brief` 이름, `show interfaces status` 미사용 포트 disabled, `show interfaces trunk` native 999·허용, `show etherchannel summary` Po1(SU) LACP, `show spanning-tree vlan 10`·`30`의 rstp·Root·Altn), `vlan`(포트 배정), `trunk`(업링크 4끝, Po1), `stpRoot`(VLAN 10·20·99 `HQ-D1`, 30·40 `HQ-D2`), `config`(nonegotiate, portfast·bpduguard), `ping`(같은 VLAN 층 사이, 관리 PC → 스위치 4대), `saved`(네 스위치).
-- na-10d-hq-l3-complete(새로 씀): `config`(`ip routing`, `ipv6 unicast-routing`, 층 스위치 `ip default-gateway`), `show`(`show ip interface brief` SVI up/up, `show ipv6 interface brief` Vlan10 `FE80::1`·전역 주소, PC `ipv6config` 접두사), `wireless`(LAP 2대 조인, WLAN 두 개의 보안·VLAN, 노트북 연결), `hostIp`(노트북 DHCP 서브넷), `ping`(VLAN 사이 IPv4·IPv6, 손님 노트북 → 서버), `saved`(`HQ-D1`·층 스위치).
+- na-10c-hq-l2-build(검사 48개, 53점): `vlan`(이름), `show`(`show vlan brief`의 액세스 포트, `show interfaces status`의 미사용 포트 disabled, `show interfaces trunk`의 native 999·허용 목록, `show interfaces … switchport`의 Negotiation Off, `show etherchannel summary`의 Po1 SU LACP, `show spanning-tree`의 rstp·우선순위 28672·Po1 Root FWD·층 스위치 Altn BLK·Edge), `stpRoot`(VLAN 10·20·99 `HQ-D1`, 30·40 `HQ-D2`), `config`(Po1 nonegotiate, BPDU Guard, 관리 주소와 기본 게이트웨이), `ping`(같은 VLAN 층 사이, NMS1 → 네 관리 주소), `saved`(네 스위치).
+- na-10d-hq-l3-complete(검사 34개, 38점): `config`(`ip routing`, `ipv6 unicast-routing`, Fa0/19 PortFast·BPDU Guard), `show`(`show ip interface brief` SVI up/up, `show interfaces trunk`의 Fa0/1 native 999·허용 10,40,99, `show ipv6 interface brief`, PC `ipv6config`), `vlan`(Fa0/19·Fa0/24 VLAN 99), `wireless`(LAP 조인, WLAN 보안·VLAN, 노트북 연결과 AP), `hostIp`(노트북 DHCP 주소), `ping`(IPv4 4쌍, IPv6 2쌍), `saved`(`HQ-D1`·`HQ-A1`·`HQ-A2`).
 
 ## 영상
 - 강의편(약 10분): 훅 — "요구사항 두 쪽, 장비 열 대, 제한 시간 90분. 어디부터 손대시겠어요?"(15초) → 요구사항을 표 네 개로 쪼개는 장면 → 구축 순서 흐름도와 순서가 바뀌면 생기는 문제(트렁크 전에 STP 확인) → 단계별 점검표 → 채점 실패 항목 detail을 읽고 장으로 돌아가는 흐름 → 누리마켓 n1 최종 구성도 → 정리: 팩 전체 요약과 NB(경계 라우터·DHCP·HSRP) 예고
@@ -119,6 +119,6 @@ SVI와 `ip routing`, 층 스위치 기본 게이트웨이, WLC·LAP와 두 WLAN,
 
 ## 열린 문제
 1. 개념 순서 충돌: `na-10b`의 DHCPv4 영역(16점, NB 4장)과 포트 보안 영역(12점, NH 2장)은 NA에서 배우지 않는다. 100점 중 28점이다. 선택지: (가) `na-10b`를 NB 10장으로 옮기고 NA 10장은 새 랩 두 개로 평가, (나) 랩 변형을 만들어 두 영역을 시작 상태에 넣고 배점에서 뺌, (다) 그대로 두고 "NB·NH 뒤 다시 풀기" 과제로 지정. 소유자 결정.
-2. 새 랩 `na-10d-hq-l3-complete`는 무선 클라이언트 DHCP와 RADIUS 서버를 시작 상태에 넣어야 NA 범위에서 풀 수 있다. 8장 열린 문제 1의 결정과 같이 정한다. 직원 무선 VLAN도 8장 열린 문제 3에 따른다.
+2. `na-10d-hq-l3-complete`는 무선 클라이언트 DHCP(`HQ-D1` 풀)와 RADIUS 서버(SRV)를 시작 상태에 넣었다. 8장 열린 문제 1의 결정에 따라 학습자 과제로 옮길 수 있다. 직원 무선 VLAN은 10(영업)으로 두었다(SERIES.md 5절 "가칭"과 같음).
 3. 종합 평가 수: content-pack-estimate.md 2절은 NA 종합 평가를 2개로 센다. 이 시놉시스는 새 랩 2개(`na-10c-hq-l2-build`, `na-10d-hq-l3-complete`)를 종합 평가로 두고, 목표 24개 안에 센다. 종합 평가를 24개와 따로 셀지 정한다.
 4. 관리 주소: n1에서 `HQ-D1` Vlan99를 `10.20.99.1`, `HQ-D2`를 `.3`으로 두면 NB 7장 HSRP 도입 때 `HQ-D1`을 `.2`로 바꿔야 한다. SERIES.md 5절 규칙(가상 `.1`, 실제 `.2`·`.3`)에 맞춰 NA에서부터 `HQ-D1` `.2`·`HQ-D2` `.3`을 쓰고 게이트웨이만 `.1`로 둘 방법은 FHRP 없이는 없으므로, NA에서는 `.1`로 시작하는 것을 제안한다.

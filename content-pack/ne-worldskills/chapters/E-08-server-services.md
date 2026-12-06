@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(nd-04a-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX
+- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(nd-04a-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX, 랩 해답 형식에서 서버 HTTPS 켜고 끄기(`tools/lab-kit.mjs` `setServer`에 https 항목 없음 — 랩은 SRV-WEB의 HTTPS를 켜진 채로 둔다). 검증+(ne-e08-servers)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,12 +22,12 @@
 - 없음. 서비스별 포트와 망 장비 설정의 대응표(서비스 → 포트 → 릴레이/NAT/ACL 항목)를 해설 요점에 둔다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `ne-e08-servers`. 망 장비의 L2·L3와 서버 주소는 구성되어 있고 서비스는 꺼져 있다.
+- 준비: 랩 `ne-e08-servers`. 망 장비의 VLAN·트렁크·SVI·정적 경로와 서버 주소는 구성되어 있고 서버 서비스는 꺼져 있다(SRV-WEB의 HTTPS·FTP만 출고 상태대로 켜져 있어 FTP는 학습자가 꺼야 한다).
 - 완료 기준: 사용자 PC가 DHCP로 주소·DNS를 받고 이름으로 내부 웹·FTP에 닿으며, INET에서 공인 주소로 HTTP·HTTPS가 열리고 다른 포트는 막히며, 장비 백업이 서버에 남고, VTY 로그인이 RADIUS로 된다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 14대): 서버 4(SRV-DNS·DHCP, SRV-WEB, SRV-FILE TFTP·FTP, SRV-MGMT NTP·Syslog·RADIUS), MLS, 접근 스위치 2, 경계 라우터, ISP, INET, PC 3, ADMIN PC.
-- 요구사항 요지: DNS 레코드(A 3개, CNAME 1개), DHCP 풀 3개(VLAN별 게이트웨이·DNS·시작 주소·최대 수), MLS 릴레이, WEB HTTP·HTTPS 켬, FILE FTP 계정, 장비 running-config TFTP 백업, NTP·Syslog 서버 지정, RADIUS 클라이언트·키·사용자, `aaa new-model`과 로그인 방식(그룹 radius 뒤 local), WEB 정적 NAT, 인터넷 inbound ACL(80·443), 사용자 VLAN → 관리 서버 차단.
+- 토폴로지(14대): 서버 4(SRV-DNS DNS·DHCP, SRV-WEB, SRV-FILE TFTP·FTP, SRV-MGMT NTP·Syslog·RADIUS), MLS1, 접근 스위치 2, 경계 라우터 EDGE, ISP, INET, PC 3, ADMIN PC. 주소: VLAN 10·20·30·100 = 192.168.10·20·30·100.0/24, EDGE–MLS1 10.10.0.0/30, EDGE 공인 203.0.113.2/29, WEB 공인 203.0.113.5, INET 198.51.100.100, 도메인 ws.example.
+- 요구사항 요지: DNS 레코드(A 3개, CNAME 1개), DHCP 풀 3개(VLAN별 게이트웨이·DNS·시작 주소·최대 수), MLS1 릴레이, WEB HTTP 켬·FTP는 FILE에서만, FILE FTP 계정·TFTP 켬, EDGE·MLS1 running-config TFTP 백업, NTP·Syslog 서버 지정, RADIUS 클라이언트·키·사용자, `aaa new-model`과 로그인 방식(그룹 radius 뒤 local, 로컬 비상 계정), SSH만, WEB 정적 NAT와 PAT, 인터넷 inbound 확장 ACL(새 연결은 80·443만, `established`·echo-reply 응답 허용), 사용자 VLAN → 관리 서버 차단(위치는 학습자가 정함), 저장.
 
 ## 과제 읽기
 서비스마다 "누가 쓰는가, 어느 포트인가, 망 장비에서 무엇이 필요한가"를 한 줄로 정리한 서비스 표를 만든다. 서버 설정 화면 작업과 장비 CLI 작업을 나눠, 서버 쪽을 먼저 켜야 장비 쪽 확인이 된다는 순서를 표시한다.
@@ -60,15 +60,16 @@ PC `ipconfig /all`(DNS), `nslookup`·이름 `ping`, PC `curl http://www…/`, IN
 - CNAME은 A 레코드를 거쳐 해석된다(`src/engine/forward.js:405`).
 
 ## 실습
-### 과제 E-08 (240분) — 새로 씀 `ne-e08-servers`
+### 과제 E-08 (240분) — 검증+(ne-e08-servers)
 - 상황: 서버실을 새로 꾸리고 서비스를 개통한다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고). 이메일 요구는 넣지 않는다.
+- 이메일 요구는 넣지 않는다.
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): DNS·DHCP(`hostIp` dhcp·서브넷 3건, `show` ipconfig DNS, `show` 이름 ping 2건), 웹·파일(`tcp` 80·443·21, `tftpFile` 백업 2건), 관리(`show` ntp status, `syslog`), AAA(`remote` ssh RADIUS 사용자, `cli` 또는 `remote`로 대체 시험), 경계(`tcp` INET → 공인 80·443, `tcp` expect false 21, `ping` expect false 사용자 → 관리 서버, `saved`).
+- 검사 35개, 100점, 다섯 영역: 1. DNS·DHCP 28(`hostIp` dhcp·서브넷 3건, `show` ipconfig 시작 주소·DNS, `config` 릴레이, `show` 이름 ping 3건 — CNAME 포함), 2. 웹·파일 18(`tcp` 80·443·21, `tcp` expect false WEB 21, `tftpFile` 백업 2건), 3. 시간·로그 14(`show` ntp status 2건, `syslog` 2건, `ping` ADMIN → SRV-MGMT), 4. AAA 20(`show` test aaa, `cli` RADIUS 사용자 콘솔 로그인 2건, `remote` ssh 허용·텔넷 거부, `failover` SRV-MGMT에 닿지 않을 때(MLS1 Vlan100 shutdown) 로컬 계정 `cli` 로그인 2건), 5. 경계·접근 제어 20(`tcp` INET → 공인 80·443, `ping`·`tcp` expect false INET → 공인 ping·21, `show` 정적 NAT 항목, `ping` PC → INET, `ping` expect false 사용자 → 관리 서버, `saved` 2건).
+- 다른 정답·오답 시험: `test/labs-ne.test.js`(오답: CNAME 누락, WEB FTP 켜 둠, inbound ACL의 echo-reply 누락, RADIUS 클라이언트 MLS1 누락, 정적 NAT 누락).
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — PC가 주소는 받았는데 이름 `ping`만 실패하는 장면 → 서비스 표로 과제 정리 → DNS 레코드와 DHCP 풀의 DNS 칸 → 릴레이 → 웹·FTP·TFTP → RADIUS 로그인과 서버를 끈 뒤 로컬 대체 → 경계 ACL 짝 시험 → 채점 결과 → 다음 과제(이중화) 예고.

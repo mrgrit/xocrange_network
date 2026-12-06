@@ -4,7 +4,7 @@
 - 선수: NF 4(NTP·Syslog), NB 6(ACL), NA 2(스위치 인터페이스)
 - 시나리오: 누리마켓 n2 → 모든 장비 인터페이스에 이웃을 적은 설명이 붙고, ISP 쪽 CDP가 꺼지며, 모든 장비가 같은 SNMP 표준(읽기 전용 커뮤니티+ACL, 위치·담당자, 트랩 서버 NOC-SRV)을 갖는다
 - 분량 목표: 교재 약 18쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nf-04a-mgmt-services) / 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', src/ios/cli.js:199-200 `show cdp neighbors [detail]`·`show cdp`, src/ios/config-mgmt.js:239-250 `show snmp`·`show lldp`·`show interfaces description`) / 빈 곳: SNMP 조회(GET/WALK)와 트랩 전송
+- 엔진: 검증(nf-04a-mgmt-services) / 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', src/ios/cli.js:199-200 `show cdp neighbors [detail]`·`show cdp`, src/ios/config-mgmt.js:239-250 `show snmp`·`show lldp`·`show interfaces description`) / 검증+(nf-05b-neighbor-discovery-docs), 검증+(nf-05c-snmp-standard) — `test/labs-ndnf.test.js`에 랩마다 다른 정답과 오답 4종 / 빈 곳: SNMP 조회(GET/WALK)와 트랩 전송
 
 ## 장의 질문
 문서가 없는 망에서 무엇이 어디에 붙어 있는지 어떻게 알아내고 감시하는가?
@@ -23,8 +23,8 @@
 - 커뮤니티 ACL: 조회를 허용할 관리 서버 주소만 표준 ACL로 지정한다.
 
 ## 준비와 완료 기준
-- 준비: nf-04a은 4장에서 NTP·Syslog 항목까지 했다면 이어서, 아니면 처음부터 한다. `nf-08`·`nf-09`는 4장 끝 상태의 누리마켓 n2 축소망(HQ-R1, HQ-D1, HQ-D2, HQ-A1, HQ-A2, BS-R1, ISP, NOC-SRV)에서 시작한다.
-- 완료 기준: 모든 링크 인터페이스에 상대 장비·포트를 적은 `description`이 있고, HQ-R1의 ISP 쪽 CDP가 꺼져 있으며, 다섯 장비의 `show snmp community`가 같은 커뮤니티·ACL을 보이고 채점이 100%다.
+- 준비: nf-04a은 4장에서 NTP·Syslog 항목까지 했다면 이어서, 아니면 처음부터 한다. `nf-05b-neighbor-discovery-docs`·`nf-05c-snmp-standard`는 공통 축소망(ISP1, HQ-R1, HQ-D1, HQ-A1, BS-R1, BS-SW1, NOC-SRV, OPS-PC와 사용자 PC 둘)에서 시작한다.
+- 완료 기준: 망 장비 다섯 대의 장비 간 링크 인터페이스에 상대 장비·포트를 적은 `description`이 있고, HQ-R1의 ISP 쪽 CDP·LLDP가 꺼져 있으며, 네 장비(HQ-R1, HQ-D1, HQ-A1, BS-R1)의 `show snmp community`가 같은 커뮤니티·ACL만 보이고 두 랩 채점이 100%다.
 
 ## 절 구성
 ### 5.1 문서 없는 망 받기
@@ -65,24 +65,24 @@
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nf-04a-mgmt-services)
 
-### 실습 5-2 이웃 조사로 구성도 복원 (약 35분) — 새로 씀 `nf-05b-neighbor-discovery-docs`
+### 실습 5-2 이웃 조사로 구성도 복원 (약 35분) — 검증+(nf-05b-neighbor-discovery-docs)
 - 상황: 티켓 OPS-0502(요청: 운영팀장). "인수받은 본사망의 구성도가 없다. 장비 이웃을 조사해 모든 링크 인터페이스에 설명을 달고, ISP에는 우리 장비 정보가 나가지 않게 하라."
-- 하는 일: HQ-R1에서 CDP 조사 시작 → `detail` 주소로 SSH 접속하며 확장 → 조사표 작성 → 각 장비 `description` → 모든 장비 `lldp run` → HQ-R1 ISP 쪽 `no cdp enable`·`no lldp transmit` → 저장.
-- 확인: 각 장비 `show interfaces description`, ISP에서 `show cdp neighbors`·`show lldp neighbors`(HQ-R1 없음).
+- 하는 일: HQ-R1에서 CDP 조사 시작(ISP1은 CDP·LLDP가 켜진 통신사 장비) → 이웃마다 같은 조사를 되풀이하며 확장 → 조사표 작성 → 망 장비 다섯 대의 장비 간 링크 9개에 `description <상대 장비> <상대 포트 약식>` → 모든 장비 `lldp run` → HQ-R1 ISP 쪽 Gi0/2에 `no cdp enable`·`no lldp transmit` → 저장.
+- 확인: 각 장비 `show interfaces description`, HQ-R1·HQ-A1·BS-SW1 `show lldp neighbors`, ISP1 `show lldp neighbors`(HQ-R1 없음), HQ-R1 `show cdp neighbors`(ISP1 없음).
 - 원상복구: 랩 다시 불러오기. 설명만 지우려면 인터페이스마다 `no description`.
-- 엔진: 엔진 있음(test/mgmt.test.js 'LLDP neighbours (off by default, per-interface transmit)', config.js:543 `cdp enable`, config.js:338 `description`)
+- 엔진: 검증+(nf-05b-neighbor-discovery-docs). 한쪽 포트의 `no cdp enable`이 상대 장비의 CDP 표에서 이 장비를 지우지 못한다(`src/ios/show.js` 575행 `showCdp`는 자기 포트 설정만 본다). 그래서 CDP 쪽은 HQ-R1 자기 표에서 ISP1이 사라졌는지로 채점한다.
 
-### 실습 5-3 SNMP 감시 표준 적용 (약 25분) — 새로 씀 `nf-05c-snmp-standard`
+### 실습 5-3 SNMP 감시 표준 적용 (약 25분) — 검증+(nf-05c-snmp-standard)
 - 상황: 티켓 OPS-0503(요청: 보안 점검). "점검 결과 BS-R1에 `public rw` 커뮤니티가 남아 있다. 모든 장비를 감시 표준(읽기 전용+ACL, 위치·담당자, 트랩 서버 NOC-SRV)으로 맞춰라."
-- 하는 일: 각 장비 `show running-config | include snmp`로 현황 조사 → BS-R1 `no snmp-server community public` → ACL 20 → 표준 커뮤니티·위치·담당자·트랩 서버 → 저장.
-- 확인: `show snmp community`(access-list 20), `show snmp host`, `show snmp`.
+- 하는 일: 시작 상태(HQ-R1 NocRead RO와 위치 HQ, HQ-A1 private RO, BS-R1 public RW와 NocRead RO와 담당자 busan-it)를 `show running-config | include snmp`로 조사해 표로 적기 → 표준에 없는 커뮤니티 모두 지우기 → ACL 20(NOC-SRV만) → NuriMon26 RO 20, 위치(Nurimarket-HQ / Nurimarket-Busan)·담당자 noc-team, `snmp-server enable traps`, 트랩 서버 NOC-SRV(v2c) → 네 장비 저장.
+- 확인: `show snmp community`(access-list 20, read-only), `show access-lists 20`, `show snmp`(Contact, Location), `show snmp host`.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(src/ios/config-mgmt.js:343-364 snmp-server 설정, :239-243 show) / 빈 곳: NOC-SRV에서 실제 조회·트랩 수신
+- 엔진: 검증+(nf-05c-snmp-standard) / 빈 곳: NOC-SRV에서 실제 조회·트랩 수신(채점은 설정과 show까지)
 
 ## 채점
 - nf-04a-mgmt-services: `show`(NTP 상태, Syslog 서버·trap 수준, 커뮤니티, 위치·담당자, CDP 이웃 있음·없음, LLDP 이웃, DNS ping), `config`(타임스탬프).
-- nf-05b-neighbor-discovery-docs: `show`(`show interfaces description`에서 링크마다 상대 장비 이름 match), `show`(ISP의 `show cdp neighbors`에 HQ-R1 absent, `show lldp neighbors`에 HQ-R1 absent), `show`(HQ-D1 `show lldp neighbors`에 HQ-R1 있음), `saved`.
-- nf-05c-snmp-standard: `show`(장비마다 `show snmp community`의 표준 이름·read-only·access-list 20), `config`(public 커뮤니티 absent), `show`(`show snmp host`에 10.20.100.20), `show`(위치·담당자), `saved`.
+- nf-05b-neighbor-discovery-docs(22점, 20항목, 시작 36.4%): `config`(링크 9개마다 인터페이스 설명에 상대 장비 이름과 포트, 약식·정식 이름 모두 인정), `show`(HQ-R1·HQ-A1·BS-SW1 `show lldp neighbors`), `show`(HQ-R1 `show cdp neighbors`에 ISP1 없음·HQ-D1 있음), `show`(ISP1 `show lldp neighbors`에 HQ-R1 absent), `show`(HQ-D1 `show cdp neighbors`에 HQ-R1, 안쪽 CDP 유지), `saved` 5건. 시작 점수는 "그대로 두기" 항목 때문이다.
+- nf-05c-snmp-standard(29점, 24항목, 시작 17.2%): 장비마다 `show`(`show snmp community`의 NuriMon26·access-list 20·read-only), `show`(다른 커뮤니티 이름 absent), `show`(`show access-lists 20`이 10.20.100.20 한 줄), `show`(`show snmp`의 Contact·Location), `config`(`snmp-server enable traps`와 `snmp-server host 10.20.100.20 version 2c NuriMon26`), `saved`.
 
 ## 영상
 - 강의편(약 10분): 훅 "구성도 없는 망을 인수받았다" → `show cdp neighbors detail` 실제 화면으로 이웃 한 칸씩 넓히기 → CDP·LLDP 비교 슬라이드 → ISP 쪽 노출 도식 → SNMP GET·TRAP 흐름 도식 → 평문 커뮤니티 위험 → 6장 떡밥("조사하면서 텔넷으로 접속했다").
@@ -108,4 +108,4 @@
 ## 열린 문제
 - SNMP 조회·트랩이 없어 5.4가 설명만으로 남는다. NOC-SRV에 SNMP 관리자 탭(GET·WALK, 트랩 목록)이 생기면 실습 5-3에 "트랩 수신 확인" 단계를 넣는다(OUTLINE 7절).
 - `show snmp community`의 access-list 항목은 표시만 하고, ACL로 실제 조회를 막는 동작은 조회 기능이 없어 시험할 수 없다.
-- nf-08은 조사하는 동안 SSH 접속을 쓰므로 6장보다 앞서 SSH 계정이 build에 들어 있어야 한다. 그 계정 설정은 6장 실습에서 표준으로 다시 맞춘다.
+- `nf-05b-neighbor-discovery-docs`는 SSH 확장 대신 각 장비 콘솔에서 조사하게 했다(6장보다 앞서 SSH 계정을 build에 넣지 않으려고). 원고에서 SSH로 넘어가며 조사하는 방법은 설명으로 둔다.

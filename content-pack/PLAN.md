@@ -6,16 +6,16 @@
 
 | 팩 | 장 | 실습(보유/목표) | 영상(강의+실습+소개) |
 |---|---|---|---|
-| NA 네트워크 기초와 스위칭 | 10 | 13 / 24 | 21 |
-| NB 라우팅과 IP 서비스 | 10 | 11 / 24 | 21 |
-| NC 엔터프라이즈 라우팅 심화 | 12 | 13 / 28 | 25 |
-| ND 캠퍼스망 설계·구축 | 5 | 4 / 8 | 11 |
-| NE 기능경기 4과제 실전 | 과제 12 | 1 / 12 | 16 (과제 12 + 해설 3 + 소개 1) |
-| NF 네트워크 일상 운영 | 8 | 3 / 16 | 17 |
-| NG 장애 처리 드릴 | 방법론 3 + 드릴 20 | 6 / 26 | 24 (방법론 6 + 드릴 묶음 17 + 소개 1) |
-| NH 네트워크 보안 | 8 | 5 / 18 | 17 |
-| NI AI 에이전트로 네트워크 운영 | 6 | 0 / 12 | 13 |
-| 합계 | 62 + 과제 12 + 드릴 20 | 56 / 168 | 165 |
+| NA 네트워크 기초와 스위칭 | 10 | 24 / 24 | 21 |
+| NB 라우팅과 IP 서비스 | 10 | 24 / 24 | 21 |
+| NC 엔터프라이즈 라우팅 심화 | 12 | 28 / 28 | 25 |
+| ND 캠퍼스망 설계·구축 | 5 | 8 / 8 | 11 |
+| NE 기능경기 4과제 실전 | 과제 12 | 12 / 12 | 16 (과제 12 + 해설 3 + 소개 1) |
+| NF 네트워크 일상 운영 | 8 | 16 / 16 | 17 |
+| NG 장애 처리 드릴 | 방법론 3 + 드릴 20 | 26 / 26 | 24 (방법론 6 + 드릴 묶음 17 + 소개 1) |
+| NH 네트워크 보안 | 8 | 18 / 18 | 17 |
+| NI AI 에이전트로 네트워크 운영 | 6 | 12 / 12 | 13 |
+| 합계 | 62 + 과제 12 + 드릴 20 | 168 / 168 | 165 |
 
 ## 2. 장 목록
 
@@ -25,88 +25,89 @@
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-device-basics` | 장비와 IOS 첫 설정 | na-01a-device-basics |
-| 2 | `02-packet-walk` | 패킷이 지나가는 길: 시뮬레이션 모드로 보는 ARP와 MAC 주소 표 | 없음 |
-| 3 | `03-ipv4-vlsm` | IPv4 주소 설계와 VLSM | na-03b-vlsm |
-| 4 | `04-vlan-trunk-vtp` | VLAN, 트렁크, VTP | na-04a-vlan-trunk, na-04c-vtp |
-| 5 | `05-inter-vlan` | VLAN 간 라우팅 | na-05a-router-on-a-stick, na-05b-l3-switch-intervlan |
-| 6 | `06-stp` | 스패닝 트리 | na-06a-stp-tuning |
-| 7 | `07-etherchannel` | EtherChannel | na-07a-etherchannel |
+| 1 | `01-device-basics` | 장비와 IOS 첫 설정 | na-01a-device-basics, na-01b-save-reload |
+| 2 | `02-packet-walk` | 패킷이 지나가는 길: 시뮬레이션 모드로 보는 ARP와 MAC 주소 표 | na-02a-mac-arp, na-02b-broadcast-domain |
+| 3 | `03-ipv4-vlsm` | IPv4 주소 설계와 VLSM | na-03a-subnet-split, na-03b-vlsm |
+| 4 | `04-vlan-trunk-vtp` | VLAN, 트렁크, VTP | na-04a-vlan-trunk, na-04b-dtp-native, na-04c-vtp |
+| 5 | `05-inter-vlan` | VLAN 간 라우팅 | na-05a-router-on-a-stick, na-05b-l3-switch-intervlan, na-05c-hq-svi |
+| 6 | `06-stp` | 스패닝 트리 | na-06a-stp-tuning, na-06b-root-cost |
+| 7 | `07-etherchannel` | EtherChannel | na-07a-etherchannel, na-07b-channel-mismatch |
 | 8 | `08-wireless` | 무선 LAN: 공유기에서 컨트롤러까지 | na-08a-wireless-soho, na-08b-wlc-enterprise |
-| 9 | `09-ipv6` | IPv6 기초와 이중 스택 | na-09b-ipv6 |
-| 10 | `10-switching-review` | 스위칭 종합 | na-10a-basics-assessment, na-10b-switching-assessment |
+| 9 | `09-ipv6` | IPv6 기초와 이중 스택 | na-09a-slaac-linklocal, na-09b-ipv6 |
+| 10 | `10-switching-review` | 스위칭 종합 | na-10a-basics-assessment, na-10b-switching-assessment, na-10c-hq-l2-build, na-10d-hq-l3-complete |
 
 ### NB 라우팅과 IP 서비스 (`nb-routing`) — n1 → n2
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-static-routing` | 라우팅 표와 정적 경로 | nb-01b-static-routing |
-| 2 | `02-ripv2` | 거리 벡터 라우팅과 RIPv2 | nb-02a-ripv2 |
-| 3 | `03-ospf` | 링크 상태 라우팅과 단일 영역 OSPF | nb-03a-ospf-single-area |
-| 4 | `04-dhcp` | DHCP와 DHCP 릴레이 | nb-04a-dhcp |
-| 5 | `05-nat` | NAT와 PAT | nb-05a-nat |
-| 6 | `06-acl` | ACL로 트래픽 거르기 | nb-06b-acl |
-| 7 | `07-hsrp` | 기본 게이트웨이 이중화: HSRP | nb-07a-hsrp |
-| 8 | `08-wan-ppp-gre` | 지사 연결: PPP와 GRE 터널 | nb-08a-ppp-chap-gre |
-| 9 | `09-voip` | IP 전화와 음성 VLAN | nb-09a-voip-cucme |
-| 10 | `10-routing-review` | 라우팅·서비스 종합 | nb-10a-skills-assessment, nb-10b-routing-security-assessment |
+| 1 | `01-static-routing` | 라우팅 표와 정적 경로 | nb-01a-route-lookup, nb-01b-static-routing, nb-01c-hq-edge |
+| 2 | `02-ripv2` | 거리 벡터 라우팅과 RIPv2 | nb-02a-ripv2, nb-02b-rip-hopcount |
+| 3 | `03-ospf` | 링크 상태 라우팅과 단일 영역 OSPF | nb-03a-ospf-single-area, nb-03b-ospf-cost-p2p, nb-03c-ospf-migration |
+| 4 | `04-dhcp` | DHCP와 DHCP 릴레이 | nb-04a-dhcp, nb-04b-dhcp-relay |
+| 5 | `05-nat` | NAT와 PAT | nb-05a-nat, nb-05b-pat-portforward |
+| 6 | `06-acl` | ACL로 트래픽 거르기 | nb-06a-acl-wildcard-seq, nb-06b-acl, nb-06c-guest-acl |
+| 7 | `07-hsrp` | 기본 게이트웨이 이중화: HSRP | nb-07a-hsrp, nb-07b-hsrp-svi |
+| 8 | `08-wan-ppp-gre` | 지사 연결: PPP와 GRE 터널 | nb-08a-ppp-chap-gre, nb-08b-branch-gre |
+| 9 | `09-voip` | IP 전화와 음성 VLAN | nb-09a-voip-cucme, nb-09b-phone-registration-ts |
+| 10 | `10-routing-review` | 라우팅·서비스 종합 | nb-10a-skills-assessment, nb-10b-routing-security-assessment, nb-10c-n2-assessment |
 
 ### NC 엔터프라이즈 라우팅 심화 (`nc-enterprise`) — n2 → n3
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-ospf-multiarea` | OSPF 다중 영역과 stub 영역 | nc-01a-ospf-multiarea |
-| 2 | `02-ospf-nssa-vlink` | OSPF NSSA와 virtual-link | nc-02a-ospf-nssa-vlink |
-| 3 | `03-eigrp` | EIGRP | nc-03a-eigrp-named |
-| 4 | `04-redistribution` | 재분배와 되먹임 차단 | nc-04a-redistribution |
-| 5 | `05-bgp-basics` | BGP 기초 | nc-05a-bgp-basics |
-| 6 | `06-bgp-path-control` | BGP 경로 제어 | nc-06a-bgp-path-control |
-| 7 | `07-bgp-scale` | BGP 확장: route reflector와 경로 집약 | nc-07a-bgp-route-reflector |
-| 8 | `08-pbr-ipsla` | 정책 기반 라우팅과 IP SLA | nc-08a-pbr-ipsla |
-| 9 | `09-vrf-lite` | VRF-lite | nc-09a-vrf-lite |
-| 10 | `10-distribution-redundancy` | 분배 계층 이중화: VRRP·GLBP·MST | nc-10a-fhrp, nc-10b-mst |
-| 11 | `11-ipv6-routing` | IPv6 라우팅: OSPFv3 | nc-11a-ipv6-ospfv3 |
-| 12 | `12-voip-multisite` | 사이트 간 IP 전화 | nc-12a-voip-two-sites |
+| 1 | `01-ospf-multiarea` | OSPF 다중 영역과 stub 영역 | nc-01a-ospf-multiarea, nc-01b-areas |
+| 2 | `02-ospf-nssa-vlink` | OSPF NSSA와 virtual-link | nc-02a-ospf-nssa-vlink, nc-02b-busan-nssa |
+| 3 | `03-eigrp` | EIGRP | nc-03a-eigrp-named, nc-03b-acquired-eigrp-ts |
+| 4 | `04-redistribution` | 재분배와 되먹임 차단 | nc-04a-redistribution, nc-04b-redist-feedback |
+| 5 | `05-bgp-basics` | BGP 기초 | nc-05a-bgp-basics, nc-05b-dual-isp, nc-05c-bgp-neighbor-ts |
+| 6 | `06-bgp-path-control` | BGP 경로 제어 | nc-06a-bgp-path-control, nc-06b-med-notransit |
+| 7 | `07-bgp-scale` | BGP 확장: route reflector와 경로 집약 | nc-07a-bgp-route-reflector, nc-07b-rr-ts |
+| 8 | `08-pbr-ipsla` | 정책 기반 라우팅과 IP SLA | nc-08a-pbr-ipsla, nc-08b-sla-default |
+| 9 | `09-vrf-lite` | VRF-lite | nc-09a-vrf-lite, nc-09b-partner-vrf |
+| 10 | `10-distribution-redundancy` | 분배 계층 이중화: VRRP·GLBP·MST | nc-10a-fhrp, nc-10b-mst, nc-10c-mst-region-ts |
+| 11 | `11-ipv6-routing` | IPv6 라우팅: OSPFv3 | nc-11a-ipv6-ospfv3, nc-11b-ipv6-exit |
+| 12 | `12-voip-multisite` | 사이트 간 IP 전화 | nc-12a-voip-two-sites, nc-12b-three-site-voice |
+| 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
 
 ### ND 캠퍼스망 설계·구축 (`nd-campus`) — 물류 캠퍼스 신축
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-requirements-addressing` | 요구사항과 주소 계획 | 없음 |
+| 1 | `01-requirements-addressing` | 요구사항과 주소 계획 | nd-01a-addressing |
 | 2 | `02-layer2` | 2계층 구축 | nd-02a-layer2 |
-| 3 | `03-layer3` | 3계층 구축 | nd-03a-layer3 |
-| 4 | `04-services` | 서비스 구축 | nd-04a-services |
-| 5 | `05-security` | 보안 적용과 인수 시험 | nd-05a-security |
+| 3 | `03-layer3` | 3계층 구축 | nd-03a-layer3, nd-03b-failover |
+| 4 | `04-services` | 서비스 구축 | nd-04a-services, nd-04b-wireless |
+| 5 | `05-security` | 보안 적용과 인수 시험 | nd-05a-security, nd-05b-final |
 
 ### NE 기능경기 IT네트워크시스템 4과제 실전 (`ne-worldskills`)
 
 | 과제 | 파일 | 주제(4시간 종합 과제의 중심) | 보유 랩 |
 |---|---|---|---|
 | E-01 | `E-01-campus` | 사내 네트워크 구축 | ne-e01-campus |
-| E-02 | `E-02-hq-branch-internet` | 본사·지사 라우팅과 인터넷 연결(OSPF·NAT·ACL) | 없음 |
-| E-03 | `E-03-wireless` | 무선 LAN 통합(SOHO·WLC·WPA2-Enterprise) | 없음 |
-| E-04 | `E-04-voip` | IP 전화 구축 | 없음 |
-| E-05 | `E-05-vpn` | VPN으로 지사 연결(crypto map·GRE over IPsec·VTI) | 없음 |
-| E-06 | `E-06-device-management` | 장비 관리(백업·IOS 업그레이드·암호 복구) | 없음 |
-| E-07 | `E-07-ipv6` | IPv6 이중 스택 사내망 | 없음 |
-| E-08 | `E-08-server-services` | 서버 서비스(DNS·HTTP·DHCP·TFTP·NTP) | 없음 |
-| E-09 | `E-09-redundancy` | 이중화(HSRP·EtherChannel·STP·IP SLA) | 없음 |
-| E-10 | `E-10-bgp-dual-isp` | ISP 이중 연결과 BGP | 없음 |
-| E-11 | `E-11-security` | 보안(장비 접근·AAA·포트 보안·DHCP 스누핑·ACL) | 없음 |
-| E-12 | `E-12-troubleshooting` | 고장 난 망 복구 | 없음 |
+| E-02 | `E-02-hq-branch-internet` | 본사·지사 라우팅과 인터넷 연결(OSPF·NAT·ACL) | ne-e02-hq-branch |
+| E-03 | `E-03-wireless` | 무선 LAN 통합(SOHO·WLC·WPA2-Enterprise) | ne-e03-wireless |
+| E-04 | `E-04-voip` | IP 전화 구축 | ne-e04-voip |
+| E-05 | `E-05-vpn` | VPN으로 지사 연결(crypto map·GRE over IPsec·VTI) | ne-e05-vpn |
+| E-06 | `E-06-device-management` | 장비 관리(백업·IOS 업그레이드·암호 복구) | ne-e06-device-mgmt |
+| E-07 | `E-07-ipv6` | IPv6 이중 스택 사내망 | ne-e07-ipv6 |
+| E-08 | `E-08-server-services` | 서버 서비스(DNS·HTTP·DHCP·TFTP·NTP) | ne-e08-servers |
+| E-09 | `E-09-redundancy` | 이중화(HSRP·EtherChannel·STP·IP SLA) | ne-e09-redundancy |
+| E-10 | `E-10-bgp-dual-isp` | ISP 이중 연결과 BGP | ne-e10-bgp |
+| E-11 | `E-11-security` | 보안(장비 접근·AAA·포트 보안·DHCP 스누핑·ACL) | ne-e11-security |
+| E-12 | `E-12-troubleshooting` | 고장 난 망 복구 | ne-e12-troubleshoot |
 
 ### NF 네트워크 일상 운영 (`nf-ops`) — n2·n3
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-config-backup` | 설정 파일과 백업·복원 | nf-02a-backup-upgrade(일부) |
-| 2 | `02-ios-upgrade` | IOS 이미지 관리와 업그레이드 | nf-02a-backup-upgrade |
-| 3 | `03-password-recovery` | 암호 복구와 설정 레지스터 | nf-03a-password-recovery |
-| 4 | `04-ntp-syslog` | 시간과 기록: NTP·Syslog | nf-04a-mgmt-services(일부) |
-| 5 | `05-snmp-discovery` | 장비와 이웃 감시: SNMP·CDP·LLDP | nf-04a-mgmt-services |
-| 6 | `06-remote-management` | 원격 관리: SSH·로컬 AAA·VTY 제한 | 없음 |
-| 7 | `07-change-documentation` | 변경 절차와 문서화 | 없음 |
-| 8 | `08-ops-review` | 운영 종합 | 없음 |
+| 1 | `01-config-backup` | 설정 파일과 백업·복원 | nf-01a-backup-restore, nf-01b-unsaved-reload |
+| 2 | `02-ios-upgrade` | IOS 이미지 관리와 업그레이드 | nf-02a-backup-upgrade, nf-02b-flash-space-upgrade |
+| 3 | `03-password-recovery` | 암호 복구와 설정 레지스터 | nf-03a-password-recovery, nf-03b-switch-password-recovery, nf-03c-rommon-image-restore |
+| 4 | `04-ntp-syslog` | 시간과 기록: NTP·Syslog | nf-04a-mgmt-services, nf-04b-ntp-hierarchy, nf-04c-syslog-collection |
+| 5 | `05-snmp-discovery` | 장비와 이웃 감시: SNMP·CDP·LLDP | nf-05b-neighbor-discovery-docs, nf-05c-snmp-standard |
+| 6 | `06-remote-management` | 원격 관리: SSH·로컬 AAA·VTY 제한 | nf-06a-ssh-mgmt-access |
+| 7 | `07-change-documentation` | 변경 절차와 문서화 | nf-07a-change-window, nf-07b-config-rollback |
+| 8 | `08-ops-review` | 운영 종합 | nf-08a-ops-review |
 
 ### NG 장애 처리 드릴 (`ng-drills`) — n2·n3
 
@@ -114,54 +115,54 @@
 |---|---|---|---|
 | 1 | `01-method` | 장애 처리 방법론 | 없음 |
 | 2 | `02-layer2-diagnosis` | 2계층 장애 진단 | ng-02a-l2-troubleshoot, ng-02b-ts-stp-etherchannel |
-| 3 | `03-layer3-service-diagnosis` | 3계층·서비스 장애 진단 | ng-03a-routing-troubleshoot, ng-03c-ts-dhcp-nat, ng-03b-ts-ospf-adjacency, ng-03d-ts-acl-order |
+| 3 | `03-layer3-service-diagnosis` | 3계층·서비스 장애 진단 | ng-03a-routing-troubleshoot, ng-03b-ts-ospf-adjacency, ng-03c-ts-dhcp-nat, ng-03d-ts-acl-order |
 
-| 드릴 | 파일 | 주입하는 고장 |
-|---|---|---|
-| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 |
-| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 |
-| D-03 | `D-03-native-vlan` | native VLAN 불일치 |
-| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 |
-| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 |
-| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 |
-| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 |
-| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 |
-| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 |
-| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface |
-| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 |
-| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 |
-| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 |
-| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 |
-| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 |
-| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 |
-| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 |
-| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 |
-| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled |
-| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 |
+| 드릴 | 파일 | 주입하는 고장 | 랩 |
+|---|---|---|---|
+| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 | ng-d01-access-vlan |
+| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 | ng-d02-trunk-allowed |
+| D-03 | `D-03-native-vlan` | native VLAN 불일치 | ng-d03-native-vlan |
+| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 | ng-d04-etherchannel-mode |
+| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 | ng-d05-stp-root |
+| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 | ng-d06-default-gateway |
+| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 | ng-d07-static-next-hop |
+| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 | ng-d08-ospf-area |
+| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 | ng-d09-ospf-timers |
+| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface | ng-d10-ospf-passive |
+| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 | ng-d11-hsrp-preempt |
+| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 | ng-d12-dhcp-relay |
+| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 | ng-d13-dhcp-excluded |
+| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 | ng-d14-nat-inside-outside |
+| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 | ng-d15-dns-server |
+| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 | ng-d16-gre-tunnel |
+| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 | ng-d17-acl-order |
+| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 | ng-d18-acl-direction |
+| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled | ng-d19-port-security |
+| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 | ng-d20-dhcp-snooping-trust |
 
 ### NH 네트워크 보안 (`nh-security`) — n2 보안 감사
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-device-access` | 장비 접근 보안 | 없음 |
-| 2 | `02-port-security` | 포트 보안 | nh-02a-port-security |
-| 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai |
-| 4 | `04-acl-advanced` | ACL 심화 | 없음 |
-| 5 | `05-aaa` | AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh |
-| 6 | `06-ipsec-vpn` | IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec |
-| 7 | `07-wireless-security` | 무선 보안 | 없음(na-08b 확장) |
-| 8 | `08-security-review` | 보안 종합 | 없음 |
+| 1 | `01-device-access` | 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access |
+| 2 | `02-port-security` | 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening |
+| 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay |
+| 4 | `04-acl-advanced` | ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth |
+| 5 | `05-aaa` | AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback |
+| 6 | `06-ipsec-vpn` | IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot |
+| 7 | `07-wireless-security` | 무선 보안 | nh-07a-wlan-enterprise, nh-07b-guest-isolation |
+| 8 | `08-security-review` | 보안 종합 | nh-08a-security-audit |
 
 ### NI AI 에이전트로 네트워크 운영 (`ni-ai-agent`) — n3
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
-| 1 | `01-connect-model` | 에이전트와 모델 연결 | 없음 |
-| 2 | `02-natural-language-config` | 자연어로 구성 요청하기 | 없음 |
-| 3 | `03-test-automation` | 시험과 검증 자동화 | 없음 |
-| 4 | `04-change-request` | 변경 요청 처리 | 없음 |
-| 5 | `05-troubleshooting-assist` | 장애 진단 보조 | 없음 |
-| 6 | `06-verify-limits` | 에이전트 결과 검증과 한계 | 없음 |
+| 1 | `01-connect-model` | 에이전트와 모델 연결 | ni-01a-first-session, ni-01b-tool-trace |
+| 2 | `02-natural-language-config` | 자연어로 구성 요청하기 | ni-02a-nl-vlan, ni-02b-nl-ospf-branch |
+| 3 | `03-test-automation` | 시험과 검증 자동화 | ni-03a-policy-matrix, ni-03b-failover-test |
+| 4 | `04-change-request` | 변경 요청 처리 | ni-04a-change-acl, ni-04b-change-backup |
+| 5 | `05-troubleshooting-assist` | 장애 진단 보조 | ni-05a-ts-ospf, ni-05b-ts-two-faults |
+| 6 | `06-verify-limits` | 에이전트 결과 검증과 한계 | ni-06a-out-of-reach, ni-06b-ops-day |
 
 ## 3. 교재
 
@@ -245,8 +246,8 @@
 
 | 우선 | 항목 | 영향 팩 |
 |---|---|---|
-| 1 | 장애 전환 채점: 채점이 학습자 망을 그대로 검사해서 회선을 내린 뒤의 상태(HSRP·IP SLA·플로팅 경로 넘김)를 볼 수 없다. 망을 복제해 고장을 넣고 검사하는 검사 종류가 필요하다 | NB, NC, ND, NE |
-| 1 | 랩 파일의 고장 주입 필드와 드릴 생성기 | NG, NE E-12, NI |
+| 완료 | 장애 전환 채점: `failover` 검사(망을 복제해 고장을 넣고 하위 검사 실행). NB·NC·ND·NE·NH·NI 랩이 쓴다 | NB, NC, ND, NE |
+| 완료 | 고장 주입: `tools/lab-kit.mjs`의 `drill()`. NG 드릴 20개, NE E-12, NB 9-2가 쓴다 | NG, NE E-12, NI |
 | 1 | 방화벽(ZPF 또는 ASA)과 공격 단말 | NH |
 | 2 | 시간 흐름: 수렴이 즉시 일어나고 제어 평면 메시지가 시뮬레이션 모드에 기록되지 않는다. STP 상태 전이, 라우팅 수렴, 무한대까지 세기를 보일 수 없다 | NA, NB, NC |
 | 2 | `debug`가 OSPF 인접 실패만 내용을 낸다. 고정값 출력(인터페이스 카운터, 타이머, `show flash`·`show clock`) | NA, NB, NF, NG |
@@ -256,7 +257,21 @@
 | 3 | DHCP 충돌 검사·임대 만료, SNMP 조회·트랩, DHCPv6, IPv6 HSRP, 웹 페이지 편집, 유선 802.1X, time-range·object-group | NB, NE, NF, NH |
 | 3 | EtherChannel 부하 분산·멤버 일치 검사, 브로드캐스트 폭주, 허브, 스위치 Gi 포트 수 | NA |
 | 3 | BGP 이웃 상태 세분, community 효과, ORIGINATOR_ID·CLUSTER_LIST, stub 영역 ASBR 경로 누출(버그) | NC |
-| 3 | 채점 보완: 관찰·문답형 항목, `iface`의 administratively down 판정, `hostIp` IPv6, HSRP 가상 주소 기준 `gwIface`, 랩 검사 정규식 끝 묶기(nb-04a a1-dns) | 전 팩 |
+| 3 | 채점 보완: 관찰·문답형 항목, `iface`의 administratively down 판정, `hostIp` IPv6, HSRP 가상 주소 기준 `gwIface`, 랩 검사 정규식 끝 묶기(nb-04a a1-dns, 완료) | 전 팩 |
 | 3 | AI 에이전트: 변경 전 승인 단계, 대화 기록 내보내기, 랩 지문 읽기 도구, run_cli가 로그인·AAA를 거치지 않음 | NI |
+
+랩 168개를 쓰며 새로 드러난 것(2026-12-06, 자세한 근거는 각 팩 OUTLINE.md 6·7절):
+
+| 우선 | 항목 | 영향 팩 |
+|---|---|---|
+| 2 | 서버 DHCP가 같은 MAC에 옛 임대를 풀과 상관없이 다시 준다(`src/engine/forward.js` 446행 부근). 풀을 고쳐도 받은 임대가 갱신되지 않는다 | NB, NE |
+| 2 | DHCP 요청이 인터페이스 ACL을 거치지 않는다(`forward.js` dhcpAcquire). ARP 브로드캐스트는 목적지 경로의 스위치에서만 MAC을 배운다 | NA, NH |
+| 2 | 병합(`copy tftp: running-config`, 0x2142 뒤 `copy startup-config running-config`)이 꺼진 인터페이스를 켠다(`src/ios/cli.js` 632행 부근) | NE, NF |
+| 2 | `lab-kit` `setServer`에 DHCP 옵션 43(wlc)·HTTPS 칸이 없다(엔진은 지원) | ND, NE |
+| 3 | 원격 접속 판정이 첫 `line vty` 블록만 본다. 상대 장비 CDP 표가 이쪽 `no cdp enable`을 반영하지 않는다 | NF, NH |
+| 3 | Port-channel 생성 때 멤버의 `switchport nonegotiate`가 복사되지 않는다. 재시작 사유가 저장되지 않는다 | NA, NF |
+| 3 | BGP `neighbor password` 저장 안 함, 한쪽만 update-source일 때 Established로 보임, network 경로 MED에 IGP 메트릭이 붙음, EIGRP 마스크 불일치에도 이웃 성립 | NC |
+| 3 | HSRP 추적 decrement·track 객체 없음, `show standby` 인자는 brief만, call 검사로 통화 중 busy 채점 불가 | NB, NE, NF |
+| 3 | 표시 차이: `show ip route <주소>` 기본 경로, 인터페이스 모드 OSPF의 Routing for Networks, ACL remark·wildcard bits, `show ip ospf interface` 인증 줄, NTP 키 형식 | NB, NH |
 
 코드는 있으나 시험이 없는 기능(EIGRP VRF, IP SLA `vrf`, OSPF 조건부 기본 경로 전파, MED, RR 비클라이언트 규칙, L3 스위치 SVI IPv6, L3 EtherChannel)은 랩을 쓰기 전에 시험부터 더한다.

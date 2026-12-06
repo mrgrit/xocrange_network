@@ -4,7 +4,7 @@
 - 선수: NA 2장(ARP), NA 5장(SVI), NA 6장(루트 브리지 배치), NB 4장(DHCP 기본 게이트웨이 옵션), NB 6장(누리마켓 ACL)
 - 시나리오: 누리마켓 손님 VLAN 격리 → `HQ-D1`·`HQ-D2`가 부서 VLAN마다 HSRP 가상 게이트웨이 `.1`을 나눠 맡는다(VLAN 10·30·99는 `HQ-D1`, 20·40은 `HQ-D2`가 Active)
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nb-07a-hsrp). SVI 위 HSRP와 VLAN별 Active 배치는 엔진 있음(nd-03a-layer3, test/protocols.test.js 45행). 새 랩 1개
+- 엔진: 검증(nb-07a-hsrp). SVI 위 HSRP와 VLAN별 Active 배치는 엔진 있음(nd-03a-layer3, test/protocols.test.js 45행). 검증+(nb-07b-hsrp-svi, test/labs-nb.test.js 다른 정답 1종·오답 4종), 넘김은 `failover` 검사 4개로 채점
 
 ## 장의 질문
 PC는 기본 게이트웨이 주소를 하나만 아는데, 그 게이트웨이 장비가 멈춰도 PC 설정을 바꾸지 않고 통신이 이어지게 하려면 어떻게 하는가?
@@ -73,18 +73,19 @@ GW-A의 상향 회선(Gi0/1)이 끊기면 GW-A는 LAN 쪽이 살아 있어 Activ
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nb-07a-hsrp).
 
-### 실습 7-2 누리마켓 분배 스위치 HSRP (약 40분) — 새로 씀 `nb-07b-hsrp-svi`(가칭)
+### 실습 7-2 누리마켓 분배 스위치 HSRP (약 40분) — 랩 `nb-07b-hsrp-svi`
 - 상황: `HQ-D1` 한 대가 모든 부서의 게이트웨이라서, 점검으로 껐을 때 본사 전체가 멈췄다.
 - 토폴로지: 6장 실습 6-3의 결과. VLAN별 STP 루트는 NA 결과대로 VLAN 10·30·99 `HQ-D1`, 20·40 `HQ-D2`.
 - 시작 상태: 6-3 정답. `HQ-D1` SVI가 `.1`, `HQ-D2` SVI가 `.3`.
 - 하는 일: (HQ-D1·HQ-D2 SVI 10·20·30·40·99) 버전 2, 그룹 번호 = VLAN 번호, 가상 IP `.1` → (HQ-D1) SVI 주소를 `.2`로 → VLAN별 우선순위 110/100과 preempt → (각 Active 쪽) `HQ-R1` 상향 링크 추적, 감소 20 → VLAN 10 PC에서 `INET`으로 ping을 보내며 `HQ-D1` 상향 링크를 내렸다 올림.
-- 확인: 두 장비의 `show standby brief`가 계획 표와 일치, 상향 링크를 내렸을 때 VLAN 10 Active가 `HQ-D2`로 넘어감, PC → `INET` ping.
+- 확인: 두 장비의 `show standby brief`가 계획 표와 일치, 상향 링크를 내렸을 때 VLAN 10 Active가 `HQ-D2`로 넘어감, PC → `INET` ping. 가상 MAC은 `show standby`(전체)로 본다. 이 엔진의 `show standby`는 `brief` 말고 다른 인자를 받지 않는다.
+- 넘김 채점(`failover`, 채점기가 망을 복사해 시험): `HQ-D1` 상향 링크 장애 → VLAN 10·30을 `HQ-D2`가 넘겨받고 PC-10 → `INET` 유지 / `HQ-D2` 상향 링크 장애 → VLAN 20을 `HQ-D1`이 넘겨받음 / `HQ-D1` 하향 트렁크 장애 → 영업·경영지원 PC가 인터넷 사용 / 상향 링크 복구 → `HQ-D1`이 VLAN 10 Active를 되찾음(preempt).
 - 원상복구: 8장 실습 8-2의 시작 상태로 넘긴다(상향 링크는 올린 상태).
-- 엔진: 엔진 있음(SVI HSRP·VLAN별 Active `nd-03a-layer3`, 넘김 test/protocols.test.js 65행). 새로 씀.
+- 엔진: 검증+(nb-07b-hsrp-svi, test/labs-nb.test.js 다른 정답 1종·오답 4종). 근거: SVI HSRP·VLAN별 Active `nd-03a-layer3`, 넘김 test/protocols.test.js 65행.
 
 ## 채점
 - nb-07a-hsrp: `show`(GW-A `150 P Active`, GW-B `120 P Standby`, 가상 MAC), `config`(버전 2 양쪽, 추적 감소 60), `show`(PC `ipconfig`의 Default Gateway), `ping`(PC2 → 가상 IP, PC → SRV). 11항목 18점.
-- nb-07b-hsrp-svi: `show`(HQ-D1 `show standby brief`의 `Vl10 10 110 P Active`·`Vl20 20 100 P Standby`, HQ-D2의 반대 배치), `config`(HQ-D1 `interface Vlan10`의 `standby 10 track`), `config`(HQ-D1 Vlan10 주소 `10.20.10.2`), `show`(VLAN 20 PC `ipconfig`의 Default Gateway `10.20.20.1`), `ping`(VLAN 10·20 PC → INET, PC → 가상 IP).
+- nb-07b-hsrp-svi: `show`(HQ-D1 `show ip interface brief`의 Vlan10 `10.20.10.2`), `show`(두 장비 `show standby brief`의 VLAN별 Active 110 P·Standby 100 P 배치), `show`(`show standby`의 가상 MAC `0000.0c9f.f00a`), `failover` 4개(위 넘김 채점), `ping`(PC-10 → 가상 IP, PC-10·PC-20·PC-40 → INET), `ping` expect false(PC-40 → PC-10). 18항목 30점. 추적 설정은 `config`로 보지 않고 `failover`의 넘김 결과로 본다.
 
 ## 영상
 - 강의편(약 10분): 훅 "게이트웨이 라우터 한 대를 껐더니 연구동 PC 전부가 서버에 못 간다. 옆 라우터는 멀쩡한데"(15초) → PC의 게이트웨이 칸 → 가상 IP·가상 MAC 도식 → 시뮬레이션 모드 ARP 응답의 가상 MAC → preempt 유무 비교 도식 → 상향 회선 장애와 추적 계산(150 − 60 = 90 < 120) → VLAN별 Active 배치 그림 → 정리: "PC는 그대로, 바뀌는 건 누가 가상 MAC에 답하느냐" → 다음 편 예고(바다 건너 부산 지사).
@@ -113,4 +114,4 @@ GW-A의 상향 회선(Gi0/1)이 끊기면 GW-A는 LAN 쪽이 살아 있어 Activ
 - 엔진 빈 곳: hold time 동안의 넘김 지연. 강의편의 "실제로는 몇 초 끊긴다"는 실제 장비 기준 설명으로만 넣는다.
 - 개념 색인: HSRP 버전 차이와 인터페이스 추적이 색인에 없다. 이 장에 넣는다.
 - n1의 게이트웨이 배치가 NA 시놉시스와 다르면(예: NA 끝에 이미 VLAN별로 나눠 맡고 있으면) 7.6절의 주소 이전 단계를 바꿔야 한다.
-- 새 랩 1개(`nb-07b-hsrp-svi`)를 써야 한다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-07b-hsrp-svi`). 엔진은 우선순위가 같으면 이전 Active를 유지하므로, 우선순위를 빠뜨린 오답은 Active 배치 검사에서 걸린다.

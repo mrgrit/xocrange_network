@@ -1,0 +1,25 @@
+{
+ "config": {
+  "CLASS-SW": "interface GigabitEthernet0/1\n ip dhcp snooping trust"
+ },
+ "steps": [
+  {
+   "device": "PC-01",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  },
+  {
+   "device": "PC-02",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  },
+  {
+   "device": "PC-03",
+   "exec": [
+    "ipconfig /renew"
+   ]
+  }
+ ]
+}

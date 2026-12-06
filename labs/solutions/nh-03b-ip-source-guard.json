@@ -1,0 +1,5 @@
+{
+ "config": {
+  "HQ-A1": "interface range FastEthernet0/1 - 24\n        ip verify source\n        exit\n        ip source binding 000e.9c4f.1801 vlan 10 10.20.10.20 interface FastEthernet0/10"
+ }
+}

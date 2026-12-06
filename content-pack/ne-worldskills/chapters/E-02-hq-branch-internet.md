@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — PPP CHAP·GRE 검증(nb-08a-ppp-chap-gre), OSPF 검증(nb-03a-ospf-single-area), NAT 검증(nb-05a-nat), ACL 검증(nb-06b-acl), 정적 NAT·OSPF·ACL 묶음 검증+(nb-10b-routing-security-assessment). 이 과제의 랩은 새로 쓴다
+- 엔진: 엔진 있음 — PPP CHAP·GRE 검증(nb-08a-ppp-chap-gre), OSPF 검증(nb-03a-ospf-single-area), NAT 검증(nb-05a-nat), ACL 검증(nb-06b-acl), 정적 NAT·OSPF·ACL 묶음 검증+(nb-10b-routing-security-assessment). 과제 랩 검증+(ne-e02-hq-branch)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -22,12 +22,13 @@
 - 없음. 터널 출발지·목적지와 OSPF 경로가 엉켜 터널이 오르내리는 현상(재귀 라우팅)은 NB 8 범위로 보고 해설 요점에서만 짚는다.
 
 ## 준비와 완료 기준
-- 준비: 새 랩 `ne-e02-hq-branch`. ISP·INET은 구성되어 있고 수정 금지.
+- 준비: 랩 `ne-e02-hq-branch`. 장비 호스트 이름, 서버·ADMIN 고정 주소, ISP·INET이 구성되어 있다(ISP·INET 수정 금지, 지사 스위치는 설정하지 않음).
 - 완료 기준: 두 지사 PC가 DHCP 주소를 받고 본사 서버·INET에 닿으며, INET에서 본사 웹의 공인 주소로 HTTP가 열리고, 지사에서 본사 관리 VLAN과 장비 VTY에는 닿지 않는다. 채점 100%.
 
 ## 과제 구성
-- 토폴로지(제안, 약 14대): 본사 HQ-R(경계), HQ-MLS, HQ-SW, 서버 2(DNS·WEB), ADMIN PC, 지사 BR1-R·BR2-R과 각 PC 2, ISP, INET 서버. HQ-R–BR1-R은 직렬(PPP CHAP), BR2-R은 ISP를 거쳐 HQ-R과 GRE 터널.
-- 요구사항 요지: 링크 주소·PPP CHAP 사용자·암호, GRE 터널 주소·출발지·목적지, OSPF 영역 0(터널·직렬·본사 내부, 사용자 LAN passive), HQ-R 정적 기본 경로와 전파, 지사 DHCP 풀(DNS는 본사 서버), PAT(내부 전체), WEB 정적 NAT, ACL 세 개(지사 → 본사 관리 VLAN 차단 확장 이름 ACL, VTY 표준 ACL, 인터넷 → 내부는 WEB 80만), 장비 기본 보안과 저장.
+- 토폴로지(17대): 본사 HQ-R(경계), HQ-MLS, HQ-SW, 서버 2(DNS·WEB), HQ-PC, ADMIN, 지사 BR1-R·BR2-R과 각 스위치·PC 2, ISP, INET 서버. HQ-R–BR1-R은 직렬(PPP CHAP, HQ-R이 DCE), BR2-R은 ISP를 거쳐 HQ-R과 GRE 터널.
+- 주소(랩 확정): 본사 172.16.0.0/16(VLAN 10 USER 172.16.10.0/24, 99 MGMT 172.16.99.0/24, 100 SERVER 172.16.100.0/24, HQ-R–HQ-MLS 172.16.255.0/30), 직렬 10.0.12.0/30, 터널 10.0.13.0/30, 지사 LAN 192.168.1.0/24·192.168.2.0/24, HQ-R–ISP 203.0.113.0/29(WEB 공인 203.0.113.5), BR2-R–ISP 198.51.100.0/30, INET 192.0.2.100, 도메인 ws.example.
+- 요구사항 요지: 링크 주소·PPP CHAP 사용자·암호, GRE 터널 주소·출발지·목적지, OSPF 영역 0(터널·직렬·본사 내부, 사용자 LAN passive), HQ-R 정적 기본 경로와 전파, 지사 DHCP 풀(DNS는 본사 서버), PAT(내부 전체), WEB 정적 NAT, ACL 세 개(지사 → 본사 관리 VLAN 차단 확장 이름 ACL BLOCK-MGMT, VTY 표준 ACL, 인터넷 → 내부는 WEB 80만인 INET-IN — GRE·돌아오는 TCP·ping 응답은 허용), HQ-R DHCP 풀과 HQ-MLS 릴레이, DNS A 레코드 2개, 장비 기본 보안(enable secret, 로컬 사용자, SSH v2)과 저장.
 
 ## 과제 읽기
 요구를 링크·라우팅·서비스·필터 네 묶음으로 나누고, 터널은 ISP 경로가 먼저 있어야 올라온다는 의존을 표시한다. ACL마다 "누가 → 무엇으로 → 허용/거부"를 표로 바꾸고 거는 장비·인터페이스·방향을 정한다. 정적 NAT와 인터넷 쪽 ACL이 같은 인터페이스에 걸리므로 처리 순서를 함께 적는다.
@@ -60,15 +61,16 @@
 - 지사 → 본사 관리 VLAN 차단은 출발지에 가까운 지사 라우터 LAN 인터페이스 in이 기본안이다. 본사 쪽에 걸면 터널·직렬 두 곳에 걸어야 한다.
 
 ## 실습
-### 과제 E-02 (240분) — 새로 씀 `ne-e02-hq-branch`
+### 과제 E-02 (240분) — 검증+(ne-e02-hq-branch)
 - 상황: 지사 두 곳을 개설한다. 한 곳은 전용 직렬선, 다른 곳은 인터넷 회선뿐이다.
 - 하는 일: 위 풀이 단계 1~8.
 - 확인: 자가 채점표 전 항목.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(머리 참고).
+- 엔진: 검증+(ne-e02-hq-branch). 다른 정답 1개·오답 5개 시험 `test/labs-ne.test.js`.
 
 ## 채점
-- 쓸 검사(100점, 다섯 영역): 링크(`iface` 직렬·터널 up, `show` PPP CHAP 설정), 라우팅(`ospfNeighbors` HQ-R 3, `route` O·O*E2·지사 LAN), 서비스(`hostIp` 지사 PC dhcp 4건, `show` 이름 ping, `show` NAT 항목 2종, `tcp` INET → 공인 주소 80), 필터(`ping` expect false, `remote` expect false, `tcp` 허용 짝, `config` ACL 적용 위치), 마감(`saved`).
+- 검사 60개, 100점, 여섯 영역: 1. 본사 스위칭·주소 13점(`show vlan brief`, `vlan`, `trunk`, `show ip interface brief`, `ping` VLAN 간), 2. WAN 링크 16점(`iface` 직렬 up, `show` PPP, `config` CHAP·clock rate, `show` Tunnel0 up/up, `ping` 터널, `route` BR2-R /32 정적, ISP 사설 경로 없음), 3. 라우팅 18점(`ospfNeighbors` HQ-R 3, 터널 위 FULL, router-id, `route` O*E2 3건·지사 LAN, 재귀 방지, passive 2건), 4. DHCP·DNS·NAT 28점(`hostIp` dhcp 5건, `ipconfig /all` DNS, 이름 ping 2건, `ping` → INET 2건, `show` NAT PAT·정적, `tcp` INET → 203.0.113.5:80), 5. 접근 제어·장비 보안 21점(`ping` 지사 → ADMIN 차단 2건, `tcp` 허용 짝, `config` ACL 적용 위치 3건, `tcp` 443·`ping` 차단, `tcp` 사내 → INET 80(established), `remote` ssh 허용 2·거부 2·텔넷 거부, `config` enable secret), 6. 마감 4점(`saved` 4대).
+- 엔진 메모: 라우터 DHCP 풀은 `network` 줄이 들어가는 순간 임대를 내준다. 옵션 줄을 나중에 넣었다면 PC에서 `ipconfig /renew`가 필요하다고 과제에 적었다.
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — 터널이 올라왔다 내려갔다 반복하는 콘솔 로그 → 과제를 네 묶음으로 나누는 장면 → PPP CHAP 이름 불일치 실패와 해결 → 터널 목적지를 OSPF로 배워 내려가는 실수, 되감기, 정적 경로로 해결 → NAT 두 종류와 인터넷 ACL → 허용·거부 짝 시험 → 채점 결과 → 다음 과제(무선) 예고.
@@ -90,5 +92,5 @@
 - [4] RFC 3022, Traditional IP Network Address Translator (Traditional NAT). https://www.rfc-editor.org/rfc/rfc3022
 
 ## 열린 문제
-1. 주소·장비 이름·ACL 항목은 랩을 쓸 때 확정한다. 공개과제를 입수하면 경향에 맞춘다.
+1. 주소·장비 이름·ACL 항목은 랩에서 확정했다(위 과제 구성). 공개과제를 입수하면 경향에 맞춘다.
 2. 대회 환경과 같게 `strictClockRate`를 켠 상태로 이 랩을 만들지 정한다(`src/engine/l2.js:56`).

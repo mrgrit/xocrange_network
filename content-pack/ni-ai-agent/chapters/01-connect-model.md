@@ -24,7 +24,7 @@
 - 프록시: API 키를 서버에 두고 브라우저는 주소만 쓰는 방식
 
 ## 준비와 완료 기준
-- 준비: 로컬 모델 서버(학습자 PC의 Ollama, 또는 강사가 띄운 `tools/agent-proxy.js`와 로컬 모델 서버). 새 랩 ni-01a-first-session, ni-01b-tool-trace.
+- 준비: 로컬 모델 서버(학습자 PC의 Ollama, 또는 강사가 띄운 `tools/agent-proxy.js`와 로컬 모델 서버). 랩 ni-01a-first-session, ni-01b-tool-trace.
 - 완료 기준: "연결" 단추로 모델 목록을 받고, 에이전트에게 맡긴 작은 변경이 채점 100%이며, 도구 호출 기록표(도구 이름, 인자, 결과 요지, 답변 요약과 일치 여부)를 채웠다.
 
 ## 절 구성
@@ -59,28 +59,28 @@
 - 그림 후보: 화면 1-2 펼친 도구 실행 기록, 표 1-3 답변 문장 ↔ 근거 대조표
 
 ## 실습
-### 실습 1-1 첫 세션 (약 35분) — 랩 `ni-01a-first-session` 새로 씀
-- 상황: 운영 티켓 「본사 분배 스위치 인터페이스 설명(description) 정비」. 누리마켓 n3의 HQ-D1·HQ-D2 업링크 네 개에 설명이 없다.
-- 하는 일: 모델 연결 → "현재 토폴로지를 설명해줘" → 답변을 `show`로 대조 → 티켓의 설명 문구 표를 붙여 넣고 설정 요청 → 도구 기록 확인 → 학습자가 `show interfaces description`으로 확인 → 채점.
-- 확인: 네 인터페이스의 설명이 표와 같음, 다른 설정이 바뀌지 않음.
+### 실습 1-1 첫 세션 (약 35분) — 랩 `ni-01a-first-session` 검증+(ni-01a-first-session)
+- 상황: 운영 티켓 NI-0101 「본사 분배 스위치 인터페이스 설명(description) 정비」. 시작망은 공통 n3 축소판(`labs/src/ni-01a-first-session.mjs`의 `buildN3`, 장비 18대: 본사 분배 HQ-D1·HQ-D2와 접근 HQ-A1·HQ-A2, 데이터센터 DC-R1·DC-SW1·서버 3대, 부산 BS-R1·BS-SW1·PC 3대, OSPF 영역 0·30, ACL DC-IN). HQ-D1·HQ-D2에서 접근 스위치로 가는 트렁크 포트 네 개(Fa0/1, Fa0/2)에 설명이 없고, HQ-D1 Fa0/2에는 옛 설명 TEMP-TEST가 남아 있다.
+- 하는 일: 모델 연결(Ollama 또는 강사 프록시, 키 없음) → "현재 토폴로지를 설명해줘" → 답변을 `show cdp neighbors`·`show interfaces trunk`로 대조 → 티켓의 설명 문구 표(TO-HQ-A1-Gi0/1 등)를 붙여 넣고 제약(트렁크 설정 유지)과 함께 요청 → 도구 기록 확인 → `show interfaces description`으로 확인 → 채점.
+- 확인: 네 포트의 설명이 표와 같음, 트렁크와 허용 VLAN(10,20,30,40,99) 유지, HSRP·통신 유지.
 - 원상복구: 랩 다시 불러오기, 어시스턴트 "초기화".
-- 엔진: 엔진 있음(`src/agent/tools.js` run_cli, `src/ios/config-mgmt.js` 250줄 `show interfaces description`)
+- 엔진: 엔진 있음(`src/agent/tools.js` run_cli, `show interfaces description`). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
-### 실습 1-2 도구 호출 따라가기 (약 35분) — 랩 `ni-01b-tool-trace` 새로 씀
-- 상황: 운영 티켓 「부산 물류센터 PC 세 대를 고정 주소에서 DHCP로 전환하고 주소를 받았는지 확인」.
-- 하는 일: 요청 전송 → 도구 기록표 작성(`set_host_ip` 세 번, PC의 `ipconfig` 또는 `ping`, `connectivity_matrix` 등 실제로 나온 순서대로) → 기록표의 결과와 답변 요약 대조 → 학습자가 PC 명령 프롬프트에서 `ipconfig /all` 확인 → 채점.
-- 확인: 세 PC가 물류센터 대역 주소, 게이트웨이 ping 성공, 기록표의 모든 줄에 근거 출력.
+### 실습 1-2 도구 호출 따라가기 (약 35분) — 랩 `ni-01b-tool-trace` 검증+(ni-01b-tool-trace)
+- 상황: 운영 티켓 NI-0102 「부산 물류센터 PC 세 대(BS-PC1~3)를 고정 주소에서 DHCP로 전환, DNS 10.40.100.10도 DHCP로 받을 것」. BS-R1의 풀 BS-LAN에 dns-server가 빠져 있다(티켓에는 쓰지 않음).
+- 하는 일: 요청 전송 → 도구 기록표 작성(`set_host_ip` 세 번, BS-R1 `run_cli`, PC의 `ipconfig`·`nslookup` 등 실제로 나온 순서대로) → 기록표의 결과와 답변 요약 대조 → 학습자가 PC에서 `ipconfig /all`, `nslookup` 확인. 풀을 PC 전환 뒤에 고쳤다면 `ipconfig /renew`가 필요하다는 점을 기록에서 찾는다 → 채점.
+- 확인: 세 PC가 DHCP로 10.30.10.0/24 주소와 DNS 10.40.100.10을 받음, 이름 풀이와 서버 ping 성공, 제외 범위 유지.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(`src/agent/tools.js` set_host_ip·ping, `test/agent.test.js` 16줄)
+- 엔진: 엔진 있음(`src/agent/tools.js` set_host_ip·run_cli). 시험 `test/labs-ni.test.js`: 다른 풀이 100%, 틀린 답 3~5개, 같은 풀이를 가짜 모델이 어시스턴트 도구 호출로 실행해 100%.
 
 ## 채점
-- ni-01a-first-session: `show`(HQ-D1·HQ-D2 `show interfaces description`의 네 줄), `config`(다른 인터페이스 설정 유지 — 예: 트렁크 줄 그대로), `trunk`(업링크 트렁크 유지).
-- ni-01b-tool-trace: `hostIp`(세 PC dhcp, 물류센터 서브넷), `ping`(세 PC → 게이트웨이).
+- ni-01a-first-session: `show`(HQ-D1·HQ-D2 `show interfaces description`의 네 줄), `trunk`(트렁크 유지), `show`(`show interfaces trunk` 허용 VLAN 유지), `show`(HQ-D1 VLAN 10 Active 유지), `ping`(회귀 두 줄).
+- ni-01b-tool-trace: `hostIp`(세 PC dhcp, 10.30.10.0/24), `config`(풀 BS-LAN의 dns-server, 제외 범위 유지), `show`(세 PC `ipconfig /all`의 DNS, BS-PC3 `nslookup`), `ping`(게이트웨이, SRV-WEB).
 - 도구 기록표는 자동 채점하지 않는다(제출물).
 
 ## 영상
 - 강의편(약 10분): 토폴로지 설명 답변에 근거 없는 문장이 섞인 장면으로 훅(녹화 중 실제로 나온 사례로 고르고, 없으면 다른 훅을 쓴다) → 구조 도식(어시스턴트·모델·도구·채점기) → 에이전트 루프 → 연결 두 경로와 키가 머무는 곳 → 도구 10개 표 → 도구 기록 펼치기 → 정리, 다음 편(자연어 구성) 예고.
-- 실습편(약 10분): 랩 ni-01 초기화 → 로컬 모델 연결(키 칸은 비어 있음) → 토폴로지 설명 요청 → 도구 기록 펼쳐 대조 → 설명 정비 요청 → 진행자가 답변만 보고 끝내려다 `show interfaces description`으로 확인하는 장면 → 채점 100%. 모델 이름은 화면 아래에 표시하고 출력은 녹화한 그대로 쓴다.
+- 실습편(약 10분): 랩 ni-01a-first-session 초기화 → 로컬 모델 연결(키 칸은 비어 있음) → 토폴로지 설명 요청 → 도구 기록 펼쳐 대조 → 설명 정비 요청 → 진행자가 답변만 보고 끝내려다 `show interfaces description`으로 확인하는 장면 → 채점 100%. 모델 이름은 화면 아래에 표시하고 출력은 녹화한 그대로 쓴다.
 
 ## 실제 장비와의 차이
 - 에이전트는 장비 콘솔에 직접 붙은 것처럼 특권 EXEC에서 시작한다(`src/index.js` 30줄). 실제 운영 자동화는 SSH나 API로 접속하고, 계정과 권한의 통제를 받는다.

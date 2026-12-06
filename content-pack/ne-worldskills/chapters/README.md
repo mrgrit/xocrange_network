@@ -5,17 +5,17 @@
 | 과제 | 제목 | 과제가 묻는 실무 역량 | 실습(랩) | 전제 팩 | 엔진 상태 |
 |---|---|---|---|---|---|
 | E-01 | [사내 네트워크 구축](E-01-campus.md) | 빈 스위치·라우터로 부서 VLAN부터 인터넷까지 한 번에 세우는 능력 | `ne-e01-campus` | NA, NB | 검증(ne-e01-campus) |
-| E-02 | [본사·지사 라우팅과 인터넷](E-02-hq-branch-internet.md) | 성격이 다른 WAN 링크로 지사를 묶고 경계에서 주소 변환과 접근 제어를 맞추는 능력 | 새로 씀 `ne-e02-hq-branch` | NA, NB | 엔진 있음 |
-| E-03 | [무선 LAN 통합](E-03-wireless.md) | 소형 공유기부터 컨트롤러 기반 무선까지 SSID·VLAN·인증을 일관되게 짜는 능력 | 새로 씀 `ne-e03-wireless` | NA 8, NB 4·6, NH 7 권장 | 엔진 있음 |
-| E-04 | [IP 전화 구축](E-04-voip.md) | 전화 등록에 필요한 L2·DHCP·CUCME 조건을 맞추고 두 사이트 사이 통화를 여는 능력 | 새로 씀 `ne-e04-voip` | NB 9, NC 12 | 엔진 있음 |
-| E-05 | [VPN으로 지사 연결](E-05-vpn.md) | 인터넷 위에서 세 가지 방식의 IPsec 터널을 구분해 세우고 NAT·라우팅과 맞추는 능력 | 새로 씀 `ne-e05-vpn` | NB 5·8, NH 6 | 엔진 있음, 빈 곳: L2TP·원격 접속 |
-| E-06 | [장비 관리](E-06-device-management.md) | 설정·이미지를 백업·복원하고 잠긴 장비를 되살리는 능력 | 새로 씀 `ne-e06-device-mgmt` | NF 1~5 | 엔진 있음 |
-| E-07 | [IPv6 이중 스택 사내망](E-07-ipv6.md) | IPv4 망에 IPv6을 더해 주소·라우팅·필터를 두 벌로 맞추는 능력 | 새로 씀 `ne-e07-ipv6` | NA 9, NC 11 | 엔진 있음, 빈 곳: DHCPv6·AAAA |
-| E-08 | [서버 서비스](E-08-server-services.md) | 서버 서비스를 올리고 망 장비 설정과 맞물리게 하는 능력 | 새로 씀 `ne-e08-servers` | NB 4~6, NF 1·4 | 엔진 있음 |
-| E-09 | [이중화](E-09-redundancy.md) | 장비·링크·회선 하나가 빠져도 서비스가 이어지게 L2·L3·경계를 설계하는 능력 | 새로 씀 `ne-e09-redundancy` | NA 6·7, NB 7, NC 8·10 | 엔진 있음 |
-| E-10 | [ISP 이중 연결과 BGP](E-10-bgp-dual-isp.md) | 두 ISP와 BGP로 연결하고 들어오고 나가는 경로를 정책대로 고르는 능력 | 새로 씀 `ne-e10-bgp` | NC 5~7 | 엔진 있음 |
-| E-11 | [보안](E-11-security.md) | 장비·접근 계층·경계를 겹겹이 잠그고 허용·거부를 모두 시험하는 능력 | 새로 씀 `ne-e11-security` | NF 6, NH 1~5 | 엔진 있음 |
-| E-12 | [고장 난 망 복구](E-12-troubleshooting.md) | 여러 계층에 흩어진 고장을 증상에서 원인까지 좁혀 고치고 기록하는 능력 | 새로 씀 `ne-e12-troubleshoot` | NG 1~3, NA, NB | 엔진 있음 |
+| E-02 | [본사·지사 라우팅과 인터넷](E-02-hq-branch-internet.md) | 성격이 다른 WAN 링크로 지사를 묶고 경계에서 주소 변환과 접근 제어를 맞추는 능력 | `ne-e02-hq-branch` | NA, NB | 검증+(ne-e02-hq-branch) |
+| E-03 | [무선 LAN 통합](E-03-wireless.md) | 소형 공유기부터 컨트롤러 기반 무선까지 SSID·VLAN·인증을 일관되게 짜는 능력 | `ne-e03-wireless` | NA 8, NB 4·6, NH 7 권장 | 검증+(ne-e03-wireless) |
+| E-04 | [IP 전화 구축](E-04-voip.md) | 전화 등록에 필요한 L2·DHCP·CUCME 조건을 맞추고 두 사이트 사이 통화를 여는 능력 | `ne-e04-voip` | NB 9, NC 12 | 검증+(ne-e04-voip) |
+| E-05 | [VPN으로 지사 연결](E-05-vpn.md) | 인터넷 위에서 세 가지 방식의 IPsec 터널을 구분해 세우고 NAT·라우팅과 맞추는 능력 | `ne-e05-vpn` | NB 5·8, NH 6 | 검증+(ne-e05-vpn), 빈 곳: L2TP·원격 접속 |
+| E-06 | [장비 관리](E-06-device-management.md) | 설정·이미지를 백업·복원하고 잠긴 장비를 되살리는 능력 | `ne-e06-device-mgmt` | NF 1~5 | 검증+(ne-e06-device-mgmt) |
+| E-07 | [IPv6 이중 스택 사내망](E-07-ipv6.md) | IPv4 망에 IPv6을 더해 주소·라우팅·필터를 두 벌로 맞추는 능력 | `ne-e07-ipv6` | NA 9, NC 11 | 검증+(ne-e07-ipv6), 빈 곳: DHCPv6·AAAA |
+| E-08 | [서버 서비스](E-08-server-services.md) | 서버 서비스를 올리고 망 장비 설정과 맞물리게 하는 능력 | `ne-e08-servers` | NB 4~6, NF 1·4 | 검증+(ne-e08-servers) |
+| E-09 | [이중화](E-09-redundancy.md) | 장비·링크·회선 하나가 빠져도 서비스가 이어지게 L2·L3·경계를 설계하는 능력 | `ne-e09-redundancy` | NA 6·7, NB 7, NC 8·10 | 검증+(ne-e09-redundancy) |
+| E-10 | [ISP 이중 연결과 BGP](E-10-bgp-dual-isp.md) | 두 ISP와 BGP로 연결하고 들어오고 나가는 경로를 정책대로 고르는 능력 | `ne-e10-bgp` | NC 5~7 | 검증+(ne-e10-bgp) |
+| E-11 | [보안](E-11-security.md) | 장비·접근 계층·경계를 겹겹이 잠그고 허용·거부를 모두 시험하는 능력 | `ne-e11-security` | NF 6, NH 1~5 | 검증+(ne-e11-security) |
+| E-12 | [고장 난 망 복구](E-12-troubleshooting.md) | 여러 계층에 흩어진 고장을 증상에서 원인까지 좁혀 고치고 기록하는 능력 | `ne-e12-troubleshoot` | NG 1~3, NA, NB | 검증+(ne-e12-troubleshoot) |
 
 ## 학습 흐름
 

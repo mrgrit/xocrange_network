@@ -75,14 +75,14 @@ R1–R3 회선에 걸린 `delay 30`이 경로를 어떻게 바꾸는지 메트�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-03a-eigrp-named)
 
-### 실습 3-2 인수한 회사망 이웃 진단 (약 40분) — 새로 씀 `nc-03b-acquired-eigrp-ts`(가칭)
+### 실습 3-2 인수한 회사망 이웃 진단 (약 40분) — 검증+(`nc-03b-acquired-eigrp-ts`)
 - 상황: 티켓 "인수 회사 지점 두 곳이 본사 서버에 접속하지 못함. 인수 회사 IT 담당자가 퇴사해 설정 근거 없음."
 - 토폴로지: `AQ-R1`(인수 회사 코어) + `AQ-R2`·`AQ-R3`·`AQ-R4`(지점), 지점마다 LAN과 PC, `AQ-R1` 뒤에 서버. 주소는 `10.50.0.0/16` 안에서 정한다. classic mode EIGRP AS 50.
-- 시작 상태(주입한 고장): `AQ-R2`는 AS 55로 설정됨, `AQ-R3`–`AQ-R1` 링크는 key-string이 서로 다름, `AQ-R4`는 `AQ-R1` 쪽 인터페이스가 passive, `AQ-R1`–`AQ-R4` 링크 한쪽 마스크가 /29.
+- 시작 상태(주입한 고장): `AQ-R2`는 AS 55로 설정됨, `AQ-R3`–`AQ-R1` 링크는 key-string이 서로 다름, `AQ-R4`는 `AQ-R1` 쪽 인터페이스가 passive이고 지점 LAN(`10.50.23.0/24`)의 network 문이 빠져 있다.
 - 하는 일: (AQ-R1 콘솔) `show ip eigrp neighbors`로 이웃 수 확인 → 지점별로 `show ip eigrp interfaces`·`show ip protocols`·`show running-config` 비교 → 한 번에 하나씩 고치고 이웃 수와 라우팅 표를 다시 확인 → 장애 기록(증상, 원인, 조치) 작성.
 - 확인: `AQ-R1` 이웃 3개, `AQ-R1`에 지점 LAN 세 개가 `D`, 지점 PC → 서버 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 엔진 있음(코드 근거 l3.js 629~639행: 같은 AS·같은 서브넷·인증 일치일 때만 이웃, passive 제외). 시험 파일 없음 → 랩과 함께 시험 추가
+- 엔진: 검증+(nc-03b-acquired-eigrp-ts). 마스크 불일치는 엔진에서 이웃이 끊기지 않아 network 문 누락으로 바꿨다. 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-03a-eigrp-named: `config`(R1 named mode, R4·R5 MD5 인증, R5 stub), `eigrpNeighbors`(R1 2, R4 3), `route`(R1 `D 10.50.20.0/22`), `show`(R1 상세 경로 없음, R5 Null0, R1 토폴로지 표 두 경로, R1 다음 홉 두 개), `ping`(PC-B → SRV).

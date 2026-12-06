@@ -1,0 +1,21 @@
+{
+ "config": {
+  "HQ-R1": "ip dhcp excluded-address 10.20.10.1 10.20.10.10\n        ip dhcp pool VLAN10\n        network 10.20.10.0 255.255.255.0\n        default-router 10.20.10.1\n        dns-server 203.0.113.200\nip dhcp excluded-address 10.20.20.1 10.20.20.10\n        ip dhcp pool VLAN20\n        network 10.20.20.0 255.255.255.0\n        default-router 10.20.20.1\n        dns-server 203.0.113.200\nip dhcp excluded-address 10.20.30.1 10.20.30.10\n        ip dhcp pool VLAN30\n        network 10.20.30.0 255.255.255.0\n        default-router 10.20.30.1\n        dns-server 203.0.113.200\nip dhcp excluded-address 10.20.40.1 10.20.40.10\n        ip dhcp pool VLAN40\n        network 10.20.40.0 255.255.255.0\n        default-router 10.20.40.1\n        dns-server 203.0.113.200",
+  "HQ-D1": "interface Vlan10\nip helper-address 10.0.20.1\ninterface Vlan20\nip helper-address 10.0.20.1\ninterface Vlan30\nip helper-address 10.0.20.1\ninterface Vlan40\nip helper-address 10.0.20.1",
+  "HQ-D2": "interface Vlan10\nip helper-address 10.0.20.1\ninterface Vlan20\nip helper-address 10.0.20.1\ninterface Vlan30\nip helper-address 10.0.20.1\ninterface Vlan40\nip helper-address 10.0.20.1"
+ },
+ "hosts": {
+  "PC-10": {
+   "dhcp": true
+  },
+  "PC-20": {
+   "dhcp": true
+  },
+  "PC-30": {
+   "dhcp": true
+  },
+  "PC-40": {
+   "dhcp": true
+  }
+ }
+}

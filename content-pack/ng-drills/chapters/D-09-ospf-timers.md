@@ -4,6 +4,7 @@
 - 선수: NG 3, D-08
 - 바탕 랩: `nb-03a-ospf-single-area`
 - 예상 시간: 20분
+- 엔진: 검증+(ng-d09-ospf-timers)
 
 ## 상황(티켓)
 INC-D09(신고: 네트워크 감시). "인터넷 경계 라우터 EDGE의 OSPF 이웃이 모두 사라졌다. 남관 PC가 인터넷에 못 나간다. 빠른 장애 감지를 위해 EDGE 타이머를 줄여 보자는 시험 작업이 있었다."
@@ -51,7 +52,7 @@ interface GigabitEthernet0/0
 V-08 뒷부분(약 5분): D-08과 같은 증상처럼 시작 → 이번에는 로그가 없음 → `show ip ospf interface` 두 장비 비교 → `debug ip ospf hello`의 R·C 값 읽기 → 조치 → 정리 "이웃이 안 될 때 조건표를 위에서부터".
 
 ## 엔진
-엔진 있음(바탕 랩 nb-03a-ospf-single-area 검증, 주입·조치를 시뮬레이터에서 실행해 채점 변화와 `debug ip ospf hello`의 "Dead R 40 C 20, Hello R 10 C 5" 확인, 2026-12-06 누리마켓 주소 랩으로 재검증) / 빈 곳: 드릴 자동 생성기·랩 파일 주입 필드
+검증+(ng-d09-ospf-timers). 랩 파일 `labs/src/ng-d09-ospf-timers.mjs`(`tools/lab-kit.mjs`의 `drill()`: 바탕 랩 정답 상태 + 주입). `test/labs.test.js`(시작 < 100%, 조치 100%, 저장·불러오기 후 100%)와 `test/labs-ng.test.js`(저장한 시작 상태의 실패 검사 목록, 다르게 쓴 조치 100%, 틀린 조치 두 가지의 남는 실패 검사) 통과, 2026-12-06. / 빈 곳: 드릴 자동 생성기
 
 ## 실제 장비와의 차이
 실제 장비에서는 타이머를 바꾼 직후 바로 끊기지 않고 상대의 dead 시간(40초)이 지난 뒤 이웃이 사라진다. 시뮬레이터는 즉시 반영된다.

@@ -80,14 +80,14 @@ VLAN 30의 STP 루트는 `HQ-D2`인데 HSRP 활성은 `HQ-D1`인 경우 프레�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nc-10b-mst)
 
-### 실습 10-3 새 접근 스위치 뒤 부하 분산 장애 (약 40분) — 새로 씀 `nc-10c-mst-region-ts`(가칭)
+### 실습 10-3 새 접근 스위치 뒤 부하 분산 장애 (약 40분) — 검증+(`nc-10c-mst-region-ts`)
 - 상황: 티켓 "새로 단 `HQ-A2` 아래 VLAN 30 사용자가 모두 `HQ-D1` 쪽으로만 나감. 링크 사용률이 한쪽으로 쏠림. 통신은 됨."
-- 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치, HSRP), `HQ-A1`·`HQ-A2`(접근), VLAN 10·20·30·40 PC 각 하나, 서버 하나.
+- 토폴로지: `HQ-D1`·`HQ-D2`(L3 스위치, HSRP), `HQ-A1`·`HQ-A2`(접근), VLAN 10·20·30·40 PC 각 하나(`HQ-A2` 아래 VLAN 10·30, `HQ-A1` 아래 VLAN 20·40), VLAN 100 서버 하나(`HQ-A1` 아래).
 - 시작 상태: 네 스위치 MST, `HQ-A1`·`HQ-D1`·`HQ-D2`는 리전 NURI 리비전 3, `HQ-A2`만 리비전 2(설치 기사가 예전 설정 파일을 씀). 추가 고장으로 VLAN 30·40의 HSRP 활성이 `HQ-D1`(인스턴스 2 루트는 `HQ-D2`).
 - 하는 일: VLAN 30 PC `tracert`로 쏠림 확인 → `HQ-A2` `show spanning-tree mst 2`에서 Bound와 "Root this switch for MST2" 확인 → 세 값 비교로 리비전 수정 → VLAN 30·40 HSRP 우선순위를 `HQ-D2`가 높게 고쳐 루트와 정렬.
-- 확인: `HQ-A2` `show spanning-tree mst 2`에서 `HQ-D2` 쪽 포트가 Root FWD이고 Bound 없음, `show standby brief`에서 VLAN 30·40 Active가 `HQ-D2`, VLAN 30 PC → 서버 ping.
+- 확인: `HQ-A2` `show spanning-tree mst 2`에서 `HQ-D2` 쪽 포트가 Root FWD이고 Bound 없음, `show standby brief`에서 VLAN 30·40 Active가 `HQ-D2`, VLAN 30 PC `tracert`의 첫 홉이 `HQ-D2` 실주소, VLAN 10은 그대로 `HQ-D1`이 Active, VLAN 10·30·40 PC → 서버 ping.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 리비전 불일치 시 경계 포트가 Bound로 표시되고 불일치 스위치가 MSTI 루트를 자신으로 보는 동작은 저자가 `nc-10b` 정답에 `revision 1`만 바꿔 실행해 확인했다. 리전 경계 동작은 엔진 있음(l2sec.test.js 212행)
+- 엔진: 리비전 불일치 시 경계 포트가 Bound로 표시되고 불일치 스위치가 MSTI 루트를 자신으로 보는 동작은 저자가 `nc-10b` 정답에 `revision 1`만 바꿔 실행해 확인했다. 리전 경계 동작은 엔진 있음(l2sec.test.js 212행). 검증+(nc-10c-mst-region-ts). 시험 test/labs-nc.test.js(대체 정답과 틀린 답)
 
 ## 채점
 - nc-10a-fhrp: `show`(`show vrrp brief`의 Master·Backup, `show track 1`, `show glbp brief`의 AVG·Standby·AVF, PC `arp -a`의 GLBP 가상 MAC), `config`(track 1 line-protocol, `vrrp 10 track 1 decrement 30`), `ping`(세 PC → SRV).

@@ -4,7 +4,7 @@
 - 선수: NA 2장(브로드캐스트 도메인, 시뮬레이션 모드), NA 5장(SVI), NB 1장, NB 3장(누리마켓 OSPF, 루프백)
 - 시나리오: 누리마켓 본사 OSPF → 부서 VLAN 10·20·30·40의 주소를 `HQ-R1`의 중앙 풀에서 나눠 주고, `HQ-D1`·`HQ-D2`가 릴레이한다
 - 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증(nb-04a-dhcp). 두 L3 스위치의 릴레이는 엔진 있음(nd-04a-services). DHCP 4단계는 시뮬레이션 모드에 릴레이 구간까지 기록됨(`docs/sim-mode.md`). 새 랩 1개
+- 엔진: 검증(nb-04a-dhcp). 두 L3 스위치의 릴레이는 엔진 있음(nd-04a-services). DHCP 4단계는 시뮬레이션 모드에 릴레이 구간까지 기록됨(`docs/sim-mode.md`). 검증+(nb-04b-dhcp-relay, test/labs-nb.test.js 다른 정답 1종·오답 3종)
 
 ## 장의 질문
 주소가 없는 PC가 어떻게 주소·게이트웨이·DNS를 받아 오며, 라우터를 넘지 못하는 그 요청을 다른 대역의 서버까지 어떻게 보내는가?
@@ -73,18 +73,18 @@ SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주�
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증(nb-04a-dhcp).
 
-### 실습 4-2 누리마켓 중앙 풀과 두 분배 스위치의 릴레이 (약 35분) — 새로 씀 `nb-04b-dhcp-relay`(가칭)
+### 실습 4-2 누리마켓 중앙 풀과 두 분배 스위치의 릴레이 (약 35분) — 랩 `nb-04b-dhcp-relay`
 - 상황: 부서 PC 주소를 손으로 관리하다 충돌이 났다. 본사 PC를 모두 DHCP로 바꾼다.
 - 토폴로지: 3장 실습 3-3의 결과 + VLAN 30·40 PC.
-- 시작 상태: 3-3 정답. PC는 고정 주소.
-- 하는 일: (HQ-R1) VLAN 10·20·30·40 제외 범위와 풀(게이트웨이 `10.20.v.1`, DNS `203.0.113.200`) → (HQ-D1·HQ-D2 SVI 10·20·30·40) `ip helper-address 10.0.20.1`(HQ-R1 루프백) → PC를 DHCP로 → PC 한 대를 169.254 주소 상태로 만든 뒤(helper 하나 빼기) 원인을 찾아 되돌림.
-- 확인: PC별 `ipconfig /all`, `HQ-R1` `show ip dhcp binding`의 대역별 첫 주소 `.11`, PC → `203.0.113.2` ping.
+- 시작 상태: 3-3 정답. PC는 고정 주소(`.21`).
+- 하는 일: (HQ-R1) VLAN 10·20·30·40 제외 범위와 풀(게이트웨이 `10.20.v.1`, DNS `203.0.113.200`) → (HQ-D1·HQ-D2 SVI 10·20·30·40) `ip helper-address 10.0.20.1`(HQ-R1 루프백) → PC를 DHCP로 → 한 VLAN의 helper를 두 분배 스위치에서 모두 빼고 그 VLAN PC를 갱신해 169.254 주소를 본 뒤 원인을 설명하고 되돌림(한쪽만 빼면 다른 쪽 릴레이가 응답해 주소를 받는다).
+- 확인: PC별 `ipconfig /all`, `HQ-R1` `show ip dhcp binding`의 대역별 첫 주소 `.11`, PC → `203.0.113.2` ping. 채점은 `HQ-D1` SVI 20을 멈춘 망 복사본에서 PC-20이 `HQ-D2` 릴레이로 주소를 받는지도 본다(`failover`).
 - 원상복구: 5장 실습 5-2의 시작 상태로 넘긴다.
-- 엔진: 엔진 있음(라우터 풀을 릴레이로 쓰기 `src/engine/forward.js` 487~498행, SVI 릴레이 `nd-04a-services`). 새로 씀.
+- 엔진: 검증+(nb-04b-dhcp-relay, test/labs-nb.test.js 다른 정답 1종·오답 3종). 근거: 라우터 풀을 릴레이로 쓰기 `src/engine/forward.js` 487~498행, SVI 릴레이 `nd-04a-services`.
 
 ## 채점
 - nb-04a-dhcp: `config`(제외 범위, 풀 FLOOR1, GW Gi0/1 helper), `hostIp`(PC 네 대 dhcp·subnet), `show`(GW `show ip dhcp binding` `10.20.10.21`, PC `ipconfig /all`의 SRV 풀 주소·DNS), `show`(PC-B1 `ping intra.nurimarket.example`), `ping`. 12항목 18점.
-- nb-04b-dhcp-relay: `hostIp`(VLAN 10·20·30·40 PC 각각 dhcp·subnet `10.20.v.0/24`), `show`(HQ-R1 `show ip dhcp binding`에 `10.20.10.11`), `config`(HQ-D1·HQ-D2 `interface Vlan10`의 `ip helper-address 10.0.20.1`), `show`(PC `ipconfig /all`의 Default Gateway `10.20.v.1`), `ping`.
+- nb-04b-dhcp-relay: `hostIp`(VLAN 10·20·30·40 PC 각각 dhcp·subnet `10.20.v.0/24`), `show`(HQ-R1 `show ip dhcp binding`에 대역마다 `.11`), `show`(PC-30 `ipconfig /all`의 Default Gateway `10.20.30.1`·DNS `203.0.113.200`), `config`(HQ-D1·HQ-D2 SVI 10·20·30·40의 `ip helper-address 10.0.20.1`), `failover`(HQ-D1 Vlan20 `shutdown` → PC-20 `ipconfig /renew` 후 주소), `ping`(PC-30 → 203.0.113.2, PC-40 → PC-10). 11항목 22점.
 
 ## 영상
 - 강의편(약 10분): 훅 "PC가 169.254로 시작하는 주소를 달고 있다. 서버는 멀쩡하다"(15초, helper 없는 상태 재현) → DORA 시뮬레이션 모드 재생 → 풀 설정 줄과 `ipconfig /all` 칸 대응 → 브로드캐스트가 라우터에서 멈추는 장면 → 릴레이와 giaddr 도식 → 169.254를 봤을 때 확인 순서 → 정리: "브로드캐스트는 라우터를 넘지 않는다, 그래서 릴레이가 있다" → 다음 편 예고(사설 주소로 인터넷에 나가는 NAT).
@@ -115,4 +115,4 @@ SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주�
 - 엔진 빈 곳: 주소 충돌 검사와 `show ip dhcp conflict`. NG 드릴 D-13(제외 범위 누락으로 주소 충돌)은 실제 장비와 증상이 다르게 나온다. 드릴을 쓰기 전에 엔진에서 같은 주소 두 대가 어떻게 보이는지 확인해야 한다.
 - 엔진 빈 곳: 임대 시간·만료, `debug ip dhcp server events` 출력.
 - NA 8장 랩 `na-08b-wlc-enterprise`가 DHCP 옵션 43을 이미 쓴다. NA 시놉시스에서 "명령만, DHCP는 NB 4장"으로 맞춰야 한다.
-- 새 랩 1개(`nb-04b-dhcp-relay`)를 써야 한다. 누리마켓의 DNS 서버를 `INET`(203.0.113.200)으로 둘지, 사내 서버(서버 대역 `10.20.100.0/24`)를 둘지 소유자 결정. 사내 서버를 두면 중앙 DHCP도 그 서버로 옮겨 helper를 서버 대역 주소로 바꾸는 안을 함께 검토한다.
+- ~~새 랩 1개를 써야 한다.~~ 완료(2026-12-06, `nb-04b-dhcp-relay`, DNS는 `INET` 203.0.113.200으로 썼다). 누리마켓의 DNS 서버를 `INET`(203.0.113.200)으로 둘지, 사내 서버(서버 대역 `10.20.100.0/24`)를 둘지 소유자 결정. 사내 서버를 두면 중앙 DHCP도 그 서버로 옮겨 helper를 서버 대역 주소로 바꾸는 안을 함께 검토한다.
