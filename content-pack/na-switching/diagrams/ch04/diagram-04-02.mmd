@@ -1,0 +1,10 @@
+flowchart TB
+  subgraph V20["VLAN 20 DEV 브로드캐스트 도메인"]
+    direction LR
+    W1["PC-W1<br/>AS1 Fa0/5"] -. "ARP 브로드캐스트" .-> E1["PC-E1<br/>AS2 Fa0/5"]
+  end
+  subgraph V30["VLAN 30 OFFICE 브로드캐스트 도메인"]
+    direction LR
+    W2["PC-W2<br/>AS1 Fa0/12"] -. "ARP 브로드캐스트" .-> E2["PC-E2<br/>AS2 Fa0/12"]
+  end
+  V20 ~~~ V30

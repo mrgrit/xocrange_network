@@ -1,0 +1,177 @@
+# na-04a-vlan-trunk  (4장 실습 4-1·4-2. run_lab.mjs 형식)
+# C4-01
+@AS1
+enable
+show vlan brief
+# C4-02
+@PC-W1
+ping 10.20.20.31
+# C4-03
+@AS1
+enable
+configure terminal
+vlan 20
+name DEV
+vlan 30
+name OFFICE
+vlan 50
+name VOICE
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+end
+# C4-04
+configure terminal
+interface FastEthernet0/5
+switchport mode access
+switchport access vlan 20
+interface FastEthernet0/12
+switchport mode access
+switchport access vlan 30
+end
+# C4-05
+configure terminal
+interface FastEthernet0/18
+switchport mode access
+switchport access vlan 30
+switchport voice vlan 50
+end
+# C4-06
+show vlan brief
+# C4-07
+configure terminal
+no vlan 30
+end
+show interfaces FastEthernet0/12 switchport
+# C4-08
+configure terminal
+vlan 30
+name OFFICE
+end
+show vlan brief
+# C4-09
+@DS1
+enable
+configure terminal
+vlan 20
+name DEV
+vlan 30
+name OFFICE
+vlan 50
+name VOICE
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+end
+@AS2
+enable
+configure terminal
+vlan 20
+name DEV
+vlan 30
+name OFFICE
+vlan 50
+name VOICE
+vlan 99
+name MGMT
+vlan 999
+name NATIVE
+interface FastEthernet0/5
+switchport mode access
+switchport access vlan 20
+interface FastEthernet0/12
+switchport mode access
+switchport access vlan 30
+end
+# C4-10
+@PC-W1
+ping 10.20.20.31
+# C4-11
+@AS1
+enable
+show interfaces GigabitEthernet0/1 switchport
+# C4-12
+configure terminal
+interface GigabitEthernet0/1
+switchport mode trunk
+end
+show interfaces trunk
+# C4-13
+@DS1
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport mode trunk
+end
+# C4-14
+@AS2
+enable
+configure terminal
+interface GigabitEthernet0/1
+switchport mode trunk
+end
+show interfaces trunk
+# C4-15
+@PC-W1
+ping 10.20.20.31
+ping 10.20.30.31
+# C4-16
+@PC-W2
+ping 10.20.30.31
+# C4-17
+@AS1
+enable
+configure terminal
+interface GigabitEthernet0/1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 20,30,50,99
+end
+# C4-18
+@DS1
+enable
+configure terminal
+interface range GigabitEthernet0/1 - 2
+switchport trunk native vlan 999
+switchport trunk allowed vlan 20,30,50,99
+end
+# C4-19
+@AS2
+enable
+configure terminal
+interface GigabitEthernet0/1
+switchport trunk native vlan 999
+switchport trunk allowed vlan 20,30,50,99
+end
+# C4-20
+@DS1
+enable
+show interfaces trunk
+# C4-21
+@AS1
+enable
+configure terminal
+interface vlan 99
+ip address 10.20.99.11 255.255.255.0
+no shutdown
+end
+@AS2
+enable
+configure terminal
+interface vlan 99
+ip address 10.20.99.12 255.255.255.0
+no shutdown
+end
+@DS1
+enable
+configure terminal
+interface vlan 99
+ip address 10.20.99.2 255.255.255.0
+no shutdown
+end
+# C4-22
+@AS1
+enable
+ping 10.20.99.12
+@grade

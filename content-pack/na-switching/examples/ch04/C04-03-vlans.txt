@@ -1,0 +1,13 @@
+! 실행 위치: na-04a AS1·AS2·DS1 콘솔, 특권 EXEC(AS1# 등). 원고 4.1 실습 4-1(C4-03, DS1·AS2는 7단계)
+configure terminal
+vlan 20
+ name DEV
+vlan 30
+ name OFFICE
+vlan 50
+ name VOICE
+vlan 99
+ name MGMT
+vlan 999
+ name NATIVE
+end

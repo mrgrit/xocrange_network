@@ -1,0 +1,5 @@
+flowchart TB
+  CORE["SW-CORE<br/>server · VLAN 생성"] -- "VTP 광고" --> ACC1["SW-ACC1<br/>client · 받아서 반영"]
+  CORE -- "VTP 광고" --> TEST["SW-TEST<br/>transparent · 전달만"]
+  TEST -- "VTP 광고" --> ACC2["SW-ACC2<br/>client · 받아서 반영"]
+  ACC2 -- "VTP 광고" --> NEW["SW-NEW<br/>client · 받아서 반영"]

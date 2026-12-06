@@ -1,0 +1,10 @@
+! 실행 위치: na-04a AS1 콘솔, 특권 EXEC(AS1#). 실습 4-1을 마친 상태. 원고 4.2 실습 4-2(C4-12·C4-17·C4-21)
+configure terminal
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,30,50,99
+interface vlan 99
+ ip address 10.20.99.11 255.255.255.0
+ no shutdown
+end

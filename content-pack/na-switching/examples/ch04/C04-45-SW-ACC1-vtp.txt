@@ -1,0 +1,5 @@
+! 실행 위치: na-04c SW-ACC1 콘솔, 특권 EXEC(SW-ACC1#). C04-43 뒤. 원고 4.5 실습 4-5(C4-45)
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+end

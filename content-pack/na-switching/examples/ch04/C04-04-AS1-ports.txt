@@ -1,0 +1,13 @@
+! 실행 위치: na-04a AS1 콘솔, 특권 EXEC(AS1#). C04-03 뒤. 원고 4.1 실습 4-1(C4-04·C4-05)
+configure terminal
+interface FastEthernet0/5
+ switchport mode access
+ switchport access vlan 20
+interface FastEthernet0/12
+ switchport mode access
+ switchport access vlan 30
+interface FastEthernet0/18
+ switchport mode access
+ switchport access vlan 30
+ switchport voice vlan 50
+end

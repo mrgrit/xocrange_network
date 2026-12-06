@@ -1,0 +1,108 @@
+# na-04c-vtp  (4장 실습 4-5. run_lab.mjs 형식)
+# C4-41
+@SW-NEW
+enable
+show vtp status
+show vlan brief
+# C4-42
+@SW-CORE
+enable
+show vtp status
+# C4-43
+configure terminal
+vtp mode server
+vtp domain NURI-HQ
+vtp password vtpKey26
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 99
+name MGMT
+end
+show vtp status
+# C4-44
+@SW-ACC1
+enable
+show vtp status
+# C4-45
+configure terminal
+vlan 30
+vtp domain NURI-HQ
+vtp password vtpKey26
+end
+show vtp status
+show vlan brief
+# C4-46
+@SW-TEST
+enable
+configure terminal
+vtp mode transparent
+vtp domain NURI-HQ
+vtp password vtpKey26
+end
+show vtp status
+# C4-47
+configure terminal
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 99
+name MGMT
+vlan 900
+name TESTBED
+interface FastEthernet0/10
+switchport mode access
+switchport access vlan 900
+end
+show vlan brief
+# C4-48
+@SW-ACC2
+enable
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+end
+show vlan brief
+show vtp password
+# C4-49
+@SW-CORE
+enable
+show vlan brief
+# C4-51
+@SW-NEW
+enable
+configure terminal
+vtp mode transparent
+end
+show vtp status
+# C4-52
+configure terminal
+interface FastEthernet0/1
+switchport access vlan 10
+exit
+vtp mode client
+end
+# C4-53
+@SW-ACC2
+enable
+configure terminal
+interface GigabitEthernet0/2
+no shutdown
+end
+# C4-54
+@SW-NEW
+enable
+show vtp status
+show vlan brief
+# C4-55
+@PC-11
+ping 10.20.10.21
+# C4-56
+@PC-12
+ping 10.20.20.22
+# C4-57
+@PC-31
+ping 10.20.10.11
+@grade

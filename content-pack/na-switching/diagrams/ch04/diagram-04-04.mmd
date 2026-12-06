@@ -1,0 +1,4 @@
+flowchart TB
+  P1["VLAN 1의 PC<br/>HQ-A1 쪽"] --> A1["HQ-A1 Gi0/1<br/>native 1: 태그 없이 보냄"]
+  A1 -- "태그 없는 프레임" --> A2["HQ-A2 Gi0/1<br/>native 999: VLAN 999로 받음"]
+  A2 --> P2["VLAN 999의 PC<br/>HQ-A2 쪽"]

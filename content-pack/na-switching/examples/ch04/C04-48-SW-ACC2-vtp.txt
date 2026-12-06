@@ -1,0 +1,5 @@
+! 실행 위치: na-04c SW-ACC2 콘솔, 특권 EXEC(SW-ACC2#). C04-46 뒤. 원고 4.5 실습 4-5(C4-48). Gi0/2는 열지 않는다
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+end

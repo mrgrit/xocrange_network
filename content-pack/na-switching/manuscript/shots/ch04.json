@@ -1,0 +1,21 @@
+[
+ {"id": "04-02", "lab": "na-04a-vlan-trunk", "device": "AS1",
+  "hidden": ["enable", "configure terminal", "vlan 20", "name DEV", "vlan 30", "name OFFICE", "vlan 50", "name VOICE", "vlan 99", "name MGMT", "vlan 999", "name NATIVE",
+             "interface FastEthernet0/5", "switchport mode access", "switchport access vlan 20", "interface FastEthernet0/12", "switchport mode access", "switchport access vlan 30",
+             "interface FastEthernet0/18", "switchport mode access", "switchport access vlan 30", "switchport voice vlan 50", "end"],
+  "lines": ["show vlan brief"], "size": [860, 560]},
+ {"id": "04-01", "lab": "na-04a-vlan-trunk", "sim": true, "device": "PC-W1", "tab": "명령 프롬프트",
+  "lines": ["ping 10.20.20.31"], "simWait": 1500, "closeWindow": true, "simSelect": 2, "target": "sim"},
+ {"id": "04-03", "lab": "na-04a-vlan-trunk", "solution": true, "sim": true, "device": "PC-W1", "tab": "명령 프롬프트",
+  "lines": ["ping 10.20.20.31"], "simWait": 1500, "closeWindow": true, "simSelect": 3, "target": "sim"},
+ {"id": "04-04", "lab": "na-04a-vlan-trunk", "solution": true, "device": "DS1", "hidden": ["enable"],
+  "lines": ["show interfaces trunk"], "size": [860, 420]},
+ {"id": "04-05", "lab": "na-04b-dtp-native", "device": "HQ-A2", "hidden": ["enable"],
+  "lines": ["show interfaces GigabitEthernet0/1 switchport"], "size": [860, 400]},
+ {"id": "04-06", "lab": "na-04b-dtp-native", "device": "HQ-A1",
+  "hidden": ["enable", "configure terminal", "interface GigabitEthernet0/1", "switchport mode trunk", "end"],
+  "lines": ["show logging"], "size": [1000, 420]},
+ {"id": "04-07", "lab": "na-04c-vtp", "device": "SW-NEW", "hidden": ["enable"],
+  "lines": ["show vtp status"], "size": [860, 460]},
+ {"id": "04-08", "lab": "na-04c-vtp", "solution": true, "click": "채점", "target": "modal"}
+]

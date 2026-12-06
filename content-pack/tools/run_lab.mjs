@@ -3,6 +3,7 @@
 // 스크립트 파일: 줄마다 하나. "@장비" 줄은 그 장비의 콘솔(새 세션)을 연다. "#"으로 시작하는 줄은 주석.
 //   "@host 장비 주소/접두사 게이트웨이" 줄은 PC 데스크톱 탭의 고정 주소 입력과 같다.
 //   빈 줄 = 엔터. "@grade" 줄은 채점 결과를 출력한다. "@solution" 줄은 랩 정답을 적용한다.
+//   "@unlink 장비 포트" 줄은 캔버스에서 그 포트의 케이블을 「연결 해제」한 것과 같다.
 //   "@sim on|off|clear" 시뮬레이션 모드 켜기·끄기·기록 지우기, "@sim list [ARP,ICMP]" 이벤트 목록, "@sim show N" 이벤트 N의 상세(들어온·나간 계층, 장비 안 결정).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +35,14 @@ for (const raw of lines) {
     out(`
 === ${id} 데스크톱: ${cidr} 게이트웨이 ${gw || '-'}
 `);
+    continue;
+  }
+  if (raw.startsWith('@unlink ')) {   // "@unlink HQ-A1 Fa0/6" = 캔버스에서 그 포트의 케이블을 오른쪽 클릭 → 「연결 해제」
+    const [, id, ifn] = raw.trim().split(/\s+/);
+    const { normalizeIfName } = await import(pathToFileURL(path.join(repo, 'src/model.js')));
+    const l = net.linkOf(id, normalizeIfName(ifn));
+    if (l) net.disconnect(l.id);
+    out(`\n=== ${id} ${ifn} 케이블 ${l ? '연결 해제' : '없음'}\n`);
     continue;
   }
   if (raw.startsWith('@grade')) {

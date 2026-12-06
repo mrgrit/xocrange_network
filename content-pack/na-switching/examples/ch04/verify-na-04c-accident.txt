@@ -1,0 +1,54 @@
+# na-04c-vtp  (4장 실습 4-5의 C4-50: 준비 없이 SW-NEW를 연결한 사고 재현. 앞부분은 C4-43~C4-48과 같은 상태를 만든다)
+@SW-CORE
+enable
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 99
+name MGMT
+end
+@SW-ACC1
+enable
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+end
+@SW-TEST
+enable
+configure terminal
+vtp mode transparent
+vtp domain NURI-HQ
+vtp password vtpKey26
+vlan 10
+name SALES
+vlan 20
+name DEV
+vlan 99
+name MGMT
+vlan 900
+name TESTBED
+interface FastEthernet0/10
+switchport mode access
+switchport access vlan 900
+end
+@SW-ACC2
+enable
+configure terminal
+vtp domain NURI-HQ
+vtp password vtpKey26
+end
+# C4-50
+configure terminal
+interface GigabitEthernet0/2
+no shutdown
+end
+@SW-CORE
+enable
+show vtp status
+show vlan brief
+@PC-11
+ping 10.20.10.21

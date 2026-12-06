@@ -1,0 +1,12 @@
+! 실행 위치: na-04c SW-CORE 콘솔, 특권 EXEC(SW-CORE#). 원고 4.5 실습 4-5(C4-43)
+configure terminal
+vtp mode server
+vtp domain NURI-HQ
+vtp password vtpKey26
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 99
+ name MGMT
+end

@@ -1,0 +1,8 @@
+! 실행 위치: na-04c SW-NEW 콘솔, 특권 EXEC(SW-NEW#). SW-ACC2 Gi0/2를 열기 전. 원고 4.5 실습 4-5(C4-51·C4-52)
+configure terminal
+vtp mode transparent
+interface FastEthernet0/1
+ switchport access vlan 10
+exit
+vtp mode client
+end

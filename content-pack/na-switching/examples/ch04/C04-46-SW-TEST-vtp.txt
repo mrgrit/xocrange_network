@@ -1,0 +1,17 @@
+! 실행 위치: na-04c SW-TEST 콘솔, 특권 EXEC(SW-TEST#). 원고 4.5 실습 4-5(C4-46·C4-47)
+configure terminal
+vtp mode transparent
+vtp domain NURI-HQ
+vtp password vtpKey26
+vlan 10
+ name SALES
+vlan 20
+ name DEV
+vlan 99
+ name MGMT
+vlan 900
+ name TESTBED
+interface FastEthernet0/10
+ switchport mode access
+ switchport access vlan 900
+end
