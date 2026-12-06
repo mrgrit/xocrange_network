@@ -8,6 +8,7 @@ import { createTerminal } from './terminal.js';
 import { severityOf } from '../../src/engine/services.js';
 import { phonePane, softphonePane } from './phone.js'; // [voip]
 import { opsCliPane, opsServerPanes } from './ops.js'; // [ops]
+import { wirelessPanes, hostWifiPanes } from './wireless.js'; // [wifi]
 
 const maskOf = (p) => fmtIPv4(p ? (0xffffffff << (32 - p)) >>> 0 : 0);
 // Accepts "255.255.255.0", "/24" or "24"; returns the prefix length or null.
@@ -77,6 +78,9 @@ export function createWindows(ed) {
       if (dev.type === 'server') { addPane('서비스', servicesPane(ed, dev)); addPane('AAA', aaaPane(ed, dev)); addPane('Syslog', syslogPane(ed, dev)); }
       if (dev.type === 'pc') addPane('소프트폰', softphonePane(ed, dev)); // [voip] CIPC
       if (dev.type === 'server') for (const [n, p] of opsServerPanes(ed, dev)) addPane(n, p); // [ops] TFTP, FTP
+      for (const [n, p] of hostWifiPanes(ed, dev)) addPane(n, p); // [wifi] PC/laptop wireless tab
+    } else if (dev.wl) {
+      for (const [n, p] of wirelessPanes(ed, dev)) addPane(n, p); // [wifi] GUI-configured wireless devices
     } else {
       const p = makeTerm();
       term = p.t;

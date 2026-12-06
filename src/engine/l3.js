@@ -114,6 +114,17 @@ function connectedRoutes(d, t) {
   return out;
 }
 
+// [wifi] default route learned with a DHCP lease on "ip address dhcp" interfaces
+function dhcpDefaults(d, t) {
+  const out = [];
+  for (const i of d.cfg.interfaces.values()) {
+    const l = i.dhcpClient ? i.st?.dhcp : null;
+    if (l?.gw == null || vrfOf(i) !== t || !endpointUp(i)) continue;
+    out.push({ net: 0, len: 0, code: 'S*', ad: 254, metric: 0, nh: [{ ip: l.gw, ifname: i.name }] });
+  }
+  return out;
+}
+
 export function trackUp(d, id) {
   const st = d.rt.track?.[id];
   if (st == null) return true; // unknown object: treated as up until first evaluation
@@ -139,6 +150,7 @@ function staticCandidates(d, base, t) {
     }
     out.push({ net: s.net, len: s.len, code: s.net === 0 && s.len === 0 ? 'S*' : 'S', ad: s.ad ?? 1, metric: 0, nh: [nh], tag: s.tag ?? null });
   }
+  out.push(...dhcpDefaults(d, t)); // [wifi] "ip address dhcp" installs a default route (AD 254) to the offered router
   return out;
 }
 
@@ -1170,6 +1182,7 @@ export function computeL3(net) {
         if (!routingEnabled(d)) {
           const rib = [...b];
           if (t === '' && d.cfg.defaultGateway != null) rib.push({ net: 0, len: 0, code: 'S*', ad: 1, metric: 0, nh: [{ ip: d.cfg.defaultGateway }], gw: true });
+          else rib.push(...dhcpDefaults(d, t)); // [wifi] no ip routing: the DHCP router is the default gateway
           m.set(t, selectRib(rib));
           continue;
         }

@@ -2,6 +2,7 @@
 import { recoverErrdisabled, protectedBlock } from './l2sec.js'; // [l2sec]
 import { computeMst, mstSwitches } from './mst.js'; // [l2sec] MST
 import { phonePower, phoneWire, phoneFlood } from './voice-l2.js'; // [voip] IP phone bridge
+import { wlPhysical, wlIngress, wlFloodFrom, wlIsL3 } from './wireless.js'; // [wifi]
 
 export const isSwitching = (d) => d.type === 'switch' || d.type === 'l3switch';
 
@@ -69,6 +70,7 @@ export function computePhysical(net) {
       if (parent && parent.rt.proto === 'up') { i.rt.status = 'up'; i.rt.proto = 'up'; }
     }
   }
+  wlPhysical(net); // [wifi] radios, bridge interfaces, associated client NICs
 }
 
 function pppAuthOk(d, i, pd, pi) {
@@ -441,6 +443,7 @@ export function computeSvi(net) {
 // ---------- endpoints & flooding ----------
 export function isL3Endpoint(d, i) {
   if (d.isHost) return true;
+  if (d.wl) return wlIsL3(d, i); // [wifi]
   if (i.kind === 'svi' || i.kind === 'loopback' || i.kind === 'tunnel' || i.sub) return true;
   if (d.type === 'router') return i.kind === 'eth' || i.kind === 'serial';
   if (d.type === 'l3switch') return (i.kind === 'eth' || i.kind === 'po') && !i.switchport;
@@ -451,7 +454,7 @@ export function endpointUp(i) {
   return i.rt.proto === 'up';
 }
 
-function wireOut(net, d, portName, tag, out, ctx, path) {
+export function wireOut(net, d, portName, tag, out, ctx, path) { // [wifi] exported for wireless bridging
   // portName may be logical (Port-channel); choose a bundled member
   let phys = d.iface(portName);
   if (phys.kind === 'po') {
@@ -464,6 +467,7 @@ function wireOut(net, d, portName, tag, out, ctx, path) {
   const pi = pd.iface(phys.rt.peer.if);
   const hop = { dev: d.id, out: portName, outPhys: phys.name, tag };
   if (pd.type === 'phone') { phoneWire(net, pd, pi, tag, out, ctx, [...path, hop], wireOut); return; } // [voip]
+  if (pd.wl) { wlIngress(net, d, phys, pd, pi, tag, out, ctx, [...path, hop]); return; } // [wifi]
   if (isSwitching(pd)) {
     const logical = pi.rt.bundled ? pd.iface(`Port-channel${pi.channel.group}`) : pi;
     const lp = logical.rt.l2;
@@ -522,7 +526,8 @@ export function floodFrom(net, d, i) {
   const ctx = { seen: new Set(), start: i };
   if (endpointUp(i)) {
     if (d.type === 'phone') phoneFlood(net, d, out, ctx, wireOut); // [voip]
-    else if (i.kind === 'svi') inside(net, d, Number(i.name.slice(4)), null, out, ctx, [{ dev: d.id, out: i.name }]); // [voip] else
+    else if (d.wl) wlFloodFrom(net, d, i, out, ctx); // [wifi]
+    else if (i.kind === 'svi') inside(net, d, Number(i.name.slice(4)), null, out, ctx, [{ dev: d.id, out: i.name }]);
     else if (i.sub) {
       if (i.dot1q) wireOut(net, d, i.name.split('.')[0], i.dot1q.native ? null : i.dot1q.vlan, out, ctx, []);
     } else if (i.kind === 'eth' || i.kind === 'serial' || i.kind === 'po') wireOut(net, d, i.name, null, out, ctx, []);

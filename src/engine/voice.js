@@ -73,7 +73,8 @@ function leaseTftp(net, d) {
   const srv = net.devices.get(L.serverDev);
   if (!srv || srv.isHost) return null;
   const p = srv.cfg.dhcp.pools[L.pool];
-  return p?.options?.[150]?.[0] ?? null;
+  const o = p?.options?.[150]; // {type, value} from "option 150 ip A.B.C.D [B.C.D.E]"
+  return o && o.type === 'ip' ? parseIPv4(o.value.split(/\s+/)[0]) : null;
 }
 
 // request/response exchange; returns the answering device or null

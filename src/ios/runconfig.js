@@ -9,6 +9,7 @@ import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgm
 import { poolVoiceLines, voiceGlobalLines, voiceIfLines, voiceBlocks } from './runconfig-voice.js'; // [voip]
 import { cryptoGlobalLines, tunnelCryptoLines, ifaceCryptoLines } from './runconfig-crypto.js'; // [ipsec]
 import { opsRunBlocks } from './runconfig-ops.js'; // [ops]
+import { poolOptionLines } from '../wireless/ios.js'; // [wifi]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -170,6 +171,7 @@ export function runningConfig(net, d) {
     if (p.dns?.length) L.push(` dns-server ${p.dns.map(ip).join(' ')}`);
     if (p.domain) L.push(` domain-name ${p.domain}`);
     if (p.lease) L.push(` lease ${p.lease}`);
+    L.push(...poolOptionLines(p)); // [wifi]
     L.push('!');
   }
   if (!c.dhcp.service) L.push('no service dhcp', '!');

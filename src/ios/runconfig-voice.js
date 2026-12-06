@@ -8,7 +8,7 @@ const macOut = (m) => m.toUpperCase();
 // inside "ip dhcp pool": "option 150 ip A.B.C.D"
 export function poolVoiceLines(p) {
   const L = [];
-  for (const [code, list] of Object.entries(p.options || {})) L.push(` option ${code} ip ${list.map(ip).join(' ')}`);
+  // pool options ("option 150 ip ...") are printed by wireless/ios.js poolOptionLines
   return L;
 }
 

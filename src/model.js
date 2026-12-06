@@ -11,6 +11,9 @@ export const IF_TYPES = [
   { full: 'Vlan', short: 'Vl', kind: 'svi', bw: 1000000, delay: 10 },
   { full: 'Port-channel', short: 'Po', kind: 'po', bw: 1000000, delay: 10 },
   { full: 'Tunnel', short: 'Tu', kind: 'tunnel', bw: 100, delay: 50000 },
+  { full: 'Wireless', short: 'Wl', kind: 'eth', bw: 54000, delay: 100 }, // [wifi] host wireless NIC
+  { full: 'Dot11Radio', short: 'Do', kind: 'eth', bw: 54000, delay: 100 }, // [wifi] AP/WLC radio (no cable)
+  { full: 'Internet', short: 'Inet', kind: 'eth', bw: 100000, delay: 100 }, // [wifi] SOHO router WAN port
 ];
 
 export const DEVICE_TYPES = {
@@ -20,6 +23,11 @@ export const DEVICE_TYPES = {
   pc: { label: 'PC', host: true, prefix: 'PC' },
   server: { label: 'Server', host: true, prefix: 'Server' },
   phone: { label: 'IP Phone', host: true, prefix: 'Phone' }, // [voip] switch port + PC port, SCCP to CUCME
+  laptop: { label: 'Laptop', host: true, prefix: 'Laptop' }, // [wifi]
+  wrouter: { label: 'Wireless Router', l3: true, prefix: 'WR', wireless: true }, // [wifi]
+  ap: { label: 'Access Point', prefix: 'AP', wireless: true }, // [wifi]
+  wlc: { label: 'Wireless LAN Controller', prefix: 'WLC', wireless: true }, // [wifi]
+  lap: { label: 'Lightweight AP', prefix: 'LAP', wireless: true }, // [wifi]
 };
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -36,6 +44,10 @@ export function defaultPorts(type) {
       return ['FastEthernet0'];
     case 'phone': // [voip]
       return ['Switch', 'PC']; // [voip] first port is the phone's own NIC (hostIface)
+    case 'laptop': return ['FastEthernet0', 'Wireless0']; // [wifi]
+    case 'wrouter': return ['Internet0', 'Ethernet1', 'Ethernet2', 'Ethernet3', 'Ethernet4']; // [wifi]
+    case 'ap': case 'lap': return ['GigabitEthernet0']; // [wifi]
+    case 'wlc': return ['GigabitEthernet0/1']; // [wifi]
     default:
       return [];
   }

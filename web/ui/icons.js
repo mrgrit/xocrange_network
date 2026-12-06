@@ -1,5 +1,6 @@
 // Original device glyphs, drawn in a 48x48 box centred on (0,0).
 // Returned as SVG markup so they can be used both on the canvas and in the palette.
+import { WIFI_ICONS } from './wireless-icons.js'; // [wifi]
 const fork = (c) => `<g fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round">
   <path d="M-8 0H8M3-5l5 5-5 5M-3-9v18"/></g>`;
 
@@ -30,6 +31,8 @@ export const ICONS = {
     ${[8, 12].map((y) => [-4, 1, 6, 11].map((x) => `<rect x="${x}" y="${y}" width="3.4" height="2.4" rx=".6" fill="#fff" opacity=".85"/>`).join('')).join('')}
     <path d="M-18 -10 c0 -5 3 -7 6 -7 h2 c2 0 3 1 3 3 v1 h-4 c-1 0 -2 1 -2 2 v14 c0 1 1 2 2 2 h4 v1 c0 2 -1 3 -3 3 h-2 c-3 0 -6 -2 -6 -7 z" style="fill:var(--ns-dev-host,#4a4460)"/>`,
 };
+
+Object.assign(ICONS, WIFI_ICONS); // [wifi] laptop, wireless router, AP, WLC, lightweight AP
 
 // Small standalone <svg> string for palette buttons.
 export const iconSvg = (type, size = 32) =>

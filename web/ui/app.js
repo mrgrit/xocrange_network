@@ -9,7 +9,9 @@ import { renderNotes } from './notes.js';
 import { createSim } from './sim.js'; // [sim]
 import { untraced } from '../../src/sim.js'; // [sim]
 
-const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', 'phone']; // [voip] phone
+import { WIFI_TYPES } from './wireless.js'; // [wifi]
+
+const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', 'phone', ...WIFI_TYPES]; // [voip] phone [wifi]
 
 /**
  * @param {HTMLElement} root container (should have a height)

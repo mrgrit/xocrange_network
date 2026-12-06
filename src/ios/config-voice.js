@@ -283,16 +283,7 @@ export function registerVoice(G) {
   G.add(DP, 'shutdown', (s, a, neg) => { dp(s).shutdown = !neg; });
   G.add(DP, '(dtmf-relay|vad|forward-digits|prefix|incoming|answer-address|session protocol|ip qos) [<x:LINE>]', (s, a, neg, raw) => { const p = dp(s); p.extra ||= []; rawStore(p.extra, raw, neg); });
 
-  // ================= DHCP pool: option 150 ip =================
-  G.add('dhcp', 'option <c:0-254> ip <r:LINE>', (s, a, neg) => {
-    const p = s.dev.cfg.dhcp.pools[s.ctx.pool];
-    p.options ||= {};
-    if (neg) { delete p.options[a.c]; return; }
-    const l = a.r.trim().split(/\s+/).map(parseIPv4);
-    if (l.some((x) => x == null)) return { invalidAt: 3 };
-    p.options[a.c] = l;
-  });
-  G.add('dhcp', 'option <c:0-254>', (s, a, neg) => { const p = s.dev.cfg.dhcp.pools[s.ctx.pool]; if (p.options) delete p.options[a.c]; }, { noOnly: true });
+  // DHCP pool "option 150 ip A.B.C.D" is the generic option command in wireless/ios.js
 
   // ================= access port: QoS trust, PoE =================
   const vo = (i) => (i.voip ||= {});

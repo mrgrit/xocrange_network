@@ -8,6 +8,7 @@ import { parseIPv6 } from '../util/ip.js';
 import { hostV6 } from '../engine/l3v6.js';
 import { ping6, traceroute6 } from '../engine/forward6.js';
 import { curl } from './web.js'; // [sim]
+import { netsh, ipconfigOthers } from '../wireless/hostcmd.js'; // [wifi]
 
 const HELP = `Available Commands
 ?          Display the list of available commands
@@ -17,6 +18,7 @@ dir        Display the list of files in the current directory
 help       Display the list of available commands
 ipconfig   Display network configuration
 ipv6config Display IPv6 network configuration
+netsh      Wireless LAN status (netsh wlan show interfaces | networks)
 nslookup   DNS Lookup
 ping       Send echo messages
 ssh        Ssh client
@@ -69,6 +71,7 @@ export class HostSession {
       case 'telnet': return this.telnet(args);
       case 'ssh': return this.ssh(args);
       case 'curl': return curl(this.net, this.dev, args); // [sim] web request
+      case 'netsh': return netsh(this.net, this.dev, args); // [wifi]
       case 'dir': return ' Volume in drive C has no label.\n Directory of C:\\\n\n0 File(s)';
       case 'cls': return '\x0c';
       default: return 'Invalid Command.';
@@ -106,6 +109,7 @@ export class HostSession {
       L.push(`   DHCP Servers....................: ${h.lease?.server != null ? fmtIPv4(h.lease.server) : '0.0.0.0'}`);
       L.push(`   DNS Servers.....................: ::`, `                                     ${h.dns != null ? fmtIPv4(h.dns) : '0.0.0.0'}`);
     }
+    L.push(...ipconfigOthers(this.net, this.dev, nic, a === '/all')); // [wifi] the adapter not in use
     return L.join('\n');
   }
 

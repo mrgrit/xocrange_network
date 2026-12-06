@@ -1,0 +1,105 @@
+{
+ "config": {
+  "SW1": "interface FastEthernet0/1\n        switchport mode trunk\n        switchport trunk allowed vlan 10,30,40",
+  "R1": "ip dhcp excluded-address 10.10.20.1 10.10.20.10\n        ip dhcp pool AP-POOL\n        network 10.10.20.0 255.255.255.0\n        default-router 10.10.20.1\n        option 43 hex f104.0a0a.0a05"
+ },
+ "wireless": {
+  "WLC1": {
+   "mgmt": {
+    "ip": "10.10.10.5/24",
+    "gateway": "10.10.10.1",
+    "vlan": 10
+   },
+   "ifaces": [
+    {
+     "name": "staff",
+     "vlan": 30,
+     "ip": "10.10.30.5/24",
+     "gateway": "10.10.30.1"
+    },
+    {
+     "name": "guest",
+     "vlan": 40,
+     "ip": "10.10.40.5/24",
+     "gateway": "10.10.40.1"
+    }
+   ],
+   "radius": [
+    {
+     "ip": "10.10.10.10",
+     "port": 1812,
+     "secret": "Radius#Key1"
+    }
+   ],
+   "wlans": [
+    {
+     "id": 1,
+     "profile": "STAFF",
+     "ssid": "CORP-STAFF",
+     "security": "wpa2-ent",
+     "iface": "staff"
+    },
+    {
+     "id": 2,
+     "profile": "GUEST",
+     "ssid": "CORP-GUEST",
+     "security": "wpa2-psk",
+     "psk": "GuestPass2026",
+     "iface": "guest"
+    }
+   ]
+  },
+  "STAFF-1": {
+   "ssid": "CORP-STAFF",
+   "security": "wpa2-ent",
+   "user": "kim",
+   "password": "Kim#Pass1"
+  },
+  "STAFF-2": {
+   "ssid": "CORP-STAFF",
+   "security": "wpa2-ent",
+   "user": "lee",
+   "password": "Lee#Pass2"
+  },
+  "GUEST-1": {
+   "ssid": "CORP-GUEST",
+   "security": "wpa2-psk",
+   "psk": "GuestPass2026"
+  }
+ },
+ "hosts": {
+  "STAFF-1": {
+   "dhcp": true
+  },
+  "STAFF-2": {
+   "dhcp": true
+  },
+  "GUEST-1": {
+   "dhcp": true
+  }
+ },
+ "servers": {
+  "SRV": {
+   "aaa": {
+    "clients": [
+     {
+      "name": "WLC1",
+      "ip": "10.10.10.5",
+      "key": "Radius#Key1",
+      "proto": "radius"
+     }
+    ],
+    "users": [
+     {
+      "username": "kim",
+      "password": "Kim#Pass1"
+     },
+     {
+      "username": "lee",
+      "password": "Lee#Pass2"
+     }
+    ]
+   }
+  }
+ }
+}

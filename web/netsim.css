@@ -42,6 +42,7 @@
   --ns-dev-screen: #c6f4f2;
   --ns-dev-server: #9b4c8a;
   --ns-dev-phone: #2f7f8f; /* [voip] */
+  --ns-dev-wifi: #1e9e9a; /* [wifi] */
   /* terminal is always dark, as on the xOC consoles */
   --ns-term-bg: #171329;
   --ns-term-fg: #ded5eb;
@@ -83,6 +84,7 @@
   --ns-dev-screen: #4ce5e1;
   --ns-dev-server: #b55aa1;
   --ns-dev-phone: #3aa0b2; /* [voip] */
+  --ns-dev-wifi: #2fc4bf; /* [wifi] */
   --ns-term-bg: #0d0a16;
   --ns-shadow: 0 16px 50px #09061766;
   --ns-shadow-sm: 0 6px 20px #09061755;
@@ -96,6 +98,8 @@
     --ns-up: #2fbf71; --ns-blk: #ffb020; --ns-down: #ff4d6d;
     --ns-grid: #2a2140; --ns-wire: #6f6390; --ns-serial: #e16cbd;
     --ns-dev-router: #8f6ef0; --ns-dev-switch: #4d3f7a; --ns-dev-l3: #8f6ef0; --ns-dev-host: #5c547a; --ns-dev-screen: #4ce5e1; --ns-dev-server: #b55aa1; --ns-dev-phone: #3aa0b2; /* [voip] */
+    --ns-dev-router: #8f6ef0; --ns-dev-switch: #4d3f7a; --ns-dev-l3: #8f6ef0; --ns-dev-host: #5c547a; --ns-dev-screen: #4ce5e1; --ns-dev-server: #b55aa1;
+    --ns-dev-wifi: #2fc4bf; /* [wifi] */
     --ns-term-bg: #0d0a16; --ns-shadow: 0 16px 50px #09061766; --ns-shadow-sm: 0 6px 20px #09061755;
     color-scheme: dark;
   }
@@ -170,6 +174,13 @@
 .ns-dot { stroke: var(--ns-bg); stroke-width: 1.5; }
 .ns-port { font: 10px var(--ns-mono); fill: var(--ns-mute); text-anchor: middle; paint-order: stroke; stroke: var(--ns-bg); stroke-width: 3px; }
 .ns-rubber { stroke: var(--ns-accent); stroke-width: 2; stroke-dasharray: 5 4; pointer-events: none; }
+/* [wifi] wireless association (client - AP) and CAPWAP join (AP - WLC) lines, wireless forms */
+.ns-wlink { stroke: var(--ns-dev-wifi); stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .85; }
+.ns-capwap { stroke: var(--ns-mute); stroke-width: 1.2; stroke-dasharray: 1.5 4; stroke-linecap: round; opacity: .7; }
+.ns-wifi .ns-table input, .ns-wifi .ns-table select { padding: 3px 6px; }
+.ns-wifi textarea { width: 100%; font-family: var(--ns-mono); font-size: 12px; }
+.ns-wifi-state { font-weight: 600; margin: 4px 0 8px; color: var(--ns-mute); }
+.ns-wifi-state.on { color: var(--ns-up); }
 
 .ns-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); color: var(--ns-mute); text-align: center; pointer-events: none; max-width: 80%; font-size: 13px; }
 .ns-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 0; background: var(--ns-panel); border: 1px solid var(--ns-line); border-radius: 6px; box-shadow: var(--ns-shadow-sm); overflow: hidden; }

@@ -10,6 +10,8 @@ import { trace, traceSend } from './trace.js'; // [sim]
 import { cryptoMapOut, tunnelUnderlay } from './ipsec.js'; // [ipsec]
 
 export function hostIface(d) {
+  const w = d.cfg.interfaces.get('Wireless0'); // [wifi] the wireless NIC is used while the wired port has no link
+  if (w && d.ports[0] !== 'Wireless0' && d.cfg.interfaces.get(d.ports[0])?.rt?.proto !== 'up') return w; // [wifi]
   return d.cfg.interfaces.get(d.ports[0]);
 }
 

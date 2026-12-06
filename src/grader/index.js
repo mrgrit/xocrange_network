@@ -7,6 +7,7 @@ import { runningConfig } from '../ios/runconfig.js';
 import { phoneStatus, callCheck, CALL_RESULTS } from '../engine/voice.js'; // [voip]
 import { ipsecStats } from '../engine/ipsec.js'; // [ipsec]
 import { OPS_CHECKS } from './ops-checks.js'; // [ops]
+import { wirelessCheck } from './wireless.js'; // [wifi]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -143,6 +144,7 @@ const CHECKS = {
     return { ok, detail: `${st.sas} SAs, encaps ${st.encaps}, decaps ${st.decaps}` };
   },
   ...OPS_CHECKS, // [ops] tftpFile, flashFile, cli
+  wireless: wirelessCheck, // [wifi] association, LAP join, SSID settings (grader/wireless.js)
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);

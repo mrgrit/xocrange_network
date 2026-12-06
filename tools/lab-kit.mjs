@@ -7,11 +7,13 @@
 //   build(L)  -> creates the starting topology (L = kit below)
 //   checks: [...]   grader checks (src/grader/index.js)
 //   solution: { config: { R1: `ios lines`, ... }, hosts: { PC1: {...} }, servers: { SRV: {...} },
-//               steps: [ ...ordered actions, see runStep ] }
+//               steps: [ ...ordered actions, see runStep ],
+//             wireless: { WR1: {...}, Laptop1: {...} }  // [wifi] configureWireless patches
 // }
 import { createNetwork, runCommands, parseIPv4, openTerminal, powerCycle, sendBreak } from '../src/index.js'; // [ops]
 import { parseIPv6 } from '../src/util/ip.js';
 import { tftpStore, ftpStore, storePut, textFile, imageFile } from '../src/engine/storage.js'; // [ops]
+import { configureWireless } from '../src/wireless/config.js'; // [wifi]
 
 export function configure(net, id, text) {
   const lines = String(text).split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('!'));
@@ -103,6 +105,8 @@ export function kit(net) {
     host: (id, o) => setHost(net, id, o),
     server: (id, o) => setServer(net, id, o),
     exec: (id, cmds) => runCommands(net, id, cmds), // [ops] e.g. save the startup-config while building
+    // [wifi] wireless router / AP / WLC / LAP: partial GUI settings; PC/laptop: {ssid, security, psk, user, password, nic}
+    wifi: (id, o) => configureWireless(net, id, o),
   };
 }
 
@@ -119,6 +123,7 @@ export function buildLab(lab) {
 
 export function applySolution(net, sol) {
   for (const [id, text] of Object.entries(sol.config || {})) configure(net, id, text);
+  for (const [id, o] of Object.entries(sol.wireless || {})) configureWireless(net, id, o); // [wifi]
   for (const [id, o] of Object.entries(sol.hosts || {})) setHost(net, id, o);
   for (const [id, o] of Object.entries(sol.servers || {})) setServer(net, id, o);
   for (const st of sol.steps || []) runStep(net, st); // [ops] ordered steps (reload, Break, copy ...)
