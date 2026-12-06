@@ -11,7 +11,7 @@ export function opsCliPane(ed, dev, pane) {
   const say = (msg) => { note.textContent = msg || ''; };
   const doBreak = () => {
     const out = sendBreak(ed.net, dev.id);
-    if (out == null) { say('Break 를 무시했다. IOS 가 이미 동작 중이다. 전원을 껐다 켠 직후(부팅 중)에 보낸다.'); return; }
+    if (out == null) { say('Break를 무시했다. IOS가 이미 동작 중이다. 전원을 껐다 켠 직후(부팅 중)에 보낸다.'); return; }
     syncSession(t.session);
     t.write(`${out || ''}`);
     say(dev.type === 'router' ? 'ROM 모니터(rommon)로 들어갔다.' : '부트 로더(switch:)로 들어갔다.');
@@ -20,7 +20,7 @@ export function opsCliPane(ed, dev, pane) {
     const out = powerCycle(ed.net, dev.id);
     syncSession(t.session);
     t.write(out);
-    say('부팅 중이다. 지금 Break 를 보내면 부팅을 멈춘다. 콘솔에 입력하면 부팅이 끝난 것으로 본다.');
+    say('부팅 중이다. 지금 Break를 보내면 부팅을 멈춘다. 콘솔에 입력하면 부팅이 끝난 것으로 본다.');
     t.focus();
   };
   const bar = h('div', { class: 'ns-ops-bar' },

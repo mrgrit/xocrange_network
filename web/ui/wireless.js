@@ -11,7 +11,7 @@ Object.assign(TYPE_LABEL, { laptop: '노트북', wrouter: '무선 공유기', ap
 export { hasWireless };
 
 const FAIL = {
-  noprofile: '무선 설정이 없습니다', wired: '유선 포트를 쓰는 중입니다', nossid: '수신 거리 안에 이 SSID 가 없습니다', security: '보안 방식이 다릅니다',
+  noprofile: '무선 설정이 없습니다', wired: '유선 포트를 쓰는 중입니다', nossid: '수신 거리 안에 이 SSID가 없습니다', security: '보안 방식이 다릅니다',
   psk: '암호(PSK)가 다릅니다', macfilter: 'MAC 필터에 막혔습니다', reject: 'RADIUS 서버가 인증을 거부했습니다', radius: 'RADIUS 서버 응답이 없습니다(주소·공유 비밀·경로 확인)',
   noip: 'IP 주소가 없습니다', nocontroller: '컨트롤러 주소를 찾지 못했습니다(DHCP 옵션 43, 같은 서브넷, 수동 지정)', unreachable: '컨트롤러에 CAPWAP(UDP 5246/5247)로 닿지 않습니다',
 };
@@ -108,7 +108,7 @@ function wrouterInternet(ed, dev) {
     const [dOn, dOnL] = check(w.dhcp.enabled, 'DHCP 서버 사용');
     const start = inp(w.dhcp.start, { placeholder: '192.168.0.100' });
     const count = inp(w.dhcp.count, { size: 5, placeholder: '50' });
-    const ddns = inp(w.dhcp.dns, { placeholder: '비우면 WAN 의 DNS' });
+    const ddns = inp(w.dhcp.dns, { placeholder: '비우면 WAN의 DNS' });
     const [nat, natL] = check(w.nat, 'NAT 사용(WAN 주소로 PAT)');
     const cur = dev.iface('Internet0') && addrOf(dev, dev.iface('Internet0'));
     const lock = () => { for (const x of [wan.ip, wan.mk, gw, dns]) x.readOnly = mode.value !== 'static'; };
@@ -157,7 +157,7 @@ function wrouterRadio(ed, dev) {
     const r = dev.wl.radio;
     const f = radioFields(r);
     const range = inp(dev.wl.range, { size: 6 });
-    const mf = select(r.macFilter || 'off', [['off', '끔'], ['allow', '목록의 MAC 만 허용'], ['deny', '목록의 MAC 차단']]);
+    const mf = select(r.macFilter || 'off', [['off', '끔'], ['allow', '목록의 MAC만 허용'], ['deny', '목록의 MAC 차단']]);
     const macs = h('textarea', { rows: 3, placeholder: '한 줄에 하나 (예: 0002.c58c.7502)' });
     macs.value = (r.macs || []).join('\n');
     const nodes = [
@@ -168,9 +168,9 @@ function wrouterRadio(ed, dev) {
     return {
       nodes,
       read() {
-        if (!f.ssid.value.trim()) throw new Error('SSID 를 입력하세요');
+        if (!f.ssid.value.trim()) throw new Error('SSID를 입력하세요');
         checkPsk(f.sec.value, f.psk.value);
-        if (f.sec.value === 'wpa2-ent' && (parseIPv4(f.rip.value.trim()) == null || !f.rkey.value)) throw new Error('WPA2-Enterprise: RADIUS 서버 IP 와 공유 비밀을 입력하세요');
+        if (f.sec.value === 'wpa2-ent' && (parseIPv4(f.rip.value.trim()) == null || !f.rkey.value)) throw new Error('WPA2-Enterprise: RADIUS 서버 IP와 공유 비밀을 입력하세요');
         return {
           radio: { enabled: f.on.checked, ssid: f.ssid.value.trim(), hidden: f.hid.checked, channel: Number(f.ch.value), security: f.sec.value, psk: f.psk.value, radiusIp: f.rip.value.trim(), radiusSecret: f.rkey.value, macFilter: mf.value, macs: macs.value.split(/\s+/).filter(Boolean) },
           range: Math.max(0, Number(range.value) || 0),
@@ -211,12 +211,12 @@ function apSettings(ed, dev) {
       read() {
         const ssids = rows.map((r) => {
           const v = r.vlan.value.trim();
-          if (!r.ssid.value.trim()) throw new Error('비어 있는 SSID 가 있습니다');
-          if (v && !(+v >= 1 && +v <= 4094)) throw new Error('VLAN 은 1~4094 입니다');
+          if (!r.ssid.value.trim()) throw new Error('비어 있는 SSID가 있습니다');
+          if (v && !(+v >= 1 && +v <= 4094)) throw new Error('VLAN은 1~4094 입니다');
           checkPsk(r.sec.value, r.psk.value);
           return { ssid: r.ssid.value.trim(), security: r.sec.value, psk: r.psk.value, vlan: v ? +v : null, hidden: r.hid.checked };
         });
-        if (ssids.some((x) => x.security === 'wpa2-ent') && (parseIPv4(rip.value.trim()) == null || !rkey.value)) throw new Error('WPA2-Enterprise SSID 에는 RADIUS 서버 IP 와 공유 비밀이 필요합니다');
+        if (ssids.some((x) => x.security === 'wpa2-ent') && (parseIPv4(rip.value.trim()) == null || !rkey.value)) throw new Error('WPA2-Enterprise SSID에는 RADIUS 서버 IP와 공유 비밀이 필요합니다');
         return {
           mgmt: mode.value === 'static' ? { mode: 'static', ip: ip.read('관리 IP'), gateway: readIp(gw, '게이트웨이') } : { mode: mode.value, ip: '', gateway: '' },
           enabled: on.checked, channel: Number(ch.value), nativeVlan: Number(nat.value) || 1, range: Math.max(0, Number(range.value) || 0),
@@ -249,7 +249,7 @@ function wlcController(ed, dev) {
       ],
       read() {
         const v = Number(vlan.value) || 0;
-        if (v < 0 || v > 4094) throw new Error('VLAN 은 0~4094 입니다');
+        if (v < 0 || v > 4094) throw new Error('VLAN은 0~4094 입니다');
         return {
           mgmt: { ip: ip.read('관리 인터페이스', true), gateway: readIp(gw, '게이트웨이'), vlan: v },
           radius: rows.map((r) => ({ ip: readIp(r.ip, 'RADIUS 서버', false), port: Number(r.port.value) || 1812, secret: r.key.value })),
@@ -270,7 +270,7 @@ function wlcInterfaces(ed, dev) {
     return {
       nodes: [
         h('h4', {}, '동적 인터페이스'),
-        h('div', { class: 'ns-msg-line' }, 'WLAN 사용자 트래픽이 나가는 VLAN 과 컨트롤러 주소. VLAN 은 관리 인터페이스와 겹치지 않아야 합니다. DHCP 서버를 적으면 그 주소로 DHCP 를 중계합니다.'),
+        h('div', { class: 'ns-msg-line' }, 'WLAN 사용자 트래픽이 나가는 VLAN과 컨트롤러 주소. VLAN은 관리 인터페이스와 겹치지 않아야 합니다. DHCP 서버를 적으면 그 주소로 DHCP를 중계합니다.'),
         h('div', { class: 'ns-scroll-x' }, h('table', { class: 'ns-table' }, h('thead', {}, h('tr', {}, ['이름', 'VLAN', 'IP 주소', '마스크', '게이트웨이', 'DHCP 서버', ''].map((x) => h('th', {}, x)))), body)), h('div', { class: 'ns-row' }, add),
       ],
       read() {
@@ -279,8 +279,8 @@ function wlcInterfaces(ed, dev) {
         return {
           ifaces: rows.map((r) => {
             const name = r.name.value.trim(), v = Number(r.vlan.value);
-            if (!/^[A-Za-z0-9_-]+$/.test(name) || name === 'management') throw new Error('인터페이스 이름은 영문·숫자·_- 로 쓰고 management 는 쓸 수 없습니다');
-            if (!(v >= 1 && v <= 4094)) throw new Error(`${name}: VLAN 은 1~4094 입니다`);
+            if (!/^[A-Za-z0-9_-]+$/.test(name) || name === 'management') throw new Error('인터페이스 이름은 영문·숫자·_-로 쓰고 management는 쓸 수 없습니다');
+            if (!(v >= 1 && v <= 4094)) throw new Error(`${name}: VLAN은 1~4094 입니다`);
             if (v === mv || seen.has(v)) throw new Error(`${name}: VLAN ${v} 은 다른 인터페이스가 쓰고 있습니다`);
             seen.add(v);
             return { name, vlan: v, ip: r.a.read(name), gateway: readIp(r.gw, `${name} 게이트웨이`), dhcp: readIp(r.dhcp, `${name} DHCP 서버`) };
@@ -303,7 +303,7 @@ function wlcWlans(ed, dev) {
     return {
       nodes: [
         h('h4', {}, 'WLAN'),
-        h('div', { class: 'ns-msg-line' }, 'WPA2-Enterprise WLAN 은 "컨트롤러" 탭의 RADIUS 서버로 사용자를 인증합니다. 조인한 모든 AP 가 사용 중인 WLAN 을 송출합니다.'),
+        h('div', { class: 'ns-msg-line' }, 'WPA2-Enterprise WLAN은 "컨트롤러" 탭의 RADIUS 서버로 사용자를 인증합니다. 조인한 모든 AP가 사용 중인 WLAN을 송출합니다.'),
         h('div', { class: 'ns-scroll-x' }, h('table', { class: 'ns-table' }, h('thead', {}, h('tr', {}, ['ID', '프로필', 'SSID', '보안', '암호(PSK)', '인터페이스', '사용', '숨김', ''].map((x) => h('th', {}, x)))), body)), h('div', { class: 'ns-row' }, add),
       ],
       read() {
@@ -311,9 +311,9 @@ function wlcWlans(ed, dev) {
         return {
           wlans: rows.map((r) => {
             const id = Number(r.id.value);
-            if (!(id >= 1 && id <= 512) || ids.has(id)) throw new Error('WLAN ID 는 1~512 이고 겹치지 않아야 합니다');
+            if (!(id >= 1 && id <= 512) || ids.has(id)) throw new Error('WLAN ID는 1~512이고 겹치지 않아야 합니다');
             ids.add(id);
-            if (!r.ssid.value.trim()) throw new Error(`WLAN ${id}: SSID 를 입력하세요`);
+            if (!r.ssid.value.trim()) throw new Error(`WLAN ${id}: SSID를 입력하세요`);
             checkPsk(r.sec.value, r.psk.value);
             return { id, profile: r.profile.value.trim() || r.ssid.value.trim(), ssid: r.ssid.value.trim(), security: r.sec.value, psk: r.psk.value, iface: r.iface.value, enabled: r.on.checked, hidden: r.hid.checked };
           }),
@@ -328,7 +328,7 @@ function wlcStatus(ed, dev) {
     const aps = joinedAps(ed.net, dev);
     return [
       h('h4', {}, `조인한 AP (${aps.length})`),
-      aps.length ? table(['AP', 'IP', '찾은 방법'], aps.map((a) => h('tr', {}, [a.id, ipOf(a.dev && addrOf(a.dev, a.dev.iface(a.dev.ports[0]))?.addr), VIA[a.via] || a.via].map((x) => h('td', {}, x))))) : h('div', { class: 'ns-msg-line' }, '조인한 AP 가 없습니다'),
+      aps.length ? table(['AP', 'IP', '찾은 방법'], aps.map((a) => h('tr', {}, [a.id, ipOf(a.dev && addrOf(a.dev, a.dev.iface(a.dev.ports[0]))?.addr), VIA[a.via] || a.via].map((x) => h('td', {}, x))))) : h('div', { class: 'ns-msg-line' }, '조인한 AP가 없습니다'),
       h('h4', {}, '클라이언트'), ...clientRows(ed.net, dev),
     ];
   });
@@ -390,7 +390,7 @@ function hostWifi(ed, dev) {
     const list = scan(ed.net, dev);
     nets.replaceChildren(h('h4', {}, '주변 무선 네트워크'), list.length
       ? table(['SSID', '보안', '채널', '신호', ''], list.map((n) => h('tr', {}, [n.ssid, SECURITY_LABEL[n.security], n.channel, `${n.signal}%`].map((x) => h('td', {}, x)), h('td', {}, mini('선택', () => { if (form) { form.ssid.value = n.ssid; form.sec.value = n.security; form.show(); } })))))
-      : h('div', { class: 'ns-msg-line' }, '보이는 네트워크가 없습니다(숨긴 SSID 는 목록에 나오지 않습니다)'));
+      : h('div', { class: 'ns-msg-line' }, '보이는 네트워크가 없습니다(숨긴 SSID는 목록에 나오지 않습니다)'));
   }
   function draw(note) {
     const w = dev.host.wifi || {};

@@ -104,7 +104,7 @@ function tftpField(ed, cfg) {
     if (v && parseIPv4(v) == null) { msg.className = 'ns-msg-line err'; msg.textContent = 'IPv4 주소 형식이 아닙니다'; return; }
     cfg.tftp = v || null;
     msg.className = 'ns-msg-line';
-    msg.textContent = v ? '적용했습니다' : 'DHCP 옵션 150 을 씁니다';
+    msg.textContent = v ? '적용했습니다' : 'DHCP 옵션 150을 씁니다';
     ed.net.changed();
   });
   return h('div', { class: 'ns-row' }, h('span', { class: 'ns-msg-line' }, 'TFTP 서버(수동)'), inp, save, msg);
@@ -140,7 +140,7 @@ export function softphonePane(ed, dev) {
     } });
     const head = h('div', { class: 'ns-phone-side' },
       h('label', { class: 'ns-check' }, box, ' 소프트폰(CIPC) 사용'),
-      h('div', { class: 'ns-msg-line' }, 'PC 의 IP 주소로 CUCME 에 등록합니다. TFTP 서버는 DHCP 옵션 150 또는 아래 주소를 씁니다.'));
+      h('div', { class: 'ns-msg-line' }, 'PC의 IP 주소로 CUCME에 등록합니다. TFTP 서버는 DHCP 옵션 150 또는 아래 주소를 씁니다.'));
     if (!on) { d = info = null; el.replaceChildren(head); return; }
     d = dialer(ed, dev);
     info = infoList(ed, dev);

@@ -24,7 +24,7 @@ export const REASONS = {
   notftp: 'TFTP 서버 주소 없음 (DHCP 옵션 150)',
   tftp: 'TFTP 서버에서 설정 파일을 받지 못함',
   nocme: '설정 파일에 CUCME 주소 없음 (ip source-address)',
-  sccp: 'CUCME 에 SCCP(TCP 2000) 연결 실패',
+  sccp: 'CUCME에 SCCP(TCP 2000) 연결 실패',
   noephone: '등록할 ephone 없음 (auto-reg-ephone 꺼짐)',
   maxephones: 'ephone 수 초과 (max-ephones)',
 };
