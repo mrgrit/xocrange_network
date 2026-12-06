@@ -1,0 +1,7 @@
+flowchart TB
+  RM["REMOTE<br/>198.51.100.10"] -- "198.51.100.0/24" --- ISP["ISP<br/>192.0.2.16/29 → BORDER"]
+  ISP -- "203.0.113.0/30" --- B["BORDER<br/>Gi0/1 203.0.113.2 outside<br/>Gi0/0 10.20.10.1 inside"]
+  B --- SW["SW-IN<br/>10.20.10.0/24"]
+  SW --- W["WEB-IN .80"]
+  SW --- P1["PC1 .11"]
+  SW --- P2["PC2 .12"]

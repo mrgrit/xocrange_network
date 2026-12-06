@@ -1,0 +1,13 @@
+! 실행 위치: nb-05a BORDER 콘솔, 특권 EXEC(BORDER#). 원고 5.2~5.5 실습 5-1(C5-06·C5-09·C5-10·C5-16·C5-17)
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+interface GigabitEthernet0/0
+ ip nat inside
+exit
+interface GigabitEthernet0/1
+ ip nat outside
+exit
+ip nat inside source static 10.20.10.80 192.0.2.20
+access-list 1 permit 10.20.10.0 0.0.0.255
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+end

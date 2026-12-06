@@ -1,0 +1,14 @@
+! 실행 위치: nb-05b HQ-R1 콘솔, 특권 EXEC(HQ-R1#). 원고 5.6~5.7 실습 5-2(C5-22·C5-23·C5-33·C5-38)의 끝 상태
+configure terminal
+interface GigabitEthernet0/0
+ ip nat inside
+interface GigabitEthernet0/1
+ ip nat inside
+interface GigabitEthernet0/2
+ ip nat outside
+exit
+access-list 1 permit 10.20.0.0 0.0.255.255
+ip nat pool HQ-POOL 192.0.2.1 192.0.2.2 netmask 255.255.255.240
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+ip nat inside source static tcp 10.20.30.5 80 192.0.2.10 80
+end

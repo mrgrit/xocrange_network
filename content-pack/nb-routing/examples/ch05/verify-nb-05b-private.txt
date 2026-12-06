@@ -1,0 +1,17 @@
+# nb-05b-pat-portforward  (5장 5.1 시뮬레이터에서 직접 확인. run_lab.mjs 형식)
+# C5-01
+@PC-10
+ping 203.0.113.200
+@sim on
+# C5-02
+@PC-10
+ping -n 1 203.0.113.200
+@sim list
+@sim show 8
+@sim off
+# C5-03
+@ISP1
+enable
+show ip route | begin Gateway
+# C5-04
+show ip route 10.20.10.11

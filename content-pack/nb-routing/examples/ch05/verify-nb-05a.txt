@@ -1,0 +1,84 @@
+# nb-05a-nat  (5장 실습 5-1: 5.2~5.5. run_lab.mjs 형식)
+# C5-05
+@BORDER
+enable
+show ip route | include Gateway
+# C5-06
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+end
+show ip route static
+# C5-07
+@PC1
+ping 198.51.100.10
+# C5-08
+@ISP
+enable
+show ip route static
+show ip route 10.20.10.11
+# C5-09
+@BORDER
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip nat inside
+exit
+interface GigabitEthernet0/1
+ip nat outside
+end
+show ip nat statistics
+# C5-10
+configure terminal
+ip nat inside source static 10.20.10.80 192.0.2.20
+end
+show ip nat translations
+@sim on
+# C5-11
+@WEB-IN
+ping -n 1 198.51.100.10
+@sim list ICMP
+@sim show 9
+@sim show 14
+@sim off
+# C5-12
+@BORDER
+enable
+show ip nat translations
+# C5-13
+@REMOTE
+ping 192.0.2.20
+ping 10.20.10.80
+# C5-14
+@BORDER
+enable
+show ip nat translations
+clear ip nat translation *
+show ip nat translations
+# C5-15
+@PC1
+ping 198.51.100.10
+# C5-16
+@BORDER
+enable
+configure terminal
+access-list 1 permit 10.20.10.0 0.0.0.255
+end
+show access-lists
+# C5-17
+configure terminal
+ip nat inside source list 1 interface GigabitEthernet0/1 overload
+end
+show running-config | include ip nat
+# C5-18
+@PC1
+ping 198.51.100.10
+# C5-19
+@PC2
+ping 198.51.100.10
+# C5-20
+@BORDER
+enable
+show ip nat translations
+show ip nat statistics
+# C5-99
+@grade

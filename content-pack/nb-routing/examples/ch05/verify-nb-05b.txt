@@ -1,0 +1,99 @@
+# nb-05b-pat-portforward  (5장 실습 5-2: 5.6~5.7. run_lab.mjs 형식)
+# C5-21
+@PC-10
+ping 203.0.113.200
+# C5-22
+@HQ-R1
+enable
+configure terminal
+interface GigabitEthernet0/0
+ip nat inside
+interface GigabitEthernet0/1
+ip nat inside
+interface GigabitEthernet0/2
+ip nat outside
+end
+show ip nat statistics
+# C5-23
+configure terminal
+access-list 1 permit 10.20.0.0 0.0.255.255
+ip nat pool HQ-POOL 192.0.2.1 192.0.2.2 netmask 255.255.255.240
+ip nat inside source list 1 pool HQ-POOL
+end
+# C5-24
+@PC-10
+ping 203.0.113.200
+# C5-25
+@PC-20
+ping 203.0.113.200
+# C5-26
+@PC-30
+ping 203.0.113.200
+# C5-27
+@HQ-R1
+enable
+show ip nat translations
+show ip nat statistics
+# C5-28
+@PC-30
+ping 203.0.113.200
+# C5-29
+@HQ-R1
+enable
+show ip nat statistics
+# C5-30
+clear ip nat translation *
+show ip nat translations
+# C5-31
+@PC-30
+ping 203.0.113.200
+# C5-32
+@HQ-R1
+enable
+show ip nat translations
+# C5-33
+clear ip nat translation *
+configure terminal
+no ip nat inside source list 1 pool HQ-POOL
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+end
+show running-config | include ip nat
+# C5-34
+@PC-30
+ping 203.0.113.200
+# C5-35
+@PC-40
+ping 203.0.113.200
+# C5-36
+@HQ-R1
+enable
+show ip nat translations
+show ip nat statistics
+# C5-37
+@INET
+telnet 192.0.2.10 80
+# C5-38
+@HQ-R1
+enable
+configure terminal
+ip nat inside source static tcp 10.20.30.5 80 192.0.2.10 80
+end
+show ip nat translations | include tcp
+# C5-39
+@INET
+telnet 192.0.2.10 80
+ping 192.0.2.10
+# C5-40
+@HQ-R1
+enable
+show ip nat translations
+@sim on
+# C5-41
+@INET
+ping -n 1 192.0.2.10
+@sim list
+@sim show 3
+@sim show 4
+@sim off
+# C5-99
+@grade
