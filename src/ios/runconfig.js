@@ -321,6 +321,7 @@ export function runningConfig(net, d) {
     const l = c.lines.vty[from];
     const out = [`line vty ${from} ${to}`];
     if (l.accessClass != null) out.push(` access-class ${l.accessClass} in`);
+    if (l.accessClassOut != null) out.push(` access-class ${l.accessClassOut} out`); // [labs-a]
     if (l.execTimeout) out.push(` exec-timeout ${l.execTimeout}`);
     if (l.password) out.push(` password ${pw(c, l.password)}`);
     if (l.loggingSync) out.push(' logging synchronous');

@@ -1,0 +1,6 @@
+{
+ "config": {
+  "HQ": "username ISP password chapLink7\n        interface Serial0/1/0\n        encapsulation ppp\n        ppp authentication chap\n        ip route 0.0.0.0 0.0.0.0 198.51.100.1\n        interface Tunnel0\n        ip address 172.31.255.1 255.255.255.252\n        tunnel source Serial0/1/0\n        tunnel destination 203.0.113.6\n        ip route 10.20.0.0 255.255.255.0 172.31.255.2",
+  "BR": "ip route 0.0.0.0 0.0.0.0 203.0.113.5\n        interface Tunnel0\n        ip address 172.31.255.2 255.255.255.252\n        tunnel source GigabitEthernet0/0\n        tunnel destination 198.51.100.2\n        ip route 10.10.0.0 255.255.255.0 172.31.255.1"
+ }
+}

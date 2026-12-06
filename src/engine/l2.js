@@ -29,7 +29,7 @@ export function computePhysical(net) {
       if (i.st.err) { i.rt.status = 'down'; i.rt.err = i.st.err; continue; }
       if (i.kind === 'loopback') { i.rt.status = 'up'; i.rt.proto = 'up'; continue; }
       if (i.kind === 'tunnel') {
-        const ok = i.tunnel?.source && i.tunnel?.destination != null;
+        const ok = (i.tunnel?.source || i.tunnel?.sourceIp != null) && i.tunnel?.destination != null; // [labs-a] "tunnel source <ip>" too
         i.rt.status = ok ? 'up' : 'up';
         i.rt.proto = ok ? 'up' : 'down';
         continue;
@@ -77,7 +77,8 @@ function pppAuthOk(d, i, pd, pi) {
     if (a === 'chap') {
       const u = authDev.cfg.users[peerDev.cfg.hostname];
       const u2 = peerDev.cfg.users[authDev.cfg.hostname];
-      return !!u && !!u2 && u.password === u2.password;
+      // [labs-a] CHAP needs the clear-text password: a `username … secret` (one-way hash) cannot answer
+      return !!u && !!u2 && !u.secret && !u2.secret && u.password != null && u.password === u2.password;
     }
     if (a === 'pap') {
       const sent = peerIf.ppp?.papUser;
@@ -238,7 +239,7 @@ export function computeVtp(net) {
       const best = members.reduce((a, b) => (b.cfg.vtp.revision > a.cfg.vtp.revision ? b : a));
       for (const d of members) {
         if (d === best || d.cfg.vtp.revision === best.cfg.vtp.revision && sameVlans(d, best)) continue;
-        if (d.cfg.vtp.revision > best.cfg.vtp.revision) continue;
+        if (d.cfg.vtp.revision >= best.cfg.vtp.revision) continue; // [labs-a] equal revision: no update (IOS reports a digest error)
         copyVlans(best, d);
         d.cfg.vtp.revision = best.cfg.vtp.revision;
         d.cfg.vtp.updater = best.id;

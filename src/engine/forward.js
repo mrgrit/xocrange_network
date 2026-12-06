@@ -168,9 +168,14 @@ function resolveTunnel(net, d, tun, nh) {
       const psrcIf = pd.iface(pi.tunnel.source);
       const psrc = psrcIf ? addrOf(pd, psrcIf)?.addr : pi.tunnel.sourceIp;
       if (psrc !== t.destination || pi.tunnel.destination !== src) continue;
-      const under = sendPacket(net, d, { src, dst: t.destination, proto: 'gre', ttl: 255, id: 0 }, { noNat: true });
+      const gre = { src, dst: t.destination, proto: 'gre', ttl: 255, id: 0 };
+      let under = sendPacket(net, d, gre, { noNat: true });
+      // [labs-a] an ARP miss on the transport path is an ARP miss of the tunnel packet (dropped once, then cached),
+      // not a hard failure: tracert/ping retry it like any other first-packet ARP miss
+      const miss = under.fail === 'arp-pending';
+      if (miss) under = sendPacket(net, d, gre, { noNat: true });
       if (!under.delivered || under.delivered.dev !== pd) return null;
-      return { dev: pd, iface: pi, path: [], miss: false, tunnel: true };
+      return { dev: pd, iface: pi, path: [], miss, tunnel: true };
     }
   }
   return null;

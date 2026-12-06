@@ -60,10 +60,40 @@ export function ifDelay(i) {
   return t ? Math.round(t.delay / 10) : 10;
 }
 
-function segPeers(net, d, i) {
+// [labs-a] GRE tunnel: the far end is the tunnel whose source/destination mirror ours,
+// provided each side has a transport route (not through the tunnel itself) to the other
+function tunnelSrc(d, t) {
+  const si = t.source ? d.iface(t.source) : null;
+  return si ? addrOf(d, si)?.addr : t.sourceIp;
+}
+function underlayOk(d, i, ip, prev) {
+  if (!prev) return true;
+  const r = lookup(d, ip, prevRib(prev, d, vrfOf(i)));
+  return !!r && !r.nh.some((h) => h.ifname && d.iface(h.ifname)?.kind === 'tunnel');
+}
+function tunnelPeers(net, d, i, prev) {
+  const t = i.tunnel;
+  if (!t || t.destination == null || !endpointUp(i)) return [];
+  const src = tunnelSrc(d, t);
+  if (src == null || !underlayOk(d, i, t.destination, prev)) return [];
+  const out = [];
+  for (const pd of net.devices.values()) {
+    if (pd === d || pd.isHost || !ownsIp(pd, t.destination)) continue;
+    for (const pi of pd.cfg.interfaces.values()) {
+      if (pi.kind !== 'tunnel' || !pi.tunnel || !endpointUp(pi)) continue;
+      if (tunnelSrc(pd, pi.tunnel) !== t.destination || pi.tunnel.destination !== src) continue;
+      if (!underlayOk(pd, pi, src, prev)) continue;
+      out.push({ dev: pd, iface: pi, path: [] });
+    }
+  }
+  return out;
+}
+
+function segPeers(net, d, i, prev) {
   const a = addrOf(d, i);
   if (!a) return [];
-  return floodFrom(net, d, i).filter((e) => {
+  const cand = i.kind === 'tunnel' ? tunnelPeers(net, d, i, prev) : floodFrom(net, d, i); // [labs-a]
+  return cand.filter((e) => {
     const b = addrOf(e.dev, e.iface);
     return b && inSubnet(b.addr, a.addr, a.prefix);
   });
@@ -313,11 +343,11 @@ export function computeOspf(net, prev) {
   for (const s of all) {
     for (const o of s.ois) {
       if (!o.up || o.passive || o.netType === 'loopback') continue;
-      for (const e of segPeers(net, s.d, o.i)) {
+      for (const e of segPeers(net, s.d, o.i, prev)) { // [labs-a] prev: tunnel transport check
         const po = oiByIf.get(`${e.dev.id}|${e.iface.name}`);
         if (!po || !po.up || po.passive || po.netType === 'loopback') continue;
         const why = ospfMismatch(o, po, s, po.inst);
-        if (why) { o.mismatch = why; continue; }
+        if (why) { o.mismatch = why; (o.mismatches ||= []).push({ why, peer: po }); continue; } // [labs-a] kept for debug ip ospf
         o.nbrs.push({ inst: po.inst, oi: po, ip: po.a.addr, rid: po.inst.rid });
       }
     }
@@ -615,7 +645,7 @@ export function computeEigrp(net, prev) {
   for (const s of inst) {
     for (const f of s.ifs) {
       if (f.passive) continue;
-      for (const ep of segPeers(net, s.d, f.i)) {
+      for (const ep of segPeers(net, s.d, f.i, prev)) { // [labs-a]
         const o = byIf.get(`${ep.dev.id}|${ep.iface.name}|${s.as}`);
         if (!o || o.f.passive || o.s.as !== s.as) continue;
         if (networkOf(o.f.a.addr, f.a.prefix) !== networkOf(f.a.addr, f.a.prefix)) continue;
@@ -778,7 +808,7 @@ export function computeRip(net, prev) {
   for (const s of inst) {
     for (const f of s.ifs) {
       if (f.passive) continue;
-      for (const ep of segPeers(net, s.d, f.i)) {
+      for (const ep of segPeers(net, s.d, f.i, prev)) { // [labs-a]
         const o = byIf.get(`${ep.dev.id}|${ep.iface.name}`);
         if (!o || !accepts(o.s, sends(s))) continue;
         f.nbrs.push(o);
@@ -805,11 +835,21 @@ export function computeRip(net, prev) {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(o);
   }
-  for (const list of groups.values()) {
-    const net0 = list[0].net, len0 = list[0].len;
+  // [labs-a] RIPv2 auto-summary: a subnet sent out an interface in another major network
+  // leaves as its classful network; those summaries are propagated in a second pass.
+  const majorOf = (x) => networkOf(x, classfulPrefix(x));
+  const summaryOut = (s, f, n, l) => s.r.version === 2 && s.r.autoSummary && l > classfulPrefix(n) && majorOf(n) !== majorOf(f.a.addr);
+  const seeds = new Map();
+  const runGroup = (net0, len0, list, seeded) => {
     const best = new Map();
     const done = new Set();
     for (const o of list) if (!best.has(o.s) || best.get(o.s).metric > o.metric) best.set(o.s, { metric: o.metric, hops: [], origin: true });
+    for (const x of seeded) {
+      const ex = best.get(x.s);
+      if (ex?.origin) continue;
+      if (!ex || x.metric < ex.metric) best.set(x.s, { metric: x.metric, hops: [x.hop] });
+      else if (x.metric === ex.metric && !ex.hops.some((h) => h.ip === x.hop.ip)) ex.hops.push(x.hop);
+    }
     for (;;) {
       let cur = null;
       for (const [s, v] of best) if (!done.has(s) && (!cur || v.metric < best.get(cur).metric)) cur = s;
@@ -818,17 +858,31 @@ export function computeRip(net, prev) {
       const cv = best.get(cur);
       for (const f of cur.ifs) {
         if (f.passive || !distPermits(cur.d, cur.r.distOut, net0, len0, f.i.name)) continue;
+        if (cv.hops.some((h) => h.ifname === f.i.name)) continue; // [labs-a] split horizon
+        const sum = summaryOut(cur, f, net0, len0);
         for (const o of f.nbrs) {
           if (!distPermits(o.s.d, o.s.r.distIn, net0, len0, o.f.i.name)) continue;
           const m = cv.metric + 1 + (o.f.i.ripOffset || 0);
           if (m > 15) continue;
           const hop = { ip: f.a.addr, ifname: o.f.i.name };
+          if (sum) {
+            const k = `${majorOf(net0)}/${classfulPrefix(net0)}`;
+            if (!seeds.has(k)) seeds.set(k, { net: majorOf(net0), len: classfulPrefix(net0), list: [] });
+            seeds.get(k).list.push({ s: o.s, metric: m, hop });
+            continue;
+          }
           const ex = best.get(o.s);
           if (!ex || (m < ex.metric && !ex.origin)) best.set(o.s, { metric: m, hops: [hop] });
           else if (m === ex.metric && !ex.origin && !ex.hops.some((h) => h.ip === hop.ip)) ex.hops.push(hop);
         }
       }
     }
+    return best;
+  };
+  const results = new Map();
+  for (const [k, list] of groups) results.set(k, { net0: list[0].net, len0: list[0].len, best: runGroup(list[0].net, list[0].len, list, []) });
+  for (const [k, sd] of seeds) results.set(k, { net0: sd.net, len0: sd.len, best: runGroup(sd.net, sd.len, groups.get(k) || [], sd.list) });
+  for (const { net0, len0, best } of results.values()) {
     for (const [s, v] of best) {
       if (v.origin) continue;
       let len = len0;

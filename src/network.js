@@ -263,6 +263,8 @@ export class Network {
         const vl = [...d.cfg.vlans.entries()].filter(([k]) => k > 1 && (k < 1002 || k > 1005));
         if (vl.length) o.vlanDb = vl.map(([k, v]) => ({ id: k, name: v.name }));
         if (d.cfg.vtp.revision) o.vtpRevision = d.cfg.vtp.revision;
+        const vt = d.cfg.vtp; // [labs-a] VTP domain/mode/password live in vlan.dat, not in running-config
+        if (vt.domain || vt.mode !== 'server' || vt.password || vt.version !== 1) o.vtp = { domain: vt.domain, mode: vt.mode, password: vt.password, version: vt.version };
         if (d.cfg.cryptoKey) o.cryptoKey = d.cfg.cryptoKey; // RSA keys live outside running-config, like NVRAM
       }
       devices.push(o);
@@ -299,6 +301,7 @@ export class Network {
         if (d.isHost) continue;
         if (o.vlanDb) for (const v of o.vlanDb) d.cfg.vlans.set(v.id, { name: v.name });
         if (o.cryptoKey) d.cfg.cryptoKey = o.cryptoKey;
+        if (o.vtp) Object.assign(d.cfg.vtp, o.vtp); // [labs-a]
         if (o.vtpRevision) d.cfg.vtp.revision = o.vtpRevision;
         if (o.config && this.cliFactory) this.cliFactory.applyConfig(this, d, o.config);
         if (o.startup != null) d.startup = o.startup;

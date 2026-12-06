@@ -358,6 +358,159 @@
   "points": 37
  },
  {
+  "id": "ccna-26-vtp",
+  "title": "CCNA 26 — VTP 도메인 구성과 새 스위치 안전하게 추가하기",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "VTP 도메인·암호",
+   "VTP server/client/transparent",
+   "설정 리비전 번호",
+   "VLAN 전파",
+   "투명 모드 로컬 VLAN",
+   "show vtp status"
+  ],
+  "file": "ccna-26-vtp.json",
+  "checks": 18,
+  "points": 26
+ },
+ {
+  "id": "ccna-27-ppp-chap-gre",
+  "title": "CCNA 27 — PPP CHAP 인증과 GRE 터널로 지사 연결",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 45,
+  "topics": [
+   "PPP 캡슐화",
+   "CHAP 인증",
+   "username password",
+   "GRE 터널",
+   "tunnel source/destination",
+   "터널 위 라우팅"
+  ],
+  "file": "ccna-27-ppp-chap-gre.json",
+  "checks": 13,
+  "points": 20
+ },
+ {
+  "id": "ccna-28-vlsm",
+  "title": "CCNA 28 — VLSM 주소 설계와 적용",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 50,
+  "topics": [
+   "VLSM",
+   "서브넷 크기 계산",
+   "주소 블록 배치",
+   "겹침 없는 설계",
+   "OSPF 로 검증"
+  ],
+  "file": "ccna-28-vlsm.json",
+  "checks": 20,
+  "points": 31
+ },
+ {
+  "id": "ccna-29-ripv2",
+  "title": "CCNA 29 — RIPv2 와 불연속 네트워크",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 40,
+  "topics": [
+   "RIPv2",
+   "classful network 명령",
+   "auto-summary 와 불연속 네트워크",
+   "passive-interface",
+   "default-information originate",
+   "show ip protocols"
+  ],
+  "file": "ccna-29-ripv2.json",
+  "checks": 17,
+  "points": 22
+ },
+ {
+  "id": "ccna-30-ts-stp-etherchannel",
+  "title": "CCNA 30 — STP·EtherChannel 장애 처리",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "장애 처리",
+   "STP 루트 브리지",
+   "spanning-tree priority",
+   "LACP·PAgP 모드 불일치",
+   "DTP 협상",
+   "허용 VLAN",
+   "show spanning-tree",
+   "show etherchannel summary"
+  ],
+  "file": "ccna-30-ts-stp-etherchannel.json",
+  "checks": 15,
+  "points": 21
+ },
+ {
+  "id": "ccna-31-ts-dhcp-nat",
+  "title": "CCNA 31 — DHCP·NAT 장애 처리",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 45,
+  "topics": [
+   "장애 처리",
+   "ip dhcp excluded-address",
+   "DHCP 풀 옵션",
+   "ip helper-address",
+   "ip nat inside/outside",
+   "NAT 대상 ACL",
+   "show ip dhcp binding",
+   "show ip nat translations"
+  ],
+  "file": "ccna-31-ts-dhcp-nat.json",
+  "checks": 13,
+  "points": 18
+ },
+ {
+  "id": "ccna-32-ts-ospf-adjacency",
+  "title": "CCNA 32 — OSPF 인접 실패 원인 찾기",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "장애 처리",
+   "OSPF 인접 조건",
+   "영역 불일치",
+   "hello/dead 타이머",
+   "서브넷 마스크 불일치",
+   "MD5 인증",
+   "passive-interface",
+   "router-id 중복",
+   "debug ip ospf adj",
+   "debug ip ospf hello"
+  ],
+  "file": "ccna-32-ts-ospf-adjacency.json",
+  "checks": 15,
+  "points": 23
+ },
+ {
+  "id": "ccna-33-ts-acl-order",
+  "title": "CCNA 33 — ACL 장애 처리(순서·방향·위치·암묵적 deny)",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 45,
+  "topics": [
+   "장애 처리",
+   "ACL 처리 순서",
+   "암묵적 deny",
+   "ip access-group in/out",
+   "ACL 적용 인터페이스",
+   "access-class in/out",
+   "시퀀스 번호로 ACL 편집",
+   "show access-lists"
+  ],
+  "file": "ccna-33-ts-acl-order.json",
+  "checks": 13,
+  "points": 19
+ },
+ {
   "id": "ccnp-01-ospf-multiarea",
   "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
   "track": "CCNP",

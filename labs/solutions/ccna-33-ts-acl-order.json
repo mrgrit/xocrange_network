@@ -1,0 +1,5 @@
+{
+ "config": {
+  "R-GW": "interface GigabitEthernet0/0\n        no ip access-group GUEST-IN in\n        interface GigabitEthernet0/1\n        ip access-group GUEST-IN in\n        no ip access-list extended GUEST-IN\n        ip access-list extended GUEST-IN\n        permit tcp 10.33.20.0 0.0.0.255 host 10.33.50.80 eq www\n        permit udp 10.33.20.0 0.0.0.255 host 10.33.50.53 eq domain\n        deny ip 10.33.20.0 0.0.0.255 10.33.0.0 0.0.255.255\n        permit ip any any\n        access-list 20 permit any\n        line vty 0 4\n        no access-class 5 out\n        access-class 5 in"
+ }
+}
