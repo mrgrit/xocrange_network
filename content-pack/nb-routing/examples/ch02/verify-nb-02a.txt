@@ -1,0 +1,211 @@
+# nb-02a-ripv2  (2장 2.1 직접 확인, 실습 2-1~2-3, 2.6 직접 확인. run_lab.mjs 형식)
+# C2-01
+@R-CORE
+enable
+show ip route
+# C2-02
+@PC-A1
+ping 172.16.3.10
+# C2-03
+@R-A
+enable
+configure terminal
+router rip
+version 2
+network 10.0.0.0
+network 172.16.0.0
+end
+# C2-04
+@R-A
+enable
+show ip protocols
+# C2-05
+@R-CORE
+enable
+configure terminal
+router rip
+version 2
+network 10.0.0.0
+end
+show ip route rip
+# C2-06
+@R-B
+enable
+configure terminal
+router rip
+version 2
+network 10.0.0.0
+network 172.16.0.0
+end
+show ip route rip
+# C2-07
+@R-EDGE
+enable
+configure terminal
+router rip
+version 2
+network 10.0.0.0
+end
+show ip route rip
+# C2-08
+@R-CORE
+enable
+show ip protocols
+# C2-09
+@R-A
+enable
+debug ip rip
+undebug all
+# C2-10
+@R-B
+enable
+configure terminal
+router rip
+version 1
+end
+show ip protocols
+# C2-11
+@R-CORE
+enable
+show ip route rip
+# C2-12
+@R-B
+enable
+configure terminal
+router rip
+version 2
+end
+# C2-13
+@R-CORE
+enable
+show ip route rip
+show ip route 172.16.3.10
+# C2-14
+@SRV
+ping 172.16.3.10
+ping 172.16.1.10
+# C2-15
+@R-A
+enable
+show ip protocols | include summarization
+# C2-16
+@R-A
+enable
+configure terminal
+router rip
+no auto-summary
+end
+# C2-17
+@R-CORE
+enable
+show ip route rip
+# C2-18
+@R-B
+enable
+configure terminal
+router rip
+no auto-summary
+end
+# C2-19
+@R-CORE
+enable
+show ip route rip
+# C2-20
+@R-EDGE
+enable
+show ip route rip
+# C2-21
+@R-CORE
+enable
+configure terminal
+router rip
+no auto-summary
+end
+# C2-22
+@R-EDGE
+enable
+configure terminal
+router rip
+no auto-summary
+end
+show ip route rip
+# C2-23
+@PC-A1
+ping 172.16.3.10
+# C2-24
+@R-A
+enable
+show ip protocols
+# C2-25
+@R-A
+enable
+configure terminal
+router rip
+passive-interface GigabitEthernet0/0
+passive-interface GigabitEthernet0/1
+end
+show ip protocols
+# C2-26
+@R-CORE
+enable
+show ip route rip
+# C2-27
+@R-CORE
+enable
+configure terminal
+router rip
+passive-interface GigabitEthernet0/0
+end
+# C2-28
+@R-B
+enable
+configure terminal
+router rip
+passive-interface default
+end
+show ip protocols
+# C2-29
+@R-CORE
+enable
+show ip route rip
+# C2-30
+@R-B
+enable
+configure terminal
+router rip
+no passive-interface Serial0/1/0
+end
+show ip protocols
+# C2-31
+@R-CORE
+enable
+show ip route rip
+# C2-32
+@R-A
+enable
+show ip route | include Gateway
+ping 198.51.100.1
+# C2-33
+@R-EDGE
+enable
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router rip
+default-information originate
+end
+show ip route static
+show running-config | section router rip
+# C2-34
+@R-A
+enable
+show ip route
+# C2-35
+@PC-B
+ping 198.51.100.1
+tracert 198.51.100.1
+# 실습 2-3 끝: 채점
+@grade
+# C2-36
+@R-CORE
+enable
+show ip interface serial 0/1/0 | include Split

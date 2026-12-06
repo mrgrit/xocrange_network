@@ -1,0 +1,4 @@
+! 실행 위치: nb-02b R1 콘솔, 특권 EXEC(R1#). 원고 2.7 실습 2-4(C2-44)
+configure terminal
+ip route 10.80.10.0 255.255.255.0 10.255.0.2
+end

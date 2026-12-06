@@ -1,0 +1,9 @@
+! 실행 위치: nb-02a R-EDGE 콘솔, 특권 EXEC(R-EDGE#). 원고 2.3~2.5 실습 2-1·2-2·2-3(C2-07·C2-22·C2-33)
+configure terminal
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router rip
+ version 2
+ network 10.0.0.0
+ no auto-summary
+ default-information originate
+end

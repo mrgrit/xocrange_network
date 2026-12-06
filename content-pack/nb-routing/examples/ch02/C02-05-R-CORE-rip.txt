@@ -1,0 +1,8 @@
+! 실행 위치: nb-02a R-CORE 콘솔, 특권 EXEC(R-CORE#). 원고 2.3~2.5 실습 2-1·2-2·2-3(C2-05·C2-21·C2-27)
+configure terminal
+router rip
+ version 2
+ network 10.0.0.0
+ no auto-summary
+ passive-interface GigabitEthernet0/0
+end

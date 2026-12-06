@@ -1,0 +1,66 @@
+# nb-02b-rip-hopcount  (2장 실습 2-4. run_lab.mjs 형식)
+# C2-37
+@R1
+enable
+show ip route rip
+# C2-38
+@PC-1
+tracert 10.80.10.10
+# C2-39
+@R1
+enable
+show interfaces serial 0/1/0
+show interfaces gigabitethernet 0/1
+# C2-40
+@R3
+enable
+show ip route rip
+show interfaces serial 0/1/0
+# C2-41
+@R1
+enable
+configure terminal
+interface serial 0/1/0
+shutdown
+end
+show ip route rip
+# C2-42
+@PC-1
+tracert 10.80.10.10
+# C2-43
+@R1
+enable
+configure terminal
+interface serial 0/1/0
+no shutdown
+end
+show ip route 10.80.10.0
+# C2-44
+@R1
+enable
+configure terminal
+ip route 10.80.10.0 255.255.255.0 10.255.0.2
+end
+show ip route 10.80.10.0
+show ip route rip
+# C2-45
+@PC-1
+tracert 10.80.10.10
+# C2-46
+@PC-3
+tracert 10.30.10.10
+# C2-47
+@R3
+enable
+configure terminal
+ip route 10.30.10.0 255.255.255.0 10.255.0.5
+end
+show ip route 10.30.10.0
+# C2-48
+@PC-3
+tracert 10.30.10.10
+# C2-49
+@PC-1
+ping 10.80.10.10
+# 실습 2-4 끝: 채점
+@grade

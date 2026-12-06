@@ -1,0 +1,10 @@
+[
+ {"id": "02-01", "lab": "nb-02a-ripv2", "apply": {"config": {"R-A": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0", "R-CORE": "router rip\nversion 2\nnetwork 10.0.0.0", "R-B": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0", "R-EDGE": "router rip\nversion 2\nnetwork 10.0.0.0"}}, "device": "R-CORE", "hidden": ["enable"], "lines": ["show ip protocols"], "size": [860, 560]},
+ {"id": "02-02", "lab": "nb-02a-ripv2", "apply": {"config": {"R-A": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0", "R-CORE": "router rip\nversion 2\nnetwork 10.0.0.0", "R-B": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0", "R-EDGE": "router rip\nversion 2\nnetwork 10.0.0.0"}}, "device": "R-CORE", "hidden": ["enable"], "lines": ["show ip route rip", "show ip route 172.16.3.10"], "size": [860, 330]},
+ {"id": "02-03", "lab": "nb-02a-ripv2", "apply": {"config": {"R-A": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0\nno auto-summary", "R-CORE": "router rip\nversion 2\nnetwork 10.0.0.0", "R-B": "router rip\nversion 2\nnetwork 10.0.0.0\nnetwork 172.16.0.0\nno auto-summary", "R-EDGE": "router rip\nversion 2\nnetwork 10.0.0.0"}}, "device": "R-CORE", "hidden": ["enable"], "lines": ["show ip route rip"], "size": [860, 260]},
+ {"id": "02-04", "lab": "nb-02a-ripv2", "solution": true, "device": "R-A", "hidden": ["enable"], "lines": ["show ip route"], "size": [860, 640]},
+ {"id": "02-05", "lab": "nb-02a-ripv2", "solution": true, "click": "채점", "target": "modal"},
+ {"id": "02-06", "lab": "nb-02b-rip-hopcount", "device": "PC-1", "tab": "명령 프롬프트", "lines": ["tracert 10.80.10.10"], "size": [860, 340]},
+ {"id": "02-07", "lab": "nb-02b-rip-hopcount", "solution": true, "device": "R1", "hidden": ["enable"], "lines": ["show ip route 10.80.10.0", "show ip route rip"], "size": [860, 400]},
+ {"id": "02-08", "lab": "nb-02b-rip-hopcount", "solution": true, "click": "채점", "target": "modal"}
+]
