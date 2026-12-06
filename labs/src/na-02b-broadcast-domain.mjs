@@ -1,6 +1,6 @@
 // NA 2-2: 브로드캐스트 도메인을 라우터로 나누기
 // 관찰(ARP가 어디까지 가는지)은 결과 상태로 채점한다: 두 층 사이 2계층 경로(직결 링크)가 닫혀 있고, R1이 양쪽 ARP 표를 따로 가진다.
-// 엔진은 ARP 브로드캐스트의 MAC 학습을 목적지까지의 경로에서만 하므로(src/engine/forward.js 144~149행) 직결 링크 상태는 HQ-A2 show interfaces status로 본다.
+// 1단계의 MAC 표 관찰(ARP 플러딩으로 HQ-A2가 1층 PC MAC을 배움)은 마지막 상태에 남지 않으므로 직결 링크 상태는 HQ-A2 show interfaces status로 본다.
 export default {
   id: 'na-02b-broadcast-domain',
   title: 'NA 2-2 — 브로드캐스트 도메인 나누기',

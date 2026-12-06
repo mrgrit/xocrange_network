@@ -54,8 +54,8 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 - 시간: err-disabled 자동 복구는 실제 시간으로 흐른다(`src/engine/l2sec.js` 52~58줄). 제어 평면은 변경 즉시 수렴한다.
 - IPsec: IKEv1·사전 공유 키만 있다. 첫 관심 패킷은 협상 중 버려진다(README 지원 범위, `test/ipsec.test.js` 107줄).
 - 표시: 상대 장비의 `show cdp neighbors`는 이쪽 인터페이스의 `no cdp enable`을 반영하지 않는다(`src/ios/show.js` 571~587줄 showCdp). `show ip ospf interface`에는 인증 줄이 없다(`src/ios/show.js` 311~334줄). ACL 순번은 running-config에 없고 저장·불러오기 뒤 10 단위로 다시 매겨지며 적중 수도 0이 된다. NTP 인증 키는 running-config에 실제 장비와 다른 형식으로 남는다(`src/ios/runconfig-mgmt.js` 110줄).
-- DHCP: 단말의 DHCP 요청은 인터페이스 ACL을 거치지 않는다(`src/engine/forward.js` 461줄 dhcpAcquire). 손님 ACL에서 bootps를 빠뜨려도 주소를 받으므로 채점하지 않는다.
-- VTY 판정: 원격 접속 판정은 `line vty` 블록 중 첫 번째(0 4)의 설정만 본다(`src/engine/forward.js` 360줄 부근 serviceCheck).
+- DHCP: 단말의 DHCP 요청(0.0.0.0:68 → 255.255.255.255:67)은 실제 장비처럼 받는 인터페이스의 들어오는 ACL을 거친다(`src/engine/forward.js` dhcpAclDenied). 손님 ACL에서 bootps를 빠뜨리면 `ipconfig /renew` 뒤 주소를 받지 못하므로 7장 `nh-07b`에서 채점한다. 이미 받은 임대는 ACL을 건 뒤에도 갱신 전까지 남는다.
+- VTY 판정: 접속은 비어 있는 vty 줄 중 번호가 가장 낮고 `transport input`이 그 프로토콜을 받는 줄을 쓰고, 그 줄의 access-class·login으로 판정한다(`src/engine/forward.js` serviceCheck). 0~4번이 열린 세션으로 모두 차 있으면 다음 접속은 5번 줄로 가므로 `line vty 5 15`에도 같은 제한을 건다. 실제 장비와 같다.
 - 무선: 설정은 GUI 창으로만 하고, 보안 방식은 개방·WPA2-PSK·WPA2-Enterprise 세 가지다(`src/wireless/config.js` 10줄). WPA2-Enterprise는 사용자 이름·암호를 RADIUS로 확인하는 것까지 흉내 내며 EAP 방식·인증서는 없다.
 
 ## 7. 엔진에 더 있어야 하는 것 (빈 곳, 우선순위)
@@ -74,7 +74,6 @@ SERIES.md 3절에 따라 보안 교재 원칙(공격 일지·탐지 대조)은 �
 | 3 | storm-control·스누핑·DAI 속도 제한의 동작, port-security aging | `src/engine`에서 해당 값을 읽는 곳 없음 | 2, 3 |
 | 3 | IKEv2, 인증서 인증, NAT-T, 시뮬레이션 모드의 ESP 표시 | README 「아직 없는 것」, `docs/sim-mode.md` 37줄 기록 프로토콜 목록 | 6 |
 | 3 | 상대 장비 쪽 CDP 표시, `show ip ospf interface` 인증 줄 | `src/ios/show.js` 571~587줄(showCdp), 311~334줄(showOspfInterface) | 1, 4 |
-| 3 | DHCP 요청에 인터페이스 ACL 적용 | `src/engine/forward.js` 461줄 dhcpAcquire가 ACL을 보지 않음 | 7 |
 | 3 | ACL 순번·적중 수 보존(저장·불러오기 뒤) | running-config에 순번이 없어 다시 불러오면 10 단위로 다시 매김 | 4 |
 | 3 | `secret` 형식 8·9(`algorithm-type scrypt`), SNMPv3 | `src/ios`에 `scrypt`·`snmp-server group|user` 없음 | 1 |
 

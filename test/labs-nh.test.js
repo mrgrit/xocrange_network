@@ -423,6 +423,7 @@ const MUTATIONS = [
   // (DHCP is not filtered by interface ACLs in the simulator, src/engine/forward.js dhcpAcquire, so a missing bootps
   //  entry cannot be shown as a failure)
   ['nh-07b-guest-isolation', 'web not permitted', (s) => drop(s, 'R1', 'permit tcp any any eq www'), ['g-web']],
+  ['nh-07b-guest-isolation', 'no bootps entry: DHCP blocked by GUEST-IN', (s) => drop(s, 'R1', 'permit udp any any eq bootps'), ['g-ip', 'g-renew', 'g-web']],
   ['nh-07b-guest-isolation', 'no DNS entry', (s) => drop(s, 'R1', 'permit udp any any eq domain'), ['dns']],
   ['nh-07b-guest-isolation', 'internal range not denied', (s) => drop(s, 'R1', 'deny ip any 10.20.0.0 0.0.255.255'), ['g-srv-web']],
   ['nh-07b-guest-isolation', 'ACL applied outbound', (s) => swap(s, 'R1', 'ip access-group GUEST-IN in', 'ip access-group GUEST-IN out'), ['applied', 'g-gw', 'g-web', 'g-wlc']],

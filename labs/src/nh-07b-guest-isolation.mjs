@@ -55,6 +55,8 @@ export default {
     { id: 'g-gw', title: 'GUEST-1 → 다른 VLAN 게이트웨이 10.20.10.1(차단)', points: 1, type: 'ping', from: 'GUEST-1', to: '10.20.10.1', expect: false },
     { id: 'g-web', title: 'GUEST-1 → 인터넷 웹(통과)', points: 3, type: 'tcp', from: 'GUEST-1', to: '203.0.113.80', port: 80 },
     { id: 'g-ip', title: 'GUEST-1 DHCP 주소 유지(10.20.40.0/24)', points: 2, type: 'hostIp', device: 'GUEST-1', dhcp: true, subnet: '10.20.40.0/24' },
+    // DHCP DISCOVER meets GUEST-IN on Gi0/0.40: without the bootps line a renewed lease fails
+    { id: 'g-renew', title: 'GUEST-1 ipconfig /renew 뒤에도 DHCP 주소를 받음(bootps 허용)', points: 2, type: 'failover', fault: [{ device: 'GUEST-1', exec: ['ipconfig /release', 'ipconfig /renew'] }], checks: [{ id: 'g-renew-ip', type: 'hostIp', device: 'GUEST-1', dhcp: true, subnet: '10.20.40.0/24' }] },
     { id: 'g-assoc', title: 'GUEST-1 NURI-GUEST 연결 유지', points: 1, type: 'wireless', device: 'GUEST-1', ssid: 'NURI-GUEST' },
     { id: 's-srv', title: 'STAFF-2 → SRV ping(통과)', points: 1, type: 'ping', from: 'STAFF-2', to: '10.20.100.10' },
     { id: 's-srv-web', title: 'STAFF-2 → SRV 사내 웹(통과)', points: 1, type: 'tcp', from: 'STAFF-2', to: '10.20.100.10', port: 80 },

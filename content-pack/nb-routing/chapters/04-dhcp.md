@@ -95,7 +95,7 @@ SRV 장비의 서비스 화면에서 DHCP 풀(게이트웨이, DNS, 시작 주�
 - 주소 충돌 검사(나눠 주기 전 ping)가 없다(`src/engine/forward.js` `allocRouter`). 다만 라우터 자신의 인터페이스 주소와 풀의 `default-router` 주소는 나눠 주지 않는다(같은 함수 425~430행). 고정 주소 PC와 같은 주소를 줄 수 있다.
 - `show ip dhcp pool`의 "Excluded addresses"는 주소 개수가 아니라 제외 범위 줄 수다(`src/ios/show.js` 527행).
 - PC의 임대는 연결된 브로드캐스트 도메인이 바뀔 때 다시 받는다(`src/network.js` 175~200행). 실제 PC는 링크가 다시 올라올 때와 갱신 시점에 받는다.
-- 인터페이스 입력 ACL이 DHCP 요청을 거르지 않는다(`src/engine/forward.js` 461~500행에 ACL 검사 없음). 6장과 NH 팩에서 영향이 있다.
+- 인터페이스 입력 ACL은 DHCP 요청도 거른다(실제와 같음, `src/engine/forward.js` dhcpAclDenied). 들어오는 ACL이 걸린 SVI·하위 인터페이스에서는 `permit udp any any eq bootps`가 있어야 한다(6장, NH 7장).
 - helper가 여럿이면 처음 답한 서버의 임대 하나만 쓴다(같은 함수). 실제로는 모든 helper에 요청이 가고 PC가 OFFER 하나를 고른다.
 
 ## 확인 문제 후보

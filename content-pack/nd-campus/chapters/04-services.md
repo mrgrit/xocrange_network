@@ -75,7 +75,7 @@ WLC 하나와 경량 AP 두 대를 접근 스위치 빈 포트에 붙이고, 스
 
 ### 실습 4-2 창고 스캐너 무선 붙이기 (약 50분) — 검증+(nd-04b-wireless)
 - 상황: 창고 현장에서 핸디 스캐너를 무선으로 쓰겠다는 추가 요구가 들어왔다. 기존 서비스를 깨지 않고 VLAN 하나와 무선을 더한다.
-- 하는 일: 시작 상태는 서비스 단계 정답(`buildStage(L, 4)`)에 WLC1(ACC3 Fa0/20), LAP1·LAP2(ACC1·ACC2 Fa0/21), 스캐너 노트북 SC-1·SC-2를 더한 것 → 다섯 스위치에 VLAN 40 SCANNER, 업링크·Po1 허용 목록에 40 추가(기존 목록 유지) → VLAN 40 STP 루트 CORE2 → LAP 포트는 VLAN 99 접근 포트, WLC 포트는 트렁크(native 999) → 두 코어 SVI 40(.2·.3)·HSRP 40(가상 .1, CORE2 Active)·릴레이·OSPF passive → SRV1 DHCP 화면에는 옵션 43 칸이 없으므로 AP 풀은 CORE1 IOS DHCP로(10.80.99.0/24, 10.80.99.1~150 제외, 옵션 43에 WLC 관리 주소) → SRV1에 SCANNER 풀 → WLC에 관리 주소(VLAN 100), 동적 인터페이스(VLAN 40), WLAN NURI-SCAN(WPA2-PSK) → 스캐너 연결.
+- 하는 일: 시작 상태는 서비스 단계 정답(`buildStage(L, 4)`)에 WLC1(ACC3 Fa0/20), LAP1·LAP2(ACC1·ACC2 Fa0/21), 스캐너 노트북 SC-1·SC-2를 더한 것 → 다섯 스위치에 VLAN 40 SCANNER, 업링크·Po1 허용 목록에 40 추가(기존 목록 유지) → VLAN 40 STP 루트 CORE2 → LAP 포트는 VLAN 99 접근 포트, WLC 포트는 트렁크(native 999) → 두 코어 SVI 40(.2·.3)·HSRP 40(가상 .1, CORE2 Active)·릴레이·OSPF passive → AP 풀은 CORE1 IOS DHCP로, 옵션 43은 TLV hex로(SRV1 DHCP 화면의 WLC 칸으로도 되지만 이 랩은 IOS 풀을 채점; 10.80.99.0/24, 10.80.99.1~150 제외, 옵션 43에 WLC 관리 주소) → SRV1에 SCANNER 풀 → WLC에 관리 주소(VLAN 100), 동적 인터페이스(VLAN 40), WLAN NURI-SCAN(WPA2-PSK) → 스캐너 연결.
 - 확인: WLC 화면의 AP 2대, 스캐너 `ipconfig`, 스캐너 → SRV1 `ping`, SC-2 → www.campus.nurimarket.example, PC-ST1 → INET `ping`이 그대로 되는지.
 - 원상복구: 랩 다시 불러오기. 5장으로 넘기지 않는다.
 - 엔진: 검증+(nd-04b-wireless).
@@ -115,4 +115,4 @@ WLC 하나와 경량 AP 두 대를 접근 스위치 빈 포트에 붙이고, 스
 1. NTP·Syslog는 개념 색인상 NF 4에서 처음 설명하는데 ND는 2권, NF는 3권이다. ND에서 개요를 설명하고 NF 4를 심화로 둘지 소유자가 정한다(OUTLINE 7절 5).
 2. 가지 실습은 VLAN 40을 새로 넣는다. 1장 VLAN 표와 SERIES.md 주소 계획에 스캐너 VLAN을 미리 올릴지 정한다.
 3. 대안으로 IP 전화(음성 VLAN·CUCME, 검증(nb-09a-voip-cucme))를 가지 실습으로 쓸 수 있다(OUTLINE 7절 6).
-4. 서버 DHCP 풀의 옵션 43(`wlc` 칸)은 엔진에 있지만(`src/engine/wireless.js:181`) 랩 도구 `setServer`(`tools/lab-kit.mjs`)와 서버 설정 화면에서 넣을 수 없다. 그래서 AP 풀을 CORE1 IOS DHCP로 만든다. 서버 화면에 칸이 생기면 SRV1 하나로 모을 수 있다.
+4. 서버 DHCP 풀의 옵션 43(`wlc` 칸)은 서버 설정 화면의 "WLC(옵션 43)" 칸과 랩 도구 `setServer`(`tools/lab-kit.mjs`, 풀의 `wlc`)로 넣을 수 있다(`src/engine/wireless.js:181`). `nd-04b`는 IOS 풀의 `option 43 hex` 형식을 익히려고 AP 풀을 CORE1에 둔다. SRV1 하나로 모으는 구성은 대안으로 원고에서 다룬다.

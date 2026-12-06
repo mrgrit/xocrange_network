@@ -3068,8 +3068,8 @@
    "WLC 관리 주소 보호"
   ],
   "file": "nh-07b-guest-isolation.json",
-  "checks": 11,
-  "points": 17
+  "checks": 12,
+  "points": 19
  },
  {
   "id": "nh-08a-security-audit",

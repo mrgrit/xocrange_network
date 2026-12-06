@@ -67,7 +67,7 @@ const checks = [
   { id: 'br-hq', part: 'call', title: 'BR-P2 → HQ-P3 (사이트 간)', points: 4, type: 'call', from: 'BR-P2', to: 'HQ-P3' },
   { id: 'cipc-br', part: 'call', title: 'HQ-PC2 소프트폰 → BR-P2', points: 3, type: 'call', from: 'HQ-PC2', to: 'BR-P2' },
   { id: 'br-cipc', part: 'call', title: 'BR-P1 → HQ-PC2 소프트폰', points: 3, type: 'call', from: 'BR-P1', to: 'HQ-PC2' },
-  { id: 'busy', part: 'call', title: 'HQ-P3이 자기 번호로 걸면 통화 중', points: 1, type: 'call', from: 'HQ-P3', to: 'HQ-P3', expect: 'busy' },
+  { id: 'busy', part: 'call', title: 'HQ-P1과 HQ-P2가 통화 중일 때 HQ-P3 → HQ-P2는 통화 중', points: 1, type: 'call', from: 'HQ-P3', to: 'HQ-P2', expect: 'busy', busyWith: { from: 'HQ-P1', to: 'HQ-P2' } },
   { id: 'no-3xxx', part: 'call', title: '번호 계획 밖 3001은 연결되지 않음', points: 1, type: 'call', from: 'HQ-P1', number: '3001', expect: 'notfound' },
   // 5. dial-peer와 마감
   { id: 'hq-dp', part: 'fin', title: 'HQ-CME dial-peer 2... → 192.168.120.1', points: 2, type: 'config', device: 'HQ-CME', match: dialPeer('2\\.\\.\\.', '192.168.120.1') },
@@ -137,7 +137,7 @@ export default {
 - show interfaces fa0/1 switchport, show power inline, show cdp neighbors
 - show ip dhcp binding, show ephone registered, show telephony-service
 - show dial-peer voice summary, show ip route
-- 전화기 창에서 같은 사이트·다른 사이트 번호로 걸어 "연결됨"이 나오는지, 자기 번호로 걸면 "통화 중"이 나오는지 본다.
+- 전화기 창에서 같은 사이트·다른 사이트 번호로 걸어 "연결됨"이 나오는지, 통화 중인 전화기로 걸면 "통화 중"이 나오는지 본다(두 전화기를 연결해 둔 채 세 번째 전화기로 건다).
 
 [배점]
 ${scoreTable(PARTS, checks)}`,

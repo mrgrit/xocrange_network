@@ -4,7 +4,7 @@
 import { createNetwork, runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
-import { phoneStatus, callCheck, CALL_RESULTS } from '../engine/voice.js'; // [voip]
+import { phoneStatus, callCheck, placeCall, CALL_RESULTS } from '../engine/voice.js'; // [voip]
 import { ipsecStats } from '../engine/ipsec.js'; // [ipsec]
 import { OPS_CHECKS } from './ops-checks.js'; // [ops]
 import { wirelessCheck } from './wireless.js'; // [wifi]
@@ -193,14 +193,27 @@ const CHECKS = {
     if (want && !nums.some((n) => want.includes(n))) return { ok: false, detail: `numbers: ${nums.join(',') || 'none'}` };
     return { ok: true, detail: `${st.cme} ephone-${st.ephone} ${nums.join(',')}` };
   },
-  // [voip] a call from a phone: {from, number | to: device (its first line number), expect='connected'}
+  // [voip] a call from a phone: {from, number | to: device (its first line number), expect='connected', busyWith?: {from, to | number}}
   call(net, c) {
     let number = c.number;
     if (number == null && c.to) {
       number = phoneStatus(net, c.to)?.number;
       if (!number) return { ok: false, detail: `${c.to} has no registered number` };
     }
-    const r = callCheck(net, c.from, number, { ignoreCalls: true });
+    // busyWith {from, to | number}: that call is set up first and stays up during the check
+    // (e.g. a call to a phone already in a call is busy); the network's calls are restored afterwards
+    let r;
+    if (c.busyWith) {
+      const bw = c.busyWith;
+      const bwNum = bw.number ?? (bw.to ? phoneStatus(net, bw.to)?.number : null);
+      const st = (net.rt.voip ||= { calls: [] });
+      const saved = st.calls.slice();
+      st.calls = [];
+      const up = bwNum ? placeCall(net, bw.from, bwNum) : { result: 'notfound' };
+      r = up.result === 'connected' ? callCheck(net, c.from, number) : null;
+      st.calls = saved;
+      if (!r) return { ok: false, detail: `${bw.from} -> ${bwNum ?? bw.to}: ${CALL_RESULTS[up.result] || up.result} (busyWith call not connected)` };
+    } else r = callCheck(net, c.from, number, { ignoreCalls: true });
     const want = c.expect || 'connected';
     return { ok: r.result === want, detail: `${c.from} -> ${number}: ${CALL_RESULTS[r.result] || r.result}${r.detail ? ` (${r.detail})` : ''}` };
   },

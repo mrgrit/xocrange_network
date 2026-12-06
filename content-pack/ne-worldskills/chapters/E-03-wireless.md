@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 24쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(na-08a-wireless-soho), 검증(na-08b-wlc-enterprise), 검증+(ne-e03-wireless). 빈 곳: IOS DHCP 풀의 `network <주소> /<길이>` 형식을 받지 않음(마스크 형식만), 서버 DHCP 풀에 옵션 43(WLC 주소) 입력이 랩 도구에 없음(`tools/lab-kit.mjs` setServer)
+- 엔진: 엔진 있음 — `test/wireless.test.js` "SOHO router: WPA2-PSK association, DHCP, NAT …", "autonomous AP: two SSIDs on two VLANs over an 802.1Q trunk, WPA2-Enterprise with RADIUS", "lightweight AP: discovery by option 43, static controller, broadcast; CAPWAP blocked by an ACL", 검증(na-08a-wireless-soho), 검증(na-08b-wlc-enterprise), 검증+(ne-e03-wireless). 빈 곳: IOS DHCP 풀의 `network <주소> /<길이>` 형식을 받지 않음(마스크 형식만). 서버 DHCP 풀의 옵션 43(WLC 주소)은 서버 화면 WLC 칸·`setServer` 풀의 `wlc`로 넣을 수 있다. 랩은 MLS1 IOS 풀의 `option 43 hex`를 채점한다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량

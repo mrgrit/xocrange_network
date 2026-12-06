@@ -143,7 +143,10 @@ function resolveL2(net, d, iface, nh) {
   const miss = !cached || cached.mac !== tmac;
   // ARP request is a broadcast, the reply a unicast back: learn both MACs
   if (!arpInspect(net, target.path, myAddr?.addr, iface.mac)) return { drop: true }; // [l2sec] DAI / IP Source Guard
-  if (!learnPath(net, target.path, iface.mac)) return { drop: true };
+  // [engine] a new ARP request floods the whole VLAN: every switch in it learns the sender MAC;
+  // with the entry cached only the unicast frames on the path to the target are seen
+  if (miss) { for (const e of dom) if (!learnPath(net, e.path, iface.mac)) return { drop: true }; }
+  else if (!learnPath(net, target.path, iface.mac)) return { drop: true };
   const back = floodFrom(net, target.dev, target.iface).find((e) => e.dev === d && e.iface === iface);
   if (back && !arpInspect(net, back.path, nh, tmac)) return { drop: true }; // [l2sec] same for the ARP reply
   if (back && !learnPath(net, back.path, tmac)) return { drop: true };
@@ -359,12 +362,16 @@ function serviceCheck(d, port, srcIp) {
   }
   if (port === 23 || port === 22) {
     const proto = port === 23 ? 'telnet' : 'ssh';
-    const lines = d.cfg.lines.vty.filter((l) => {
+    // [engine] the connection takes the lowest-numbered free vty line whose "transport input"
+    // accepts the protocol; access-class and login are then those of that line only (a line held
+    // by an open telnet/ssh session is busy, so a 6th session lands on "line vty 5 15")
+    const busy = new Set((d.rt.vty || []).filter((s) => !s.closed && s.line).map((s) => s.line));
+    const line = d.cfg.lines.vty.find((l) => {
+      if (busy.has(l)) return false;
       const t = l.transport || 'all';
       return t === 'all' || t.split(/\s+/).includes(proto);
     });
-    if (!lines.length) return { ok: false, reason: 'refused' };
-    const line = lines[0];
+    if (!line) return { ok: false, reason: 'refused' };
     if (line.accessClass) {
       const acl = getAcl(d, line.accessClass);
       if (acl && aclMatch(acl, { src: srcIp, dst: 0, proto: 'tcp', dport: port }) === 'deny') return { ok: false, reason: 'refused' };
@@ -418,9 +425,11 @@ function routerPoolFor(d, ip) {
 
 function allocRouter(d, pool, mac) {
   const p = pool.p;
+  // a renewed lease keeps its address but carries the pool's current options; a binding that
+  // no longer fits the pool (its network changed) is dropped and a new address handed out
   const ex = d.rt.dhcpBindings.find((b) => b.mac === mac && b.pool === pool.name);
-  // a renewed lease keeps its address but carries the pool's current options
-  if (ex) return Object.assign(ex, { prefix: p.prefix, gw: p.defaultRouter?.[0] ?? null, dns: p.dns?.[0] ?? null, domain: p.domain });
+  if (ex && inSubnet(ex.ip, p.network, p.prefix) && isHostAddr(ex.ip, p.prefix)) return Object.assign(ex, { prefix: p.prefix, gw: p.defaultRouter?.[0] ?? null, dns: p.dns?.[0] ?? null, domain: p.domain });
+  if (ex) d.rt.dhcpBindings.splice(d.rt.dhcpBindings.indexOf(ex), 1);
   const used = new Set(d.rt.dhcpBindings.map((b) => b.ip));
   for (const i of l3Ifaces(d)) for (const a of allAddrs(d, i)) used.add(a.addr);
   const excluded = (ip) => d.cfg.dhcp.excluded.some(([a, b]) => ip >= a && ip <= (b ?? a));
@@ -443,8 +452,12 @@ function allocServer(srv, giaddrOrIp, mac) {
     const prefix = pool.prefix ?? 24;
     if (!inSubnet(giaddrOrIp, pool.start, prefix)) continue;
     if (!srv.rt.dhcpBindings) srv.rt.dhcpBindings = [];
-    const ex = srv.rt.dhcpBindings.find((b) => b.mac === mac);
-    if (ex) return Object.assign(ex, { prefix, gw: pool.gateway ?? null, dns: pool.dns ?? null });
+    // a lease belongs to one client in one pool: a client that moved to another subnet gets an
+    // address from the pool serving that subnet; a renewed lease carries the pool's current options
+    const inPool = (ip) => inSubnet(ip, pool.start, prefix) && ip >= pool.start && ip - pool.start < (pool.max ?? 256) && isHostAddr(ip, prefix);
+    const ex = srv.rt.dhcpBindings.find((b) => b.mac === mac && b.pool === pool.name);
+    if (ex && inPool(ex.ip)) return Object.assign(ex, { prefix, gw: pool.gateway ?? null, dns: pool.dns ?? null });
+    if (ex) srv.rt.dhcpBindings.splice(srv.rt.dhcpBindings.indexOf(ex), 1);
     const used = new Set(srv.rt.dhcpBindings.map((b) => b.ip));
     used.add(srv.host.ip);
     for (let k = 0; k < (pool.max ?? 256); k++) {
@@ -456,6 +469,14 @@ function allocServer(srv, giaddrOrIp, mac) {
     }
   }
   return null;
+}
+
+// [engine] the client's DISCOVER/REQUEST (0.0.0.0:68 -> 255.255.255.255:67) is filtered by the
+// inbound ACL of the interface it arrives on, for a local pool and for a relay alike
+// (an extended ACL needs e.g. "permit udp any any eq bootps", a standard one must permit 0.0.0.0)
+function dhcpAclDenied(d, iface) {
+  const acl = iface.aclIn ? getAcl(d, iface.aclIn) : null;
+  return !!acl && aclMatch(acl, { src: 0, dst: 0xffffffff, proto: 'udp', sport: 68, dport: 67, ttl: 1, id: 0 }) === 'deny';
 }
 
 export function dhcpAcquire(net, d, iface) {
@@ -478,6 +499,7 @@ export function dhcpAcquire(net, d, iface) {
     }
     const a = addrOf(ed, e.iface);
     if (!a) continue;
+    if (dhcpAclDenied(ed, e.iface)) continue; // [engine] inbound ACL on the client-facing interface
     if (dhcpOpt82Rejected(net, sn, ed, e.iface, a.addr)) continue; // [l2sec]
     const pool = routerPoolFor(ed, a.addr);
     if (pool) {

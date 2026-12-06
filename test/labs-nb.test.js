@@ -376,6 +376,8 @@ const MUTATIONS = [
   ['nb-06a-acl-wildcard-seq', 'unreachable entry kept', (s) => drop(s, 'R1', 'no 40'), ['del40']],
   ['nb-06a-acl-wildcard-seq', 'printer ACL inbound', (s) => swap(s, 'R1', 'ip access-group PRN-ALLOW out', 'ip access-group PRN-ALLOW in'), ['prn-a', 'prn-d', 'prn-where']],
   ['nb-06c-guest-acl', 'GUEST-IN without the 10/8 deny', (s) => { for (const d of ['HQ-D1', 'HQ-D2']) drop(s, d, 'deny ip any 10.0.0.0 0.255.255.255'); return s; }, ['guest-r1', 'guest-staff', 'guest-web', 'order-d1', 'order-d2']],
+  // the ACL ends with "permit ip any any", so DISCOVER (to 255.255.255.255) passes without the bootps line, as on IOS
+  ['nb-06c-guest-acl', 'GUEST-IN without the bootps line', (s) => { for (const d of ['HQ-D1', 'HQ-D2']) drop(s, d, 'permit udp any any eq bootps'); return s; }, ['order-d1', 'order-d2']],
   ['nb-06c-guest-acl', 'GUEST-IN not applied on HQ-D2', (s) => drop(s, 'HQ-D2', 'ip access-group GUEST-IN in'), ['acl-d2']],
   ['nb-06c-guest-acl', 'HQ-R1 vty without access-class', (s) => drop(s, 'HQ-R1', 'access-class MGMT-ONLY in'), ['ssh-staff-r1', 'vty-r1']],
   ['nb-06c-guest-acl', 'MGMT-ONLY lists the sales VLAN', (s) => { for (const d of ['HQ-R1', 'HQ-D1', 'HQ-D2']) swap(s, d, 'permit 10.20.99.0 0.0.0.255', 'permit 10.20.10.0 0.0.0.255'); return s; }, ['ssh-mgmt-d1', 'ssh-mgmt-r1', 'ssh-staff-r1']],
