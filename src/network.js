@@ -9,6 +9,7 @@ import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 import { onDeviceLog } from './engine/services.js';
 import { computeVoice } from './engine/voice.js'; // [voip]
+import { traceDhcp } from './engine/trace.js'; // [sim]
 
 export class Network {
   constructor(opts = {}) {
@@ -26,6 +27,7 @@ export class Network {
     this.prevNbr = new Map();
     this.meta = { name: 'Untitled lab', notes: '' };
     this.cliFactory = null; // set by index.js to avoid import cycles
+    this.tracer = null; // [sim] engine/trace.js Tracer while simulation mode records packets
   }
 
   on(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
@@ -148,7 +150,9 @@ export class Network {
     this.cache.flood = new Map();
     computeL3(this);
     // IP SLA / track objects can change tracked static routes and FHRP priorities
+    if (this.tracer) this.tracer.muted++; // [sim] IP SLA probes are control plane: not recorded
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
+    if (this.tracer) this.tracer.muted--; // [sim]
     this.updateHosts();
     computeL3v6(this); // IPv6: addressing, SLAAC, RIB6, OSPFv3, EIGRPv6
     computeVoice(this); // [voip] IP phone TFTP / SCCP registration to CUCME
@@ -171,7 +175,7 @@ export class Network {
         const sig = floodFrom(this, d, i).map((e) => `${e.dev.id}|${e.iface.name}`).sort().join(',');
         const cur = d.isHost ? d.host.lease : i.st.dhcp;
         if (cur && cur.sig === sig && !cur.apipa) continue;
-        const b = dhcpAcquire(this, d, i);
+        const b = this.tracer ? traceDhcp(this, d, i, dhcpAcquire) : dhcpAcquire(this, d, i); // [sim]
         if (d.isHost) {
           if (b) {
             d.host.ip = b.ip; d.host.prefix = b.prefix; d.host.gateway = b.gw; d.host.dns = b.dns;

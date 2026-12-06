@@ -8,6 +8,7 @@
  *
  * Theme: data-theme="light" (default) | "dark" | "auto" (follow the OS) on .nsim
  */
+@import url("netsim-sim.css"); /* [sim] simulation mode panel and packet markers */
 .nsim {
   /* surface */
   --ns-bg: var(--bg, #f5f3fa);
