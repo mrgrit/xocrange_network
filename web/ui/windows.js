@@ -122,7 +122,7 @@ export function createWindows(ed) {
     open,
     // close windows of removed devices, retitle renamed ones
     sync() { for (const [dev, w] of wins) { if (ed.net.devices.get(dev.id) !== dev) w.close(); else w.setTitle(); } },
-    refresh() { for (const w of wins.values()) w.refresh(); },
+    refresh() { for (const w of wins.values()) { w.setTitle(); w.refresh(); } }, // hostname changes retitle the window
     log(ev) { wins.get(ed.net.devices.get(ev.device))?.log(ev.msg); },
     closeAll() { for (const w of [...wins.values()]) w.close(); },
   };

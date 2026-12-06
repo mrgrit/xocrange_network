@@ -164,7 +164,7 @@ test('reload boots the boot system image, falls back to the first image, keeps s
   assert.match(r2, /Version 15\.1\(4\)M4/, 'first bootable image in flash');
   // no startup-config: initial configuration dialog
   run(net, 'R2', ['write erase', '']);
-  const r3 = run(net, 'R2', ['reload', '', 'no', '']);
+  const r3 = run(net, 'R2', ['reload', '', 'no', '', '']); // the console waits for RETURN after the boot
   assert.match(r3, /--- System Configuration Dialog ---\n\nWould you like to enter the initial configuration dialog\? \[yes\/no\]: no\n\n\nPress RETURN to get started!/);
   assert.match(r3, /Router>$/);
 });
@@ -184,6 +184,8 @@ test('Break is only accepted while booting; rommon confreg 0x2142 skips the star
   assert.match(s.text, /Would you like to enter the initial configuration dialog\? \[yes\/no\]: $/);
   const r = s.t.input('no');
   assert.match(r, /Press RETURN to get started!/);
+  assert.equal(s.t.prompt(), '', 'the console waits for RETURN');
+  s.t.input('');
   assert.equal(s.t.prompt(), 'Router>');
   assert.equal(s.t.input('enable'), '');
   assert.equal(s.t.prompt(), 'Router#', 'no enable secret while the startup-config is skipped');
@@ -347,4 +349,14 @@ test('lab nf-03a starts with unknown passwords', () => {
   assert.match(s.text, /% Bad passwords/);
   applySolution(net, recoveryLab.solution);
   assert.equal(grade(net, recoveryLab.checks).percent, 100);
+});
+
+test('after a reload the same console asks for RETURN, then the console password', () => {
+  const net = basic();
+  run(net, 'R1', ['configure terminal', 'line con 0', 'password Con1', 'login', 'end', 'write memory']);
+  const s = session(net, 'R1', ['Con1', 'enable', 'reload', '']);
+  assert.match(s.text, /Press RETURN to get started!/);
+  assert.match(s.t.input(''), /User Access Verification/);
+  s.t.input('Con1');
+  assert.equal(s.t.prompt(), 'R1>');
 });

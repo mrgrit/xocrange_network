@@ -15,7 +15,7 @@ export default {
   minutes: 20,
   topics: ['running-config', 'startup-config', 'copy running-config startup-config', 'reload', 'enable secret', '콘솔 암호', '관리 SVI'],
   task: `[상황] 누리마켓 창업 사무실의 스위치 HQ-A1이 정전 뒤 공장 초기값으로 돌아갔다. 설정을 다시 넣었지만 저장하지 않아 생긴 일이다. 이번에는 설정을 넣고 저장한 뒤, 재시작해도 설정이 남는지 직접 확인한다.
-캔버스의 장비 이름표는 HQ-A1이지만 콘솔 프롬프트는 아직 Switch이고 startup-config가 없다. PC 주소는 들어 있다.
+장비 id는 HQ-A1이지만 아직 호스트 이름이 Switch라서 캔버스 이름표와 콘솔 프롬프트가 Switch로 보이고, startup-config가 없다. PC 주소는 들어 있다.
 
 [주소]
 | 장비 | 포트 | 주소 |

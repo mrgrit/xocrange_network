@@ -289,6 +289,7 @@ function askSetup(s) {
       s.mode = 'user';
       s.ctx = {};
       const note = /^y/i.test(v) ? '% 이 시뮬레이터는 초기 설정 대화를 제공하지 않는다. configure terminal로 설정한다.\n' : '';
+      s.awaitReturn?.();
       return `${note}\n\nPress RETURN to get started!\n`;
     },
   };
@@ -305,6 +306,7 @@ export function syncSession(s) {
   if (o.state !== 'run') { s.mode = o.state; return; }
   s.mode = 'user';
   if (o.setupPending) askSetup(s);
+  else s.awaitReturn?.(); // "Press RETURN to get started!" → console login like a new session
 }
 
 // ----------------------------------------------------- session hooks ----

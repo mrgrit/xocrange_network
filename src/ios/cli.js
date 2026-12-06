@@ -464,6 +464,12 @@ export class CliSession {
     return `\n${this.dev.cfg.hostname} con0 is now available\n\n\n\n\nPress RETURN to get started.\n${s ? '\n' + s : ''}`;
   }
 
+  // after a boot the console waits for RETURN, then starts like a newly opened console (login if configured)
+  awaitReturn() {
+    if (this.via !== 'console') return;
+    this.pending = { kind: 'ask', prompt: '', cb: () => this.start() || '' };
+  }
+
   save() {
     this.dev.startup = runningConfig(this.net, this.dev);
   }
