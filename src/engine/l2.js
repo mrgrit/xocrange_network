@@ -1,6 +1,7 @@
 // Layer 1/2: link state, EtherChannel, DTP, VTP, per-VLAN spanning tree, frame flooding.
 import { recoverErrdisabled, protectedBlock } from './l2sec.js'; // [l2sec]
 import { computeMst, mstSwitches } from './mst.js'; // [l2sec] MST
+import { phonePower, phoneWire, phoneFlood } from './voice-l2.js'; // [voip] IP phone bridge
 
 export const isSwitching = (d) => d.type === 'switch' || d.type === 'l3switch';
 
@@ -16,6 +17,7 @@ export function vlanExists(d, v) {
 // ---------- physical ----------
 export function computePhysical(net) {
   recoverErrdisabled(net); // [l2sec] errdisable recovery timers
+  phonePower(net); // [voip] PoE / power adapter: an unpowered phone keeps its ports down
   for (const d of net.devices.values()) {
     for (const i of d.cfg.interfaces.values()) {
       i.rt = { status: 'down', proto: 'down', stp: {}, bundled: false };
@@ -196,7 +198,7 @@ export function computeDtp(net) {
 
 export function carries(d, p, v) {
   if (!vlanExists(d, v)) return false;
-  if (p.op === 'access') return p.cfg.accessVlan === v;
+  if (p.op === 'access') return p.cfg.accessVlan === v || p.cfg.voiceVlan === v; // [voip] voice VLAN rides the access port
   return allowedHas(p.cfg, v);
 }
 
@@ -461,12 +463,13 @@ function wireOut(net, d, portName, tag, out, ctx, path) {
   const pd = net.devices.get(phys.rt.peer.dev);
   const pi = pd.iface(phys.rt.peer.if);
   const hop = { dev: d.id, out: portName, outPhys: phys.name, tag };
+  if (pd.type === 'phone') { phoneWire(net, pd, pi, tag, out, ctx, [...path, hop], wireOut); return; } // [voip]
   if (isSwitching(pd)) {
     const logical = pi.rt.bundled ? pd.iface(`Port-channel${pi.channel.group}`) : pi;
     const lp = logical.rt.l2;
     if (lp && logical.switchport !== false) {
       let v;
-      if (lp.op === 'access') v = tag == null ? logical.accessVlan : null;
+      if (lp.op === 'access') v = tag == null ? logical.accessVlan : tag === logical.voiceVlan ? tag : null; // [voip] tagged voice VLAN
       else v = tag == null ? lp.native : allowedHas(logical, tag) ? tag : null;
       if (v == null || !vlanExists(pd, v)) return;
       if (logical.rt.stp[v]?.state === 'BLK') return;
@@ -504,7 +507,7 @@ function inside(net, d, v, ingress, out, ctx, path) {
     if (protectedBlock(d, ingress, p)) continue; // [l2sec] switchport protected
     if (!carries(d, p, v)) continue;
     if (p.cfg.rt.stp[v]?.state === 'BLK') continue;
-    const tag = p.op === 'trunk' && v !== p.native ? v : null;
+    const tag = p.op === 'trunk' && v !== p.native ? v : p.op === 'access' && v !== p.cfg.accessVlan ? v : null; // [voip] voice VLAN leaves tagged
     wireOut(net, d, p.name, tag, out, ctx, [...path, { dev: d.id, vlan: v }]);
   }
   const svi = d.iface(`Vlan${v}`);
@@ -518,7 +521,8 @@ export function floodFrom(net, d, i) {
   const out = [];
   const ctx = { seen: new Set(), start: i };
   if (endpointUp(i)) {
-    if (i.kind === 'svi') inside(net, d, Number(i.name.slice(4)), null, out, ctx, [{ dev: d.id, out: i.name }]);
+    if (d.type === 'phone') phoneFlood(net, d, out, ctx, wireOut); // [voip]
+    else if (i.kind === 'svi') inside(net, d, Number(i.name.slice(4)), null, out, ctx, [{ dev: d.id, out: i.name }]); // [voip] else
     else if (i.sub) {
       if (i.dot1q) wireOut(net, d, i.name.split('.')[0], i.dot1q.native ? null : i.dot1q.vlan, out, ctx, []);
     } else if (i.kind === 'eth' || i.kind === 'serial' || i.kind === 'po') wireOut(net, d, i.name, null, out, ctx, []);

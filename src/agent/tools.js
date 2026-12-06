@@ -22,7 +22,7 @@ export const TOOL_DEFS = [
   {
     name: 'add_device',
     description: 'Add a device to the canvas.',
-    input_schema: S({ type: { type: 'string', enum: ['router', 'switch', 'l3switch', 'pc', 'server'] }, name: str('optional id; auto-named if omitted'), x: { type: 'number' }, y: { type: 'number' } }, ['type']),
+    input_schema: S({ type: { type: 'string', enum: ['router', 'switch', 'l3switch', 'pc', 'server', 'phone'] } /* [voip] */, name: str('optional id; auto-named if omitted'), x: { type: 'number' }, y: { type: 'number' } }, ['type']),
   },
   {
     name: 'connect_devices',

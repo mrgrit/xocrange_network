@@ -6,6 +6,7 @@ import { hostV6 } from '../../src/engine/l3v6.js';
 import { h, TYPE_LABEL } from './dom.js';
 import { createTerminal } from './terminal.js';
 import { severityOf } from '../../src/engine/services.js';
+import { phonePane, softphonePane } from './phone.js'; // [voip]
 
 const maskOf = (p) => fmtIPv4(p ? (0xffffffff << (32 - p)) >>> 0 : 0);
 // Accepts "255.255.255.0", "/24" or "24"; returns the prefix length or null.
@@ -68,10 +69,12 @@ export function createWindows(ed) {
       t.start();
       return { el: t.el, onShow: () => t.focus(), t };
     };
-    if (dev.isHost) {
+    if (dev.type === 'phone') { addPane('전화기', phonePane(ed, dev)); addPane('네트워크', ipPane(ed, dev)); } // [voip]
+    else if (dev.isHost) {
       addPane('데스크톱', ipPane(ed, dev));
       addPane('명령 프롬프트', makeTerm());
       if (dev.type === 'server') { addPane('서비스', servicesPane(ed, dev)); addPane('AAA', aaaPane(ed, dev)); addPane('Syslog', syslogPane(ed, dev)); }
+      if (dev.type === 'pc') addPane('소프트폰', softphonePane(ed, dev)); // [voip] CIPC
     } else {
       const p = makeTerm();
       term = p.t;

@@ -5,6 +5,7 @@ import { runningConfig, renderInterface, vlistStr } from './runconfig.js';
 import { fmtAclEntry } from '../engine/acl.js';
 import { addrOf, ifBw, ifDelay, l3Ifaces, routingEnabled, ribFor } from '../engine/l3.js';
 import { vlanExists, allowedHas, isSwitching } from '../engine/l2.js';
+import { cdpPhoneLines } from './show-voice.js'; // [voip]
 
 const ip = fmtIPv4;
 const mask = (l) => fmtIPv4(prefixToMask(l));
@@ -134,7 +135,7 @@ export function showSwitchport(d, only) {
       L.push(`Negotiation of Trunking: ${i.nonegotiate ? 'Off' : 'On'}`);
       L.push(`Access Mode VLAN: ${i.accessVlan} (${d.cfg.vlans.get(i.accessVlan)?.name ?? 'Inactive'})`);
       L.push(`Trunking Native Mode VLAN: ${i.nativeVlan} (${d.cfg.vlans.get(i.nativeVlan)?.name ?? 'Inactive'})`);
-      L.push(`Voice VLAN: ${i.voiceVlan ?? 'none'}`);
+      L.push(`Voice VLAN: ${i.voiceVlan != null ? `${i.voiceVlan} (${d.cfg.vlans.get(i.voiceVlan)?.name ?? 'Inactive'})` : 'none'}`); // [voip] with VLAN name
       L.push(`Trunking VLANs Enabled: ${i.allowed ? (i.allowed.size ? vlistStr(i.allowed) : 'NONE') : 'ALL'}`);
     }
     out.push(L.join('\n'));
@@ -551,6 +552,7 @@ export function showCdp(net, d, detail) {
   for (const i of sortIf(d.physicalPorts())) {
     if (i.rt.status !== 'up' || !i.rt.peer || i.cdp === false) continue;
     const pd = net.devices.get(i.rt.peer.dev);
+    if (pd.type === 'phone') { L.push(...cdpPhoneLines(net, d, i, pd, detail)); continue; } // [voip] IP phones speak CDP
     if (pd.isHost || !pd.cfg.cdpRun) continue;
     const cap = pd.type === 'router' ? 'R' : pd.type === 'l3switch' ? 'R S' : 'S';
     const plat = pd.type === 'router' ? 'ISR' : pd.type === 'l3switch' ? 'MLS' : 'L2SW';

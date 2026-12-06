@@ -4,6 +4,7 @@
 import { runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
+import { phoneStatus, callCheck, CALL_RESULTS } from '../engine/voice.js'; // [voip]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -108,6 +109,28 @@ const CHECKS = {
     const i = d?.cfg.interfaces.get(c.port) || [...(d?.cfg.interfaces.values() || [])].find((x) => x.name.toLowerCase().startsWith(String(c.port).toLowerCase().slice(0, 2)) && x.name.endsWith(String(c.port).replace(/^[A-Za-z-]+/, '')));
     const st = i ? `${i.rt.status}/${i.rt.proto}` : 'missing';
     return { ok: st === (c.status === 'down' ? 'down/down' : 'up/up'), detail: st };
+  },
+  // [voip] IP phone / soft phone registered to CUCME: {device, number?: '1001' | ['1001','1002'] (any of), cme?}
+  phone(net, c) {
+    const st = phoneStatus(net, c.device);
+    if (!st) return { ok: false, detail: 'no such device' };
+    if (!st.registered) return { ok: false, detail: `unregistered: ${st.reasonText || '-'}` };
+    if (c.cme && st.cme !== c.cme) return { ok: false, detail: `registered to ${st.cme}` };
+    const nums = st.lines.map((l) => l.number).filter(Boolean);
+    const want = c.number == null ? null : [].concat(c.number).map(String);
+    if (want && !nums.some((n) => want.includes(n))) return { ok: false, detail: `numbers: ${nums.join(',') || 'none'}` };
+    return { ok: true, detail: `${st.cme} ephone-${st.ephone} ${nums.join(',')}` };
+  },
+  // [voip] a call from a phone: {from, number | to: device (its first line number), expect='connected'}
+  call(net, c) {
+    let number = c.number;
+    if (number == null && c.to) {
+      number = phoneStatus(net, c.to)?.number;
+      if (!number) return { ok: false, detail: `${c.to} has no registered number` };
+    }
+    const r = callCheck(net, c.from, number, { ignoreCalls: true });
+    const want = c.expect || 'connected';
+    return { ok: r.result === want, detail: `${c.from} -> ${number}: ${CALL_RESULTS[r.result] || r.result}${r.detail ? ` (${r.detail})` : ''}` };
   },
 };
 

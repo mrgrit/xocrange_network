@@ -28,7 +28,7 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 
 ## 지원 범위
 
-- 장비: 라우터(Gi0/0-2, Se0/1/0-1), L2 스위치·L3 스위치(Fa0/1-24, Gi0/1-2), PC, 서버(HTTP·DNS·DHCP)
+- 장비: 라우터(Gi0/0-2, Se0/1/0-1), L2 스위치·L3 스위치(Fa0/1-24, Gi0/1-2), PC, 서버(HTTP·DNS·DHCP), IP 전화기(Switch·PC 포트) <!-- [voip] -->
 - L2: VLAN, access/trunk, DTP, native VLAN, allowed VLAN, VTP(server/client/transparent, 암호, 리비전), PVST+/Rapid-PVST(루트·포트 역할·비용·우선순위), PortFast, BPDU Guard, EtherChannel(LACP·PAgP·on), 포트 보안(maximum·sticky·violation), CDP, MAC 테이블
 - L2 보안·MST: DHCP 스누핑(신뢰 포트, 옵션 82와 `ip dhcp relay information trust-all`), DAI(ARP ACL 포함), IP Source Guard, protected port, storm-control(설정), errdisable recovery, MST(리전·인스턴스별 트리)
 - L3: 서브인터페이스(router-on-a-stick), SVI와 `ip routing`, 라우티드 포트, 정적·기본·플로팅·추적(`track`) 경로, GRE 터널, PPP(CHAP·PAP)
@@ -42,9 +42,10 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
 - 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
+- VoIP: 음성 VLAN(`switchport voice vlan`, CDP로 전화기에 알림, 태그 프레임), 전화기 뒤 PC는 데이터 VLAN으로 통과, PoE(`power inline`, `show power inline`)와 전원 어댑터, `mls qos trust cos|device cisco-phone`, `auto qos voip`, DHCP `option 150 ip`, CUCME(`telephony-service`: max-ephones·max-dn·ip source-address·auto assign·auto-reg-ephone·system message·create cnf-files, `ephone-dn`, `ephone` mac-address·type·button), TFTP(UDP 69)·SCCP(TCP 2000) 도달성으로 등록, `dial-peer voice N voip`(destination-pattern·session target ipv4·codec, H.323 TCP 1720, 착신 측 코덱 불일치 검사), 전화기 간 RTP 경로 검사, `show ephone [registered]`·`show telephony-service`·`show dial-peer voice [summary]`·`show call active voice`, 전화기 창(숫자판, 연결됨/통화 중/없는 번호/등록 안 됨/상대 도달 불가), PC 소프트폰(CIPC) <!-- [voip] -->
 - PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
 
-아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, SIP 전화기·보이스메일·헌트 그룹·당겨 받기, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
 
 ## 임베드
 
@@ -67,6 +68,7 @@ import { createNetwork, runCommands, openTerminal } from './src/index.js';
 const net = createNetwork(labJson);
 runCommands(net, 'R1', ['conf t', 'int g0/0', 'ip address 10.0.0.1 255.255.255.0', 'no shut', 'end']);
 const term = openTerminal(net, 'PC1');   // start / prompt / input / help / complete
+placeCall(net, 'Phone1', '1002');        // [voip] { result: connected|busy|notfound|unregistered|unreachable, detail }, hangUp, phoneStatus
 ```
 
 호스트 화면이 어시스턴트를 쓰지 않으면(`assistant: false`) `web/ui/assistant.js`와 `src/agent/`를 싣지 않아도 된다(필요할 때만 불러온다). `createEditor(root, { toolbar: true, tools: [node, …] })`로 상단 막대에 호스트 화면의 단추를 넣을 수 있다. 랩의 `meta.notes`(과제 지문)는 화면의 "과제" 패널에 보이고, 편집기에서는 그 자리에서 고칠 수 있다.
@@ -83,7 +85,7 @@ const term = openTerminal(net, 'PC1');   // start / prompt / input / help / comp
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
-채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`.
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `phone`(전화기 등록·번호), `call`(전화기 A → 번호 또는 장비, 기대 결과). <!-- [voip] -->
 
 ```js
 import { grade } from './src/grader/index.js';

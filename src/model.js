@@ -19,6 +19,7 @@ export const DEVICE_TYPES = {
   l3switch: { label: 'L3 Switch', l3: true, switching: true, prefix: 'MLS' },
   pc: { label: 'PC', host: true, prefix: 'PC' },
   server: { label: 'Server', host: true, prefix: 'Server' },
+  phone: { label: 'IP Phone', host: true, prefix: 'Phone' }, // [voip] switch port + PC port, SCCP to CUCME
 };
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -33,6 +34,8 @@ export function defaultPorts(type) {
     case 'pc':
     case 'server':
       return ['FastEthernet0'];
+    case 'phone': // [voip]
+      return ['Switch', 'PC']; // [voip] first port is the phone's own NIC (hostIface)
     default:
       return [];
   }
@@ -234,7 +237,7 @@ export class Device {
 
 export function newHostConfig(type) {
   return {
-    ipMode: 'static',
+    ipMode: type === 'phone' ? 'dhcp' : 'static', // [voip] phones boot with DHCP
     ip: null,
     prefix: 24,
     gateway: null,
@@ -246,6 +249,7 @@ export function newHostConfig(type) {
     lease: null,
     services: type === 'server'
       ? { http: { enabled: true, page: '<h1>Welcome</h1>' }, https: { enabled: true }, dns: { enabled: false, records: [] }, dhcp: { enabled: false, pools: [] }, ftp: { enabled: true }, telnet: false }
+      : type === 'phone' ? { phone: { adapter: false, tftp: null } } // [voip] power adapter, manual TFTP server
       : { http: { enabled: false }, dns: { enabled: false, records: [] }, dhcp: { enabled: false, pools: [] } },
   };
 }

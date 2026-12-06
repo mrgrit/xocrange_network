@@ -40,6 +40,7 @@
   --ns-dev-host: #4a4460;
   --ns-dev-screen: #c6f4f2;
   --ns-dev-server: #9b4c8a;
+  --ns-dev-phone: #2f7f8f; /* [voip] */
   /* terminal is always dark, as on the xOC consoles */
   --ns-term-bg: #171329;
   --ns-term-fg: #ded5eb;
@@ -80,6 +81,7 @@
   --ns-dev-host: #5c547a;
   --ns-dev-screen: #4ce5e1;
   --ns-dev-server: #b55aa1;
+  --ns-dev-phone: #3aa0b2; /* [voip] */
   --ns-term-bg: #0d0a16;
   --ns-shadow: 0 16px 50px #09061766;
   --ns-shadow-sm: 0 6px 20px #09061755;
@@ -92,7 +94,7 @@
     --ns-accent: #7350cf; --ns-accent-soft: #2f2348; --ns-sel: #4ce5e1;
     --ns-up: #2fbf71; --ns-blk: #ffb020; --ns-down: #ff4d6d;
     --ns-grid: #2a2140; --ns-wire: #6f6390; --ns-serial: #e16cbd;
-    --ns-dev-router: #8f6ef0; --ns-dev-switch: #4d3f7a; --ns-dev-l3: #8f6ef0; --ns-dev-host: #5c547a; --ns-dev-screen: #4ce5e1; --ns-dev-server: #b55aa1;
+    --ns-dev-router: #8f6ef0; --ns-dev-switch: #4d3f7a; --ns-dev-l3: #8f6ef0; --ns-dev-host: #5c547a; --ns-dev-screen: #4ce5e1; --ns-dev-server: #b55aa1; --ns-dev-phone: #3aa0b2; /* [voip] */
     --ns-term-bg: #0d0a16; --ns-shadow: 0 16px 50px #09061766; --ns-shadow-sm: 0 6px 20px #09061755;
     color-scheme: dark;
   }
@@ -322,3 +324,33 @@
 .ns-urlrow { display: flex; gap: 6px; min-width: 0; }
 .ns-urlrow > input, .ns-urlrow > select { flex: 1; min-width: 0; }
 .ns-ai-set .ns-msg-line { margin: 2px 0 6px 78px; }
+
+/* ---- [voip] IP phone window ---- */
+.ns-phone-pane { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+.ns-phone { width: 232px; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--ns-line); border-radius: 12px; background: var(--ns-soft); }
+.ns-phone-screen { background: var(--ns-term-bg); color: var(--ns-term-fg); border-radius: 6px; padding: 8px 10px; min-height: 64px; display: flex; flex-direction: column; gap: 4px; font: 12px var(--ns-mono); }
+.ns-phone-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.ns-phone-line { font-weight: 700; color: var(--ns-term-pr); }
+.ns-phone-badge { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; }
+.ns-phone-badge.ok { background: color-mix(in srgb, var(--ns-up) 30%, transparent); color: #d9f7e8; }
+.ns-phone-badge.no { background: color-mix(in srgb, var(--ns-down) 32%, transparent); color: #ffe1e6; }
+.ns-phone-main { font-size: 13px; line-height: 1.35; }
+.ns-phone-main.live { color: var(--ns-term-pr); font-weight: 700; }
+.ns-phone-sub { font-size: 10.5px; opacity: .75; overflow-wrap: anywhere; }
+.ns-phone-entry { display: flex; gap: 4px; }
+.nsim .ns-phone-num { flex: 1; min-width: 0; font: 15px var(--ns-mono); letter-spacing: 1px; text-align: center; }
+.nsim .ns-phone-clr { padding: 4px 9px; }
+.ns-phone-result { min-height: 15px; font-size: 12px; color: var(--ns-mute); }
+.ns-phone-result.busy, .ns-phone-result.notfound { color: var(--ns-blk); }
+.ns-phone-result.unregistered, .ns-phone-result.unreachable { color: var(--ns-down); }
+.ns-phone-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.nsim .ns-phone-keys button { justify-content: center; padding: 5px 0; font: 600 15px var(--ns-mono); background: var(--ns-panel); }
+.ns-phone-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.nsim .ns-phone-actions button { justify-content: center; padding: 8px 0; font-weight: 650; color: #fff; border-color: transparent; }
+.nsim .ns-phone-call { background: var(--ns-up); }
+.nsim .ns-phone-end { background: var(--ns-down); }
+.nsim .ns-phone-actions button:disabled { opacity: .45; }
+.ns-phone-side { flex: 1; min-width: 220px; }
+.ns-phone-info { display: grid; grid-template-columns: 90px 1fr; gap: 5px 10px; margin: 0 0 10px; font-size: 12px; }
+.ns-phone-info dt { color: var(--ns-mute); font-weight: 600; }
+.ns-phone-info dd { margin: 0; overflow-wrap: anywhere; }
