@@ -83,7 +83,7 @@ const term = openTerminal(net, 'PC1');   // start / prompt / input / help / comp
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
-채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`.
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `tcp`(임의 TCP 포트, 예: NAT 너머 HTTP), `syslog`(장비 로그가 Syslog 서버에 도착), `saved`(startup-config 가 running-config 와 같음).
 
 ```js
 import { grade } from './src/grader/index.js';

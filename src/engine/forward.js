@@ -443,6 +443,9 @@ function allocServer(srv, giaddrOrIp, mac) {
 export function dhcpAcquire(net, d, iface) {
   const mac = iface.mac;
   const dom = floodFrom(net, d, iface);
+  // [labs-b] the DISCOVER broadcast is learnt on every switch it crosses and checked by port
+  // security on the access port (a sticky port learns the PC's MAC from DHCP, as on real switches)
+  for (const e of dom) if (!learnPath(net, e.path, mac)) return null;
   for (const e of dom) {
     const ed = e.dev;
     // [l2sec] DHCP snooping between client and this endpoint: untrusted server side drops

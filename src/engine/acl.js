@@ -48,6 +48,7 @@ export function parseAclEntry(type, words) {
   if (action === 'remark') return { remark: toks.slice(1).join(' ') };
   if (action !== 'permit' && action !== 'deny') return { error: 1 };
   if (type === 'standard') {
+    // [labs-b] IOS shows a standard entry's host as the bare address, named or numbered
     const s = addrSpec(toks, 1);
     if (!s) return { error: 1 };
     const rest = toks.slice(1 + s.n);
@@ -94,7 +95,8 @@ function fmtPort(p) {
 export function fmtAclEntry(type, e) {
   if (e.remark != null) return `remark ${e.remark}`;
   if (type === 'standard') {
-    const a = e.src.any ? 'any' : e.src.wc === 0 ? (e.numberedStyle ? fmtIPv4(e.src.ip) : `host ${fmtIPv4(e.src.ip)}`) : `${fmtIPv4(e.src.ip)} ${fmtIPv4(e.src.wc)}`;
+    // [labs-b] IOS shows a standard entry's host as the bare address, named or numbered
+    const a = e.src.any ? 'any' : e.src.wc === 0 ? fmtIPv4(e.src.ip) : `${fmtIPv4(e.src.ip)} ${fmtIPv4(e.src.wc)}`;
     return `${e.action} ${a}${e.log ? ' log' : ''}`;
   }
   return `${e.action} ${e.proto} ${fmtAddr(e.src)}${fmtPort(e.sport)} ${fmtAddr(e.dst)}${fmtPort(e.dport)}${e.icmpType ? ' ' + e.icmpType : ''}${e.established ? ' established' : ''}${e.log ? ' log' : ''}`;

@@ -57,15 +57,17 @@ const CHECKS = {
     for (const e of Object.values(d?.cfg.eigrp || {})) for (const f of e.rt?.inst?.ifs || []) n += f.nbrs.length;
     return { ok: n >= (c.count ?? 1), detail: `${n} neighbours` };
   },
-  // VLAN exists (optionally with name and access ports): {device, id, name, ports:['Fa0/1']}
+  // VLAN exists (optionally with name and access ports): {device, vlan (or id), name, ports:['Fa0/1']}
   vlan(net, c) {
     const d = net.devices.get(c.device);
-    const v = d?.cfg.vlans.get(c.id);
-    if (!v) return { ok: false, detail: `VLAN ${c.id} missing` };
+    // [labs-b] the VLAN number may be given as `vlan` so that `id` stays the check id; `id` kept for older labs
+    const vid = c.vlan ?? c.id;
+    const v = d?.cfg.vlans.get(vid);
+    if (!v) return { ok: false, detail: `VLAN ${vid} missing` };
     if (c.name && v.name.toLowerCase() !== String(c.name).toLowerCase()) return { ok: false, detail: `name is ${v.name}` };
     for (const p of c.ports || []) {
       const i = d.physicalPorts().find((x) => x.name.replace('FastEthernet', 'Fa').replace('GigabitEthernet', 'Gi') === p || x.name === p);
-      if (!i || i.accessVlan !== c.id || i.rt.op === 'trunk') return { ok: false, detail: `${p} not in VLAN ${c.id}` };
+      if (!i || i.accessVlan !== vid || i.rt.op === 'trunk') return { ok: false, detail: `${p} not in VLAN ${vid}` };
     }
     return { ok: true, detail: 'ok' };
   },
@@ -108,6 +110,36 @@ const CHECKS = {
     const i = d?.cfg.interfaces.get(c.port) || [...(d?.cfg.interfaces.values() || [])].find((x) => x.name.toLowerCase().startsWith(String(c.port).toLowerCase().slice(0, 2)) && x.name.endsWith(String(c.port).replace(/^[A-Za-z-]+/, '')));
     const st = i ? `${i.rt.status}/${i.rt.proto}` : 'missing';
     return { ok: st === (c.status === 'down' ? 'down/down' : 'up/up'), detail: st };
+  },
+  // [labs-b] TCP service reachable (or not) end to end, e.g. HTTP through NAT/ACLs: {from, to, port, expect=true}
+  tcp(net, c) {
+    const d = net.devices.get(c.from);
+    if (!d) return { ok: false, detail: 'no such device' };
+    const r = tcpConnect(net, d, parseIPv4(c.to), Number(c.port));
+    return { ok: r.ok === (c.expect !== false), detail: r.ok ? `${c.to}:${c.port} open` : `${c.to}:${c.port} ${r.reason}` };
+  },
+  // [labs-b] the device's syslog messages reach a syslog server: {device, server, sev=5}
+  // A test message of severity `sev` is generated on the device (as "end" after configuring would),
+  // then the server's received list is searched for it.
+  syslog(net, c) {
+    const d = net.devices.get(c.device);
+    const S = net.devices.get(c.server);
+    if (!d || d.isHost || !S?.isHost) return { ok: false, detail: 'no such device/server' };
+    const box = () => S.rt.syslog || [];
+    const before = box().length;
+    const msg = `%SYS-${c.sev ?? 5}-CONFIG_I: Configured from console by console`;
+    net.log(d, msg);
+    const got = box().slice(before).some((e) => e.host === d.hostname && e.msg.includes(msg));
+    return { ok: got, detail: got ? `received from ${d.hostname}` : 'not received' };
+  },
+  // [labs-b] configuration saved: startup-config exists and matches running-config: {device}
+  saved(net, c) {
+    const d = net.devices.get(c.device);
+    if (!d || d.isHost) return { ok: false, detail: 'no such network device' };
+    if (d.startup == null) return { ok: false, detail: 'startup-config is not present' };
+    const norm = (t) => String(t).split('\n').map((x) => x.trimEnd()).filter((x) => x && !/^(!|Building configuration|Current configuration)/.test(x)).join('\n');
+    const same = norm(d.startup) === norm(runningConfig(net, d));
+    return { ok: same, detail: same ? 'saved' : 'running-config differs from startup-config' };
   },
 };
 

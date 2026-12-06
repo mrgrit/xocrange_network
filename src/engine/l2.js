@@ -263,7 +263,9 @@ function portCost(p, v) {
   const c = p.cfg.stp;
   if (c.vlanCost?.[v] != null) return c.vlanCost[v];
   if (c.cost != null) return c.cost;
-  const base = (i) => (i.name.startsWith('Gigabit') ? 4 : i.name.startsWith('TenGig') ? 2 : i.name.startsWith('FastEthernet') ? 19 : 100);
+  const kind = (n) => (/^Gi/i.test(n) ? 4 : /^Te/i.test(n) ? 2 : /^Fa/i.test(n) ? 19 : 100);
+  // [labs-b] a link runs at the slower end's speed (Gi to Fa at 100 Mbps, cost 19), as on IOS
+  const base = (i) => Math.max(kind(i.name), i.rt?.peer ? kind(i.rt.peer.if) : 0);
   if (p.cfg.kind === 'po') {
     const n = p.members.length;
     const b = base(p.members[0]);

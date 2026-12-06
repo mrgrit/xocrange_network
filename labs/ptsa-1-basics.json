@@ -1,0 +1,579 @@
+{
+ "format": "xoc-netsim",
+ "version": 1,
+ "meta": {
+  "name": "실기 평가 1 — 기초 장비 설정(IPv4·IPv6, SSH, 설정 저장)",
+  "notes": "[평가 안내] 제한 시간 60분. 장비는 케이블만 연결되어 있고 설정은 공장 초기 상태다. 아래 요구사항을 모두 구성한 뒤 설정을 저장한다. 배점은 맨 아래 표와 같다.\n\n[주소 계획]\n192.168.72.0/24 를 /26 서브넷 네 개로 나누고, 첫 번째 서브넷을 LAN-A, 두 번째 서브넷을 LAN-B 에 쓴다.\n- 라우터 인터페이스: 서브넷의 첫 번째 사용 가능한 주소\n- 스위치 관리 SVI(VLAN 1): 서브넷의 두 번째 사용 가능한 주소\n- PC: 서브넷의 마지막 사용 가능한 주소\n\n| 장비 | 인터페이스 | IPv4 | IPv6 / 링크 로컬 | 게이트웨이 |\n|---|---|---|---|---|\n| R1 | Gi0/0 (LAN-A) | LAN-A 첫 번째 주소 | 2001:db8:72:a::1/64, FE80::1 | 없음 |\n| R1 | Gi0/1 (LAN-B) | LAN-B 첫 번째 주소 | 2001:db8:72:b::1/64, FE80::1 | 없음 |\n| S1 | VLAN 1 | LAN-A 두 번째 주소 | 없음 | R1 Gi0/0 주소 |\n| S2 | VLAN 1 | LAN-B 두 번째 주소 | 없음 | R1 Gi0/1 주소 |\n| PC-A | NIC (S1 Fa0/6) | LAN-A 마지막 주소 | 2001:db8:72:a::10/64 | R1 Gi0/0 IPv4, FE80::1 |\n| PC-B | NIC (S2 Fa0/18) | LAN-B 마지막 주소 | 2001:db8:72:b::10/64 | R1 Gi0/1 IPv4, FE80::1 |\n\n[요구사항]\n1. 장비 기본 보안 설정 (R1, S1, S2 공통)\n   - 호스트 이름: R1 은 HQ-R1, S1 은 HQ-S1, S2 는 HQ-S2.\n   - 특권 모드 암호는 enable secret ptsaClass1.\n   - 콘솔 0 에 암호 ptsaCon1 를 걸고 로그인을 요구한다.\n   - 평문으로 저장되는 암호가 running-config 에 그대로 보이지 않게 한다.\n   - MOTD 배너: Unauthorized access is prohibited\n   - 잘못 입력한 명령이 DNS 조회로 이어지지 않게 한다.\n2. SSH 원격 관리 (R1, S1, S2 공통)\n   - 도메인 이름 hq.ptsa.lab, 로컬 사용자 netadmin / 암호 ptsaAdm1n (secret 형식으로 저장).\n   - RSA 키 1024비트, SSH 버전 2.\n   - VTY 0-15 는 로컬 사용자로 로그인하고 SSH 만 허용한다(텔넷 거부).\n3. 인터페이스 주소\n   - R1 의 두 인터페이스에 위 표의 IPv4·IPv6 주소를 넣고 링크 로컬 주소를 FE80::1 로 고정한다. IPv6 패킷을 라우팅하게 한다.\n   - R1 Gi0/0 설명은 Link to LAN-A, Gi0/1 설명은 Link to LAN-B.\n   - S1, S2 는 VLAN 1 SVI 에 관리 주소를 넣고 기본 게이트웨이를 설정한다.\n4. PC 주소: PC-A, PC-B 에 표의 IPv4 주소·서브넷 마스크·게이트웨이와 IPv6 주소·게이트웨이(FE80::1)를 고정으로 넣는다.\n5. 설정 저장: 모든 구성이 끝난 뒤 R1, S1, S2 의 running-config 를 startup-config 로 저장한다. 저장한 뒤에 설정을 바꾸면 다시 저장한다.\n\n[확인]\n- PC-A 와 PC-B 가 IPv4·IPv6 로 서로 ping 된다.\n- S1 에서 PC-B 로, S2 에서 PC-A 로 ping 된다.\n- PC-A 에서 ssh -l netadmin 192.168.72.1 로 R1 에 접속되고, telnet 은 거부된다.\n\n[배점]\n| 영역 | 배점 |\n|---|---|\n| 1. 장비 기본 보안 설정 | 25 |\n| 2. SSH 원격 관리 | 20 |\n| 3. 인터페이스 주소(IPv4·IPv6) | 20 |\n| 4. PC 주소 | 10 |\n| 5. 설정 저장 | 10 |\n| 6. 종단 간 통신 | 15 |\n| 합계 | 100 |",
+  "id": "ptsa-1-basics",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 60,
+  "topics": [
+   "서브넷 계산",
+   "hostname",
+   "enable secret",
+   "콘솔 암호",
+   "service password-encryption",
+   "배너",
+   "SSH",
+   "IPv4",
+   "IPv6 링크 로컬",
+   "스위치 관리 SVI",
+   "설정 저장"
+  ]
+ },
+ "devices": [
+  {
+   "id": "R1",
+   "type": "router",
+   "x": 420,
+   "y": 110,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname Router\n!\ninterface GigabitEthernet0/0\n no ip address\n shutdown\n!\ninterface GigabitEthernet0/1\n no ip address\n shutdown\n!\ninterface GigabitEthernet0/2\n no ip address\n shutdown\n!\ninterface Serial0/1/0\n no ip address\n shutdown\n!\ninterface Serial0/1/1\n no ip address\n shutdown\n!\nip classless\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "S1",
+   "type": "switch",
+   "x": 220,
+   "y": 280,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname Switch\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "S2",
+   "type": "switch",
+   "x": 620,
+   "y": 280,
+   "config": "!\nversion 15.4\nno service timestamps log datetime msec\nno service timestamps debug datetime msec\nno service password-encryption\n!\nhostname Switch\n!\nspanning-tree mode pvst\n!\ninterface FastEthernet0/1\n!\ninterface FastEthernet0/2\n!\ninterface FastEthernet0/3\n!\ninterface FastEthernet0/4\n!\ninterface FastEthernet0/5\n!\ninterface FastEthernet0/6\n!\ninterface FastEthernet0/7\n!\ninterface FastEthernet0/8\n!\ninterface FastEthernet0/9\n!\ninterface FastEthernet0/10\n!\ninterface FastEthernet0/11\n!\ninterface FastEthernet0/12\n!\ninterface FastEthernet0/13\n!\ninterface FastEthernet0/14\n!\ninterface FastEthernet0/15\n!\ninterface FastEthernet0/16\n!\ninterface FastEthernet0/17\n!\ninterface FastEthernet0/18\n!\ninterface FastEthernet0/19\n!\ninterface FastEthernet0/20\n!\ninterface FastEthernet0/21\n!\ninterface FastEthernet0/22\n!\ninterface FastEthernet0/23\n!\ninterface FastEthernet0/24\n!\ninterface GigabitEthernet0/1\n!\ninterface GigabitEthernet0/2\n!\ninterface Vlan1\n no ip address\n shutdown\n!\nline con 0\n!\nline aux 0\n!\nline vty 0 4\n login\nline vty 5 15\n login\n!\nend"
+  },
+  {
+   "id": "PC-A",
+   "type": "pc",
+   "x": 220,
+   "y": 450,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  },
+  {
+   "id": "PC-B",
+   "type": "pc",
+   "x": 620,
+   "y": 450,
+   "host": {
+    "ipMode": "static",
+    "ip": null,
+    "prefix": 24,
+    "gateway": null,
+    "dns": null,
+    "services": {
+     "http": {
+      "enabled": false
+     },
+     "dns": {
+      "enabled": false,
+      "records": []
+     },
+     "dhcp": {
+      "enabled": false,
+      "pools": []
+     }
+    }
+   }
+  }
+ ],
+ "links": [
+  {
+   "a": "R1|GigabitEthernet0/0",
+   "b": "S1|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "R1|GigabitEthernet0/1",
+   "b": "S2|GigabitEthernet0/1",
+   "dce": "a"
+  },
+  {
+   "a": "PC-A|FastEthernet0",
+   "b": "S1|FastEthernet0/6",
+   "dce": "a"
+  },
+  {
+   "a": "PC-B|FastEthernet0",
+   "b": "S2|FastEthernet0/18",
+   "dce": "a"
+  }
+ ],
+ "checks": [
+  {
+   "id": "r1-host",
+   "part": "base",
+   "title": "R1 호스트 이름 HQ-R1",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^hostname HQ-R1$"
+  },
+  {
+   "id": "s1-host",
+   "part": "base",
+   "title": "S1 호스트 이름 HQ-S1",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^hostname HQ-S1$"
+  },
+  {
+   "id": "s2-host",
+   "part": "base",
+   "title": "S2 호스트 이름 HQ-S2",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^hostname HQ-S2$"
+  },
+  {
+   "id": "r1-secret",
+   "part": "base",
+   "title": "R1 enable secret",
+   "points": 3,
+   "type": "config",
+   "device": "R1",
+   "match": "^enable secret 5 \\$1\\$M5dD\\$\\.4bDsXGfspWJhlzUpsDKTw$"
+  },
+  {
+   "id": "s1-secret",
+   "part": "base",
+   "title": "S1 enable secret",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^enable secret 5 \\$1\\$M5dD\\$\\.4bDsXGfspWJhlzUpsDKTw$"
+  },
+  {
+   "id": "s2-secret",
+   "part": "base",
+   "title": "S2 enable secret",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^enable secret 5 \\$1\\$M5dD\\$\\.4bDsXGfspWJhlzUpsDKTw$"
+  },
+  {
+   "id": "r1-con",
+   "part": "base",
+   "title": "R1 콘솔 암호·로그인",
+   "points": 3,
+   "type": "config",
+   "device": "R1",
+   "match": "^line con 0\\n(?: .*\\n)*? password (?:7 081D181203280A1749|ptsaCon1)\\n(?: .*\\n)*? login$"
+  },
+  {
+   "id": "s1-con",
+   "part": "base",
+   "title": "S1 콘솔 암호·로그인",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^line con 0\\n(?: .*\\n)*? password (?:7 081D181203280A1749|ptsaCon1)\\n(?: .*\\n)*? login$"
+  },
+  {
+   "id": "s2-con",
+   "part": "base",
+   "title": "S2 콘솔 암호·로그인",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^line con 0\\n(?: .*\\n)*? password (?:7 081D181203280A1749|ptsaCon1)\\n(?: .*\\n)*? login$"
+  },
+  {
+   "id": "r1-enc",
+   "part": "base",
+   "title": "R1 평문 암호 암호화",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^service password-encryption$"
+  },
+  {
+   "id": "s1-enc",
+   "part": "base",
+   "title": "S1 평문 암호 암호화",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^service password-encryption$"
+  },
+  {
+   "id": "s2-enc",
+   "part": "base",
+   "title": "S2 평문 암호 암호화",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^service password-encryption$"
+  },
+  {
+   "id": "r1-banner",
+   "part": "base",
+   "title": "R1 MOTD 배너",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^banner motd \\^CUnauthorized access is prohibited\\^C$"
+  },
+  {
+   "id": "s1-banner",
+   "part": "base",
+   "title": "S1 MOTD 배너",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^banner motd \\^CUnauthorized access is prohibited\\^C$"
+  },
+  {
+   "id": "s2-banner",
+   "part": "base",
+   "title": "S2 MOTD 배너",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^banner motd \\^CUnauthorized access is prohibited\\^C$"
+  },
+  {
+   "id": "r1-lookup",
+   "part": "base",
+   "title": "R1 DNS 조회 끔",
+   "points": 1,
+   "type": "config",
+   "device": "R1",
+   "match": "^no ip domain-lookup$"
+  },
+  {
+   "id": "s1-lookup",
+   "part": "base",
+   "title": "S1 DNS 조회 끔",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^no ip domain-lookup$"
+  },
+  {
+   "id": "s2-lookup",
+   "part": "base",
+   "title": "S2 DNS 조회 끔",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^no ip domain-lookup$"
+  },
+  {
+   "id": "r1-domain",
+   "part": "ssh",
+   "title": "R1 도메인 이름",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^ip domain-name hq\\.ptsa\\.lab$"
+  },
+  {
+   "id": "r1-user",
+   "part": "ssh",
+   "title": "R1 로컬 사용자 netadmin(secret)",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^username netadmin secret 5 \\$1\\$yOyk\\$6WHYPlkRWNPCLLhTjfOM8x$"
+  },
+  {
+   "id": "r1-sshv2",
+   "part": "ssh",
+   "title": "R1 SSH 버전 2",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^ip ssh version 2$"
+  },
+  {
+   "id": "ssh-r1",
+   "part": "ssh",
+   "title": "PC-A → R1 SSH",
+   "points": 4,
+   "type": "remote",
+   "from": "PC-A",
+   "to": "192.168.72.1",
+   "proto": "ssh"
+  },
+  {
+   "id": "telnet-r1",
+   "part": "ssh",
+   "title": "R1 텔넷 차단",
+   "points": 2,
+   "type": "remote",
+   "from": "PC-A",
+   "to": "192.168.72.1",
+   "proto": "telnet",
+   "expect": false
+  },
+  {
+   "id": "ssh-s1",
+   "part": "ssh",
+   "title": "PC-A → S1 SSH",
+   "points": 3,
+   "type": "remote",
+   "from": "PC-A",
+   "to": "192.168.72.2",
+   "proto": "ssh"
+  },
+  {
+   "id": "ssh-s2",
+   "part": "ssh",
+   "title": "PC-B → S2 SSH",
+   "points": 3,
+   "type": "remote",
+   "from": "PC-B",
+   "to": "192.168.72.66",
+   "proto": "ssh"
+  },
+  {
+   "id": "telnet-s2",
+   "part": "ssh",
+   "title": "S2 텔넷 차단",
+   "points": 2,
+   "type": "remote",
+   "from": "PC-B",
+   "to": "192.168.72.66",
+   "proto": "telnet",
+   "expect": false
+  },
+  {
+   "id": "r1-g0-v4",
+   "part": "addr",
+   "title": "R1 Gi0/0 IPv4",
+   "points": 2,
+   "type": "show",
+   "device": "R1",
+   "command": "show ip interface brief",
+   "match": "^GigabitEthernet0/0\\s+192\\.168\\.72\\.1\\s+YES manual up\\s+up"
+  },
+  {
+   "id": "r1-g1-v4",
+   "part": "addr",
+   "title": "R1 Gi0/1 IPv4",
+   "points": 2,
+   "type": "show",
+   "device": "R1",
+   "command": "show ip interface brief",
+   "match": "^GigabitEthernet0/1\\s+192\\.168\\.72\\.65\\s+YES manual up\\s+up"
+  },
+  {
+   "id": "r1-g0-v6",
+   "part": "addr",
+   "title": "R1 Gi0/0 IPv6(링크 로컬 FE80::1)",
+   "points": 3,
+   "type": "show",
+   "device": "R1",
+   "command": "show ipv6 interface brief",
+   "match": "^GigabitEthernet0/0\\s+\\[up/up\\]\\n\\s+FE80::1\\n\\s+2001:DB8:72:A::1$"
+  },
+  {
+   "id": "r1-g1-v6",
+   "part": "addr",
+   "title": "R1 Gi0/1 IPv6(링크 로컬 FE80::1)",
+   "points": 3,
+   "type": "show",
+   "device": "R1",
+   "command": "show ipv6 interface brief",
+   "match": "^GigabitEthernet0/1\\s+\\[up/up\\]\\n\\s+FE80::1\\n\\s+2001:DB8:72:B::1$"
+  },
+  {
+   "id": "r1-v6rt",
+   "part": "addr",
+   "title": "R1 IPv6 라우팅",
+   "points": 2,
+   "type": "config",
+   "device": "R1",
+   "match": "^ipv6 unicast-routing$"
+  },
+  {
+   "id": "r1-desc0",
+   "part": "addr",
+   "title": "R1 Gi0/0 설명",
+   "points": 1,
+   "type": "config",
+   "device": "R1",
+   "match": "^interface GigabitEthernet0\\/0\\n(?: .*\\n)*? description Link to LAN-A$"
+  },
+  {
+   "id": "r1-desc1",
+   "part": "addr",
+   "title": "R1 Gi0/1 설명",
+   "points": 1,
+   "type": "config",
+   "device": "R1",
+   "match": "^interface GigabitEthernet0\\/1\\n(?: .*\\n)*? description Link to LAN-B$"
+  },
+  {
+   "id": "s1-svi",
+   "part": "addr",
+   "title": "S1 관리 SVI",
+   "points": 2,
+   "type": "show",
+   "device": "S1",
+   "command": "show ip interface brief",
+   "match": "^Vlan1\\s+192\\.168\\.72\\.2\\s+YES manual up\\s+up"
+  },
+  {
+   "id": "s2-svi",
+   "part": "addr",
+   "title": "S2 관리 SVI",
+   "points": 2,
+   "type": "show",
+   "device": "S2",
+   "command": "show ip interface brief",
+   "match": "^Vlan1\\s+192\\.168\\.72\\.66\\s+YES manual up\\s+up"
+  },
+  {
+   "id": "s1-gw",
+   "part": "addr",
+   "title": "S1 기본 게이트웨이",
+   "points": 1,
+   "type": "config",
+   "device": "S1",
+   "match": "^ip default-gateway 192\\.168\\.72\\.1$"
+  },
+  {
+   "id": "s2-gw",
+   "part": "addr",
+   "title": "S2 기본 게이트웨이",
+   "points": 1,
+   "type": "config",
+   "device": "S2",
+   "match": "^ip default-gateway 192\\.168\\.72\\.65$"
+  },
+  {
+   "id": "pca-v4",
+   "part": "pc",
+   "title": "PC-A IPv4 주소·마스크·게이트웨이",
+   "points": 3,
+   "type": "show",
+   "device": "PC-A",
+   "command": "ipconfig",
+   "match": "IPv4 Address[.]+: 192\\.168\\.72\\.62\\n\\s+Subnet Mask[.]+: 255\\.255\\.255\\.192\\n\\s+Default Gateway[.]+: .*\\n\\s+192\\.168\\.72\\.1$"
+  },
+  {
+   "id": "pcb-v4",
+   "part": "pc",
+   "title": "PC-B IPv4 주소·마스크·게이트웨이",
+   "points": 3,
+   "type": "show",
+   "device": "PC-B",
+   "command": "ipconfig",
+   "match": "IPv4 Address[.]+: 192\\.168\\.72\\.126\\n\\s+Subnet Mask[.]+: 255\\.255\\.255\\.192\\n\\s+Default Gateway[.]+: .*\\n\\s+192\\.168\\.72\\.65$"
+  },
+  {
+   "id": "pca-v6",
+   "part": "pc",
+   "title": "PC-A IPv6 주소·게이트웨이",
+   "points": 2,
+   "type": "show",
+   "device": "PC-A",
+   "command": "ipconfig",
+   "match": "IPv6 Address[.]+: 2001:DB8:72:A::10\\n[\\s\\S]*Default Gateway[.]+: FE80::1$"
+  },
+  {
+   "id": "pcb-v6",
+   "part": "pc",
+   "title": "PC-B IPv6 주소·게이트웨이",
+   "points": 2,
+   "type": "show",
+   "device": "PC-B",
+   "command": "ipconfig",
+   "match": "IPv6 Address[.]+: 2001:DB8:72:B::10\\n[\\s\\S]*Default Gateway[.]+: FE80::1$"
+  },
+  {
+   "id": "r1-saved",
+   "part": "save",
+   "title": "R1 설정 저장",
+   "points": 4,
+   "type": "saved",
+   "device": "R1"
+  },
+  {
+   "id": "s1-saved",
+   "part": "save",
+   "title": "S1 설정 저장",
+   "points": 3,
+   "type": "saved",
+   "device": "S1"
+  },
+  {
+   "id": "s2-saved",
+   "part": "save",
+   "title": "S2 설정 저장",
+   "points": 3,
+   "type": "saved",
+   "device": "S2"
+  },
+  {
+   "id": "p-ab-v4",
+   "part": "verify",
+   "title": "PC-A → PC-B (IPv4)",
+   "points": 4,
+   "type": "ping",
+   "from": "PC-A",
+   "to": "192.168.72.126"
+  },
+  {
+   "id": "p-ab-v6",
+   "part": "verify",
+   "title": "PC-A → PC-B (IPv6)",
+   "points": 4,
+   "type": "ping",
+   "from": "PC-A",
+   "to": "2001:db8:72:b::10"
+  },
+  {
+   "id": "p-b-r1v6",
+   "part": "verify",
+   "title": "PC-B → R1 Gi0/0 (IPv6)",
+   "points": 2,
+   "type": "ping",
+   "from": "PC-B",
+   "to": "2001:db8:72:a::1"
+  },
+  {
+   "id": "p-s2-pca",
+   "part": "verify",
+   "title": "S2 → PC-A (S2 기본 게이트웨이)",
+   "points": 3,
+   "type": "ping",
+   "from": "S2",
+   "to": "192.168.72.62"
+  },
+  {
+   "id": "p-s1-pcb",
+   "part": "verify",
+   "title": "S1 → PC-B (S1 기본 게이트웨이)",
+   "points": 2,
+   "type": "ping",
+   "from": "S1",
+   "to": "192.168.72.126"
+  }
+ ]
+}

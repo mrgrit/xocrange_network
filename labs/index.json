@@ -358,6 +358,75 @@
   "points": 37
  },
  {
+  "id": "ptsa-1-basics",
+  "title": "실기 평가 1 — 기초 장비 설정(IPv4·IPv6, SSH, 설정 저장)",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 60,
+  "topics": [
+   "서브넷 계산",
+   "hostname",
+   "enable secret",
+   "콘솔 암호",
+   "service password-encryption",
+   "배너",
+   "SSH",
+   "IPv4",
+   "IPv6 링크 로컬",
+   "스위치 관리 SVI",
+   "설정 저장"
+  ],
+  "file": "ptsa-1-basics.json",
+  "checks": 49,
+  "points": 100
+ },
+ {
+  "id": "ptsa-2-switching",
+  "title": "실기 평가 2 — 스위칭 종합(VLAN, 트렁크, EtherChannel, DHCPv4, 포트 보안, STP)",
+  "track": "CCNA",
+  "level": 2,
+  "minutes": 90,
+  "topics": [
+   "VLAN",
+   "트렁크",
+   "native VLAN",
+   "DTP",
+   "EtherChannel LACP",
+   "Router-on-a-stick",
+   "DHCPv4",
+   "포트 보안",
+   "Rapid PVST+",
+   "PortFast",
+   "BPDU Guard"
+  ],
+  "file": "ptsa-2-switching.json",
+  "checks": 46,
+  "points": 100
+ },
+ {
+  "id": "ptsa-3-routing-security",
+  "title": "실기 평가 3 — OSPFv2, ACL, NAT/PAT, 기본 경로 전파",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 90,
+  "topics": [
+   "OSPFv2 단일 영역",
+   "router-id",
+   "passive-interface",
+   "auto-cost reference-bandwidth",
+   "OSPF 점대점",
+   "default-information originate",
+   "정적 NAT",
+   "NAT 풀 PAT",
+   "표준 ACL",
+   "확장 ACL",
+   "access-class"
+  ],
+  "file": "ptsa-3-routing-security.json",
+  "checks": 40,
+  "points": 100
+ },
+ {
   "id": "ccnp-01-ospf-multiarea",
   "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
   "track": "CCNP",
@@ -597,6 +666,91 @@
   "file": "ccnp-13-ipv6-ospfv3.json",
   "checks": 14,
   "points": 23
+ },
+ {
+  "id": "campus-1-l2",
+  "title": "캠퍼스망 구축 1단계 — L2 (VLAN, 트렁크, EtherChannel, STP 루트 배치)",
+  "track": "기능경기",
+  "level": 2,
+  "minutes": 70,
+  "topics": [
+   "VLAN",
+   "VTP transparent",
+   "트렁크",
+   "native VLAN",
+   "EtherChannel LACP",
+   "Rapid PVST+",
+   "루트 브리지 배치",
+   "PortFast",
+   "관리 SVI"
+  ],
+  "file": "campus-1-l2.json",
+  "checks": 44,
+  "points": 100
+ },
+ {
+  "id": "campus-2-l3",
+  "title": "캠퍼스망 구축 2단계 — L3 (SVI, OSPF, HSRP 이중화)",
+  "track": "기능경기",
+  "level": 3,
+  "minutes": 70,
+  "topics": [
+   "ip routing",
+   "SVI",
+   "라우티드 포트",
+   "전송 VLAN",
+   "HSRP",
+   "preempt",
+   "OSPF",
+   "passive-interface",
+   "ECMP"
+  ],
+  "file": "campus-2-l3.json",
+  "checks": 35,
+  "points": 100
+ },
+ {
+  "id": "campus-3-services",
+  "title": "캠퍼스망 구축 3단계 — 서비스 (DHCP, DNS·웹, NAT, NTP·Syslog)",
+  "track": "기능경기",
+  "level": 3,
+  "minutes": 70,
+  "topics": [
+   "DHCP 서버",
+   "ip helper-address",
+   "DNS",
+   "웹 서버",
+   "정적 기본 경로",
+   "default-information originate",
+   "PAT",
+   "포트 포워딩",
+   "NTP",
+   "Syslog"
+  ],
+  "file": "campus-3-services.json",
+  "checks": 38,
+  "points": 100
+ },
+ {
+  "id": "campus-4-security",
+  "title": "캠퍼스망 구축 4단계 — 보안 (포트 보안, DHCP 스누핑·DAI, 관리 접근, VLAN 간 정책)",
+  "track": "기능경기",
+  "level": 3,
+  "minutes": 80,
+  "topics": [
+   "포트 보안",
+   "BPDU Guard",
+   "DHCP snooping",
+   "옵션 82",
+   "DAI",
+   "SSH",
+   "access-class",
+   "확장 ACL",
+   "SVI ACL"
+  ],
+  "file": "campus-4-security.json",
+  "checks": 38,
+  "points": 100
  },
  {
   "id": "skills-2026-campus",
