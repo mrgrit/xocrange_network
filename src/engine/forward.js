@@ -9,6 +9,7 @@ import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoo
 import { trace, traceSend } from './trace.js'; // [sim]
 import { cryptoMapOut, tunnelUnderlay } from './ipsec.js'; // [ipsec]
 import { zpfFilter } from './zpf.js'; // [zpf]
+import { asaPacket, asaProxyArp, asaService } from '../asa/engine.js'; // [asa]
 
 export function hostIface(d) {
   const w = d.cfg.interfaces.get('Wireless0'); // [wifi] the wireless NIC is used while the wired port has no link
@@ -135,6 +136,7 @@ function resolveL2(net, d, iface, nh) {
       break;
     }
   }
+  if (!target) for (const e of dom) if (e.dev.type === 'asa' && asaProxyArp(e.dev, e.iface, nh)) { target = e; tmac = e.iface.mac; break; } // [asa] proxy ARP for NAT mapped addresses
   net.tracer && trace(net, { k: 'arp', dev: d, iface, nh, target, tmac }); // [sim]
   if (!target) {
     d.rt.arp.delete(key);
@@ -209,6 +211,19 @@ export function sendPacket(net, origin, pkt, opts = {}) {
     }
     if (!isOrigin) vrf = vrfOf(ingress);
     res.vrf = vrf;
+    if (!isOrigin && dev.type === 'asa') { // [asa] ASA pipeline (src/asa/engine.js): conns, un-NAT, route, access rules, NAT; no TTL decrement
+      const a = asaPacket(net, dev, ingress, p, (dst) => egressFor(dev, dst, flowKey, vrf));
+      if (a.local) { res.delivered = { dev, iface: a.local, ingress, pkt: p, vrf }; return res; }
+      if (a.fail) return { ...res, fail: 'asa', asa: a.why, at: dev, pkt: p };
+      p = a.pkt;
+      const l2 = resolveL2(net, dev, a.eg.iface, a.eg.nh);
+      if (!l2) return { ...res, fail: 'arp', at: dev, pkt: p };
+      if (l2.drop) return { ...res, fail: 'l2drop', at: dev, pkt: p };
+      res.hops.push({ from: dev.id, out: a.eg.iface.name, to: l2.dev.id, in: l2.iface.name, path: l2.path });
+      net.tracer && trace(net, { k: 'hop', dev, eg: a.eg, l2, p, pending: false }); // [sim] the ASA holds the packet while it resolves ARP
+      dev = l2.dev; ingress = l2.iface;
+      continue;
+    }
     const local = isLocalIp(dev, p.dst, dev.isHost ? undefined : vrf);
     if (local) {
       const zf = !isOrigin && zpfFilter(net, dev, ingress, null, p); // [zpf] zone -> self
@@ -357,7 +372,7 @@ export function tcpConnect(net, d, dst, port) {
   if (!r.delivered) return { ok: false, reason: r.fail === 'acl' || r.fail === 'unreachable' ? 'unreachable' : 'timeout' };
   const d2 = r.delivered.dev;
   const q = r.delivered.pkt;
-  const svc = serviceCheck(d2, port, q.src);
+  const svc = serviceCheck(d2, port, q.src, r.delivered.ingress); // [asa] ingress interface for the ASA's management lists
   const synack = { src: q.dst, dst: q.src, proto: 'tcp', sport: q.dport, dport: q.sport, ttl: defaultTtl(d2), ack: true, id: 0 };
   const rr = sendPacket(net, d2, synack, { ignoreArpMiss: true });
   if (!rr.delivered || rr.delivered.dev !== d) return { ok: false, reason: 'timeout' };
@@ -365,7 +380,8 @@ export function tcpConnect(net, d, dst, port) {
   return { ok: true, dev: d2, srcIp: q.src, dstIp: q.dst, svc };
 }
 
-function serviceCheck(d, port, srcIp) {
+function serviceCheck(d, port, srcIp, ingress) {
+  if (d.type === 'asa') return asaService(d, port, srcIp, ingress); // [asa]
   if (d.isHost) {
     const s = d.host.services;
     if ((port === 80 && s.http?.enabled) || (port === 443 && s.https?.enabled) || (port === 21 && s.ftp?.enabled) || (port === 53 && s.dns?.enabled)) return { ok: true };

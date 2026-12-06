@@ -2,6 +2,7 @@
 import { fmtIPv4, parseIPv4, prefixToMask, fmtIPv6, linkLocal, macWindows } from '../util/ip.js';
 import { ping, traceroute, tcpConnect, dnsResolve, hostIface } from '../engine/forward.js';
 import { CliSession } from '../ios/cli.js';
+import { asaRemote } from '../asa/cli.js'; // [asa]
 import { aaaCheck } from '../ios/config-mgmt.js';
 import { checkSecret } from '../ios/secrets.js';
 import { parseIPv6 } from '../util/ip.js';
@@ -256,7 +257,7 @@ export class HostSession {
     const conn = tcpConnect(this.net, this.dev, r.ip, 23);
     if (!conn.ok) return `Trying ${ipStr} ...\n% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
     if (conn.dev.isHost) return `Trying ${ipStr} ...Open\n\n[Connection to ${ipStr} closed by foreign host]`;
-    const s = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line, fromIp: conn.srcIp });
+    const s = conn.dev.type === 'asa' ? asaRemote(this.net, conn, ipStr, 'telnet').session : new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line, fromIp: conn.srcIp }); // [asa]
     s.peerLabel = ipStr;
     const banner = s.start();
     if (s.closed) return `Trying ${ipStr} ...Open${banner}\n\n[Connection to ${ipStr} closed by foreign host]`;
@@ -275,6 +276,7 @@ export class HostSession {
     const ipStr = fmtIPv4(r.ip);
     const conn = tcpConnect(this.net, this.dev, r.ip, 22);
     if (!conn.ok) return `% Connection ${conn.reason === 'refused' ? 'refused by remote host' : 'timed out; remote host not responding'}`;
+    if (conn.dev.type === 'asa') { this.remote = asaRemote(this.net, conn, ipStr, 'ssh', user).session; return ''; } // [asa]
     // reuse the router-side ssh logic through a proxy session
     const proxy = new CliSession(this.net, conn.dev, { via: 'vty', line: conn.svc.line, fromIp: conn.srcIp });
     proxy.peerLabel = ipStr;

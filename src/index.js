@@ -2,6 +2,7 @@
 import { Network } from './network.js';
 import { CliSession, cliFactory, applyConfig, runningConfig, G } from './ios/cli.js';
 import { HostSession } from './host/hostcli.js';
+import { AsaSession } from './asa/cli.js'; // [asa]
 import { ping, traceroute, tcpConnect } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, prefixToMask, maskToPrefix } from './util/ip.js';
 import { DEVICE_TYPES, shortIf } from './model.js';
@@ -19,6 +20,7 @@ export function createNetwork(json, opts) {
 export function openTerminal(net, deviceId) {
   const d = net.devices.get(deviceId);
   if (!d) throw new Error(`no device ${deviceId}`);
+  if (d.type === 'asa') return new AsaSession(net, d, { via: 'console' }); // [asa]
   return d.isHost ? new HostSession(net, d) : new CliSession(net, d, { via: 'console' });
 }
 

@@ -14,6 +14,7 @@ import { newDeviceConfig, newInterface } from '../model.js';
 import { parseIPv4, fmtIPv4, maskToPrefix } from '../util/ip.js';
 import { l3Ifaces, addrOf } from '../engine/l3.js';
 import * as ST from '../engine/storage.js';
+import { asaPowerCycle } from '../asa/cli.js'; // [asa]
 
 var GR = null; // the IOS grammar, for the ROM monitor parser
 
@@ -377,6 +378,7 @@ function monitorLine(s, raw) {
 export function powerCycle(net, id) {
   const d = net.devices.get(id);
   if (!d || d.isHost) return null;
+  if (d.type === 'asa') return asaPowerCycle(net, d); // [asa]
   return bootDevice(net, d, 'power-on');
 }
 
@@ -386,7 +388,7 @@ export function powerCycle(net, id) {
 // or null when the signal is ignored.
 export function sendBreak(net, id) {
   const d = net.devices.get(id);
-  if (!d || d.isHost) return null;
+  if (!d || d.isHost || d.type === 'asa') return null; // [asa] no ROM monitor model for the ASA
   const o = ST.ops(d);
   if (o.state !== 'run') return '';
   const sw = ST.isSwitchType(d);

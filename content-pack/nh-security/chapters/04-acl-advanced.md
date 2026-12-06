@@ -2,9 +2,9 @@
 
 - 팩: NH 네트워크 보안 · 장 4 / 전체 8
 - 선수: NB 6장(표준·확장·이름 ACL, 와일드카드, 암묵적 deny), NB 3장(OSPF), NB 5장(NAT), NF 4장 권장(NTP)
-- 시나리오: 누리마켓 n2 → 경계 라우터 HQ-R1의 바깥 ACL 정비와 영역 기반 방화벽 전환, 라우팅·시간 동기화의 위조 방지
-- 분량 목표: 교재 약 24쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
-- 엔진: 검증+(nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall). 빈 곳: time-range, object-group, ACL log 메시지, ASA, `show ip ospf interface`의 인증 표시
+- 시나리오: 누리마켓 n2 → 경계 라우터 HQ-R1의 바깥 ACL 정비와 영역 기반 방화벽 전환, 전용 방화벽 ASA(HQ-FW1) 도입, 라우팅·시간 동기화의 위조 방지
+- 분량 목표: 교재 약 28쪽 · 강의 영상 약 10분 · 실습 영상 약 10분
+- 엔진: 검증+(nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall, nh-04d-asa-edge). 빈 곳: time-range, IOS object-group, IOS ACL log 메시지, `show ip ospf interface`의 인증 표시
 
 ## 장의 질문
 "안에서 시작한 연결은 돌려받고, 바깥에서 시작한 연결은 막는다"를 ACL만으로 어디까지 할 수 있고, 라우터끼리 주고받는 정보는 어떻게 믿는가?
@@ -15,19 +15,21 @@
 3. OSPF MD5 인증을 걸어 키가 없는 라우터와 인접을 맺지 않게 하고 이웃 상태로 확인할 수 있다.
 4. NTP 인증을 걸고 동기화 상태로 확인할 수 있다.
 5. 영역 기반 방화벽(ZPF)으로 영역·영역 쌍·검사 정책을 구성하고, `inspect`와 `pass`의 차이를 돌아오는 트래픽으로 확인하며, NAT와 함께 쓸 때 정책에 어느 주소를 써야 하는지 설명할 수 있다.
-6. 시뮬레이터에 없는 ACL·방화벽 기능을 구분할 수 있다.
+6. ASA에서 nameif와 security-level로 기본 정책을 정하고, object NAT, 실제 주소로 쓴 바깥 access-group, `inspect icmp`, SSH 관리 접속 제한을 구성하며, packet-tracer로 판정 과정을 확인할 수 있다.
+7. 시뮬레이터에 없는 ACL·방화벽 기능을 구분할 수 있다.
 
 ## 새로 설명하는 개념
 - ACL 항목 순번 편집과 remark: 기존 ACL을 지우지 않고 고치는 절차까지
 - TCP 플래그와 `established`: ACK·RST가 켜진 세그먼트만 맞는다는 것과, 상태를 기억하지 않는다는 한계까지
 - 상태 기반 검사(stateful inspection)와 영역 기반 방화벽(ZPF): 영역, 영역 쌍, self 영역, `inspect`·`pass`·`drop`, 기본 차단, NAT·인터페이스 ACL과의 처리 순서까지
+- ASA의 보안 수준 정책: nameif, security-level, 높은 곳 → 낮은 곳 기본 허용과 연결 표, access-group이 보안 수준 규칙을 대신한다는 것, object NAT(PAT·고정), 8.3 이후 ACL의 실제 주소, 기본 검사 정책(`inspect icmp`), packet-tracer까지
 - 제어 평면 보호: 라우팅 프로토콜 인증(OSPF 평문·MD5), 키 번호까지
 - 관리 평면 보호: NTP 인증(인증 키, 신뢰 키)까지
-- 시간 기반 ACL(time-range)과 객체 그룹(object-group): 역할만(설명만)
+- 시간 기반 ACL(time-range)과 IOS 객체 그룹(object-group): 역할만(설명만)
 
 ## 준비와 완료 기준
-- 준비: 랩 nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall.
-- 완료 기준: 안쪽 PC의 바깥 웹 접속은 되고 바깥에서 안쪽으로의 TCP 연결은 거부되며(ACL판과 방화벽판 모두), 본사 라우터끼리 OSPF 인접은 인증과 함께 FULL이고 키 없는 라우터와는 인접이 없으며 채점이 100%.
+- 준비: 랩 nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall, nh-04d-asa-edge.
+- 완료 기준: 안쪽 PC의 바깥 웹 접속은 되고 바깥에서 안쪽으로의 TCP 연결은 거부되며(ACL판, ZPF판, ASA판 모두), 본사 라우터끼리 OSPF 인접은 인증과 함께 FULL이고 키 없는 라우터와는 인접이 없으며 채점이 100%.
 
 ## 절 구성
 ### 4.1 이름 ACL 고치기
@@ -43,28 +45,34 @@ NB 6장의 이름 ACL을 한 줄로 상기하고, `show access-lists`의 순번�
 - 그림 후보: 도식 4-1 SYN·SYN/ACK·ACK가 바깥 ACL을 지나는 모습(시뮬레이션 모드 재생)
 
 ### 4.3 영역 기반 방화벽
-`established`의 한계에서 출발해 상태 기반 방화벽이 연결 표(세션)를 두고 돌아오는 트래픽을 판정한다는 차이를 설명한다. IOS 영역 기반 방화벽(ZPF)은 인터페이스를 영역에 넣고(`zone security`, `zone-member security`), 영역 쌍(`zone-pair security … source … destination …`)마다 검사 정책(`class-map type inspect`, `policy-map type inspect`)을 건다. 규칙 다섯 가지를 표로 정리한다: 같은 영역끼리는 통과, 영역 구성원과 비구성원 사이는 차단, 영역 쌍이나 정책이 없으면 차단, `inspect`는 세션을 만들어 반대 방향의 응답을 받고 `pass`는 한 방향만 통과, 라우터 자신(self 영역)은 self 영역 쌍을 만들기 전까지 모두 받는다. 마지막으로 처리 순서(들어오는 ACL → NAT outside→inside → 방화벽 → NAT inside→outside → 나가는 ACL)를 보이고, 고정 NAT 뒤 서버를 허용하는 클래스의 ACL에는 공인 주소가 아니라 실제(inside local) 주소를 써야 한다는 결론을 끌어낸다. 인터페이스 ACL은 방화벽 세션과 상관없이 먼저 적용되므로 응답 트래픽을 막는 바깥 ACL이 남아 있으면 검사 세션이 있어도 막힌다. ASA는 시뮬레이터에 없으므로 비교 표에서만 다룬다.
+`established`의 한계에서 출발해 상태 기반 방화벽이 연결 표(세션)를 두고 돌아오는 트래픽을 판정한다는 차이를 설명한다. IOS 영역 기반 방화벽(ZPF)은 인터페이스를 영역에 넣고(`zone security`, `zone-member security`), 영역 쌍(`zone-pair security … source … destination …`)마다 검사 정책(`class-map type inspect`, `policy-map type inspect`)을 건다. 규칙 다섯 가지를 표로 정리한다: 같은 영역끼리는 통과, 영역 구성원과 비구성원 사이는 차단, 영역 쌍이나 정책이 없으면 차단, `inspect`는 세션을 만들어 반대 방향의 응답을 받고 `pass`는 한 방향만 통과, 라우터 자신(self 영역)은 self 영역 쌍을 만들기 전까지 모두 받는다. 마지막으로 처리 순서(들어오는 ACL → NAT outside→inside → 방화벽 → NAT inside→outside → 나가는 ACL)를 보이고, 고정 NAT 뒤 서버를 허용하는 클래스의 ACL에는 공인 주소가 아니라 실제(inside local) 주소를 써야 한다는 결론을 끌어낸다. 인터페이스 ACL은 방화벽 세션과 상관없이 먼저 적용되므로 응답 트래픽을 막는 바깥 ACL이 남아 있으면 검사 세션이 있어도 막힌다. 같은 정책을 전용 방화벽으로 옮기는 방법은 4.4절에서 다룬다.
 - 핵심 개념: 상태 기반 검사, 세션, 영역, 영역 쌍, self 영역, inspect·pass·drop, 처리 순서
 - 확인 명령: `show zone security`, `show zone-pair security`, `show class-map type inspect`, `show policy-map type inspect zone-pair sessions`
 - 그림 후보: 표 4-2 표준 ACL·확장 ACL·established·영역 기반 방화벽 비교, 도식 4-2 INSIDE·DMZ·OUTSIDE·self 영역과 영역 쌍 화살표, 표 4-3 영역 조합별 기본 동작
 
-### 4.4 라우팅 정보를 믿는 근거
+### 4.4 전용 방화벽 ASA
+ZPF가 영역 쌍마다 정책을 적는 방식이라면 ASA는 인터페이스마다 이름(`nameif`)과 보안 수준(`security-level`, 0~100)을 두고 수준의 높낮이로 기본 동작을 정한다. 이름이 `inside`이면 100, 그 밖의 이름은 0이 기본값이고, 이름이 없는 인터페이스는 트래픽을 다루지 않는다. 기본 규칙 세 가지를 표로 정리한다: 높은 곳에서 낮은 곳으로 가는 연결은 허용되고 응답은 연결 표(`show conn`)로 돌아온다, 낮은 곳에서 높은 곳으로 가는 연결은 ACL이 없으면 막힌다, 같은 수준끼리는 `same-security-traffic permit inter-interface`가 없으면 막힌다. 인터페이스에 `access-group … in interface …`를 걸면 그 방향은 보안 수준 대신 ACL과 암묵적 deny로 판정한다. NAT는 객체 안에 적는 object NAT(`nat (dmz,outside) static 192.0.2.10`, `nat (inside,outside) dynamic interface`)로 다루고, 수동 NAT(twice NAT)는 순서 규칙(1절 수동 → 2절 자동 → 3절 after-auto)만 보인다. 8.3 이후 ASA는 들어오는 패킷의 목적지를 먼저 되돌리고(un-NAT) 나서 ACL을 보므로 바깥 ACL에는 공인 주소가 아니라 실제 주소를 쓴다는 점을 4.3절의 ZPF 결론과 나란히 놓는다. 기본 검사 정책(`policy-map global_policy`의 `class inspection_default`)에 ICMP가 빠져 있어 안쪽 PC의 ping 응답이 막히는 것을 보이고 `inspect icmp`로 해결한다. 관리 접속은 `ssh <주소> <마스크> <nameif>`로 받을 곳을 정하고 `aaa authentication ssh console LOCAL`과 RSA 키가 있어야 열린다. 마지막으로 `packet-tracer`로 가상 패킷이 UN-NAT, ACCESS-LIST, NAT 단계를 거쳐 allow 또는 drop으로 끝나는 과정을 읽는다.
+- 핵심 개념: nameif, security-level, 연결 표, access-group, object NAT, 실제 주소 ACL, inspection_default, packet-tracer
+- 확인 명령: `show nameif`, `show interface ip brief`, `show route`, `show nat`, `show xlate`, `show conn`, `show access-list`, `packet-tracer input outside tcp …`
+- 그림 후보: 도식 4-3 HQ-FW1의 인터페이스와 보안 수준(outside 0, dmz 50, inside 100, management 100), 표 4-4 보안 수준 조합별 기본 동작과 access-group을 걸었을 때, 화면 4-2 allow와 drop으로 끝나는 packet-tracer 출력
+
+### 4.5 라우팅 정보를 믿는 근거
 본사 분배 스위치 VLAN에 누군가 라우터를 꽂고 OSPF를 켜면 경로를 주입할 수 있다는 위험을 키 없는 라우터(ROGUE-R) 장비로 재현한다. 인터페이스 단위 `ip ospf authentication message-digest`와 `ip ospf message-digest-key`를 걸고, 인증이 다르면 인접이 맺히지 않는 것을 `show ip ospf neighbor`와 `show ip ospf interface`로 확인한다. 영역 단위 설정과 비교한다.
 - 핵심 개념: 경로 주입, OSPF 인증, 키 번호
 - 확인 명령: `show ip ospf neighbor`, `show ip ospf interface Gi0/1`, `show ip route ospf`
-- 그림 후보: 도식 4-3 ROGUE-R의 위치와 주입하려던 경로, 화면 4-2 인증 전후 이웃 목록
+- 그림 후보: 도식 4-4 ROGUE-R의 위치와 주입하려던 경로, 화면 4-3 인증 전후 이웃 목록
 
-### 4.5 시간을 믿는 근거
+### 4.6 시간을 믿는 근거
 NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 시간 출처를 믿을 수 있어야 한다는 점을 설명한다. `ntp authenticate`, `ntp authentication-key`, `ntp trusted-key`, `ntp server … key`를 걸고 키가 다를 때와 같을 때의 `show ntp status`를 비교한다.
 - 핵심 개념: NTP 인증, 신뢰 키
 - 확인 명령: `show ntp status`, `show ntp associations`
-- 그림 후보: 표 4-4 NTP 인증 명령 네 개의 역할
+- 그림 후보: 표 4-5 NTP 인증 명령 네 개의 역할
 
-### 4.6 시뮬레이터에 없는 ACL·방화벽 기능
-시간 기반 ACL(`time-range`)과 객체 그룹(`object-group`)은 실무에서 자주 쓰지만 엔진에 없다. ASA와 ZPF의 parameter-map·응용 계층 검사도 없다. 역할과 쓰는 상황만 설명하고, 같은 정책을 일반 ACL 여러 줄로 쓰면 어떻게 되는지 비교한다. ACL의 `log` 키워드는 받아들이지만 로그 메시지를 만들지 않는다.
+### 4.7 시뮬레이터에 없는 ACL·방화벽 기능
+시간 기반 ACL(`time-range`)과 IOS 객체 그룹(`object-group`)은 실무에서 자주 쓰지만 엔진에 없다(ASA의 `object`·`object-group`은 4.4절에서 쓴다). ZPF의 parameter-map·응용 계층 검사와 ASA의 ICMP 밖 응용 계층 검사(FTP 데이터 채널, DNS 등)도 없다. 역할과 쓰는 상황만 설명하고, 같은 정책을 일반 ACL 여러 줄로 쓰면 어떻게 되는지 비교한다. ACL의 `log` 키워드는 받아들이지만 로그 메시지를 만들지 않는다.
 - 핵심 개념: time-range, object-group, ACL 로그
 - 확인 명령: 없음(설명만)
-- 그림 후보: 표 4-5 기능, 쓰는 상황, 시뮬레이터 상태
+- 그림 후보: 표 4-6 기능, 쓰는 상황, 시뮬레이터 상태
 
 ## 실습
 ### 실습 4-1 바깥 ACL 정비 (약 40분) — 랩 `nh-04a-acl-established` 검증+(nh-04a-acl-established)
@@ -88,22 +96,31 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - 원상복구: 랩 다시 불러오기.
 - 엔진: 검증+(nh-04c-zone-firewall; `src/engine/zpf.js`, 검사 위치 `src/engine/forward.js` sendPacket). 오답 시험(`test/labs-zpf.test.js`): `inspect` 대신 `pass`를 쓰면 응답이 돌아오지 않아 웹·DNS·ping이 실패하고, DMZ 클래스 ACL에 공인 주소 192.0.2.10을 쓰면 공개 웹이 막히고, Gi0/2를 영역에 넣지 않으면 DMZ로 가는 모든 통신이 막히고, self 영역 쌍을 빼면 바깥에서 라우터 텔넷이 열린다.
 
+### 실습 4-4 ASA 경계 방화벽 (약 60분) — 랩 `nh-04d-asa-edge` 검증+(nh-04d-asa-edge)
+- 상황: 본사가 경계 장비를 전용 방화벽 Cisco ASA 5506-X(HQ-FW1)로 바꾼다. 회선과 케이블은 연결되어 있고 HQ-FW1은 이름만 정한 공장 초기 상태다. Gi1/1 outside(0, 203.0.113.2/30, ISP1 쪽), Gi1/2 inside(100, 영업 LAN 10.20.10.0/24), Gi1/3 dmz(50, 10.20.100.0/24, 공개 웹 서버 WEB-DMZ 10.20.100.10), Management1/1 management(100, 10.20.99.0/24, 관리자 PC ADMIN)를 쓴다. ISP1은 회사 공인 대역 192.0.2.0/28을 HQ-FW1로 보낸다. 인터넷 시험 호스트는 INET(203.0.113.200)이다.
+- 하는 일: 인터페이스 네 개에 nameif·security-level·주소 → 기본 경로 → 영업 LAN을 outside 주소로 PAT(object NAT) → WEB-DMZ를 192.0.2.10으로 고정 NAT → outside에 들어오는 방향 ACL로 WEB-DMZ의 HTTP만 허용(실제 주소 10.20.100.10) → `global_policy`에 `inspect icmp` → 로컬 사용자 admin, `aaa authentication ssh console LOCAL`, RSA 키, ADMIN 한 대에서 management로만 SSH → 저장.
+- 확인: SALES-1 → INET 웹·DNS(nslookup)·ping 통과, `show xlate`의 PAT 항목과 고정 NAT 항목, SALES-1 → WEB-DMZ 웹·FTP 통과, INET → 192.0.2.10 웹 통과·FTP·ping 차단, WEB-DMZ → SALES-1 차단, `show access-list`의 실제 주소 항목 적중 수, `show conn`의 INET → WEB-DMZ 연결, packet-tracer(80은 allow, 21은 acl-drop), ADMIN → HQ-FW1 SSH 로그인, SALES-1·INET에서 SSH 차단, 재시작 뒤에도 동작.
+- 원상복구: 랩 다시 불러오기.
+- 엔진: 검증+(nh-04d-asa-edge; `src/asa/` 장비 모델·CLI·데이터 경로, 검사 위치 `src/engine/forward.js` sendPacket). HQ-FW1이 처음에 아무것도 통과시키지 않아 차단 검사가 저절로 맞으므로, 차단 검사는 짝이 되는 허용 검사와 묶어(fault 없는 `failover` 검사) 둘 다 맞아야 점수를 준다. 오답 시험(`test/labs-asa.test.js`): 바깥 ACL에 공인 주소 192.0.2.10을 쓰면 공개 웹과 그에 묶인 검사, packet-tracer allow, 재시작 검사가 실패하고, `inspect icmp`를 빼면 SALES-1의 ping이 실패하며, inside 대역에도 SSH를 열면 SSH 제한 검사가 실패한다.
+
 ## 채점
 - nh-04a-acl-established: `tcp`(SALES-PC → INET 80 성공, INET → 공개 서버 80 성공, INET → 공개 서버 21 expect false), `ping`(안쪽 → 바깥 성공), `remote`(INET → HQ-R1 telnet expect false), `config`(443 항목과 echo-reply 사이의 공개 웹 항목, established, unreachable, remark, `permit ip any any`·TFTP absent, Gi0/1 in 적용).
 - nh-04b-control-plane-auth: `show`(HQ-R1 이웃 10.0.20.2·10.0.20.3 FULL, ROGUE-R 라우터 ID absent, `show ntp status` synchronized), `ospfNeighbors`(HQ-D2), `route`(주입 경로 expect false, 정상 경로 O), `config`(MD5 키·인증, 장비별 NTP 인증 세 줄), `ping`, `failover`(HQ-D2 키를 바꾸면 unsynchronized, 인증이 실제로 강제되는지).
 - nh-04c-zone-firewall: `config`(인터페이스 세 개의 `zone-member security`, INSIDE→OUTSIDE·OUTSIDE→DMZ·OUTSIDE→self 영역 쌍과 `service-policy type inspect`, `match protocol https`, `drop log`, 고정 NAT 두 줄 유지), `tcp`(안쪽 웹·DMZ FTP·웹, 바깥 → 공개 웹 성공, 바깥 → 공개 서버 FTP·SALES-1 → ISP1 텔넷·WEB-DMZ → 바깥 웹 expect false), `cli`(SALES-1 nslookup), `ping`(안쪽 → 바깥, 바깥 → HQ-R1 성공, 바깥 → 공개 서버·192.0.2.12 expect false), `remote`(INET → HQ-R1 텔넷 expect false, SALES-1 → HQ-R1 텔넷 성공), `show`(검사 세션 표에 10.20.10.11 → 203.0.113.200:80).
+- nh-04d-asa-edge: `config`(인터페이스 네 개의 nameif·security-level·주소, outside in 방향 access-group, `inspect icmp`, `aaa authentication ssh console LOCAL`), `show`(`show route` 기본 경로, `show xlate` PAT·고정 NAT, `show access-list` 실제 주소 항목 적중, `show conn`, packet-tracer allow·acl-drop), `tcp`(안쪽 → 바깥 웹, 바깥 → 공개 웹), `cli`(SALES-1 nslookup, ADMIN SSH 로그인), `ping`(안쪽 → 바깥), `failover`(허용·차단 묶음: 안쪽 → DMZ 웹·FTP, 바깥 → 공개 서버 FTP·ping 차단, WEB-DMZ → SALES-1 차단, SALES-1·INET SSH 차단; `reload noconfirm` 뒤 공개 웹·안쪽 웹·관리 SSH), `saved`.
 
 ## 영상
-- 강의편(약 10분): "permit ip any any 한 줄이 모든 걸 무력화한다" 훅 → 적중 수로 쓰이지 않는 항목 찾기 → SYN·ACK와 established를 시뮬레이션 모드로 재생 → established의 한계와 영역 기반 방화벽(inspect 세션 표, pass와의 차이) → 꽂기만 하면 경로를 주입하는 라우터 장면 → OSPF·NTP 인증 → 정리, 다음 편(AAA) 예고.
-- 실습편(약 10분): nh-04b 초기화 → ROGUE-R가 경로를 주입한 라우팅 표 → HQ-R1에만 인증을 걸어 정상 이웃까지 끊기는 장면(한쪽만 설정한 실수) → 나머지 장비에 키 → 정상 이웃 복구와 ROGUE-R 탈락 → NTP 동기화 → 채점 100%. nh-04a는 결과만 보인다. nh-04c는 DMZ 클래스 ACL에 공인 주소를 써서 공개 웹이 막히는 장면과 세션 표로 원인을 찾는 장면을 넣을 수 있다(편 길이에 따라 별도 실습편으로 나눌지 정한다).
+- 강의편(약 10분): "permit ip any any 한 줄이 모든 걸 무력화한다" 훅 → 적중 수로 쓰이지 않는 항목 찾기 → SYN·ACK와 established를 시뮬레이션 모드로 재생 → established의 한계와 영역 기반 방화벽(inspect 세션 표, pass와의 차이) → 같은 정책을 ASA로(보안 수준, 실제 주소 ACL, packet-tracer) → 꽂기만 하면 경로를 주입하는 라우터 장면 → OSPF·NTP 인증 → 정리, 다음 편(AAA) 예고.
+- 실습편(약 10분): nh-04b 초기화 → ROGUE-R가 경로를 주입한 라우팅 표 → HQ-R1에만 인증을 걸어 정상 이웃까지 끊기는 장면(한쪽만 설정한 실수) → 나머지 장비에 키 → 정상 이웃 복구와 ROGUE-R 탈락 → NTP 동기화 → 채점 100%. nh-04a는 결과만 보인다. nh-04c는 DMZ 클래스 ACL에 공인 주소를 써서 공개 웹이 막히는 장면과 세션 표로 원인을 찾는 장면을 넣을 수 있다(편 길이에 따라 별도 실습편으로 나눌지 정한다). nh-04d는 바깥 ACL에 공인 주소를 써서 packet-tracer가 acl-drop을 내는 장면과, `inspect icmp`를 넣기 전후의 ping을 비교하는 장면이 좋다.
 
 ## 실제 장비와의 차이
 - ACL `log`·`log-input`은 구문만 받아들이고 `%SEC-6-IPACCESSLOGP` 메시지를 만들지 않는다(`src/engine/acl.js` 56·76줄, 이 메시지를 내는 곳 없음).
 - `established`는 세그먼트의 ACK 표시만 본다(`src/engine/acl.js` 132줄). 시뮬레이터의 TCP는 연결 설정과 요청·응답 한 쌍만 만든다(`docs/sim-mode.md` 42줄).
-- time-range, object-group이 없다(`src/ios`·`src/engine`에 없음).
+- IOS의 time-range, object-group이 없다(`src/ios`·`src/engine`에 없음). ASA의 object·object-group은 있다(`src/asa/model.js`).
 - OSPF MD5는 키 값을 비교해 일치 여부만 판정하며 실제 해시를 계산하지 않는다(`src/engine/l3.js` 279~282줄). `show ip ospf interface`에 「Message digest authentication enabled」 줄이 없다(`src/ios/show.js` 311~334줄). 인증 설정은 running-config로 확인한다.
 - 이름 ACL의 순번은 running-config에 저장되지 않아 다시 불러오면 10 단위로 다시 매겨지고, 적중 수도 0으로 돌아간다.
 - 영역 기반 방화벽(`src/engine/zpf.js`): 세션은 시간으로 만료되지 않고 `clear zone-pair inspect sessions`나 영역 쌍·정책 변경 때 사라진다. `match protocol`은 잘 알려진 포트(http 80, dns 53 등)로만 판정하며 응용 계층 검사(FTP 데이터 채널, HTTP 내용 등)가 없다. `parameter-map type inspect`는 없고 `inspect` 뒤의 이름은 저장만 한다. 클래스 계수기의 바이트 수는 패킷당 64바이트로 어림한다. IPv6 트래픽은 방화벽을 거치지 않는다(`src/engine/forward6.js`). `show policy-map type inspect zone-pair` 출력은 실제 장비보다 줄 수가 적고, ICMP 세션의 포트는 0으로 보인다.
+- ASA(`src/asa/`): 9.x의 라우팅 모드 단일 컨텍스트만 있다. 정적 경로만 있고 OSPF·EIGRP·BGP가 없으며, failover 쌍(`show failover`는 「Failover Off」), VPN, 투명 모드, 다중 컨텍스트, IPv6가 없다. 연결 표와 xlate는 시간으로 만료되지 않고 `clear conn`·`clear xlate`·재시작으로 사라진다. 기본 검사 목록의 `inspect` 줄은 저장만 하며 실제로 판정에 쓰는 것은 `inspect icmp`(와 `icmp error`)뿐이다. syslog는 연결 생성·해제(302013~302021), xlate 생성(305009·305011), 거부(106001·106006·106014·106015·106023), 로그인(605004·605005) 등 일부 메시지만 만든다. packet-tracer는 실제 장비보다 단계가 적다. 암호는 시뮬레이터 자체 해시로 저장하고 `pbkdf2` 표시만 붙인다.
 
 ## 확인 문제 후보
 - 적중 수가 있는 `show access-lists`를 주고 끼워 넣을 순번과 지울 항목을 고르게 한다(목표 1).
@@ -111,6 +128,7 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - `show ip ospf interface`와 이웃 목록을 주고 인접이 안 맺히는 원인을 찾게 한다(목표 3).
 - NTP 인증 명령 네 개 중 하나가 빠졌을 때의 동기화 상태를 예측하게 한다(목표 4).
 - 영역 배정과 영역 쌍 목록을 주고 주어진 통신(같은 영역, 구성원↔비구성원, 응답 트래픽, 라우터 자신)이 통과하는지 예측하게 한다. 고정 NAT 뒤 서버를 허용하는 클래스 ACL의 주소를 고르게 한다(목표 5).
+- ASA 인터페이스의 보안 수준과 access-group 목록을 주고 주어진 연결이 통과하는지 예측하게 한다. packet-tracer 출력을 주고 drop의 원인 단계를 고르게 한다(목표 6).
 
 ## 참고 자료
 - [1] Cisco, Security Configuration Guide: Access Control Lists — IP Access List Entry Sequence Numbering (원고 쓸 때 URL 확인)
@@ -118,9 +136,11 @@ NF 4장의 NTP를 한 줄로 상기하고, 로그 시각이 증거가 되려면 
 - [3] RFC 2328 OSPF Version 2, 부록 D Authentication (원고 쓸 때 URL 확인)
 - [4] RFC 5905 Network Time Protocol Version 4 (원고 쓸 때 URL 확인)
 - [5] Cisco, Security Configuration Guide: Zone-Based Policy Firewall (원고 쓸 때 URL 확인)
+- [6] Cisco, CLI Book 2: Cisco ASA Series Firewall CLI Configuration Guide, 9.x — Access Rules, Network Address Translation (원고 쓸 때 URL 확인)
+- [7] Cisco, CLI Book 1: Cisco ASA Series General Operations CLI Configuration Guide, 9.x — Interfaces, Management Access, packet-tracer (원고 쓸 때 URL 확인)
 
 ## 열린 문제
 - 공격 단말이 들어오면: 바깥에서 포트 검색을 하고 ACL 적중 수와 로그로 탐지하는 실습, ACK를 켠 위조 세그먼트로 `established`의 한계를 직접 보이는 실습을 더한다. ACL `log` 메시지가 엔진에 있어야 공격 일지 ↔ 장비 로그 대조가 된다.
-- 빈 곳: time-range, object-group, ACL log 메시지, ASA(우선 1, `docs/content-pack-estimate.md` 4절). ZPF는 2026-12-06에 엔진에 들어와 실습 4-3이 되었다. 4.3절을 별도 장(방화벽)으로 키울지, 8장 종합 평가의 경계 영역을 ZPF로 바꿀지는 소유자가 정한다.
+- 빈 곳: time-range, IOS object-group, IOS ACL log 메시지. ZPF는 2026-12-06에 엔진에 들어와 실습 4-3이 되었고, ASA도 같은 날 들어와 실습 4-4가 되었다(정적 경로만, failover 쌍·VPN 없음). 4.3·4.4절을 별도 장(방화벽)으로 키울지는 소유자가 정한다. 8장 종합 평가의 경계 영역을 ZPF나 ASA로 바꿀지도 소유자가 정한다.
 - PLAN.md 4절 개념 색인은 이 장을 「시간·객체 그룹 ACL, 관리 평면 보호」로 적었으나 앞의 둘은 엔진에 없어 설명만 한다. 색인을 「ACL 편집·established, 제어·관리 평면 인증」으로 바꿀지 소유자가 정한다.
-- 랩 nh-04a, nh-04b, nh-04c는 2026-12-06에 썼다. ROGUE-R는 일반 라우터 장비다.
+- 랩 nh-04a, nh-04b, nh-04c, nh-04d는 2026-12-06에 썼다. ROGUE-R는 일반 라우터 장비다.

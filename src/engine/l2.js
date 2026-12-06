@@ -447,6 +447,7 @@ export function computeSvi(net) {
 export function isL3Endpoint(d, i) {
   if (d.isHost) return true;
   if (d.wl) return wlIsL3(d, i); // [wifi]
+  if (d.type === 'asa') return !!i.nameif && (i.kind === 'eth' || i.sub); // [asa] an interface without nameif passes no traffic
   if (i.kind === 'svi' || i.kind === 'loopback' || i.kind === 'tunnel' || i.sub) return true;
   if (d.type === 'router') return i.kind === 'eth' || i.kind === 'serial';
   if (d.type === 'l3switch') return (i.kind === 'eth' || i.kind === 'po') && !i.switchport;
