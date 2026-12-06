@@ -1,7 +1,7 @@
 // ND 4-2: 창고 스캐너 무선 붙이기 — VLAN 40 추가, HSRP·릴레이, WLC·경량 AP(옵션 43), WPA2-PSK (가지 실습)
 // 시작 상태: 연작 3단계(nd-04a-services) 정답 = buildStage(L, 4)에 WLC1, LAP1·LAP2, 스캐너 노트북 2대를 더한 것.
-// 서버 DHCP 화면에는 옵션 43 칸이 없어서(lab-kit setServer는 풀 이름·게이트웨이·DNS·시작 주소·마스크·최대 수만 받음)
-// AP용 풀은 CORE1의 IOS DHCP 서버로 만든다. 5장(nd-05a)은 이 랩에 기대지 않는다.
+// AP용 풀은 CORE1의 IOS DHCP 서버로 만들어 option 43 hex(TLV)를 연습한다(서버 DHCP 풀의 WLC 칸·setServer wlc로도
+// 옵션 43을 줄 수 있지만 이 랩은 IOS 풀을 채점한다). 5장(nd-05a)은 이 랩에 기대지 않는다.
 import { scoreTable, ifLine } from '../lib/util.mjs';
 import { TOPOLOGY_TEXT, buildStage } from '../lib/campus.mjs';
 
@@ -80,7 +80,7 @@ ${TOPOLOGY_TEXT}
 2. ACC3 Fa0/20을 WLC1용 802.1Q 트렁크로 만든다(VLAN 40, 100이 지나가야 한다). ACC1 Fa0/21, ACC2 Fa0/21은 LAP용 VLAN 99 접근 포트로 한다.
 3. VLAN 40의 STP 루트와 HSRP Active는 CORE2로 맞춘다(창고 쪽 VLAN은 CORE2가 맡는다는 연작의 규칙). 두 코어에 SVI 40과 HSRP 그룹 40(가상 IP 10.80.40.1)을 만들고, CORE2 우선순위 110, 두 코어 모두 preempt를 켠다. Vlan40에서는 OSPF 이웃을 맺지 않는다.
 4. 스캐너 주소는 SRV1이 준다. 두 코어 Vlan40에 SRV1(10.80.100.10)로 가는 릴레이를 넣고, SRV1에 SCANNER 풀(게이트웨이 10.80.40.1, DNS 10.80.100.10, 시작 10.80.40.101, 최대 100)을 더한다. 기존 OFFICE·WAREHOUSE 풀은 그대로 둔다.
-5. LAP는 VLAN 99에서 DHCP로 주소를 받고, 다른 서브넷(VLAN 100)에 있는 WLC1을 DHCP 옵션 43으로 찾는다. SRV1의 DHCP 화면에는 옵션 43 칸이 없으므로 AP용 풀은 CORE1의 DHCP 서버로 만든다(네트워크 10.80.99.0/24, 기본 게이트웨이 10.80.99.1, 옵션 43). 스위치·관리자 PC가 쓰는 10.80.99.1~10.80.99.150은 나눠 주지 않는다.
+5. LAP는 VLAN 99에서 DHCP로 주소를 받고, 다른 서브넷(VLAN 100)에 있는 WLC1을 DHCP 옵션 43으로 찾는다. 이 실습에서는 AP용 풀을 CORE1의 DHCP 서버로 만들고 옵션 43을 TLV hex로 쓴다(네트워크 10.80.99.0/24, 기본 게이트웨이 10.80.99.1, 옵션 43). SRV1 DHCP 화면의 WLC 칸으로도 옵션 43을 줄 수 있지만 여기서는 IOS 풀을 쓴다. 스위치·관리자 PC가 쓰는 10.80.99.1~10.80.99.150은 나눠 주지 않는다.
 6. WLC1 설정 창에서 관리 인터페이스, 동적 인터페이스 scanner, WLAN NURI-SCAN을 만든다. WLAN ID와 프로필 이름은 자유다.
 7. SC-1·SC-2를 NURI-SCAN에 연결하고 IP 설정을 DHCP로 바꾼다.
 

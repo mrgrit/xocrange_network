@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(nd-04a-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX, 랩 해답 형식에서 서버 HTTPS 켜고 끄기(`tools/lab-kit.mjs` `setServer`에 https 항목 없음 — 랩은 SRV-WEB의 HTTPS를 켜진 채로 둔다). 검증+(ne-e08-servers)
+- 엔진: 엔진 있음 — 서버 TCP 서비스 HTTP 80·HTTPS 443·FTP 21·DNS 53(`src/engine/forward.js:354-358`), DNS A·CNAME(`:400-408`), 서버 DHCP 풀, NTP·Syslog·RADIUS·TACACS+(`test/mgmt.test.js` 해당 시험), TFTP·FTP 파일(`test/ops.test.js`), 검증+(nd-04a-services)의 서버 DHCP·DNS·NTP·Syslog. 빈 곳: 이메일 서버(SMTP·POP3, src 전체에 서비스 없음, `src/engine/acl.js:5`의 포트 이름만), 웹 페이지 편집(`src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답), DNS MX. 서버 HTTPS는 서버 화면의 "HTTPS 사용"과 `setServer`의 `https`로 켜고 끈다(랩은 SRV-WEB의 HTTPS를 켜진 채로 둔다). 검증+(ne-e08-servers)
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량

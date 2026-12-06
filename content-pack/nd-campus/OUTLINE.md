@@ -55,8 +55,8 @@
 | 1 | HSRP 가상 게이트웨이를 아는 단말 검사: 학습자가 고른 서브넷에서 단말의 게이트웨이가 그 SVI의 HSRP 가상 주소인지 | `hostIp`의 `gwIface`는 게이트웨이가 인터페이스 실제 주소인지 본다(`src/grader/index.js:157-165`) | 5장 종합 평가 |
 | 1 | `subnet`의 `first`가 HSRP 관례(가상 .1, 실제 .2·.3)와 맞지 않음. 가상 주소 기준 옵션이 있어야 함 | `src/grader/index.js:69` | 1장, 5장 |
 | (있음) | 장애 주입 검사: 망 복사본에 장애를 넣고 다시 채점 | 채점기 `failover` 검사로 생김. `nd-03b-failover`, `nd-05b-final`이 쓴다 | 3장, 5장 |
+| (있음) | 서버 DHCP 풀의 옵션 43(`wlc`) | 서버 설정 화면의 WLC 칸과 `tools/lab-kit.mjs` `setServer` 풀의 `wlc`로 생김(엔진 `src/engine/wireless.js:181`) | 4장(`nd-04b`는 IOS 풀 `option 43 hex`를 연습) |
 | 3 | `iface` 검사에 관리자 down(`administratively down`) 판정 추가 | `src/grader/index.js:179-183`는 `up/up`·`down/down`만 맞춤. `failover`가 생겨 3장에는 필요 없어짐 | (선택) |
-| 2 | 서버 DHCP 풀의 옵션 43(`wlc`)을 랩 도구·서버 화면에서 넣기 | 엔진은 `src/engine/wireless.js:181`에서 지원, `tools/lab-kit.mjs` `setServer`가 칸을 버림 | 4장 `nd-04b-wireless`(지금은 CORE1 IOS DHCP로 대신) |
 | 완료 | ~~HSRP 추적의 `decrement` 키워드·track 객체~~ `standby N track <인터페이스> decrement <n>`, `standby N track <객체> decrement <n>`, `show standby`의 Track interface·Track object 줄 | test/engine-ios.test.js | 3장 |
 | 2 | 웹 페이지 편집(서버 `page` 칸을 응답에 반영) | `src/host/web.js:40`, `src/model.js:263` | 4장(선택) |
 | 3 | 수렴 시간 모델(타이머를 따르는 상태 전이) | `src/network.js:136-148` | 2·3장 설명 |

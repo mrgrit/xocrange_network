@@ -42,12 +42,13 @@ export function setHost(net, id, o) {
   net.changed();
 }
 
-// o: { http, dns:[{name,type?,value}], dhcp:[{name,gateway,dns,start,mask,max}], ntp:{key?,keyId?}|true, syslog:true,
+// o: { http, https, dns:[{name,type?,value}], dhcp:[{name,gateway,dns,start,mask,max,wlc?}], ntp:{key?,keyId?}|true, syslog:true,
 //      aaa:{ clients:[{ip,key,proto}], users:[{username,password,privilege}] } }
 export function setServer(net, id, o) {
   const s = net.devices.get(id)?.host?.services;
   if (!s) throw new Error(`${id} is not a server`);
   if (o.http != null) s.http = { ...(s.http || {}), enabled: !!o.http };
+  if (o.https != null) s.https = { ...(s.https || {}), enabled: !!o.https };
   if (o.dns) s.dns = { enabled: true, records: o.dns.map((r) => ({ name: r.name, type: r.type || 'A', addr: (r.type || 'A') === 'A' ? v4(r.value) : r.value })) };
   if (o.dhcp) {
     s.dhcp = {
@@ -56,7 +57,8 @@ export function setServer(net, id, o) {
         const m = v4(p.mask || '255.255.255.0');
         let len = 0;
         while (len < 32 && (m & (0x80000000 >>> len))) len++;
-        return { name: p.name, gateway: v4(p.gateway), dns: v4(p.dns), start: v4(p.start), prefix: len, max: p.max ?? 50 };
+        // wlc: WLC management address handed out as DHCP option 43 (src/engine/wireless.js leaseControllers)
+        return { name: p.name, gateway: v4(p.gateway), dns: v4(p.dns), start: v4(p.start), prefix: len, max: p.max ?? 50, ...(p.wlc ? { wlc: String(p.wlc) } : {}) };
       }),
     };
   }

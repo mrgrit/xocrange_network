@@ -441,6 +441,30 @@
    "subnet": "10.20.40.0/24"
   },
   {
+   "id": "g-renew",
+   "title": "GUEST-1 ipconfig /renew 뒤에도 DHCP 주소를 받음(bootps 허용)",
+   "points": 2,
+   "type": "failover",
+   "fault": [
+    {
+     "device": "GUEST-1",
+     "exec": [
+      "ipconfig /release",
+      "ipconfig /renew"
+     ]
+    }
+   ],
+   "checks": [
+    {
+     "id": "g-renew-ip",
+     "type": "hostIp",
+     "device": "GUEST-1",
+     "dhcp": true,
+     "subnet": "10.20.40.0/24"
+    }
+   ]
+  },
+  {
    "id": "g-assoc",
    "title": "GUEST-1 NURI-GUEST 연결 유지",
    "points": 1,

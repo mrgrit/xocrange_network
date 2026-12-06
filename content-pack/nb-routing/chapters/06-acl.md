@@ -109,7 +109,7 @@ NA 1장에서 VTY에 암호와 SSH를 걸었지만 누구나 접속을 시도할
 
 ## 실제 장비와의 차이
 - `log` 키워드를 받아들이지만 Syslog 메시지(`%SEC-6-IPACCESSLOGP`)를 만들지 않는다(`src/engine/acl.js` 76행, `src/`에 해당 문자열 없음).
-- 인터페이스 입력 ACL이 DHCP 요청을 거르지 않는다(`src/engine/forward.js` 461~500행). 실제 장비에서는 손님 VLAN ACL에 DHCP 허용 줄이 없으면 주소를 못 받는다. 실습 6-3은 DHCP 허용 줄을 넣게 하지만 빠뜨려도 채점에서 드러나지 않는다.
+- 인터페이스 입력 ACL은 실제 장비처럼 DHCP 요청(0.0.0.0:68 → 255.255.255.255:67)도 거른다(`src/engine/forward.js` dhcpAclDenied). 실습 6-3의 `GUEST-IN`은 끝이 `permit ip any any`이고 DISCOVER의 목적지가 255.255.255.255라 bootps 줄이 없어도 통과한다(실제와 같음). bootps 줄을 맨 앞에 두는 것은 끝 줄을 좁혔을 때(NH 7장 `nh-07b`처럼 웹만 허용) 주소를 잃지 않게 하는 습관이며, 채점은 항목 순서 검사로 한다.
 - 라우터가 만든 패킷이 출력 ACL을 거치지 않는 것은 실제와 같다(`src/engine/forward.js` 226행 `!isOrigin`).
 
 ## 확인 문제 후보
@@ -127,5 +127,5 @@ NA 1장에서 VTY에 암호와 SSH를 걸었지만 누구나 접속을 시도할
 ## 열린 문제
 - 개념 색인: VTY 접근 제한(`access-class`)은 색인상 NF 6장이지만 `nb-06b`(이 장)·`nb-10a`·`nb-10b`(10장)이 요구한다. NB 6장으로 옮기자고 제안한다. NF 6장은 SSH 키·로컬 AAA를 맡는다.
 - 개념 색인: SSH와 로컬 사용자는 색인상 NF 6장인데 NA 1장 랩 `na-01a-device-basics`가 이미 설정한다. 색인을 NA 1장으로 맞출지 소유자 결정.
-- 엔진 빈 곳: ACL `log`의 Syslog 메시지, DHCP 요청에 대한 입력 ACL 적용.
+- 엔진 빈 곳: ACL `log`의 Syslog 메시지.
 - ~~새 랩 2개를 써야 한다.~~ 완료(2026-12-06, `nb-06a-acl-wildcard-seq`, `nb-06c-guest-acl`).

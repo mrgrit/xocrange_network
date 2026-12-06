@@ -36,6 +36,8 @@ export function runCommands(net, deviceId, commands, { privileged = true } = {})
     out.push(`${p}${secret ? '' : c}`);
     if (r) out.push(r);
   }
+  // the transcript ends: telnet/ssh sessions opened in it are disconnected (they free their vty line)
+  for (let s = t.remote; s; s = s.remote) s.closed = true;
   return out.join('\n');
 }
 

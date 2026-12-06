@@ -66,7 +66,7 @@
 - 시간 값은 고정 문자열이다: OSPF 이웃의 Dead Time(`src/ios/show.js` 304행), RIP 타이머 줄(437행), HSRP hello/hold(545행), DHCP 임대 만료(`--`, 518행).
 - 새 랩을 쓰며 확인한 출력 차이(2026-12-06)는 엔진에서 고쳐 실제 IOS와 같아졌다(test/engine-ios.test.js): `show standby <인터페이스> [<그룹>] [brief]`, 기본 경로에만 맞는 `show ip route <주소>`의 "% Network not in table", 인터페이스 모드 OSPF의 `show ip protocols` "Routing on Interfaces Configured Explicitly (Area n):", 표준 ACL의 ", wildcard bits", `show access-lists`에 remark가 나오지 않고 remark는 순서 번호를 쓰지 않음, 적중 수 `(1 match)`·`(n matches)`, 점대점 OSPF 이웃의 Pri 0, HSRP `standby N track <인터페이스> decrement <n>`과 track 객체.
 - ACL 순서 번호는 저장되지 않는다. 저장 후 다시 불러오면 10부터 다시 매겨진다(실제 IOS도 재부팅 때 다시 매기므로 동작은 같다). 원고에서 "끼워 넣은 5번"이 재부팅 뒤 10번이 된다고 함께 적는다.
-- DHCP 풀을 만드는 도중(`network` 줄을 먼저 넣은 뒤 옵션을 넣는 사이)에 받은 임대는 풀 설정이 바뀌어도 갱신되지 않는다. PC에서 `ipconfig /renew`가 필요하다(실제 장비는 임대 갱신 시점에 새 옵션을 받는다).
+- DHCP 풀을 만드는 도중(`network` 줄을 먼저 넣은 뒤 옵션을 넣는 사이)에 받은 임대는 풀 설정이 바뀌어도 그대로 남는다. 임대 시간이 흐르지 않아 자동 갱신 시점(T1)이 오지 않으므로 PC에서 `ipconfig /renew`를 한다. 갱신하면 같은 주소에 풀의 현재 옵션(게이트웨이·DNS)이 실린다(실제 장비의 갱신과 같음, IOS 풀·서버 풀 모두). 풀의 대역이 바뀌었거나 PC가 다른 VLAN으로 옮겨 가면 그 서브넷 풀에서 새 주소를 받는다.
 - HSRP 우선순위가 같으면 엔진은 이전 Active를 유지한다(실제 장비는 주소가 높은 쪽이 Active가 된다).
 - GRE 재귀 경로: 터널은 up/up으로 남고 터널 위 OSPF 인접만 조용히 사라진다(`src/engine/tunnel.js` `underlayReach`, `src/engine/l2.js` 34~38행). 실제 장비의 `%TUN-5-RECURDOWN`과 터널 플랩은 재현되지 않는다.
 
@@ -79,7 +79,6 @@
 | 2 | 라우팅 갱신·hello의 시간 진행과 시뮬레이션 모드 기록(RIP 응답, OSPF hello·LSU) | 2, 3 | `docs/sim-mode.md` "제어 평면은 … 기록하지 않는다" |
 | 2 | `show ip rip database`, `debug ip rip` 출력 | 2 | `src/ios/cli.js` show 등록에 없음, 93행 debug는 문구만 |
 | 2 | ACL `log` 항목의 Syslog 메시지 | 6 | `src/engine/acl.js` 76행은 키워드만 저장, `IPACCESSLOG` 문자열이 `src/`에 없음 |
-| 2 | 인터페이스 입력 ACL이 DHCP 요청에도 적용되는 동작 | 4, 6 | `src/engine/forward.js` 461~500행 `dhcpAcquire`에 ACL 검사가 없음 |
 | 3 | DHCP 임대 시간·만료, 주소 충돌 검사(`show ip dhcp conflict`) | 4 | `src/ios/config.js` 726행 `lease`는 저장만, `src/engine/forward.js` `allocRouter`에 충돌 검사 없음 |
 | 3 | NAT 변환 시간 초과 | 5 | `src/ios/config.js` 307행 `ip nat translation timeout`은 아무 일도 하지 않음 |
 | 3 | GRE 터널 line protocol이 목적지 경로 유무를 따름, GRE keepalive | 8 | `src/engine/l2.js` 34~38행: 출발지·목적지만 있으면 up/up |

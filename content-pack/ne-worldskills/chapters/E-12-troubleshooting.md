@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 26쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — 검증+(ne-e12-troubleshoot): 모듈 안의 기준 망(설계대로 완성된 망)에 `drill()`로 고장 12개를 주입한다(`tools/lab-kit.mjs` drill). 다른 정답 1·오답 5 시험 `test/labs-ne.test.js`. 참고 장애 실습: 검증(ng-02a-l2-troubleshoot), 검증(ng-03a-routing-troubleshoot), 검증+(ng-02b·ng-03b·ng-03c·ng-03d). 엔진 주의: 서버 DHCP는 같은 MAC에 기존 임대를 풀과 상관없이 다시 내준다(`src/engine/forward.js:446-447`). 그래서 액세스 VLAN 오배정 고장은 DHCP 중계가 없는 관리 VLAN 99로 잡았다. 고장 자동 생성기는 빈 곳
+- 엔진: 엔진 있음 — 검증+(ne-e12-troubleshoot): 모듈 안의 기준 망(설계대로 완성된 망)에 `drill()`로 고장 12개를 주입한다(`tools/lab-kit.mjs` drill). 다른 정답 1·오답 5 시험 `test/labs-ne.test.js`. 참고 장애 실습: 검증(ng-02a-l2-troubleshoot), 검증(ng-03a-routing-troubleshoot), 검증+(ng-02b·ng-03b·ng-03c·ng-03d). 액세스 VLAN 오배정 고장은 DHCP 중계가 없는 관리 VLAN 99로 잡아 PC가 169.254 주소로 떨어지게 했다(서버 DHCP 임대는 풀마다 따로라 다른 사용자 VLAN으로 잡아도 고친 뒤 제 대역 주소를 받는다, `src/engine/forward.js` allocServer). 고장 자동 생성기는 빈 곳
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량

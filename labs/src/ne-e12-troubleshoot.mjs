@@ -299,8 +299,8 @@ const BASE = {
 
 // ---------------------------------------------------------------- 고장 주입(순서대로)
 const INJECT = [
-  // 1: VLAN 99에는 DHCP 중계가 없어 PC4가 엉뚱한 풀의 임대를 받지 않는다(서버 DHCP는 MAC으로 기존 임대를
-  //    풀과 상관없이 다시 내주므로, 다른 사용자 VLAN에 두면 고친 뒤에도 옛 대역 주소가 남는다: src/engine/forward.js:446-447)
+  // 1: VLAN 99에는 DHCP 중계가 없어 PC4가 엉뚱한 풀의 임대를 받지 않는다(PC4는 169.254 주소가 되고, 포트를 고치면
+  //    자기 VLAN 풀에서 새 임대를 받는다)
   { device: 'SW2', config: 'interface FastEthernet0/2\n switchport access vlan 99' },
   { device: 'SW1', config: 'interface GigabitEthernet0/2\n switchport trunk allowed vlan 10,99,100,999' }, // 2
   { device: 'SW2', config: 'interface GigabitEthernet0/1\n no switchport trunk native vlan 999' }, // 3

@@ -48,7 +48,8 @@ export function createWindows(ed) {
     const api = {
       dev, el,
       front() { el.style.zIndex = ++z; },
-      close() { wins.delete(dev); el.remove(); },
+      // closing the window ends telnet/ssh sessions opened from it (they free their vty line)
+      close() { wins.delete(dev); el.remove(); for (const s of sessions) for (let r = s.remote; r; r = r.remote) r.closed = true; },
       setTitle() { title.textContent = `${dev.hostname} · ${TYPE_LABEL[dev.type]}`; },
       log(msg) { if (term && !dev.isHost && consoleShows(dev, msg)) term.log(msg); },
       refresh() { panes.forEach((p) => p.refresh?.()); },
@@ -66,8 +67,11 @@ export function createWindows(ed) {
       panes[i].onShow?.();
     }
 
+    const sessions = [];
     const makeTerm = () => {
-      const t = createTerminal(openTerminal(ed.net, dev.id), { onTrace: ed.flashTrace });
+      const s = openTerminal(ed.net, dev.id);
+      sessions.push(s);
+      const t = createTerminal(s, { onTrace: ed.flashTrace });
       t.start();
       return { el: t.el, onShow: () => t.focus(), t };
     };
@@ -239,6 +243,7 @@ function servicesPane(ed, dev) {
     S.dns ||= { enabled: false, records: [] };
     S.dhcp ||= { enabled: false, pools: [] };
     S.http ||= { enabled: false };
+    S.https ||= { enabled: false };
     S.ntp ||= { enabled: false };
     err.textContent = '';
     // DNS add row
@@ -254,13 +259,13 @@ function servicesPane(ed, dev) {
       changed();
     };
     // DHCP add row
-    const P = ['serverPool', '', '', '', '255.255.255.0', '100'].map((v, i) => h('input', { value: v, placeholder: ['이름', '게이트웨이', 'DNS', '시작 IP', '마스크', '최대'][i], size: i === 5 ? 4 : 11 }));
+    const P = ['serverPool', '', '', '', '255.255.255.0', '100', ''].map((v, i) => h('input', { value: v, placeholder: ['이름', '게이트웨이', 'DNS', '시작 IP', '마스크', '최대', 'WLC 주소'][i], size: i === 5 ? 4 : 11 }));
     const addPool = () => {
-      const [name, g, d, st, m, max] = P.map((i) => i.value.trim());
+      const [name, g, d, st, m, max, w] = P.map((i) => i.value.trim());
       const start = parseIPv4(st), prefix = parseMask(m);
       const gateway = g ? parseIPv4(g) : null, dnsIp = d ? parseIPv4(d) : null;
-      if (!name || start == null || prefix == null || (g && gateway == null) || (d && dnsIp == null) || !(+max > 0)) { err.textContent = 'DHCP 풀: 시작 IP·마스크·최대 수를 확인하세요'; return; }
-      S.dhcp.pools.push({ name, gateway, dns: dnsIp, start, prefix, max: +max });
+      if (!name || start == null || prefix == null || (g && gateway == null) || (d && dnsIp == null) || !(+max > 0) || (w && parseIPv4(w) == null)) { err.textContent = 'DHCP 풀: 시작 IP·마스크·최대 수·WLC 주소를 확인하세요'; return; }
+      S.dhcp.pools.push({ name, gateway, dns: dnsIp, start, prefix, max: +max, ...(w ? { wlc: w } : {}) }); // wlc: DHCP option 43
       changed();
     };
 
@@ -275,7 +280,7 @@ function servicesPane(ed, dev) {
     };
 
     el.replaceChildren(
-      h('h4', {}, 'HTTP'), toggle(S.http, '웹 서버 사용'),
+      h('h4', {}, 'HTTP'), toggle(S.http, '웹 서버 사용'), toggle(S.https, 'HTTPS 사용'),
       h('h4', {}, 'NTP'), toggle(S.ntp, 'NTP 서버 사용 (stratum 1)'),
       h('div', { class: 'ns-row' }, h('span', { class: 'ns-msg-line' }, '인증 키(선택)'), nk, nv, h('button', { type: 'button', class: 'ns-mini', onclick: saveNtp }, '저장')),
       h('h4', {}, 'DNS'), toggle(S.dns, 'DNS 서버 사용'),
@@ -283,8 +288,8 @@ function servicesPane(ed, dev) {
         S.dns.records.map((r, i) => h('tr', {}, h('td', {}, r.name), h('td', {}, r.type), h('td', {}, typeof r.addr === 'number' ? fmtIPv4(r.addr) : r.addr), h('td', {}, del(S.dns.records, i)))),
         h('tr', {}, h('td', {}, rn), h('td', {}, rt), h('td', {}, ra), h('td', {}, h('button', { type: 'button', class: 'ns-mini', onclick: addRec }, '추가')))),
       h('h4', {}, 'DHCP'), toggle(S.dhcp, 'DHCP 서버 사용'),
-      h('div', { class: 'ns-scroll-x' }, table(['풀 이름', '게이트웨이', 'DNS', '시작 IP', '마스크', '최대'],
-        S.dhcp.pools.map((p, i) => h('tr', {}, [p.name, ipOrNull(p.gateway), ipOrNull(p.dns), ipOrNull(p.start), maskOf(p.prefix ?? 24), p.max ?? 256].map((x) => h('td', {}, x)), h('td', {}, del(S.dhcp.pools, i)))),
+      h('div', { class: 'ns-scroll-x' }, table(['풀 이름', '게이트웨이', 'DNS', '시작 IP', '마스크', '최대', 'WLC(옵션 43)'],
+        S.dhcp.pools.map((p, i) => h('tr', {}, [p.name, ipOrNull(p.gateway), ipOrNull(p.dns), ipOrNull(p.start), maskOf(p.prefix ?? 24), p.max ?? 256, p.wlc || ''].map((x) => h('td', {}, x)), h('td', {}, del(S.dhcp.pools, i)))),
         h('tr', {}, P.map((i) => h('td', {}, i)), h('td', {}, h('button', { type: 'button', class: 'ns-mini', onclick: addPool }, '추가'))))),
       err);
   }

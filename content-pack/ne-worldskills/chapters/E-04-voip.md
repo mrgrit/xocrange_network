@@ -5,7 +5,7 @@
 - 시나리오: 없음(과제 문서 형식)
 - 분량 목표: 풀이집 약 22쪽 · 과제 풀이 영상 1편(약 15분)
 - 과제 시간: 4시간
-- 엔진: 엔진 있음 — `test/voip.test.js` "phone: voice VLAN from CDP …", "PoE: power inline never …", "CUCME: auto assign …", "CUCME: registration failure reasons", "dial-peer: inter-site calls, media path needs routes, codec mismatch, patterns", "soft phone (CIPC) …", 검증(nb-09a-voip-cucme), 검증(nc-12a-voip-two-sites), 검증+(ne-e04-voip). 빈 곳: 채점 `call` 검사는 진행 중인 통화를 무시하므로(`src/grader/index.js` call, `ignoreCalls: true`) "통화 중인 번호로 걸면 busy"는 채점하지 못하고 자기 번호 busy로 대신한다
+- 엔진: 엔진 있음 — `test/voip.test.js` "phone: voice VLAN from CDP …", "PoE: power inline never …", "CUCME: auto assign …", "CUCME: registration failure reasons", "dial-peer: inter-site calls, media path needs routes, codec mismatch, patterns", "soft phone (CIPC) …", 검증(nb-09a-voip-cucme), 검증(nc-12a-voip-two-sites), 검증+(ne-e04-voip). 채점 `call` 검사는 `busyWith: {from, to}`로 다른 통화를 걸어 둔 채 시험하므로(`src/grader/index.js` call) "통화 중인 번호로 걸면 busy"를 채점한다
 - 기준 커밋: 54ab2e9 (시놉시스 작성 시점)
 
 ## 과제가 묻는 실무 역량
@@ -23,7 +23,7 @@ IP 전화가 전원을 받고 음성 VLAN 주소와 설정 서버를 얻어 CUCM
 
 ## 준비와 완료 기준
 - 준비: 랩 `ne-e04-voip`. 호스트 이름과 본사·지사 라우터 사이 직렬 WAN 링크 주소(10.0.12.0/30)만 있다.
-- 완료 기준: 본사 전화 3대·지사 전화 2대·소프트폰 1대가 정해진 번호로 등록되고, 같은 사이트·다른 사이트 통화가 연결되며 자기 번호로 걸면 busy, 번호 계획 밖 번호는 연결되지 않는다(통화 중인 상대로 거는 busy는 전화기 창에서 직접 확인만 한다). 채점 100%.
+- 완료 기준: 본사 전화 3대·지사 전화 2대·소프트폰 1대가 정해진 번호로 등록되고, 같은 사이트·다른 사이트 통화가 연결되며 통화 중인 전화기로 걸면 busy, 번호 계획 밖 번호는 연결되지 않는다. 채점 100%.
 
 ## 과제 구성
 - 토폴로지(12대): HQ-CME·HQ-SW, 전화 HQ-P1~P3, HQ-PC1(HQ-P1 뒤), HQ-PC2(소프트폰), BR-CME·BR-SW, 전화 BR-P1·P2, BR-PC1(BR-P1 뒤), 직렬 WAN(HQ-CME가 DCE). 주소는 대회형: 본사 데이터 VLAN 10 192.168.10.0/24·음성 VLAN 110 192.168.110.0/24, 지사 데이터 VLAN 20 192.168.20.0/24·음성 VLAN 120 192.168.120.0/24, WAN 10.0.12.0/30.
@@ -67,7 +67,7 @@ CME 라우터 `show ephone registered`·`show ephone-dn summary`, 스위치 `sho
 - 원상복구: 랩 다시 불러오기.
 
 ## 채점
-- 검사 54개, 100점, 다섯 영역: 1. 스위칭·PoE 18(`show vlan brief` 2건, `show … switchport` Voice VLAN 2건, `vlan` access 포트, `trunk` 2건, `config` PoE never 2건·auto qos 2건), 2. 라우터 주소·DHCP·라우팅 25(`show ip interface brief` 하위 인터페이스 2건, `config` clock rate·옵션 150 2건·제외 범위 2건, `hostIp` 전화·PC 5건, `route` 2건, `ping` PC 사이트 간), 3. CUCME와 전화 등록 25(`config` SCCP 주소·max 값·ephone-dn 6건, `phone` 전화 5대·소프트폰), 4. 통화 21(`call` 내선 2건·사이트 간 2건·소프트폰 양방향 2건 connected, `call` expect busy(자기 번호), `call` expect notfound 3001), 5. dial-peer와 마감 11(`config` dial-peer 대상·코덱 4건, `saved` 4건).
+- 검사 54개, 100점, 다섯 영역: 1. 스위칭·PoE 18(`show vlan brief` 2건, `show … switchport` Voice VLAN 2건, `vlan` access 포트, `trunk` 2건, `config` PoE never 2건·auto qos 2건), 2. 라우터 주소·DHCP·라우팅 25(`show ip interface brief` 하위 인터페이스 2건, `config` clock rate·옵션 150 2건·제외 범위 2건, `hostIp` 전화·PC 5건, `route` 2건, `ping` PC 사이트 간), 3. CUCME와 전화 등록 25(`config` SCCP 주소·max 값·ephone-dn 6건, `phone` 전화 5대·소프트폰), 4. 통화 21(`call` 내선 2건·사이트 간 2건·소프트폰 양방향 2건 connected, `call` expect busy(HQ-P1–HQ-P2 통화 중에 HQ-P3 → HQ-P2, `busyWith`), `call` expect notfound 3001), 5. dial-peer와 마감 11(`config` dial-peer 대상·코덱 4건, `saved` 4건).
 
 ## 영상
 - 과제 풀이편(약 15분): 훅 — 전화 다섯 대를 꽂았는데 `show ephone registered`가 비어 있는 장면 → 등록 체크리스트로 과제 정리 → 음성 VLAN·PoE → option 150을 빠뜨린 실패와 해결 → CUCME auto assign과 번호 확인 → 사이트 간 통화가 경로 없이 실패하는 장면, 경로 추가 후 연결 → 채점 결과 → 다음 과제(VPN) 예고.

@@ -63,11 +63,11 @@ NA 8장의 세 보안 방식을 한 줄씩 상기하고, 인증 주체(없음, �
 - 하는 일: R1 서브인터페이스 Gi0/0.40의 현재 ACL 확인 → 이름 ACL `GUEST-IN` 작성(DHCP·DNS permit, 사내 대역 10.20.0.0/16 deny, 웹 80·443 permit) → 들어오는 방향 적용 → 손님·직원 노트북에서 시험.
 - 확인: 손님 → 사내 서버 ping·웹 실패, 손님 → WLC 관리 주소(10.20.100.5) 실패, 손님 → 다른 VLAN 게이트웨이 실패, 손님 → 바깥 웹 TCP 80 성공, 직원 → 사내 서버 ping·웹 성공, 손님 노트북이 `ipconfig /renew` 뒤에도 DHCP 주소를 받음.
 - 원상복구: 랩 다시 불러오기.
-- 엔진: 검증+(nh-07b-guest-isolation; 시작 = na-08b 정답 + SRV·WEB 웹 서비스). DHCP 요청은 ACL을 거치지 않아(`src/engine/forward.js` 461줄 dhcpAcquire) bootps를 빠뜨려도 주소를 받는다. 지문에는 실제 장비 기준으로 허용 순서를 쓰고 bootps 항목은 채점하지 않는다.
+- 엔진: 검증+(nh-07b-guest-isolation; 시작 = na-08b 정답 + SRV·WEB 웹 서비스). DHCP 요청은 실제 장비처럼 Gi0/0.40의 들어오는 ACL을 거친다(`src/engine/forward.js` dhcpAclDenied). bootps를 빠뜨리면 이미 받은 임대는 남지만 `ipconfig /renew` 뒤 169.254 주소로 떨어지므로, 복사본에서 GUEST-1이 주소를 다시 받게 하는 `failover` 검사(`g-renew`)로 채점한다.
 
 ## 채점
 - nh-07a-wlan-enterprise: `wireless`(AP1의 `NURI-BS` security wpa2-ent, 직원 노트북 두 대 연결·security wpa2-ent, OLD-NB expect false, AP1 연결 단말 2대), `ping`(직원 → BS-SRV), `hostIp`(직원 노트북 10.30.10.0/24).
-- nh-07b-guest-isolation: `ping`(손님 → 사내 서버·WLC 관리 주소·10.20.10.1 expect false, 직원 → 사내 서버 성공), `tcp`(손님 → 사내 웹 80 expect false, 손님 → 바깥 웹 80 성공, 직원 → 사내 웹 성공), `hostIp`(손님 노트북 10.20.40.0/24), `wireless`(손님 연결 유지), `config`(Gi0/0.40에 `ip access-group GUEST-IN in`, GUEST-IN에 DNS 허용).
+- nh-07b-guest-isolation: `ping`(손님 → 사내 서버·WLC 관리 주소·10.20.10.1 expect false, 직원 → 사내 서버 성공), `tcp`(손님 → 사내 웹 80 expect false, 손님 → 바깥 웹 80 성공, 직원 → 사내 웹 성공), `hostIp`(손님 노트북 10.20.40.0/24), `failover`(GUEST-1 `ipconfig /release`·`/renew` 뒤 10.20.40.0/24 주소, bootps 허용), `wireless`(손님 연결 유지), `config`(Gi0/0.40에 `ip access-group GUEST-IN in`, GUEST-IN에 DNS 허용).
 
 ## 영상
 - 강의편(약 10분): "퇴사자 노트북이 아직 회사 무선에 붙는다" 훅 → 보안 방식별 인증 주체 표 → 숨김 SSID·MAC 필터가 막지 못하는 이유 → 802.1X 세 역할 도식 → 손님망 분리 도식 → WPA3·클라이언트 격리는 무엇을 더 하는가 → 정리, 다음 편(보안 종합) 예고.

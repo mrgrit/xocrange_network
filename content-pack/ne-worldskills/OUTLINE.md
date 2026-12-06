@@ -67,10 +67,7 @@
 | 2 | 웹 페이지 편집 | `src/model.js:263` `page` 미사용, `src/host/web.js:40` 고정 응답 | E-08 |
 | 2 | DHCPv6, DNS AAAA, IPv6 HSRP | `ipv6 nd managed-config-flag` 등은 숨은 명령으로 받기만 함(`src/ios/config6.js:161`), `standby … ip`는 IPv4만(`src/ios/config.js:516`) | E-07 |
 | 2 | BGP·HSRP 전용 검사, IPv6 `hostIp`, `iface`의 관리자 down 판정 (장애 주입은 `failover` 검사로 해결, E-07·E-08·E-09·E-10·E-11에서 씀) | 검사 목록 `src/grader/index.js:45-239`, `hostIp`는 IPv4만(`:149-167`), `iface`는 `up/up`·`down/down`만(`:179-183`) | E-09, E-10, E-07 |
-| 2 | 서버 DHCP가 같은 MAC에 기존 임대를 풀과 상관없이 다시 내줌(VLAN을 옮긴 PC가 옛 대역 주소를 받음) | `src/engine/forward.js:446-447` | E-12(고장 배치로 피함) |
-| 2 | 통화 중 busy를 채점할 수 없음 | `call` 검사가 `ignoreCalls: true`로 부름(`src/grader/index.js` call) | E-04 |
 | 완료 | ~~`copy startup-config running-config` 뒤 인터페이스가 shutdown으로 돌아오지 않음~~ 병합은 이제 인터페이스를 켜지 않는다. E-06 채점이 R2 인터페이스·SW1 Vlan1의 `no shutdown`을 요구한다(오답 시험 추가) | `src/ios/cli.js` `applyConfig`(merge) | E-06 |
-| 3 | 랩 도구 `setServer`에 DHCP 옵션 43(`wlc`)·HTTPS 항목 없음 | `tools/lab-kit.mjs` setServer (엔진은 옵션 43 지원 `src/engine/wireless.js:180`) | E-03, E-08 |
 | 완료 | ~~`default-information originate`가 `metric` → `metric-type` 순서만 받음~~ 순서와 관계없이 받는다 | `src/ios/config.js` | E-07, E-10 |
 | 완료 | ~~IOS DHCP 풀 `network`가 길이 표기(`/24`)를 받지 않음~~ `network 10.1.1.0 /24`를 받는다(running-config에는 마스크로 나온다) | `src/ios/config.js` DHCP pool | E-03 |
 | 3 | 4시간 시험 모드(남은 시간, 제출 후 채점) | `web/ui`에 시험 타이머 없음(`web/ui/sim.js`의 timer는 시뮬레이션 단계용) | 전 과제 |
