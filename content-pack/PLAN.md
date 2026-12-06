@@ -13,9 +13,9 @@
 | NE 기능경기 4과제 실전 | 과제 12 | 12 / 12 | 16 (과제 12 + 해설 3 + 소개 1) |
 | NF 네트워크 일상 운영 | 8 | 16 / 16 | 17 |
 | NG 장애 처리 드릴 | 방법론 3 + 드릴 20 | 26 / 26 | 24 (방법론 6 + 드릴 묶음 17 + 소개 1) |
-| NH 네트워크 보안 | 8 | 20 / 18 | 17 |
+| NH 네트워크 보안 | 8 | 22 / 18 | 17 |
 | NI AI 에이전트로 네트워크 운영 | 6 | 12 / 12 | 13 |
-| 합계 | 62 + 과제 12 + 드릴 20 | 170 / 168 | 165 |
+| 합계 | 62 + 과제 12 + 드릴 20 | 172 / 168 | 165 |
 
 ## 2. 장 목록
 
@@ -70,6 +70,7 @@
 | 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
 | 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
 | 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
+| 종합 | (OUTLINE 3절) | 팩 종합 평가 A·B | nc-final-a-igp, nc-final-b-edge |
 
 ### ND 캠퍼스망 설계·구축 (`nd-campus`) — 물류 캠퍼스 신축
 
@@ -121,34 +122,34 @@
 
 | 드릴 | 파일 | 주입하는 고장 | 랩 |
 |---|---|---|---|
-| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 | ng-d01-access-vlan | ng-d01-access-vlan | ng-d01-access-vlan |
-| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 | ng-d02-trunk-allowed | ng-d02-trunk-allowed | ng-d02-trunk-allowed |
-| D-03 | `D-03-native-vlan` | native VLAN 불일치 | ng-d03-native-vlan | ng-d03-native-vlan | ng-d03-native-vlan |
-| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode |
-| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 | ng-d05-stp-root | ng-d05-stp-root | ng-d05-stp-root |
-| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 | ng-d06-default-gateway | ng-d06-default-gateway | ng-d06-default-gateway |
-| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 | ng-d07-static-next-hop | ng-d07-static-next-hop | ng-d07-static-next-hop |
-| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 | ng-d08-ospf-area | ng-d08-ospf-area | ng-d08-ospf-area |
-| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 | ng-d09-ospf-timers | ng-d09-ospf-timers | ng-d09-ospf-timers |
-| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface | ng-d10-ospf-passive | ng-d10-ospf-passive | ng-d10-ospf-passive |
-| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt |
-| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 | ng-d12-dhcp-relay | ng-d12-dhcp-relay | ng-d12-dhcp-relay |
-| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded |
-| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside |
-| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 | ng-d15-dns-server | ng-d15-dns-server | ng-d15-dns-server |
-| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 | ng-d16-gre-tunnel | ng-d16-gre-tunnel | ng-d16-gre-tunnel |
-| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 | ng-d17-acl-order | ng-d17-acl-order | ng-d17-acl-order |
-| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 | ng-d18-acl-direction | ng-d18-acl-direction | ng-d18-acl-direction |
-| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled | ng-d19-port-security | ng-d19-port-security | ng-d19-port-security |
-| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust |
+| D-01 | `D-01-access-vlan` | 액세스 포트 VLAN 오배정 | ng-d01-access-vlan | ng-d01-access-vlan | ng-d01-access-vlan | ng-d01-access-vlan |
+| D-02 | `D-02-trunk-allowed` | 트렁크 허용 VLAN 누락 | ng-d02-trunk-allowed | ng-d02-trunk-allowed | ng-d02-trunk-allowed | ng-d02-trunk-allowed |
+| D-03 | `D-03-native-vlan` | native VLAN 불일치 | ng-d03-native-vlan | ng-d03-native-vlan | ng-d03-native-vlan | ng-d03-native-vlan |
+| D-04 | `D-04-etherchannel-mode` | EtherChannel 모드 불일치 | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode | ng-d04-etherchannel-mode |
+| D-05 | `D-05-stp-root` | 의도하지 않은 STP 루트 선출 | ng-d05-stp-root | ng-d05-stp-root | ng-d05-stp-root | ng-d05-stp-root |
+| D-06 | `D-06-default-gateway` | 단말 기본 게이트웨이 오류 | ng-d06-default-gateway | ng-d06-default-gateway | ng-d06-default-gateway | ng-d06-default-gateway |
+| D-07 | `D-07-static-next-hop` | 정적 경로 다음 홉 오류 | ng-d07-static-next-hop | ng-d07-static-next-hop | ng-d07-static-next-hop | ng-d07-static-next-hop |
+| D-08 | `D-08-ospf-area` | OSPF 영역 번호 불일치 | ng-d08-ospf-area | ng-d08-ospf-area | ng-d08-ospf-area | ng-d08-ospf-area |
+| D-09 | `D-09-ospf-timers` | OSPF hello·dead 타이머 불일치 | ng-d09-ospf-timers | ng-d09-ospf-timers | ng-d09-ospf-timers | ng-d09-ospf-timers |
+| D-10 | `D-10-ospf-passive` | 잘못 건 passive-interface | ng-d10-ospf-passive | ng-d10-ospf-passive | ng-d10-ospf-passive | ng-d10-ospf-passive |
+| D-11 | `D-11-hsrp-preempt` | HSRP 우선순위·preempt 누락 | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt | ng-d11-hsrp-preempt |
+| D-12 | `D-12-dhcp-relay` | DHCP 릴레이 누락 | ng-d12-dhcp-relay | ng-d12-dhcp-relay | ng-d12-dhcp-relay | ng-d12-dhcp-relay |
+| D-13 | `D-13-dhcp-excluded` | DHCP 제외 범위 누락으로 주소 충돌 | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded | ng-d13-dhcp-excluded |
+| D-14 | `D-14-nat-inside-outside` | NAT inside·outside 뒤바뀜 | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside | ng-d14-nat-inside-outside |
+| D-15 | `D-15-dns-server` | 단말·DHCP의 DNS 서버 주소 오류 | ng-d15-dns-server | ng-d15-dns-server | ng-d15-dns-server | ng-d15-dns-server |
+| D-16 | `D-16-gre-tunnel` | GRE 터널 출발지·목적지 오류 | ng-d16-gre-tunnel | ng-d16-gre-tunnel | ng-d16-gre-tunnel | ng-d16-gre-tunnel |
+| D-17 | `D-17-acl-order` | ACL 항목 순서 오류 | ng-d17-acl-order | ng-d17-acl-order | ng-d17-acl-order | ng-d17-acl-order |
+| D-18 | `D-18-acl-direction` | ACL 적용 방향·위치 오류 | ng-d18-acl-direction | ng-d18-acl-direction | ng-d18-acl-direction | ng-d18-acl-direction |
+| D-19 | `D-19-port-security` | 포트 보안 위반으로 err-disabled | ng-d19-port-security | ng-d19-port-security | ng-d19-port-security | ng-d19-port-security |
+| D-20 | `D-20-dhcp-snooping-trust` | DHCP 스누핑 trust 누락 | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust | ng-d20-dhcp-snooping-trust |
 
 ### NH 네트워크 보안 (`nh-security`) — n2 보안 감사
 
 | 장 | 파일 | 제목 | 보유 랩 |
 |---|---|---|---|
 | 1 | `01-device-access` | 장비 접근 보안 | nh-01a-device-passwords, nh-01b-mgmt-access |
-| 2 | `02-port-security` | 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening |
-| 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay |
+| 2 | `02-port-security` | 포트 보안 | nh-02a-port-security, nh-02b-access-edge-hardening, nh-02c-threat-sim-access |
+| 3 | `03-dhcp-snooping-dai` | DHCP 스누핑·DAI·IP Source Guard | nh-03a-dhcp-snooping-dai, nh-03b-ip-source-guard, nh-03c-snooping-relay, nh-03d-threat-sim-dhcp-arp |
 | 4 | `04-acl-advanced` | ACL 심화 | nh-04a-acl-established, nh-04b-control-plane-auth, nh-04c-zone-firewall, nh-04d-asa-edge |
 | 5 | `05-aaa` | AAA와 RADIUS·TACACS+ | nh-05a-aaa-ssh, nh-05b-tacacs-fallback |
 | 6 | `06-ipsec-vpn` | IPsec 사이트 간 VPN과 GRE over IPsec | nh-06a-ipsec-site-to-site, nh-06b-gre-over-ipsec, nh-06c-vti, nh-06d-ipsec-troubleshoot |
@@ -229,7 +230,7 @@
 
 ## 5. 제작 순서
 
-[../docs/content-pack-estimate.md](../docs/content-pack-estimate.md) 5절을 따른다: NA·NB → NF·NG → NC·ND → NH(공격 단말 이후) → NE → NI.
+[../docs/content-pack-estimate.md](../docs/content-pack-estimate.md) 5절을 따른다: NA·NB → NF·NG → NC·ND → NH → NE → NI.
 
 ## 6. 소유자가 정할 것
 
@@ -252,7 +253,7 @@
 | 완료 | 고장 주입: `tools/lab-kit.mjs`의 `drill()`. NG 드릴 20개, NE E-12, NB 9-2가 쓴다 | NG, NE E-12, NI |
 | 완료 | 영역 기반 방화벽(ZPF): `src/engine/zpf.js`, 랩 nh-04c-zone-firewall | NH |
 | 완료 | ASA 방화벽 장비(`src/asa/`, 정적 경로만): nameif·보안 수준, 연결 표, ACL·object, object·twice NAT, `inspect icmp`, packet-tracer. 랩 nh-04d-asa-edge | NH |
-| 1 | 공격 단말(위장 DHCP·ARP 등을 학습자가 직접 일으키는 장비). 2026-12-06 시도는 작업 도중 중단, 설계 방향만 정리됨 | NH |
+| 완료 | 시험 단말(위협 시뮬레이션, `src/engine/threat.js`): 위장 DHCP, DHCP 고갈, ARP·IP 위장, MAC 표 채우기, STP 우선순위, 트렁크 협상, 이중 태그를 시뮬레이터 안에서 재현하고 기존 방어(스누핑, DAI, IPSG, 포트 보안, BPDU Guard·root guard, nonegotiate)가 막는지 확인. 채점 `threatSim`, 랩 nh-02c·nh-03d. 효과는 저장하면 사라짐 | NH |
 | 2 | 시간 흐름: 수렴이 즉시 일어나고 제어 평면 메시지가 시뮬레이션 모드에 기록되지 않는다. STP 상태 전이, 라우팅 수렴, 무한대까지 세기를 보일 수 없다 | NA, NB, NC |
 | 2 | `debug`가 OSPF 인접 실패만 내용을 낸다. 고정값 출력(인터페이스 카운터, 타이머, `show flash`·`show clock`) | NA, NB, NF, NG |
 | 2 | 받기만 하고 동작하지 않는 명령: `login block-for`, `exec-timeout`, `privilege`, ACL `log`, `archive`, `maximum-paths`, NAT timeout, HSRP timers | NB, NF, NH |
