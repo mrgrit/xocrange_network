@@ -6,8 +6,9 @@ import { iconSvg } from './icons.js';
 import { createCanvas } from './canvas.js';
 import { createWindows } from './windows.js';
 import { renderNotes } from './notes.js';
+import { WIFI_TYPES } from './wireless.js'; // [wifi]
 
-const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server'];
+const TYPES = ['router', 'switch', 'l3switch', 'pc', 'server', ...WIFI_TYPES]; // [wifi]
 
 /**
  * @param {HTMLElement} root container (should have a height)

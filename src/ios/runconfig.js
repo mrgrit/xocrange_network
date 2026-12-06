@@ -6,6 +6,7 @@ import * as RR from './runconfig-routing.js';
 import { l2secGlobalLines, l2secIfaceLines } from './runconfig-l2sec.js'; // [l2sec]
 import { ifLines6, routerLines6, staticLines6, aclLines6 } from './runconfig6.js';
 import { tsLines, mgmtBlocks, mgmtIfLines, mgmtLineLines } from './runconfig-mgmt.js'; // mgmt plane
+import { poolOptionLines } from '../wireless/ios.js'; // [wifi]
 
 const ip = fmtIPv4;
 const mask = (len) => fmtIPv4(prefixToMask(len));
@@ -162,6 +163,7 @@ export function runningConfig(net, d) {
     if (p.dns?.length) L.push(` dns-server ${p.dns.map(ip).join(' ')}`);
     if (p.domain) L.push(` domain-name ${p.domain}`);
     if (p.lease) L.push(` lease ${p.lease}`);
+    L.push(...poolOptionLines(p)); // [wifi]
     L.push('!');
   }
   if (!c.dhcp.service) L.push('no service dhcp', '!');

@@ -4,6 +4,7 @@
 import { runCommands, pingIp, tcpConnect } from '../index.js';
 import { parseIPv4, fmtIPv4, inSubnet, networkOf } from '../util/ip.js';
 import { runningConfig } from '../ios/runconfig.js';
+import { wirelessCheck } from './wireless.js'; // [wifi]
 
 function re(s, flags = 'im') {
   return s instanceof RegExp ? s : new RegExp(s, flags);
@@ -109,6 +110,7 @@ const CHECKS = {
     const st = i ? `${i.rt.status}/${i.rt.proto}` : 'missing';
     return { ok: st === (c.status === 'down' ? 'down/down' : 'up/up'), detail: st };
   },
+  wireless: wirelessCheck, // [wifi] association, LAP join, SSID settings (grader/wireless.js)
 };
 
 export const CHECK_TYPES = Object.keys(CHECKS);

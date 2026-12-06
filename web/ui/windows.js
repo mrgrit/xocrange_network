@@ -6,6 +6,7 @@ import { hostV6 } from '../../src/engine/l3v6.js';
 import { h, TYPE_LABEL } from './dom.js';
 import { createTerminal } from './terminal.js';
 import { severityOf } from '../../src/engine/services.js';
+import { wirelessPanes, hostWifiPanes } from './wireless.js'; // [wifi]
 
 const maskOf = (p) => fmtIPv4(p ? (0xffffffff << (32 - p)) >>> 0 : 0);
 // Accepts "255.255.255.0", "/24" or "24"; returns the prefix length or null.
@@ -72,6 +73,9 @@ export function createWindows(ed) {
       addPane('데스크톱', ipPane(ed, dev));
       addPane('명령 프롬프트', makeTerm());
       if (dev.type === 'server') { addPane('서비스', servicesPane(ed, dev)); addPane('AAA', aaaPane(ed, dev)); addPane('Syslog', syslogPane(ed, dev)); }
+      for (const [n, p] of hostWifiPanes(ed, dev)) addPane(n, p); // [wifi] PC/laptop wireless tab
+    } else if (dev.wl) {
+      for (const [n, p] of wirelessPanes(ed, dev)) addPane(n, p); // [wifi] GUI-configured wireless devices
     } else {
       const p = makeTerm();
       term = p.t;

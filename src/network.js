@@ -8,6 +8,8 @@ import { computeL3v6 } from './engine/l3v6.js';
 import { dhcpAcquire, hostIface } from './engine/forward.js';
 import { parseIPv4, fmtIPv4, hashStr, parseIPv6, fmtIPv6 } from './util/ip.js';
 import { onDeviceLog } from './engine/services.js';
+import { computeWireless, leaseStale } from './engine/wireless.js'; // [wifi]
+import { wlInit, wlToJSON, wlFromJSON } from './wireless/config.js'; // [wifi]
 
 export class Network {
   constructor(opts = {}) {
@@ -50,6 +52,7 @@ export class Network {
     if (this.devices.has(name)) throw new Error(`device ${name} exists`);
     const d = new Device(type, name, { ...opts, id: name, seed: opts.seed || `${name}@${type}` });
     this.devices.set(name, d);
+    wlInit(this, d); // [wifi] wireless devices get default settings and their generated config
     this.changed();
     this.emit('topology', {});
     return d;
@@ -87,7 +90,7 @@ export class Network {
 
   freePorts(devId) {
     const d = this.devices.get(devId);
-    return d.ports.filter((p) => !this.linkOf(devId, p));
+    return d.ports.filter((p) => !this.linkOf(devId, p) && !p.startsWith('Wireless')); // [wifi] the wireless NIC takes no cable
   }
 
   connect(aDev, aIf, bDev, bIf, opts = {}) {
@@ -97,6 +100,7 @@ export class Network {
     bIf = B.ports.includes(bIf) ? bIf : normalizeIfName(bIf);
     if (!A.ports.includes(aIf) || !B.ports.includes(bIf)) throw new Error('no such port');
     if (this.linkOf(aDev, aIf) || this.linkOf(bDev, bIf)) throw new Error('port in use');
+    if (aIf.startsWith('Wireless') || bIf.startsWith('Wireless')) throw new Error('wireless port takes no cable'); // [wifi]
     const sa = aIf.startsWith('Serial'), sb = bIf.startsWith('Serial');
     if (sa !== sb) throw new Error('cable type mismatch');
     const l = new Link(aDev, aIf, bDev, bIf, { kind: sa ? 'serial' : 'copper', dce: opts.dce || 'a' });
@@ -134,6 +138,7 @@ export class Network {
 
   update() {
     this.dirty = false;
+    for (let wr = 0; ; wr++) { // [wifi] association depends on addresses (LAP join, RADIUS): run again when it changes
     for (let round = 0; round < 3; round++) {
       computePhysical(this);
       computeEtherChannel(this);
@@ -149,6 +154,8 @@ export class Network {
     // IP SLA / track objects can change tracked static routes and FHRP priorities
     for (let k = 0; k < 2 && computeTracks(this); k++) computeL3(this);
     this.updateHosts();
+    if (wr >= 3 || !computeWireless(this)) break; // [wifi]
+    } // [wifi]
     computeL3v6(this); // IPv6: addressing, SLAAC, RIB6, OSPFv3, EIGRPv6
     this.flushTables();
     this.diffAndLog();
@@ -168,7 +175,7 @@ export class Network {
         }
         const sig = floodFrom(this, d, i).map((e) => `${e.dev.id}|${e.iface.name}`).sort().join(',');
         const cur = d.isHost ? d.host.lease : i.st.dhcp;
-        if (cur && cur.sig === sig && !cur.apipa) continue;
+        if (cur && cur.sig === sig && !cur.apipa && (d.isHost || !leaseStale(this, cur))) continue; // [wifi] network devices renew when the pool's router option changes
         const b = dhcpAcquire(this, d, i);
         if (d.isHost) {
           if (b) {
@@ -181,7 +188,7 @@ export class Network {
             d.host.lease = { sig, apipa: true };
           }
         } else if (b) {
-          i.st.dhcp = { addr: b.ip, prefix: b.prefix, gw: b.gw, sig };
+          i.st.dhcp = { addr: b.ip, prefix: b.prefix, gw: b.gw, sig, serverDev: b.serverDev ?? null, pool: b.pool ?? null }; // [wifi] server/pool kept for DHCP option 43
           again = true;
         }
       }
@@ -257,6 +264,7 @@ export class Network {
       const dp = defaultPorts(d.type);
       if (dp.join() !== d.ports.join()) o.ports = d.ports;
       if (d.isHost) o.host = hostToJSON(d.host);
+      else if (d.wl) o.wireless = wlToJSON(d); // [wifi] GUI devices are saved as settings, not IOS text
       else {
         o.config = this.cliFactory ? this.cliFactory.runningConfig(this, d) : '';
         if (d.startup != null) o.startup = d.startup;
@@ -288,6 +296,7 @@ export class Network {
       for (const o of json.devices || []) {
         const d = this.addDevice(o.type, o.id, { x: o.x, y: o.y, ports: o.ports });
         if (o.host) Object.assign(d.host, hostFromJSON(o.host, d.type));
+        if (o.wireless && d.wl) wlFromJSON(this, d, o.wireless); // [wifi]
       }
       for (const l of json.links || []) {
         const [ad, ai] = l.a.split('|');
@@ -319,6 +328,7 @@ export function hostToJSON(h) {
   const o = { ipMode: h.ipMode, ip: ipStr(h.ip), prefix: h.prefix, gateway: ipStr(h.gateway), dns: ipStr(h.dns) };
   if (h.ipMode === 'dhcp') { o.ip = null; o.gateway = null; o.dns = null; }
   if (h.ipv6Mode && h.ipv6Mode !== 'off') Object.assign(o, { ipv6Mode: h.ipv6Mode, ipv6: h.ipv6Mode === 'static' && h.ipv6 != null ? fmtIPv6(h.ipv6) : null, ipv6Len: h.ipv6Len ?? 64, ipv6Gateway: h.ipv6Mode === 'static' && h.ipv6Gateway != null ? fmtIPv6(h.ipv6Gateway) : null });
+  if (h.wifi) o.wifi = { ...h.wifi }; // [wifi]
   o.services = JSON.parse(JSON.stringify(h.services, (k, v) => (['start', 'gateway', 'dns', 'addr'].includes(k) && typeof v === 'number' ? fmtIPv4(v) : v)));
   return o;
 }
@@ -327,6 +337,7 @@ export function hostFromJSON(o, type) {
   const h = { ipMode: o.ipMode || 'static', ip: ipNum(o.ip), prefix: o.prefix ?? 24, gateway: ipNum(o.gateway), dns: ipNum(o.dns), lease: null };
   Object.assign(h, { ipv6Mode: o.ipv6Mode || 'off', ipv6: v6Num(o.ipv6), ipv6Len: o.ipv6Len ?? (Number(/\/(\d+)$/.exec(o.ipv6 || '')?.[1]) || 64), ipv6Gateway: v6Num(o.ipv6Gateway) });
   if (o.mask) { const m = parseIPv4(o.mask); if (m != null) { let p = 0; while (p < 32 && (m & (0x80000000 >>> p))) p++; h.prefix = p; } }
+  if (o.wifi) h.wifi = { ...o.wifi }; // [wifi]
   if (o.services) {
     h.services = JSON.parse(JSON.stringify(o.services), (k, v) => (['start', 'gateway', 'dns'].includes(k) && typeof v === 'string' ? parseIPv4(v) : k === 'addr' && typeof v === 'string' && parseIPv4(v) != null ? parseIPv4(v) : v));
   }

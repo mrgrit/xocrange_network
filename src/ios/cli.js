@@ -5,6 +5,7 @@ import { registerRouting, ROUTING_PROMPTS, MODE_PARENTS } from './config-routing
 import * as SR from './show-routing.js';
 import { normalizeIfName } from '../model.js';
 import { registerL2Sec, L2SEC_PROMPTS } from './config-l2sec.js'; // [l2sec]
+import { registerWifi } from '../wireless/ios.js'; // [wifi]
 import { registerIpv6 } from './config6.js';
 import { registerMgmt, aaaStart, aaaCheck, applyLinePriv, trackVty } from './config-mgmt.js';
 import * as S from './show.js';
@@ -18,6 +19,7 @@ export const G = new Grammar();
 registerConfig(G);
 registerRouting(G);
 registerL2Sec(G); // [l2sec]
+registerWifi(G); // [wifi] DHCP pool options (option 43)
 
 const EXEC = ['user', 'exec'];
 const PRIV = ['exec'];

@@ -42,9 +42,10 @@ node tools/build-labs.mjs    # labs/*.json 재생성
 - 서비스: DHCP 서버·릴레이(`ip helper-address`), NAT(static, dynamic pool, PAT, 포트 포워딩), 표준·확장·이름 ACL(적중 수 표시), `access-class`, Telnet·SSH(로컬 사용자, RSA 키, transport input), DNS
 - 관리 평면: NTP(서버·master·MD5 인증, 시뮬레이션 망으로 동기화), Syslog(trap 수준, 타임스탬프, 서버 수신함), SNMP(community·host, show만), LLDP, AAA(RADIUS·TACACS+ 서버 질의, 실패 시 local 대체), SPAN(설정·검증), QoS class-map/policy-map(설정만, 전달에 영향 없음), privilege 수준, 확장 ping 대화
 - CLI: 약어, `?` 도움말, Tab 완성, `do`, `| include/begin/section/exclude`, `^` 오류 표시, enable secret/password, 콘솔·vty 로그인, `copy run start`, `reload`, `show` 명령 다수
-- PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`
+- PC: `ipconfig [/all|/release|/renew]`, `ping`, `tracert`, `arp -a`, `nslookup`, `telnet`, `ssh -l`, `netsh wlan show interfaces|networks`
+- 무선: 무선 공유기(WAN DHCP·고정, NAT, LAN DHCP), 자율형 AP(SSID별 VLAN), WLC와 경량 AP(DHCP 옵션 43·고정·서브넷 브로드캐스트로 컨트롤러 발견, CAPWAP UDP 5246·5247 도달성 검사), 노트북·PC 무선 NIC. 보안 개방·WPA2-PSK·WPA2-Enterprise(시뮬레이션 망을 거쳐 RADIUS UDP 1812로 인증), 숨김 SSID, MAC 필터, 범위 안 가장 가까운 AP에 연결. 장비 설정은 GUI 창에서 하고 CLI는 없다. 채널은 표시만 한다
 
-아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
+아직 없는 것: IPsec·DMVPN, 멀티캐스트, QoS의 실제 전달 효과, IS-IS, MPLS, BGP VRF(MP-BGP), IPv6의 DHCPv6·OSPFv3 stub/area range·IPv6 Telnet/SSH/DNS, 무선 장비의 CLI·채널 간섭·로밍, VoIP, ASA, 시간에 따른 수렴 애니메이션(제어 평면은 변경 즉시 수렴).
 
 ## 임베드
 
@@ -83,7 +84,7 @@ const term = openTerminal(net, 'PC1');   // start / prompt / input / help / comp
 
 `labs/skills-2026.json` 참고. `devices[].config`는 running-config 텍스트 그대로이고 불러올 때 CLI로 다시 적용한다. `meta.notes`에 과제 지문, `checks`에 채점 항목을 둔다.
 
-채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`.
+채점 항목 종류: `ping`, `config`(running-config 정규식), `show`(임의 명령 출력 정규식), `route`, `ospfNeighbors`, `eigrpNeighbors`, `vlan`, `trunk`, `stpRoot`, `hostIp`, `remote`(telnet/ssh), `iface`, `wireless`(클라이언트 연결 AP·SSID·보안, LAP의 WLC 가입, AP·WLC의 WLAN 설정과 클라이언트 수).
 
 ```js
 import { grade } from './src/grader/index.js';

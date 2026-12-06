@@ -358,6 +358,46 @@
   "points": 37
  },
  {
+  "id": "ccna-22-wireless-soho",
+  "title": "CCNA 22 — 무선 공유기(SOHO) WPA2-PSK 와 DHCP",
+  "track": "CCNA",
+  "level": 1,
+  "minutes": 30,
+  "topics": [
+   "무선 공유기",
+   "SSID",
+   "WPA2-PSK",
+   "채널",
+   "DHCP 범위",
+   "NAT(PAT)",
+   "netsh wlan"
+  ],
+  "file": "ccna-22-wireless-soho.json",
+  "checks": 11,
+  "points": 16
+ },
+ {
+  "id": "ccna-23-wlc-enterprise",
+  "title": "CCNA 23 — WLC 와 경량 AP, 직원 WPA2-Enterprise·손님 WPA2-PSK",
+  "track": "CCNA",
+  "level": 3,
+  "minutes": 50,
+  "topics": [
+   "WLC",
+   "경량 AP(CAPWAP)",
+   "DHCP 옵션 43",
+   "동적 인터페이스",
+   "WLAN",
+   "WPA2-Enterprise",
+   "RADIUS",
+   "WPA2-PSK",
+   "트렁크"
+  ],
+  "file": "ccna-23-wlc-enterprise.json",
+  "checks": 13,
+  "points": 18
+ },
+ {
   "id": "ccnp-01-ospf-multiarea",
   "title": "CCNP 01 — OSPF 다중 영역과 stub 영역, ABR 요약",
   "track": "CCNP",

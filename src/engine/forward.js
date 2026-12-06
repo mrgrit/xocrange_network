@@ -8,6 +8,8 @@ import { aclMatch, getAcl, natOut, natIn } from './acl.js';
 import { arpInspect, dhcpSnoopPath, dhcpSnoopBlocks, dhcpOpt82Rejected, dhcpSnoopBind } from './l2sec.js'; // [l2sec]
 
 export function hostIface(d) {
+  const w = d.cfg.interfaces.get('Wireless0'); // [wifi] the wireless NIC is used while the wired port has no link
+  if (w && d.ports[0] !== 'Wireless0' && d.cfg.interfaces.get(d.ports[0])?.rt?.proto !== 'up') return w; // [wifi]
   return d.cfg.interfaces.get(d.ports[0]);
 }
 
