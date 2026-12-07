@@ -374,3 +374,16 @@
 .ns-phone-info { display: grid; grid-template-columns: 90px 1fr; gap: 5px 10px; margin: 0 0 10px; font-size: 12px; }
 .ns-phone-info dt { color: var(--ns-mute); font-weight: 600; }
 .ns-phone-info dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Device icon fills. Classes, not style attributes: a host page may forbid inline styles (Content-Security-Policy
+   style-src 'self', as xOC Range Core does), and then a style attribute in the icon markup is dropped. */
+.nsim .ns-f-asa { fill: var(--ns-dev-asa, #b4423a); }
+.nsim .ns-f-host { fill: var(--ns-dev-host, #4a4460); }
+.nsim .ns-f-l3 { fill: var(--ns-dev-l3, #7350cf); }
+.nsim .ns-f-phone { fill: var(--ns-dev-phone, #2f7f8f); }
+.nsim .ns-f-router { fill: var(--ns-dev-router, #7350cf); }
+.nsim .ns-f-screen { fill: var(--ns-dev-screen, #c6f4f2); }
+.nsim .ns-f-server { fill: var(--ns-dev-server, #9b4c8a); }
+.nsim .ns-f-switch { fill: var(--ns-dev-switch, #3d3260); }
+.nsim .ns-f-threat { fill: var(--ns-dev-threat, #8a3b2e); }
+.nsim .ns-f-wifi { fill: var(--ns-dev-wifi, #1e9e9a); }
