@@ -134,7 +134,7 @@ export function createEditor(root, opts = {}) {
           } catch (e) { ed.toast(`열기 실패: ${e.message}`); }
         } },
         h('span', { class: 'ns-cat-title' }, l.title),
-        h('span', { class: 'ns-cat-meta' }, `${'★'.repeat(l.level || 1)}${'☆'.repeat(3 - (l.level || 1))} · ${l.minutes || '?'}분 · ${l.points ?? ''}점`),
+        h('span', { class: 'ns-cat-meta' }, `${'★'.repeat(l.level || 1)}${'☆'.repeat(3 - (l.level || 1))} · ${l.minutes || '?'}분${l.points != null ? ` · ${l.points}점` : ''}`),   // no score where the index has none (a host that does not grade)
         h('span', { class: 'ns-cat-topics' }, (l.topics || []).join(' · '))));
       }
     }
